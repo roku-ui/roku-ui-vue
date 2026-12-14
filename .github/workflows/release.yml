@@ -1,0 +1,50 @@
+name: Release
+
+# Pushing a tag v<version> publishes that version to npm.
+#
+# It signs in to npm with this workflow's identity (trusted publishing), so
+# there is no token to keep. Set it up once on npmjs.com: the package's
+# Settings > Trusted publisher > GitHub Actions, with this repository and the
+# workflow file name release.yml.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lets npm verify that the publish comes from this workflow.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@latest
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - name: Publish
+        run: |
+          version=$(jq -r .version package.json)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match version $version in package.json."
+            exit 1
+          fi
+          # A prerelease goes out under its own name (1.0.0-alpha.0 -> alpha),
+          # so `latest` keeps pointing at the last stable version.
+          case "$version" in
+            *-*) tag=${version#*-}; tag=${tag%%.*} ;;
+            *) tag=latest ;;
+          esac
+          # prepublishOnly builds and runs the tests first.
+          npm publish --tag "$tag" --access public
