@@ -274,6 +274,21 @@ function emitDoc(source, name) {
   return block.match(new RegExp(String.raw`/\*\*((?:(?!\*/)[\s\S])*?)\*/\s*${name}:`))?.[1].replaceAll(/^\s*\*\s?/gm, '').trim() ?? ''
 }
 
+/**
+ * A union of string literals, in the order the source writes it. The type
+ * checker lists the members in the order it first met each literal anywhere in
+ * the program, so adding a component could reorder the unions of another.
+ */
+function unionType(type, source, name) {
+  const members = type.split(' | ')
+  if (members.length < 2 || !members.every(member => /^"[^"]*"$/.test(member))) {
+    return type
+  }
+  const written = source.match(new RegExp(String.raw`\b${name}\??:\s*((?:'[^']*'\s*\|\s*)+'[^']*')`))?.[1]
+  const order = written?.split('|').map(member => `"${member.trim().slice(1, -1)}"`) ?? []
+  return order.length === members.length && members.every(member => order.includes(member)) ? order.join(' | ') : type
+}
+
 function readComponents() {
   const checker = createChecker(path('tsconfig.json'), { forceUseTs: true, noDeclarations: true })
   const files = readdirSync(path('src/components')).filter(file => file.endsWith('.vue')).sort()
@@ -287,7 +302,7 @@ function readComponents() {
         const model = events.has(`update:${prop.name}`)
         return {
           name: prop.name,
-          type: prop.type.replace(/ \| undefined$/, ''),
+          type: unionType(prop.type.replace(/ \| undefined$/, ''), source, prop.name),
           required: prop.required,
           ...(prop.default === undefined ? {} : { default: prop.default }),
           ...(model ? { model: prop.name === 'modelValue' ? 'v-model' : `v-model:${prop.name}` } : {}),
