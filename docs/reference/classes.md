@@ -303,6 +303,7 @@ Pill. As a button it is a filter: light when on. As a span it is a tag; add .chi
 <span class="chip chip--sm chip--success">Synced</span>
 <span class="chip chip--sm chip--warning">Pending</span>
 <span class="chip chip--sm chip--danger">Failed</span>
+<span class="chip chip--sm chip--info">Automatic</span>
 ```
 
 | Class | Kind | Use |
@@ -311,6 +312,7 @@ Pill. As a button it is a filter: light when on. As a span it is a tag; add .chi
 | `.chip--success` | variant | A tag for something finished or healthy. |
 | `.chip--warning` | variant | A tag for something waiting or needing attention. |
 | `.chip--danger` | variant | A tag for something failed. |
+| `.chip--info` | variant | A tag that only informs: where something came from, what kind it is. |
 
 ### `.switch`
 

@@ -945,7 +945,8 @@ textarea.input {
    <span class="chip chip--sm">Tag</span>
    <span class="chip chip--sm chip--success">Synced</span>
    <span class="chip chip--sm chip--warning">Pending</span>
-   <span class="chip chip--sm chip--danger">Failed</span> */
+   <span class="chip chip--sm chip--danger">Failed</span>
+   <span class="chip chip--sm chip--info">Automatic</span> */
 .chip {
   display: inline-flex;
   flex-shrink: 0;
@@ -1020,6 +1021,12 @@ a.chip:hover {
 .chip--danger {
   background: var(--danger-soft);
   color: var(--danger);
+}
+
+/* A tag that only informs: where something came from, what kind it is. */
+.chip--info {
+  background: var(--info-soft);
+  color: var(--info);
 }
 
 /* On or off, taking effect at once. <RSwitch> renders it:

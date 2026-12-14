@@ -947,7 +947,7 @@
       "block": "chip",
       "section": "Choice controls",
       "description": "Pill. As a button it is a filter: light when on. As a span it is a tag; add .chip--success and friends for status.",
-      "example": "<button class=\"chip\" aria-pressed=\"true\">All</button>\n<button class=\"chip\" aria-pressed=\"false\">Albums</button>\n<span class=\"chip chip--sm\">Tag</span>\n<span class=\"chip chip--sm chip--success\">Synced</span>\n<span class=\"chip chip--sm chip--warning\">Pending</span>\n<span class=\"chip chip--sm chip--danger\">Failed</span>"
+      "example": "<button class=\"chip\" aria-pressed=\"true\">All</button>\n<button class=\"chip\" aria-pressed=\"false\">Albums</button>\n<span class=\"chip chip--sm\">Tag</span>\n<span class=\"chip chip--sm chip--success\">Synced</span>\n<span class=\"chip chip--sm chip--warning\">Pending</span>\n<span class=\"chip chip--sm chip--danger\">Failed</span>\n<span class=\"chip chip--sm chip--info\">Automatic</span>"
     },
     {
       "name": "chip--sm",
@@ -976,6 +976,13 @@
       "block": "chip",
       "section": "Choice controls",
       "description": "A tag for something failed."
+    },
+    {
+      "name": "chip--info",
+      "kind": "variant",
+      "block": "chip",
+      "section": "Choice controls",
+      "description": "A tag that only informs: where something came from, what kind it is."
     },
     {
       "name": "switch",
@@ -1880,17 +1887,17 @@
         {
           "name": "stop",
           "type": "[]",
-          "description": "Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`."
+          "description": "The stop key or Esc was pressed while `running`."
         },
         {
           "name": "files",
           "type": "[files: File[]]",
-          "description": "Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`. */ stop: [] /** Files were pasted or dropped on the composer."
+          "description": "Files were pasted or dropped on the composer."
         },
         {
           "name": "keydown",
           "type": "[event: KeyboardEvent]",
-          "description": "Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`. */ stop: [] /** Files were pasted or dropped on the composer. */ files: [files: File[]] /** A key went down in the text area, before the composer acts on it. Call `preventDefault()` to take the key (a menu of commands open over the composer). Not sent for the keys of an input method."
+          "description": "A key went down in the text area, before the composer acts on it. Call `preventDefault()` to take the key (a menu of commands open over the composer). Not sent for the keys of an input method."
         }
       ],
       "slots": [
