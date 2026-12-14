@@ -61,5 +61,6 @@ The documentation site is a Cloudflare Worker that only serves files (`wrangler.
 Workers Builds deploys `main` as the live site and gives every other branch a preview.
 Its build command, `pnpm docs:build`, is set in the Cloudflare dashboard, which does not
 read one from the config; `.node-version` is the Node it builds with. Files that exist
-are served as they are (the Markdown pages, `llms.txt`, `manifest.json`); every other
-path answers with the app.
+are served as they are (the Markdown pages, `llms.txt`, `manifest.json`). Every page is
+built as an HTML file of its own, so its address answers a crawler or an agent as well as
+a browser; any other path answers 404 with `404.html`, which is the app.

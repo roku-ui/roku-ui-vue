@@ -6,6 +6,7 @@ import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
 import { presetRoku } from '../src/uno'
 import { markdown } from './markdown'
+import { pages } from './nav'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 
@@ -15,7 +16,7 @@ export default defineConfig(async () => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: process.env.SITE_BASE ?? '/',
   plugins: [
-    await markdown({ root }),
+    await markdown({ root, routes: pages.map(page => page.to) }),
     vue(),
     UnoCSS({
       configFile: false,

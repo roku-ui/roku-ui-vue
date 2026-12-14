@@ -5,7 +5,7 @@
 // The same files are served as they are under /docs/, with /llms.txt and
 // /manifest.json, so an agent reading the site gets the Markdown.
 import type { Plugin, ResolvedConfig } from 'vite'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { createCssVariablesTheme, createHighlighter } from 'shiki'
@@ -74,7 +74,11 @@ function walk(dir: string, files: string[] = []): string[] {
   return files
 }
 
-export async function markdown(options: { root: string }): Promise<Plugin> {
+export async function markdown(options: {
+  root: string
+  /** The paths of the site's pages: `/components/RDialog`. Each is built as a file of its own. */
+  routes?: string[]
+}): Promise<Plugin> {
   const docs = path.join(options.root, 'docs')
   let config: ResolvedConfig
 
@@ -179,6 +183,20 @@ export async function markdown(options: { root: string }): Promise<Plugin> {
     generateBundle() {
       for (const entry of raw()) {
         this.emitFile({ type: 'asset', fileName: entry.url, source: readFileSync(entry.file) })
+      }
+    },
+    // Every page is a file, so its address answers whoever asks for it: a
+    // crawler or an agent as well as a browser. Any other path is 404.html,
+    // which is the app again, showing that the page does not exist.
+    writeBundle(output) {
+      if (!output.dir) {
+        return
+      }
+      const names = (options.routes ?? []).map(route => route.replaceAll(/^\/|\/$/g, '')).filter(Boolean)
+      for (const name of [...names, '404']) {
+        const file = path.join(output.dir, `${name}.html`)
+        mkdirSync(path.dirname(file), { recursive: true })
+        copyFileSync(path.join(output.dir, 'index.html'), file)
       }
     },
   }

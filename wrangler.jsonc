@@ -6,8 +6,9 @@
   "compatibility_date": "2026-12-14",
   "assets": {
     "directory": "./site/dist",
-    // A path that is no file is a page of the app: /components/RDialog.
-    "not_found_handling": "single-page-application"
+    // Every page is a file of its own (/components/RDialog is
+    // components/RDialog.html); any other path answers 404 with 404.html.
+    "not_found_handling": "404-page"
   },
   // Every branch gets a preview of its own.
   "preview_urls": true,
