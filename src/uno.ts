@@ -78,8 +78,9 @@ export function presetRoku(options: PresetRokuOptions = {}): Preset {
     ? []
     : [presetIcons({
         collections: {
-          'jannchie': () => import('@jannchie/iconify-json/bold.json').then(m => crop(m.default)),
-          'jannchie-fill': () => import('@jannchie/iconify-json/fill-bold.json').then(m => crop(m.default)),
+          // Node loads a JSON module only when the import says it is one.
+          'jannchie': () => import('@jannchie/iconify-json/bold.json', { with: { type: 'json' } }).then(m => crop(m.default)),
+          'jannchie-fill': () => import('@jannchie/iconify-json/fill-bold.json', { with: { type: 'json' } }).then(m => crop(m.default)),
         },
         extraProperties: {
           'display': 'inline-block',

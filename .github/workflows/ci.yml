@@ -28,4 +28,6 @@ jobs:
       # Also fails when manifest.json, llms.txt or the generated docs are stale.
       - run: pnpm test
       - run: pnpm build
+      # The built package, loaded in Node the way an app loads it.
+      - run: pnpm smoke
       - run: pnpm docs:build

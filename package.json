@@ -62,9 +62,10 @@
     "gen:check": "node scripts/manifest.mjs --check",
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "prepublishOnly": "pnpm build && pnpm test"
+    "prepublishOnly": "pnpm build && pnpm test && pnpm smoke"
   },
   "peerDependencies": {
     "@jannchie/iconify-json": ">=0.21.0",
