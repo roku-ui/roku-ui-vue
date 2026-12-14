@@ -55,5 +55,8 @@ eslint's (`pnpm lint:fix`); no other formatter.
 `.github/workflows/release.yml` does the rest: it refuses a tag that does not match
 `package.json`, runs the checks, and publishes. A prerelease is published under its own
 dist-tag (`1.0.0-alpha.0` under `alpha`), never under `latest`. Do not run `npm publish`
-by hand without `--tag` for a prerelease. The documentation site is deployed from `main`
-by `.github/workflows/documentation.yml`.
+by hand without `--tag` for a prerelease.
+
+The documentation site is deployed by Vercel, as `vercel.json` says: `main` is the live
+site and every pull request gets a preview. Files that exist are served as they are
+(the Markdown pages, `llms.txt`, `manifest.json`); every other path is the app.
