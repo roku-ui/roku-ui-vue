@@ -6,7 +6,7 @@
   "description": "A quiet, compact design language for Vue apps: plain CSS tokens and classes, a few behaviour components, and docs an agent can read.",
   "author": "Jianqi Pan",
   "license": "ISC",
-  "homepage": "https://github.com/roku-ui/roku-ui-vue#readme",
+  "homepage": "https://roku-ui.jannchie.workers.dev",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/roku-ui/roku-ui-vue.git"
