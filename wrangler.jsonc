@@ -1,0 +1,15 @@
+// The documentation site on Cloudflare Workers: the files of site/dist, served
+// as they are. Workers Builds runs `pnpm docs:build` first (set in the
+// dashboard: it does not read a build command from this file).
+{
+  "name": "roku-ui",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./site/dist",
+    // A path that is no file is a page of the app: /components/RDialog.
+    "not_found_handling": "single-page-application"
+  },
+  // Every branch gets a preview of its own.
+  "preview_urls": true,
+  "previews": {}
+}

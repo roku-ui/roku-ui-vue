@@ -181,12 +181,5 @@ export async function markdown(options: { root: string }): Promise<Plugin> {
         this.emitFile({ type: 'asset', fileName: entry.url, source: readFileSync(entry.file) })
       }
     },
-    // A static host has no route for /components/RDialog: it serves 404.html, which is the app.
-    writeBundle(output) {
-      const dir = output.dir
-      if (dir) {
-        this.fs.copyFile(path.join(dir, 'index.html'), path.join(dir, '404.html')).catch(() => {})
-      }
-    },
   }
 }

@@ -57,6 +57,9 @@ eslint's (`pnpm lint:fix`); no other formatter.
 dist-tag (`1.0.0-alpha.0` under `alpha`), never under `latest`. Do not run `npm publish`
 by hand without `--tag` for a prerelease.
 
-The documentation site is deployed by Vercel, as `vercel.json` says: `main` is the live
-site and every pull request gets a preview. Files that exist are served as they are
-(the Markdown pages, `llms.txt`, `manifest.json`); every other path is the app.
+The documentation site is a Cloudflare Worker that only serves files (`wrangler.jsonc`).
+Workers Builds deploys `main` as the live site and gives every other branch a preview.
+Its build command, `pnpm docs:build`, is set in the Cloudflare dashboard, which does not
+read one from the config; `.node-version` is the Node it builds with. Files that exist
+are served as they are (the Markdown pages, `llms.txt`, `manifest.json`); every other
+path answers with the app.
