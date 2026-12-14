@@ -179,9 +179,9 @@ onBeforeUnmount(stop)
 | Event | Payload | When |
 | --- | --- | --- |
 | `submit` | `[text: string]` | Send was asked for, with the text trimmed. The text area is emptied. |
-| `stop` | `[]` | Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`. |
-| `files` | `[files: File[]]` | Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`. */ stop: [] /** Files were pasted or dropped on the composer. |
-| `keydown` | `[event: KeyboardEvent]` | Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`. */ stop: [] /** Files were pasted or dropped on the composer. */ files: [files: File[]] /** A key went down in the text area, before the composer acts on it. Call `preventDefault()` to take the key (a menu of commands open over the composer). Not sent for the keys of an input method. |
+| `stop` | `[]` | The stop key or Esc was pressed while `running`. |
+| `files` | `[files: File[]]` | Files were pasted or dropped on the composer. |
+| `keydown` | `[event: KeyboardEvent]` | A key went down in the text area, before the composer acts on it. Call `preventDefault()` to take the key (a menu of commands open over the composer). Not sent for the keys of an input method. |
 
 ### Slots
 

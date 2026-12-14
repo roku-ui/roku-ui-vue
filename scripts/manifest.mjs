@@ -270,7 +270,8 @@ function leadingComment(source) {
 /** The JSDoc above an event in a `defineEmits<{ … }>()` block. */
 function emitDoc(source, name) {
   const block = source.match(/defineEmits<\{([\s\S]*?)\}>\(\)/)?.[1] ?? ''
-  return block.match(new RegExp(String.raw`/\*\*([\s\S]*?)\*/\s*${name}:`))?.[1].replaceAll(/^\s*\*\s?/gm, '') ?? ''
+  // The comment must be the one right above the event: it may not run past a `*/`.
+  return block.match(new RegExp(String.raw`/\*\*((?:(?!\*/)[\s\S])*?)\*/\s*${name}:`))?.[1].replaceAll(/^\s*\*\s?/gm, '').trim() ?? ''
 }
 
 function readComponents() {
