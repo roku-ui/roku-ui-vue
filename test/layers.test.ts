@@ -3,7 +3,7 @@ import type { MenuItem, SelectOption } from '../src'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { RConfirmHost, RDialog, RMenuHost, RPopover, RSelect, RToastHost, useConfirm, useMenu, useToast } from '../src'
+import { RCombobox, RConfirmHost, RDialog, RMenuHost, RPopover, RSelect, RToastHost, useConfirm, useMenu, useToast } from '../src'
 
 type Sort = 'recent' | 'title' | 'plays'
 
@@ -39,6 +39,28 @@ function mountSelect(modelValue: Sort | null = 'recent') {
     attachTo: document.body,
     props: { options: sorts, label: 'Sort by', modelValue },
   }))
+}
+
+const models = ['claude-opus', { value: 'claude-sonnet', note: 'fast' }, { value: 'gpt-old', disabled: true }, 'gemini-pro']
+
+/** A combobox whose v-model is kept by a host, as it is in an app. */
+function mountCombobox(initial = '', props: Record<string, unknown> = {}) {
+  const text = ref(initial)
+  function render(): VNode {
+    return h(RCombobox, {
+      'options': models,
+      'label': 'Model',
+      'modelValue': text.value,
+      'onUpdate:modelValue': (value: string) => (text.value = value),
+      ...props,
+    })
+  }
+  const wrapper = track(mount(defineComponent({ setup: () => render }), { attachTo: document.body }))
+  return { wrapper, text, input: wrapper.get('input') }
+}
+
+function optionTexts(): string[] {
+  return queryAll('[role=option] .menu__label').map(option => option.textContent ?? '')
 }
 
 function nameField(): VNode[] {
@@ -115,6 +137,111 @@ afterEach(() => {
     useToast().dismiss(toast.id)
   }
   vi.useRealTimers()
+})
+
+describe('combobox', () => {
+  it('is a text field with the combobox role and no list until it is used', () => {
+    const { input } = mountCombobox('claude-opus')
+    expect(input.attributes('role')).toBe('combobox')
+    expect(input.attributes('aria-label')).toBe('Model')
+    expect(input.attributes('aria-expanded')).toBe('false')
+    expect((input.element as HTMLInputElement).value).toBe('claude-opus')
+    expect(query('[role=listbox]')).toBeNull()
+  })
+
+  it('opens on click with every option, the current one marked', async () => {
+    const { wrapper, input } = mountCombobox('claude-sonnet')
+    await input.trigger('click')
+    const list = query('[role=listbox]')!
+    expect(wrapper.element.contains(list)).toBe(false)
+    expect(input.attributes('aria-controls')).toBe(list.id)
+    expect(optionTexts()).toEqual(['claude-opus', 'claude-sonnet', 'gpt-old', 'gemini-pro'])
+    expect(queryAll('[role=option]').map(option => option.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false', 'false'])
+    expect(query('.menu__note')!.textContent).toBe('fast')
+  })
+
+  it('narrows the list to what was typed, and keeps text that matches nothing', async () => {
+    const { input, text } = mountCombobox()
+    await input.setValue('CLAUDE')
+    expect(optionTexts()).toEqual(['claude-opus', 'claude-sonnet'])
+    await input.setValue('my-own-model')
+    expect(query('[role=listbox]')).toBeNull()
+    expect(input.attributes('aria-expanded')).toBe('false')
+    expect(text.value).toBe('my-own-model')
+  })
+
+  it('shows the options as given when it is told not to filter', async () => {
+    const { input } = mountCombobox('', { filter: false })
+    await input.setValue('claude')
+    expect(optionTexts()).toHaveLength(4)
+  })
+
+  it('takes the highlighted option on enter, skipping disabled ones', async () => {
+    const { input, text } = mountCombobox('claude-sonnet')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    // It starts from the value the field holds.
+    expect(queryAll('[role=option]')[1]!.classList.contains('is-active')).toBe(true)
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    expect(queryAll('[role=option]')[3]!.classList.contains('is-active')).toBe(true)
+    expect(input.attributes('aria-activedescendant')).toBe(queryAll('[role=option]')[3]!.id)
+    const enter = key(input.element, 'Enter')
+    await nextTick()
+    expect(enter.defaultPrevented).toBe(true)
+    expect(text.value).toBe('gemini-pro')
+    expect(query('[role=listbox]')).toBeNull()
+  })
+
+  it('leaves enter to the form while nothing is highlighted', async () => {
+    const { input, text } = mountCombobox()
+    await input.setValue('claude')
+    expect(query('[role=listbox]')).not.toBeNull()
+    const enter = key(input.element, 'Enter')
+    await nextTick()
+    expect(enter.defaultPrevented).toBe(false)
+    expect(text.value).toBe('claude')
+    expect(query('[role=listbox]')).toBeNull()
+  })
+
+  it('chooses on click and ignores a disabled option', async () => {
+    const { input, text } = mountCombobox()
+    await input.trigger('click')
+    queryAll('[role=option]')[2]!.click()
+    await nextTick()
+    expect(text.value).toBe('')
+    queryAll('[role=option]')[0]!.click()
+    await nextTick()
+    expect(text.value).toBe('claude-opus')
+    expect(query('[role=listbox]')).toBeNull()
+  })
+
+  it('closes on esc without choosing, and only then lets esc through', async () => {
+    const { input, text } = mountCombobox('claude-opus')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    expect(key(input.element, 'Escape').defaultPrevented).toBe(true)
+    await nextTick()
+    expect(query('[role=listbox]')).toBeNull()
+    expect(text.value).toBe('claude-opus')
+    expect(key(input.element, 'Escape').defaultPrevented).toBe(false)
+  })
+
+  it('does not take the keys of an input method', async () => {
+    const { input, text } = mountCombobox()
+    await input.trigger('click')
+    await input.trigger('compositionstart')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    expect(queryAll('[role=option].is-active')).toHaveLength(0)
+    expect(key(input.element, 'Enter').defaultPrevented).toBe(false)
+    expect(text.value).toBe('')
+  })
+
+  it('gives class to the box and the other attributes to the input', () => {
+    const { wrapper, input } = mountCombobox('', { class: 'w-72', name: 'model', spellcheck: 'false' })
+    expect(wrapper.get('.combobox').classes()).toContain('w-72')
+    expect(input.attributes('name')).toBe('model')
+    expect(input.attributes('spellcheck')).toBe('false')
+    expect(input.classes()).not.toContain('w-72')
+  })
 })
 
 describe('select', () => {

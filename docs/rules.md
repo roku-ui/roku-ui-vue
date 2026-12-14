@@ -74,6 +74,10 @@ What this design does and what it never does. Read before writing interface code
 | An action with only an icon | `RIconButton` |
 | One of 2 to 4 options, or tabs | `RSegmented` |
 | One of many options | `RSelect` (never a native `<select>`) |
+| Text, with values on offer | `RCombobox` (never a `<datalist>`) |
+| Several things that can each be on, sent together | `<input class="checkbox" type="checkbox">` in a `.choice` label |
+| One of several, as a list down a form | `<input class="radio" type="radio">` in a `.choice` label |
+| An amount on a scale | `<input class="slider" type="range">` |
 | A setting that applies at once | `RSwitch` |
 | Filter by a set of tags | `<button class="chip">` with `aria-pressed` |
 | A list of actions on a thing | `useMenu` (and a "more" `RIconButton` that opens it) |
@@ -82,6 +86,8 @@ What this design does and what it never does. Read before writing interface code
 | A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |
 | Say that something happened | `useToast` (never `alert`) |
 | Nothing to show yet | `.empty-state`; while loading, `.skeleton` |
+| How far a piece of work has got | `.progress`; with no known end, `.spinner` |
+| Figures compared down columns | `.table` |
 
 ## Conversations
 

@@ -271,6 +271,14 @@ A setting: what it is on the left, its control on the right.
 | `.form-row__hint` | part | One sentence on what the setting changes. |
 | `.form-row__control` | part | The control, or controls, on the right. |
 
+### `.slider`
+
+An amount on a scale: volume, zoom, a threshold. A native range input, so the keys and the drag are the browser's. Set --value to the share that is filled and keep it in step with the input; without it the track is plain.
+
+```html
+<input class="slider" type="range" min="0" max="100" value="40" style="--value: 40%" aria-label="Volume">
+```
+
 ## Choice controls
 
 ### `.segmented`
@@ -326,6 +334,25 @@ On or off, taking effect at once. `<RSwitch>` renders it.
 | --- | --- | --- |
 | `.switch__thumb` | part | The knob. An empty `<span>`. |
 
+### `.choice`
+
+A checkbox or a radio with its text: pressing the text presses the control.
+
+```html
+<label class="choice"><input class="checkbox" type="checkbox" checked> Include archived</label>
+<label class="choice"><input class="checkbox" type="checkbox"> Match case</label>
+<label class="choice"><input class="radio" type="radio" name="scope" checked> This album</label>
+<label class="choice"><input class="radio" type="radio" name="scope"> The whole library</label>
+```
+
+### `.checkbox`
+
+One of several things that can each be on, sent with a form or applied by a button: a native checkbox, drawn to the design. A setting that takes effect at once is a .switch.
+
+### `.radio`
+
+One of several, where choosing one drops the others: a native radio, drawn to the design. Give the group one `name`. For up to about four short options, `<RSegmented>` reads better.
+
 ## Lists and cards
 
 ### `.list`
@@ -368,6 +395,26 @@ One row: a `<li>`, `<a>` or `<button>`. Hover fills it; the selected one stays f
 | `.list-row__sub` | part | The second line, quieter. |
 | `.list-row__meta` | part | Trailing facts: duration, date. |
 | `.list-row__actions` | part | Trailing buttons, shown when the row is hovered or holds focus. |
+
+### `.table`
+
+Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row. For things that are opened or acted on, a .list reads better.
+
+```html
+<table class="table">
+  <thead>
+    <tr><th>Command</th><th class="table__num">Runs</th><th class="table__num">Failed</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>pnpm test</td><td class="table__num">128</td><td class="table__num">2.3%</td></tr>
+    <tr><td>pnpm build</td><td class="table__num">64</td><td class="table__num">0%</td></tr>
+  </tbody>
+</table>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.table__num` | part | A column of figures: right-aligned, digits of one width. On the `<th>` and the `<td>`. |
 
 ### `.panel`
 
@@ -562,6 +609,21 @@ A button that opens a menu: the current value, then a chevron.
 | `.select-trigger__value` | part | The current value. Cut with an ellipsis. |
 | `.select-trigger__chevron` | part | The arrow; it turns over while the list is open. |
 
+### `.combobox`
+
+A text field that offers values: what is typed is the value, the list under it only suggests. `<RCombobox>` renders it and its list. As wide as its parent, like an .input; give it a width to keep it short.
+
+```html
+<div class="combobox" style="width: 16rem">
+  <input class="input" role="combobox" aria-expanded="false" aria-label="Model" value="claude-opus-5-5">
+  <span class="combobox__chevron ri ri-chevron-down" aria-hidden="true"></span>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.combobox__chevron` | part | The arrow that tells it from a plain field; it turns over while the list is open. |
+
 ### `.anchor`
 
 What `<RSelect>` and `<RPopover>` wrap their button in.
@@ -665,6 +727,20 @@ A grey block where content is still loading. Give it a width and a height.
 ```html
 <span class="skeleton" style="width: 10rem; height: 0.75rem"></span>
 ```
+
+### `.progress`
+
+How far a piece of work has got: an upload, an import. As wide as its parent. With .progress--unknown the amount is not known yet and a part of the track slides across it.
+
+```html
+<span class="progress" role="progressbar" aria-label="Uploading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><span class="progress__fill" style="width: 40%"></span></span>
+<span class="progress progress--unknown" role="progressbar" aria-label="Importing"><span class="progress__fill"></span></span>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.progress__fill` | part | The part that is done: set its width. |
+| `.progress--unknown` | variant | The amount of work is not known. |
 
 ### `.empty-state`
 

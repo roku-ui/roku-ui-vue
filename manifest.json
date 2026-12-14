@@ -892,6 +892,14 @@
       "description": "The control, or controls, on the right."
     },
     {
+      "name": "slider",
+      "kind": "block",
+      "block": "slider",
+      "section": "Fields",
+      "description": "An amount on a scale: volume, zoom, a threshold. A native range input, so the keys and the drag are the browser's. Set --value to the share that is filled and keep it in step with the input; without it the track is plain.",
+      "example": "<input class=\"slider\" type=\"range\" min=\"0\" max=\"100\" value=\"40\" style=\"--value: 40%\" aria-label=\"Volume\">"
+    },
+    {
       "name": "segmented",
       "kind": "block",
       "block": "segmented",
@@ -1000,6 +1008,28 @@
       "description": "The knob. An empty <span>."
     },
     {
+      "name": "choice",
+      "kind": "block",
+      "block": "choice",
+      "section": "Choice controls",
+      "description": "A checkbox or a radio with its text: pressing the text presses the control.",
+      "example": "<label class=\"choice\"><input class=\"checkbox\" type=\"checkbox\" checked> Include archived</label>\n<label class=\"choice\"><input class=\"checkbox\" type=\"checkbox\"> Match case</label>\n<label class=\"choice\"><input class=\"radio\" type=\"radio\" name=\"scope\" checked> This album</label>\n<label class=\"choice\"><input class=\"radio\" type=\"radio\" name=\"scope\"> The whole library</label>"
+    },
+    {
+      "name": "checkbox",
+      "kind": "block",
+      "block": "checkbox",
+      "section": "Choice controls",
+      "description": "One of several things that can each be on, sent with a form or applied by a button: a native checkbox, drawn to the design. A setting that takes effect at once is a .switch."
+    },
+    {
+      "name": "radio",
+      "kind": "block",
+      "block": "radio",
+      "section": "Choice controls",
+      "description": "One of several, where choosing one drops the others: a native radio, drawn to the design. Give the group one `name`. For up to about four short options, <RSegmented> reads better."
+    },
+    {
       "name": "list",
       "kind": "block",
       "block": "list",
@@ -1062,6 +1092,21 @@
       "block": "list-row",
       "section": "Lists and cards",
       "description": "Trailing buttons, shown when the row is hovered or holds focus."
+    },
+    {
+      "name": "table",
+      "kind": "block",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row. For things that are opened or acted on, a .list reads better.",
+      "example": "<table class=\"table\">\n  <thead>\n    <tr><th>Command</th><th class=\"table__num\">Runs</th><th class=\"table__num\">Failed</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>pnpm test</td><td class=\"table__num\">128</td><td class=\"table__num\">2.3%</td></tr>\n    <tr><td>pnpm build</td><td class=\"table__num\">64</td><td class=\"table__num\">0%</td></tr>\n  </tbody>\n</table>"
+    },
+    {
+      "name": "table__num",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "A column of figures: right-aligned, digits of one width. On the <th> and the <td>."
     },
     {
       "name": "panel",
@@ -1442,6 +1487,21 @@
       "description": "The arrow; it turns over while the list is open."
     },
     {
+      "name": "combobox",
+      "kind": "block",
+      "block": "combobox",
+      "section": "Floating layers",
+      "description": "A text field that offers values: what is typed is the value, the list under it only suggests. <RCombobox> renders it and its list. As wide as its parent, like an .input; give it a width to keep it short.",
+      "example": "<div class=\"combobox\" style=\"width: 16rem\">\n  <input class=\"input\" role=\"combobox\" aria-expanded=\"false\" aria-label=\"Model\" value=\"claude-opus-5-5\">\n  <span class=\"combobox__chevron ri ri-chevron-down\" aria-hidden=\"true\"></span>\n</div>"
+    },
+    {
+      "name": "combobox__chevron",
+      "kind": "part",
+      "block": "combobox",
+      "section": "Floating layers",
+      "description": "The arrow that tells it from a plain field; it turns over while the list is open."
+    },
+    {
       "name": "anchor",
       "kind": "block",
       "block": "anchor",
@@ -1706,6 +1766,28 @@
       "example": "<span class=\"skeleton\" style=\"width: 10rem; height: 0.75rem\"></span>"
     },
     {
+      "name": "progress",
+      "kind": "block",
+      "block": "progress",
+      "section": "States",
+      "description": "How far a piece of work has got: an upload, an import. As wide as its parent. With .progress--unknown the amount is not known yet and a part of the track slides across it.",
+      "example": "<span class=\"progress\" role=\"progressbar\" aria-label=\"Uploading\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"40\"><span class=\"progress__fill\" style=\"width: 40%\"></span></span>\n<span class=\"progress progress--unknown\" role=\"progressbar\" aria-label=\"Importing\"><span class=\"progress__fill\"></span></span>"
+    },
+    {
+      "name": "progress__fill",
+      "kind": "part",
+      "block": "progress",
+      "section": "States",
+      "description": "The part that is done: set its width."
+    },
+    {
+      "name": "progress--unknown",
+      "kind": "variant",
+      "block": "progress",
+      "section": "States",
+      "description": "The amount of work is not known."
+    },
+    {
       "name": "empty-state",
       "kind": "block",
       "block": "empty-state",
@@ -1818,6 +1900,61 @@
           "description": "What the row opens to show. Without it the row is a plain line and cannot be pressed."
         }
       ]
+    },
+    {
+      "name": "RCombobox",
+      "source": "src/components/RCombobox.vue",
+      "doc": "docs/components/RCombobox.md",
+      "description": "A text field that offers values: what is typed is the value, and a list\nunder the field suggests ones to pick. Use it where a value outside the list\nis still a valid answer: the id of a model, a path, a tag. Where only the\nlisted values are valid, use <RSelect>. Use it instead of an <input> with a\n<datalist>, whose list is drawn by the system and ignores the design.\nRenders .combobox, and a .menu placed against it (components.css).\n\nKeyboard follows the ARIA combobox with a list: focus stays in the field,\nthe arrow keys open the list and move the highlight, Enter takes the\nhighlighted value, Esc closes. Nothing is highlighted until an arrow key is\npressed, so Enter on typed text keeps the text.",
+      "props": [
+        {
+          "name": "options",
+          "type": "readonly (string | ComboboxOption)[]",
+          "required": true,
+          "description": "The values on offer, in order: plain strings, or objects to add a note or disable one."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What is being entered, for a screen reader: \"Model\", \"Path\"."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown while the field is empty."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a toolbar or the heading row of a card."
+        },
+        {
+          "name": "filter",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Narrow the list to the options containing what was typed. Turn it off when the app narrows them itself (a search on the server)."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be entered now."
+        },
+        {
+          "name": "modelValue",
+          "type": "string",
+          "required": true,
+          "model": "v-model",
+          "description": "The text in the field."
+        }
+      ],
+      "events": [],
+      "slots": []
     },
     {
       "name": "RComposer",

@@ -836,6 +836,71 @@ textarea.input {
   gap: 0.5rem;
 }
 
+/* An amount on a scale: volume, zoom, a threshold. A native range input, so
+   the keys and the drag are the browser's. Set --value to the share that is
+   filled and keep it in step with the input; without it the track is plain.
+   <input class="slider" type="range" min="0" max="100" value="40" style="--value: 40%" aria-label="Volume"> */
+.slider {
+  --slider-fill: var(--text-2);
+
+  width: 100%;
+  height: 0.25rem;
+  margin: 0.375rem 0;
+  border-radius: var(--radius-full);
+  background: linear-gradient(to right, var(--slider-fill) var(--value, 0%), var(--groove) var(--value, 0%));
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.slider:hover:where(:enabled),
+.slider:focus-visible {
+  --slider-fill: var(--text);
+}
+
+.slider:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+}
+
+.slider:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.slider::-webkit-slider-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--text);
+  appearance: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.slider::-moz-range-track {
+  height: 0.25rem;
+  background: transparent;
+}
+
+@media (pointer: coarse) {
+  .slider::-webkit-slider-thumb {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .slider::-moz-range-thumb {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}
+
 /* ==========================================================================
    Choice controls
    ========================================================================== */
@@ -1079,6 +1144,97 @@ a.chip:hover {
   cursor: not-allowed;
 }
 
+/* A checkbox or a radio with its text: pressing the text presses the control.
+   <label class="choice"><input class="checkbox" type="checkbox" checked> Include archived</label>
+   <label class="choice"><input class="checkbox" type="checkbox"> Match case</label>
+   <label class="choice"><input class="radio" type="radio" name="scope" checked> This album</label>
+   <label class="choice"><input class="radio" type="radio" name="scope"> The whole library</label> */
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.choice:has(:disabled) {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* One of several things that can each be on, sent with a form or applied by a
+   button: a native checkbox, drawn to the design. A setting that takes effect
+   at once is a .switch. */
+.checkbox,
+.radio {
+  position: relative;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  background: var(--groove);
+  cursor: pointer;
+  appearance: none;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.checkbox {
+  border-radius: 0.25rem;
+}
+
+.checkbox:hover:where(:enabled),
+.radio:hover:where(:enabled) {
+  background: var(--placeholder);
+}
+
+.checkbox:checked,
+.checkbox:indeterminate {
+  background: var(--accent);
+}
+
+/* The tick, or a dash when only some of what it stands for is on. */
+.checkbox:checked::after,
+.checkbox:indeterminate::after {
+  position: absolute;
+  inset: 0.125rem;
+  background: var(--accent-contrast);
+  content: '';
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4.8 12l4.8 4.8 9.6-9.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.checkbox:indeterminate::after {
+  inset: calc(50% - 1px) 0.1875rem;
+  border-radius: 1px;
+  mask: none;
+}
+
+/* One of several, where choosing one drops the others: a native radio, drawn
+   to the design. Give the group one `name`. For up to about four short
+   options, <RSegmented> reads better. */
+.radio {
+  border-radius: 50%;
+}
+
+.radio:checked {
+  background: var(--accent-contrast);
+  box-shadow: inset 0 0 0 0.3125rem var(--accent);
+}
+
+.checkbox:focus-visible,
+.radio:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.checkbox:disabled,
+.radio:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 @media (pointer: coarse) {
   .segmented__option {
     height: 2.25rem;
@@ -1231,6 +1387,68 @@ a.chip:hover {
   .list-row__actions {
     opacity: 1;
   }
+}
+
+/* Rows of figures compared down their columns: a ranking, a list of runs.
+   Hovering fills the row. For things that are opened or acted on, a .list
+   reads better.
+   <table class="table">
+     <thead>
+       <tr><th>Command</th><th class="table__num">Runs</th><th class="table__num">Failed</th></tr>
+     </thead>
+     <tbody>
+       <tr><td>pnpm test</td><td class="table__num">128</td><td class="table__num">2.3%</td></tr>
+       <tr><td>pnpm build</td><td class="table__num">64</td><td class="table__num">0%</td></tr>
+     </tbody>
+   </table> */
+.table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.table th {
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 0.5rem 0.75rem;
+  color: var(--text-2);
+  vertical-align: middle;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+/* The first column names the row. */
+.table td:first-child {
+  border-radius: var(--radius-md) 0 0 var(--radius-md);
+  color: var(--text);
+}
+
+.table td:last-child {
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+
+.table td:only-child {
+  border-radius: var(--radius-md);
+}
+
+.table tbody tr:hover > td {
+  background: var(--fill-hover);
+}
+
+/* A column of figures: right-aligned, digits of one width. On the <th> and the <td>. */
+.table__num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
 }
 
 /* A filled box for the few things that need one. A raised surface: what lies
@@ -2120,6 +2338,38 @@ button.activity[aria-expanded='true'] {
   transform: rotate(180deg);
 }
 
+/* A text field that offers values: what is typed is the value, the list under
+   it only suggests. <RCombobox> renders it and its list. As wide as its
+   parent, like an .input; give it a width to keep it short.
+   <div class="combobox" style="width: 16rem">
+     <input class="input" role="combobox" aria-expanded="false" aria-label="Model" value="claude-opus-5-5">
+     <span class="combobox__chevron ri ri-chevron-down" aria-hidden="true"></span>
+   </div> */
+.combobox {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.combobox > .input {
+  padding-right: 1.875rem;
+}
+
+/* The arrow that tells it from a plain field; it turns over while the list is open. */
+.combobox__chevron {
+  position: absolute;
+  top: calc(50% - 0.4375rem);
+  right: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--text-3);
+  pointer-events: none;
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.combobox:has(> [aria-expanded='true']) > .combobox__chevron {
+  transform: rotate(180deg);
+}
+
 /* What <RSelect> and <RPopover> wrap their button in. */
 .anchor {
   display: inline-flex;
@@ -2603,6 +2853,44 @@ button.menu__item--danger:hover {
   border-radius: var(--radius-sm);
   background: var(--placeholder);
   animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* How far a piece of work has got: an upload, an import. As wide as its
+   parent. With .progress--unknown the amount is not known yet and a part of
+   the track slides across it.
+   <span class="progress" role="progressbar" aria-label="Uploading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><span class="progress__fill" style="width: 40%"></span></span>
+   <span class="progress progress--unknown" role="progressbar" aria-label="Importing"><span class="progress__fill"></span></span> */
+.progress {
+  display: block;
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--groove);
+}
+
+/* The part that is done: set its width. */
+.progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--duration-base) var(--ease);
+}
+
+/* The amount of work is not known. */
+.progress--unknown > .progress__fill {
+  width: 35%;
+  animation: progress-slide 1.4s linear infinite;
+}
+
+@keyframes progress-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(300%);
+  }
 }
 
 /* Nothing here yet, or nothing found:
