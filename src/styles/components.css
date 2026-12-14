@@ -1,0 +1,2656 @@
+/*
+ * Roku UI classes. Tokens are in tokens.css.
+ *
+ * Every visual rule of the library is in this file: the Vue components only
+ * add behaviour and render these classes, so anything a component draws can
+ * also be written by hand.
+ *
+ * With UnoCSS or Tailwind, load this file before the utilities: a utility on
+ * the same element then wins, so `class="btn w-full"` or
+ * `class="page-title mt-6"` behave as expected.
+ *
+ * Naming: a block (`.btn`), its parts (`.dialog__title`), its variants
+ * (`.btn--primary`). State is `.is-active`, `.is-selected`, `.is-current`,
+ * or the matching aria attribute.
+ *
+ * Two rules hold everywhere: controls have no outline (their fill says what
+ * they are), and nothing is marked as selected by an underline (the selected
+ * item is a filled, rounded block).
+ *
+ * Fills come from the role variables (--fill, --fill-hover, --fill-active,
+ * --groove, --placeholder), never from a --surface-N: a raised surface shifts
+ * them all at once, so no class here has a rule for where it happens to sit.
+ */
+
+/* ==========================================================================
+   Type
+   ========================================================================== */
+
+/* The one title of a page. Small on purpose: weight carries it, not size. */
+.page-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The heading of a section of a page. */
+.section-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* Quiet label over a group of rows: sidebar groups, menu groups. */
+.group-label {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
+/* Durations, counts, prices: the body font with fixed-width digits, so a
+   changing number does not shift what is beside it. */
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+/* A link in running text or beside a heading.
+   <a class="text-link" href="#text-link">See all</a> */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.text-link:hover {
+  color: var(--text);
+}
+
+.text-link:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* A key of the keyboard, in running text or a menu.
+   <span class="kbd">Ctrl</span> <span class="kbd">K</span> */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.375rem;
+  height: 1.375rem;
+  padding: 0 0.375rem;
+  border-radius: var(--radius-sm);
+  background: var(--fill);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   App shell
+   ========================================================================== */
+
+/* The frame of an app: a sidebar on the base, the page in a panel beside it.
+   As written the panel is inset: it floats on the base with a margin and round
+   corners. Add .shell--flush for the plainer frame.
+   The sidebar is --sidebar-w wide: set that on the .shell to change it, and put
+   an <RResizeHandle> between the two to let the user drag it.
+   <div class="shell">
+     <aside class="shell__side">…navigation…</aside>
+     <main class="shell__panel">…a .page…</main>
+   </div> */
+.shell {
+  display: flex;
+  height: 100dvh;
+  background: var(--bg);
+}
+
+/* The sidebar: a column of .btn.btn--ghost items under .group-label headings.
+   Hidden below 768px, where the app brings its own navigation (a bottom bar,
+   a drawer). */
+.shell__side {
+  display: none;
+  flex: 0 0 var(--sidebar-w);
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+}
+
+/* The sidebar reduced to a column of icons. */
+.shell__side--rail {
+  flex-basis: var(--sidebar-rail-w);
+  align-items: center;
+}
+
+/* The panel the page lives in. It is what scrolls. Edge to edge below 768px. */
+.shell__panel {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+/* A bar on the boundary between two columns, dragged to resize one of them.
+   <RResizeHandle> renders it. It takes no room: a quiet line shows on hover
+   and while dragging, the focus colour only on keyboard focus. */
+.resize-handle {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 0;
+  align-self: stretch;
+  outline: none;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+/* What the pointer catches: 8px across the boundary. */
+.resize-handle::before {
+  position: absolute;
+  inset: 0 -0.25rem;
+  content: '';
+}
+
+.resize-handle::after {
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: -1px;
+  width: 2px;
+  border-radius: var(--radius-full);
+  content: '';
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+/* A pointer only passing over it shows nothing. */
+.resize-handle:hover::after {
+  background: var(--line-3);
+  transition-delay: 0.1s;
+}
+
+.resize-handle.is-active::after {
+  background: var(--text-3);
+  transition-delay: 0s;
+}
+
+.resize-handle:focus-visible::after {
+  background: var(--focus);
+}
+
+/* In a shell it adds no line of its own: it is the left edge of the panel,
+   which brightens. It goes away with the sidebar below 768px. */
+.shell > .resize-handle {
+  display: none;
+}
+
+/* Caught across the gap between the sidebar and the panel. */
+.shell > .resize-handle::before {
+  inset: 0 -0.25rem 0 -0.5rem;
+}
+
+/* The straight part of the panel's border, between its round corners. */
+.shell > .resize-handle::after {
+  top: calc(0.5rem + var(--radius-lg));
+  bottom: calc(0.5rem + var(--radius-lg));
+  left: 0;
+  width: 1px;
+  border-radius: 0;
+}
+
+@media (min-width: 768px) {
+  .shell__side {
+    display: flex;
+  }
+
+  .shell > .resize-handle {
+    display: block;
+  }
+
+  /* The plainer frame: the panel reaches the edges of the window and one line
+     separates it from the sidebar. */
+  .shell--flush > .shell__panel {
+    margin: 0;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+  }
+
+  /* Here the edge of the panel runs the whole height. */
+  .shell--flush > .resize-handle::before {
+    inset: 0 -0.25rem;
+  }
+
+  .shell--flush > .resize-handle::after {
+    top: 0;
+    bottom: 0;
+  }
+
+  .shell__panel {
+    margin: 0.5rem 0.5rem 0.5rem 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+}
+
+/* ==========================================================================
+   Page layout
+   ========================================================================== */
+
+/* Root of a page. The panel scrolls; the page lays out header, toolbar, body. */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+/* One compact row: title and a count on the left, actions on the right.
+   Sticks to the top of the panel. */
+.page-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-shrink: 0;
+  /* Actions that do not fit beside the title go under it. */
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.625rem var(--page-pad);
+  background: var(--surface);
+}
+
+/* The title and what sits on its baseline. */
+.page-header__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+/* Count or other secondary fact beside the title. */
+.page-header__meta {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+/* The buttons on the right. They wrap under the title when they do not fit. */
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Search, filters, sort: the row under the header. */
+.page-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  /* The top padding is room for a focus ring: the sticky header above is
+     opaque and would cut off whatever reaches past the toolbar's edge. */
+  padding: 0.25rem var(--page-pad) 0.75rem;
+}
+
+/* The header gives those 4px back, so the distance between the rows stays. */
+.page-header:has(+ .page-toolbar) {
+  min-height: 3rem;
+  padding-bottom: 0.375rem;
+}
+
+/* Wrap header and toolbar in this to make both stick. */
+.page-top {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  flex-shrink: 0;
+  background: var(--surface);
+}
+
+.page-top > .page-header {
+  position: static;
+}
+
+/* The content under the header and toolbar. */
+.page-body {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem var(--page-pad) 2rem;
+}
+
+/* Form-like pages keep a reading width; lists take the whole panel.
+   Left-aligned, not centred, so every page's title starts on the same line. */
+.page--narrow > .page-header,
+.page--narrow > .page-toolbar,
+.page--narrow > .page-top > .page-header,
+.page--narrow > .page-top > .page-toolbar,
+.page--narrow > .page-body {
+  width: 100%;
+  max-width: calc(var(--page-narrow) + var(--page-pad) * 2);
+}
+
+/* A hairline appears under the stuck header once the page has scrolled. */
+@supports (animation-timeline: scroll()) {
+  .page > .page-header,
+  .page > .page-top {
+    animation: page-header-line linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 1.5rem;
+  }
+
+  @keyframes page-header-line {
+    to {
+      box-shadow: 0 1px 0 var(--line);
+    }
+  }
+}
+
+/* A block of a page: a small heading row, then content. */
+.section + .section {
+  margin-top: 2rem;
+}
+
+/* The heading row of a section: its title on the left, a link or a control on the right. */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Structure only: between groups, never around a control. */
+.divider {
+  height: 1px;
+  margin: 0;
+  border: none;
+  background: var(--line);
+}
+
+/* ==========================================================================
+   Buttons
+   ========================================================================== */
+
+/* No variant = secondary: a quiet filled button.
+   <button class="btn btn--primary">Save</button>
+   <button class="btn">Import</button>
+   <button class="btn btn--ghost">Cancel</button>
+   <button class="btn btn--danger">Delete</button>
+   <button class="btn btn--sm">Small</button>
+   <button class="btn" disabled>Disabled</button> */
+.btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: inherit;
+  color: var(--text);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+/* Icons inside a button are 16px. */
+.btn > :is(.ri, [class^='i-'], [class*=' i-']) {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.btn:hover {
+  background: var(--fill-hover);
+}
+
+.btn:active,
+.btn.is-active,
+.btn[aria-pressed='true'],
+.btn[aria-current='page'] {
+  background: var(--fill-active);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* The default, spelled out. */
+.btn--secondary {
+  background: var(--fill);
+}
+
+/* The main action of a view: one per view. */
+.btn--primary,
+.btn--primary:active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn--primary:hover {
+  background: var(--accent-hover);
+}
+
+/* No fill until hovered: a quiet action beside others, an item of a sidebar. */
+.btn--ghost {
+  background: transparent;
+  color: var(--text-2);
+}
+
+.btn--ghost:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+/* An action that destroys something. */
+.btn--danger,
+.btn--danger:active {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn--danger:hover {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+/* Beside small controls: inside a row, in the head of a card. */
+.btn--sm {
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  font-size: 0.8125rem;
+}
+
+/* Fills the row. */
+.btn--wide {
+  width: 100%;
+}
+
+/* Square button holding one icon. <RIconButton> renders this.
+   <button class="icon-btn" aria-label="Refresh"><span class="i-jannchie-refresh" aria-hidden="true"></span></button>
+   <button class="icon-btn icon-btn--filled" aria-label="Rename"><span class="i-jannchie-edit" aria-hidden="true"></span></button>
+   <button class="icon-btn icon-btn--primary icon-btn--round" aria-label="Play"><span class="i-jannchie-fill-play" aria-hidden="true"></span></button> */
+.icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-size: 1rem;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.icon-btn:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.icon-btn:active,
+.icon-btn.is-active,
+.icon-btn[aria-pressed='true'] {
+  background: var(--fill-active);
+  color: var(--text);
+}
+
+.icon-btn:disabled,
+.icon-btn[aria-disabled='true'] {
+  background: transparent;
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* Inside a row or beside small text. */
+.icon-btn--sm {
+  width: 1.75rem;
+  height: 1.75rem;
+  font-size: 0.9375rem;
+}
+
+/* A main control: the transport keys of a player. */
+.icon-btn--lg {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1.125rem;
+}
+
+/* Filled like a secondary button, for an icon button that stands alone. */
+.icon-btn--filled {
+  background: var(--fill);
+  color: var(--text);
+}
+
+/* Disabled, it keeps its fill: only the glyph dims. */
+.icon-btn--filled:disabled {
+  background: var(--fill);
+}
+
+/* The one light key of a view: play, send. */
+.icon-btn--primary,
+.icon-btn--primary:active {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.icon-btn--primary:hover {
+  background: var(--accent-hover);
+  color: var(--accent-contrast);
+}
+
+.icon-btn--primary:disabled,
+.icon-btn--primary[aria-disabled='true'] {
+  background: var(--fill-hover);
+  color: var(--text-3);
+}
+
+/* The play key. */
+.icon-btn--round {
+  border-radius: 50%;
+}
+
+/* Fingers need 44px; a mouse does not. */
+@media (pointer: coarse) {
+  .btn {
+    height: 2.5rem;
+    padding: 0 0.875rem;
+  }
+
+  .btn--sm {
+    height: 2.25rem;
+  }
+
+  .icon-btn,
+  .icon-btn--sm,
+  .icon-btn--lg {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.125rem;
+  }
+}
+
+/* ==========================================================================
+   Fields
+   ========================================================================== */
+
+/* Text input, textarea or select: a filled field, focus as a soft ring.
+   <input class="input" placeholder="Name">
+   <input class="input" value="sk-" aria-invalid="true"> */
+.input {
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.3125rem 0.625rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  letter-spacing: inherit;
+  color: var(--text);
+  outline: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+
+.input::placeholder {
+  color: var(--text-3);
+}
+
+/* A field that cannot be used does not answer the pointer. :where() keeps the
+   rule as light as :focus below, which has to win over it. */
+.input:hover:where(:enabled) {
+  background: var(--fill-hover);
+}
+
+.input:focus {
+  background: var(--fill);
+  box-shadow: var(--focus-ring);
+}
+
+.input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.input[aria-invalid='true'] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+textarea.input {
+  padding-block: 0.5rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+/* A touch taller, for a form that stands alone: sign in. */
+.input--lg {
+  min-height: 2.25rem;
+}
+
+/* In a toolbar or a card head, beside small controls. */
+.input--sm {
+  min-height: 1.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+}
+
+/* A field with a leading icon, usually search:
+   <label class="search-field">
+     <span class="i-jannchie-search" aria-hidden="true"></span>
+     <input class="search-field__input" type="search">
+   </label> */
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(100%, 17.5rem);
+  height: 2rem;
+  padding: 0 0.625rem;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  color: var(--text-3);
+  cursor: text;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+
+.search-field > :is(.ri, [class^='i-'], [class*=' i-']) {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.search-field:hover {
+  background: var(--fill-hover);
+}
+
+.search-field:focus-within {
+  background: var(--fill);
+  box-shadow: var(--focus-ring);
+}
+
+/* The <input> inside a .search-field: no fill or ring of its own. */
+.search-field__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: inherit;
+  color: var(--text);
+  outline: none;
+}
+
+.search-field__input::placeholder {
+  color: var(--text-3);
+}
+
+@media (pointer: coarse) {
+  .input {
+    min-height: 2.5rem;
+  }
+
+  .search-field {
+    height: 2.5rem;
+  }
+}
+
+/* A labelled control:
+   <label class="field"><span class="field__label">…</span><input class="input"></label> */
+.field {
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+/* Names the control. */
+.field__label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+/* A sentence under the control: what is expected of it. */
+.field__hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* What is wrong with the value. Pair it with aria-invalid="true" on the control. */
+.field__hint--danger {
+  color: var(--danger);
+}
+
+/* A setting: what it is on the left, its control on the right.
+   <div class="form-row">
+     <div class="form-row__text">
+       <p class="form-row__label">Crossfade</p>
+       <p class="form-row__hint">Blend the end of a track into the next.</p>
+     </div>
+     <button class="switch" role="switch" aria-checked="true" aria-label="Crossfade"><span class="switch__thumb"></span></button>
+   </div> */
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 0;
+}
+
+/* The control goes under the text: for wide controls and narrow screens. */
+.form-row--stack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* The label and its hint, stacked. */
+.form-row__text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+/* What the setting is. */
+.form-row__label {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+/* One sentence on what the setting changes. */
+.form-row__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* The control, or controls, on the right. */
+.form-row__control {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   Choice controls
+   ========================================================================== */
+
+/* Exclusive options, also used as tabs. The chosen one is a filled block.
+   <div class="segmented" role="group">
+     <button class="segmented__option" aria-pressed="true">…</button>
+   </div> */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--fill);
+}
+
+/* One option, a <button>. The chosen one carries aria-pressed, aria-checked, aria-selected or aria-current. */
+.segmented__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: inherit;
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.segmented__option:hover {
+  color: var(--text);
+}
+
+.segmented__option.is-active,
+.segmented__option[aria-pressed='true'],
+.segmented__option[aria-selected='true'],
+.segmented__option[aria-current='page'] {
+  background: var(--fill-active);
+  color: var(--text);
+}
+
+.segmented__option:disabled {
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* The choice still shows while the control is locked, a step quieter. */
+.segmented__option:is(.is-active, [aria-pressed='true'], [aria-selected='true'], [aria-current='page']):disabled {
+  background: var(--fill-hover);
+}
+
+/* Beside a label, inside a row. */
+.segmented--sm {
+  border-radius: var(--radius-md);
+}
+
+.segmented--sm > .segmented__option {
+  height: 1.375rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+}
+
+/* Stretches over the row, options sharing the width. */
+.segmented--wide {
+  display: flex;
+}
+
+.segmented--wide > .segmented__option {
+  flex: 1;
+}
+
+/* The icon of an option. */
+.segmented__icon {
+  flex-shrink: 0;
+  font-size: 0.9375rem;
+}
+
+/* Icon only: a square. */
+.segmented__option--icon {
+  padding: 0 0.4375rem;
+}
+
+@media (max-width: 639.98px) {
+  /* A label that gives way to its icon on a narrow screen. */
+  .segmented__label--wide {
+    display: none;
+  }
+}
+
+/* Pill. As a button it is a filter: light when on. As a span it is a tag;
+   add .chip--success and friends for status.
+   <button class="chip" aria-pressed="true">All</button>
+   <button class="chip" aria-pressed="false">Albums</button>
+   <span class="chip chip--sm">Tag</span>
+   <span class="chip chip--sm chip--success">Synced</span>
+   <span class="chip chip--sm chip--warning">Pending</span>
+   <span class="chip chip--sm chip--danger">Failed</span> */
+.chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--fill);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: inherit;
+  color: var(--text-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+button.chip,
+a.chip {
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+/* Like a field, a filter that cannot be used does not answer the pointer;
+   :where() keeps the chosen one's own hover rule ahead of this. */
+button.chip:hover:where(:enabled),
+a.chip:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.chip.is-active,
+.chip[aria-pressed='true'],
+.chip[aria-selected='true'],
+.chip.is-active:hover,
+.chip[aria-pressed='true']:hover,
+.chip[aria-selected='true']:hover {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* A small tag inside a row or beside a title. */
+.chip--sm {
+  height: 1.25rem;
+  padding: 0 0.5rem;
+  font-size: 0.6875rem;
+}
+
+/* A tag for something finished or healthy. */
+.chip--success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+/* A tag for something waiting or needing attention. */
+.chip--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* A tag for something failed. */
+.chip--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* On or off, taking effect at once. <RSwitch> renders it:
+   <button class="switch" role="switch" aria-checked="true"><span class="switch__thumb"></span></button> */
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--groove);
+  cursor: pointer;
+  transition: background-color var(--duration-base) var(--ease);
+}
+
+/* The track is small; the area that takes a tap is not. */
+.switch::before {
+  position: absolute;
+  inset: -0.75rem -0.25rem;
+  content: '';
+}
+
+/* The knob. An empty <span>. */
+.switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition:
+    transform var(--duration-base) var(--ease),
+    background-color var(--duration-base) var(--ease);
+}
+
+.switch[aria-checked='true'] {
+  background: var(--accent);
+}
+
+.switch[aria-checked='true'] .switch__thumb {
+  background: var(--accent-contrast);
+  transform: translateX(1rem);
+}
+
+.switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .segmented__option {
+    height: 2.25rem;
+  }
+
+  .segmented--sm > .segmented__option {
+    height: 1.75rem;
+  }
+
+  button.chip,
+  a.chip {
+    height: 2.25rem;
+    padding: 0 0.875rem;
+  }
+}
+
+/* ==========================================================================
+   Lists and cards
+   ========================================================================== */
+
+/* Rows without dividers. Their fill reaches 8px past the text column, so the
+   list pulls out by that much to keep the text on the page's edge.
+   <ul class="list">
+     <li class="list-row">
+       <span class="list-row__index">1</span>
+       <span class="list-row__media"><span class="i-jannchie-music" aria-hidden="true"></span></span>
+       <div class="list-row__main">
+         <p class="list-row__title">Low tide</p>
+         <p class="list-row__sub">Marrow & Kin</p>
+       </div>
+       <span class="list-row__meta">3:42</span>
+     </li>
+     <li class="list-row is-selected">
+       <span class="list-row__index">2</span>
+       <span class="list-row__media"><span class="i-jannchie-music" aria-hidden="true"></span></span>
+       <div class="list-row__main">
+         <p class="list-row__title">Paper lanterns</p>
+         <p class="list-row__sub">Odessa Field</p>
+       </div>
+       <span class="list-row__meta">4:05</span>
+     </li>
+   </ul> */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 -0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+/* One row: a <li>, <a> or <button>. Hover fills it; the selected one stays filled. */
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-md);
+  color: var(--text-2);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.list-row:hover {
+  background: var(--fill-hover);
+}
+
+.list-row.is-selected,
+.list-row[aria-selected='true'] {
+  background: var(--fill-active);
+}
+
+/* Position in the list. */
+.list-row__index {
+  display: flex;
+  flex: 0 0 1.5rem;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* A leading picture or icon tile: cover, avatar, file type. */
+.list-row__media {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--placeholder);
+  color: var(--text-3);
+}
+
+/* The text column: takes the width that is left. */
+.list-row__main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The first line. One line, cut with an ellipsis. */
+.list-row__title {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The second line, quieter. */
+.list-row__sub {
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Trailing facts: duration, date. */
+.list-row__meta {
+  flex-shrink: 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* Trailing buttons, shown when the row is hovered or holds focus. */
+.list-row__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.125rem;
+  opacity: 0;
+}
+
+.list-row:hover .list-row__actions,
+.list-row:focus-within .list-row__actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .list-row__actions {
+    opacity: 1;
+  }
+}
+
+/* A filled box for the few things that need one. A raised surface: what lies
+   on it reads the stepped-up roles (see tokens.css). */
+.panel {
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+}
+
+/* ==========================================================================
+   Running text
+   ========================================================================== */
+
+/* Text written as a document and rendered from Markdown: the answer of an
+   assistant, a description, a help page. It styles the plain elements inside
+   it (p, h1 to h4, ul, ol, blockquote, a, code, pre, table, hr, img), so the
+   HTML of a Markdown renderer needs no classes.
+   <div class="prose">
+     <h3>Crossfade</h3>
+     <p>Blends the end of a track into the <a href="#prose">next one</a>. Set <code>0</code> to turn it off.</p>
+     <ul><li>Albums play gapless.</li><li>Radio always fades.</li></ul>
+   </div> */
+.prose {
+  line-height: 1.65;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+/* Quieter and smaller: the reasoning of a model, a note under the text. */
+.prose--sm {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* A piece of an app inside running text: a live example, a card. What it
+   holds is left alone by .prose. */
+.not-prose {
+  line-height: 1.5;
+}
+
+/* Scoped, so that it stops at a .not-prose and starts again at a .prose inside one. */
+@scope (.prose) to (.not-prose) {
+  :scope :where(p, ul, ol, blockquote, pre, table, hr, img, .code) {
+    margin: 0 0 1em;
+  }
+
+  :scope :where(h1, h2, h3, h4) {
+    font-weight: 500;
+    line-height: 1.4;
+    /* A heading reached by its #hash stops below a sticky header. */
+    scroll-margin-top: 4rem;
+  }
+
+  :scope :where(h1) {
+    margin: 2em 0 0.75em;
+    font-size: 1.125rem;
+  }
+
+  :scope :where(h2) {
+    margin: 2.25em 0 0.75em;
+    font-size: 1rem;
+  }
+
+  :scope :where(h3) {
+    margin: 2em 0 0.5em;
+    font-size: 0.875rem;
+  }
+
+  :scope :where(h4) {
+    margin: 1.5em 0 0.5em;
+    font-size: 0.8125rem;
+    color: var(--text-2);
+  }
+
+  :scope.prose--sm :where(h1, h2, h3, h4) {
+    margin: 1.25em 0 0.5em;
+    font-size: inherit;
+  }
+
+  :scope :where(ul, ol) {
+    padding-left: 1.25rem;
+  }
+
+  :scope :where(ul) {
+    list-style: disc;
+  }
+
+  :scope :where(ol) {
+    list-style: decimal;
+  }
+
+  :scope :where(li + li, li > ul, li > ol) {
+    margin-top: 0.25em;
+  }
+
+  :scope :where(li > ul, li > ol, li > p) {
+    margin-bottom: 0.25em;
+  }
+
+  :scope :where(li)::marker {
+    color: var(--text-3);
+  }
+
+  :scope :where(strong) {
+    font-weight: 500;
+  }
+
+  :scope :where(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--line-3);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--duration-fast) var(--ease);
+  }
+
+  :scope :where(a):hover {
+    text-decoration-color: currentColor;
+  }
+
+  :scope :where(blockquote) {
+    padding-left: 0.875rem;
+    border-left: 2px solid var(--line-2);
+    color: var(--text-2);
+  }
+
+  :scope :where(hr) {
+    height: 1px;
+    margin: 1.5em 0;
+    border: 0;
+    background: var(--line);
+  }
+
+  :scope :where(img) {
+    max-width: 100%;
+    border-radius: var(--radius-md);
+  }
+
+  :scope :where(:not(pre) > code) {
+    padding: 0.125rem 0.3125rem;
+    border-radius: var(--radius-sm);
+    background: var(--fill);
+    font-family: var(--font-mono);
+    font-size: 0.8125em;
+  }
+
+  :scope :where(h1, h2, h3, h4) > code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  /* A bare <pre>, as a Markdown renderer writes a code block. */
+  :scope :where(pre) {
+    padding: 0.75rem 0.875rem;
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    background: var(--fill);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+
+  /* A wide table scrolls sideways by itself, so the page never does. */
+  :scope :where(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+
+  :scope :where(th) {
+    padding: 0 1rem 0.375rem 0;
+    font-weight: 400;
+    color: var(--text-3);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  :scope :where(td) {
+    padding: 0.5rem 1rem 0.5rem 0;
+    border-top: 1px solid var(--line);
+    vertical-align: top;
+  }
+
+  :scope :where(th, td):last-child {
+    padding-right: 0;
+  }
+}
+
+/* The limit of a scope lies outside it. */
+.prose :where(.not-prose) {
+  margin: 0 0 1em;
+}
+
+/* The text starts and ends flush with its box. */
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose > :last-child {
+  margin-bottom: 0;
+}
+
+/* A block of code with a copy button. The --code-* properties colour a
+   highlighter that writes CSS variables (shiki: createCssVariablesTheme with
+   variablePrefix '--code-'); without one the code is plain.
+   <div class="code">
+     <button class="icon-btn icon-btn--sm code__copy" aria-label="Copy"><span class="i-jannchie-copy" aria-hidden="true"></span></button>
+     <pre><code>pnpm add @roku-ui/vue</code></pre>
+   </div> */
+.code {
+  --code-foreground: var(--text);
+  --code-background: transparent;
+  --code-token-comment: var(--text-3);
+  --code-token-punctuation: var(--text-3);
+  --code-token-keyword: var(--text-2);
+  --code-token-function: var(--text);
+  --code-token-parameter: var(--text);
+  --code-token-constant: color-mix(in oklab, var(--info) 70%, var(--text));
+  --code-token-string: color-mix(in oklab, var(--success) 70%, var(--text));
+  --code-token-string-expression: color-mix(in oklab, var(--success) 70%, var(--text));
+  --code-token-link: var(--info);
+
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+}
+
+.code > pre {
+  margin: 0;
+  padding: 0.75rem 0.875rem;
+  overflow-x: auto;
+  border-radius: inherit;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  outline-offset: -2px;
+  tab-size: 2;
+}
+
+/* The output of a tool, a log: long lines wrap, and past 24rem it scrolls. */
+.code--wrap > pre {
+  max-height: 24rem;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The copy button, in the corner: shown while the block is hovered or it holds focus. */
+.code__copy {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  background: var(--fill);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.code:hover > .code__copy,
+.code__copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .code__copy {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Conversation
+   ========================================================================== */
+
+/* A conversation with an assistant. It fills its parent: what was said
+   scrolls, the composer stays at the foot. Both keep to one reading column,
+   --chat-width wide.
+   <div class="chat">
+     <div class="chat__scroll">
+       <div class="chat__column">…messages…</div>
+     </div>
+     <div class="chat__dock">
+       <div class="chat__column">…composer…</div>
+     </div>
+   </div> */
+.chat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+/* The part that scrolls. Pass it to useStickToBottom(). */
+.chat__scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  padding-block: 1rem 2rem;
+  overflow-y: auto;
+  /* The end is kept in view by useStickToBottom(), not by the browser. */
+  overflow-anchor: none;
+}
+
+/* The reading column: centred, as wide as --chat-width. */
+.chat__column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  width: 100%;
+  max-width: calc(var(--chat-width) + 2 * var(--page-pad));
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+/* The foot: the composer, and what is docked on it. */
+.chat__dock {
+  position: relative;
+  flex-shrink: 0;
+  padding-bottom: 0.75rem;
+}
+
+/* A small button floating over the foot, shown once the reader has left the
+   end: back to the latest. */
+.chat__jump {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-full);
+  background: var(--pop);
+  box-shadow: var(--shadow-pop);
+  font-size: 0.75rem;
+  color: var(--text-2);
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.chat__jump:hover {
+  color: var(--text);
+}
+
+/* What one side said. As written it is the assistant: flat, as wide as the
+   column, its body a .prose. With .message--user it is the person.
+   <div class="message message--user">
+     <div class="message__body">Why does the build fail on Windows?</div>
+   </div>
+   <div class="message">
+     <div class="message__body prose"><p>The script calls <code>rm -rf</code>, which is not there.</p></div>
+     <div class="message__actions"><button class="icon-btn icon-btn--sm" aria-label="Copy"><span class="ri ri-copy" aria-hidden="true"></span></button></div>
+   </div> */
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding-block: 0.375rem;
+}
+
+/* What the person wrote: a filled bubble on the right, their line breaks kept. */
+.message--user {
+  align-items: flex-end;
+}
+
+/* The text. */
+.message__body {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.message--user > .message__body {
+  max-width: 85%;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-lg);
+  background: var(--fill);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+/* Files sent with the message, over the text. */
+.message__attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 85%;
+}
+
+/* Small buttons under the text (copy, edit, try again), shown while the
+   message is hovered or holds focus. */
+.message__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 1.75rem;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.message:hover > .message__actions,
+.message:focus-within > .message__actions,
+/* Under the latest answer they stay. */
+.message__actions.is-active {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .message__actions {
+    opacity: 1;
+  }
+}
+
+/* One line of what an agent is doing or did: thinking, a tool call, a notice.
+   <RActivity> renders it and opens its body.
+   <div class="activity">
+     <span class="activity__icon i-jannchie-terminal" aria-hidden="true"></span>
+     <span class="activity__label">Bash</span>
+     <span class="activity__detail">pnpm test --run</span>
+     <span class="activity__time">4.2s</span>
+     <span class="activity__meta">61 passed</span>
+   </div>
+   <div class="activity activity--failed">
+     <span class="activity__icon i-jannchie-terminal" aria-hidden="true"></span>
+     <span class="activity__label">Bash</span>
+     <span class="activity__detail">pnpm build</span>
+     <span class="activity__meta">exit 1</span>
+   </div> */
+.activity {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  color: var(--text-2);
+  text-align: left;
+}
+
+button.activity {
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+button.activity:hover {
+  background: var(--fill-hover);
+}
+
+button.activity[aria-expanded='true'] {
+  background: var(--fill);
+}
+
+/* Its icon, or a .spinner while it runs. */
+.activity__icon {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  color: var(--text-3);
+}
+
+/* What it is: the name of the tool, "Thinking". */
+.activity__label {
+  flex-shrink: 0;
+  color: var(--text);
+}
+
+/* About it: the command, the path, the first line. Cut when it does not fit. */
+.activity__detail {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* How long it took. */
+.activity__time {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* The outcome at a glance, at the end of the row. */
+.activity__meta {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The mark of a row that opens. */
+.activity__caret {
+  flex-shrink: 0;
+  color: var(--text-3);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.activity__meta + .activity__caret {
+  margin-left: 0;
+}
+
+.activity__caret:not(.activity__meta + *) {
+  margin-left: auto;
+}
+
+.activity[aria-expanded='true'] > .activity__caret {
+  transform: rotate(180deg);
+}
+
+/* Still going. */
+.activity--running > .activity__icon {
+  color: var(--info);
+}
+
+/* It went wrong. */
+.activity--failed > :is(.activity__icon, .activity__meta) {
+  color: var(--danger);
+}
+
+/* Of little weight: a step that was skipped, a note. */
+.activity--muted > .activity__label {
+  color: var(--text-3);
+}
+
+/* What an open row shows, hung under its icon. */
+.activity__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0.25rem 0 0.5rem 0.9375rem;
+  padding-left: 0.875rem;
+  border-left: 1px solid var(--line);
+}
+
+/* In the column of a conversation a row pulls out by its padding, like a row
+   of a .list, so its icon stands on the edge the text keeps. */
+.chat__column :where(.activity) {
+  width: calc(100% + 1rem);
+  margin-inline: -0.5rem;
+}
+
+.chat__column :where(.activity__body) {
+  margin-left: 0.4375rem;
+}
+
+/* Where the person writes: a box holding the text and, under it, a row of
+   controls. <RComposer> renders it, with the keys of a chat. */
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  /* Around controls of --radius-md, half a rem away. */
+  border-radius: calc(var(--radius-md) + 0.5rem);
+  background: var(--surface-2);
+  transition: box-shadow var(--duration-fast) var(--ease);
+}
+
+.composer:has(.composer__input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+/* What is added to the message, over the text: attachments. */
+.composer__top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.125rem 0.125rem 0.25rem;
+}
+
+/* The text area. It grows with the text, up to 15rem. */
+.composer__input {
+  display: block;
+  width: 100%;
+  max-height: 15rem;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  line-height: 1.5;
+  color: var(--text);
+  resize: none;
+}
+
+.composer__input::placeholder {
+  color: var(--text-3);
+}
+
+/* The row of controls: tools on the left, send on the right. */
+.composer__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* The left of the row: attach, the model, a mode. */
+.composer__tools {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* A file added to a message: its name on a tile.
+   <span class="attachment">
+     <span class="i-jannchie-file" aria-hidden="true"></span>
+     <span class="attachment__name">build.log</span>
+     <button class="attachment__remove" aria-label="Remove"><span class="ri ri-x" aria-hidden="true"></span></button>
+   </span> */
+.attachment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 14rem;
+  height: 3rem;
+  padding: 0 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+/* A picture: the tile is the picture. Put an <img> in it. */
+.attachment--image {
+  width: 3rem;
+  padding: 0;
+}
+
+.attachment--image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The name of the file, cut when it does not fit. */
+.attachment__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Takes the file off again, in the corner: shown while the tile is hovered or it holds focus. */
+.attachment__remove {
+  position: absolute;
+  top: 0.1875rem;
+  right: 0.1875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--scrim);
+  font-size: 0.625rem;
+  color: #fff; /* roku-ignore: on the scrim, in both schemes */
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease);
+}
+
+.attachment:hover > .attachment__remove,
+.attachment__remove:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .attachment__remove {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   Floating layers
+   ========================================================================== */
+
+/* Modal scrim. Use with <Transition name="overlay">. */
+.overlay-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: var(--scrim);
+}
+
+/* A modal box. <RDialog> renders it, with its parts; write these classes by hand only for a layer <RDialog> cannot be. */
+.dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 26rem);
+  max-height: calc(100dvh - 2rem);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  background: var(--pop);
+  box-shadow: var(--shadow-pop);
+}
+
+/* A short question: confirm, rename. */
+.dialog--sm {
+  width: min(100%, 23rem);
+}
+
+/* A form with several fields, or a table. */
+.dialog--lg {
+  width: min(100%, 40rem);
+}
+
+/* The panel takes focus when a dialog opens; that is not worth a ring. */
+.dialog:focus,
+.dialog:focus-visible {
+  outline: none;
+}
+
+/* The title, and a close button on the right. */
+.dialog__header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+}
+
+/* The name of the dialog: an <h2>. */
+.dialog__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* The content. It scrolls when the dialog is taller than the window. */
+.dialog__body {
+  min-height: 0;
+  padding: 0.25rem 1.25rem 1.25rem;
+  overflow-y: auto;
+}
+
+/* A dialog that is only a title and its actions. */
+.dialog__body:empty {
+  display: none;
+}
+
+/* A paragraph of explanation in a dialog. */
+.dialog__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+/* The actions, right-aligned, the main one last. */
+.dialog__footer {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem 1.25rem;
+}
+
+/* A floating surface, drawn over the page: menus, select lists, popovers. */
+.popover {
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--pop);
+  box-shadow: var(--shadow-pop);
+}
+
+/* A button that opens a menu: the current value, then a chevron.
+   <button class="select-trigger" aria-expanded="false">
+     <span class="select-trigger__value">…</span>
+     <span class="select-trigger__chevron ri ri-chevron-down"></span>
+   </button> */
+.select-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  max-width: 100%;
+  height: 2rem;
+  padding: 0 0.5rem 0 0.625rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: inherit;
+  color: var(--text-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.select-trigger:hover:where(:enabled),
+.select-trigger[aria-expanded='true'] {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+/* The value is a filter in effect: the fill of a chosen segment. */
+.select-trigger.is-set {
+  background: var(--fill-active);
+  color: var(--text);
+}
+
+.select-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* In a form, beside inputs: their type, the value in body colour. */
+.select-trigger--field {
+  width: 100%;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--text);
+}
+
+/* In a narrow place: a sidebar, the head of a card. */
+.select-trigger--sm {
+  height: 1.625rem;
+  padding: 0 0.375rem 0 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+}
+
+/* An icon before the value. */
+.select-trigger__icon {
+  flex-shrink: 0;
+  font-size: 0.9375rem;
+  color: var(--text-3);
+}
+
+/* The current value. Cut with an ellipsis. */
+.select-trigger__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+
+/* The arrow; it turns over while the list is open. */
+.select-trigger__chevron {
+  flex-shrink: 0;
+  font-size: 0.875rem;
+  color: var(--text-3);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.select-trigger[aria-expanded='true'] > .select-trigger__chevron {
+  transform: rotate(180deg);
+}
+
+/* What <RSelect> and <RPopover> wrap their button in. */
+.anchor {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Fills the row, when the button inside does. */
+.anchor--wide {
+  display: flex;
+}
+
+/* A layer placed in the window against the element that opened it (see
+   useAnchored): teleported to <body>, so no scrolling box clips it, and over
+   dialogs, since one can be opened inside. */
+.floating {
+  position: fixed;
+  z-index: var(--z-popover);
+  max-width: min(20rem, calc(100vw - 1rem));
+}
+
+.menu.floating {
+  min-width: 9rem;
+}
+
+/* The list inside a .popover. useMenu() and <RSelect> render it.
+   <ul class="popover menu" style="width: 14rem">
+     <li class="menu__item is-active"><span class="menu__label">Rename</span><span class="menu__shortcut">F2</span></li>
+     <li class="menu__item"><span class="menu__label">Move to</span><span class="menu__caret ri ri-chevron-right"></span></li>
+     <li class="menu__divider"></li>
+     <li class="menu__item menu__item--danger"><span class="menu__label">Delete</span></li>
+   </ul> */
+.menu {
+  display: grid;
+  gap: 1px;
+  max-height: 17rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* One action or option: a <li> or a <button>. */
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 1.875rem;
+  padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  letter-spacing: inherit;
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The one under the pointer or the arrow keys. */
+.menu__item.is-active,
+button.menu__item:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.menu__item.is-selected,
+.menu__item[aria-selected='true'],
+.menu__item[aria-checked='true'] {
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* An action that destroys something. */
+.menu__item--danger,
+.menu__item--danger.is-active {
+  color: var(--danger);
+}
+
+.menu__item--danger.is-active,
+button.menu__item--danger:hover {
+  background: var(--danger-soft);
+}
+
+.menu__item:disabled,
+.menu__item[aria-disabled='true'] {
+  background: transparent;
+  color: var(--text-disabled);
+  cursor: default;
+  pointer-events: none;
+}
+
+/* The item whose submenu is open, while the keys are inside that submenu. */
+.menu__item.is-parent {
+  background: color-mix(in srgb, var(--fill) 60%, transparent);
+}
+
+/* A leading icon; takes the item's colour when the item is disabled or dangerous. */
+.menu__icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  color: var(--text-2);
+}
+
+.menu__item--danger > .menu__icon,
+.menu__item:disabled > .menu__icon,
+.menu__item[aria-disabled='true'] > .menu__icon {
+  color: currentColor;
+}
+
+/* The text of an item. Cut with an ellipsis. */
+.menu__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A quiet note after the label. */
+.menu__note {
+  flex-shrink: 0;
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+/* Trailing facts pushed to the far edge: a keyboard shortcut, the arrow of a submenu. */
+.menu__shortcut {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* The arrow of an item that opens a submenu. */
+.menu__caret {
+  flex-shrink: 0;
+  margin-right: -0.125rem;
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--text-3);
+}
+
+.menu__shortcut + .menu__caret {
+  margin-left: 0;
+}
+
+/* Between groups of items. */
+.menu__divider {
+  height: 1px;
+  margin: 0.25rem 0.5rem;
+  background: var(--line-2);
+}
+
+/* Where <RMenuHost> puts the menus opened through useMenu(): over the whole
+   window and everything but toasts, letting presses through to the page. */
+.menu-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  pointer-events: none;
+}
+
+/* A menu placed in the window by its top-left corner. */
+.menu--floating {
+  position: fixed;
+  min-width: 12rem;
+  max-width: 20rem;
+  max-height: calc(100dvh - 1rem);
+  pointer-events: auto;
+}
+
+.menu--floating:focus,
+.menu--floating:focus-visible {
+  outline: none;
+}
+
+/* The tick of the chosen item, pushed to the far edge. */
+.menu__check {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+.menu-enter-active,
+.menu-leave-active {
+  transition:
+    opacity var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease);
+}
+
+.menu-enter-from,
+.menu-leave-to {
+  opacity: 0;
+  transform: translateY(-0.125rem);
+}
+
+@media (pointer: coarse) {
+  .select-trigger:not(.select-trigger--sm) {
+    height: 2.5rem;
+  }
+
+  .menu__item {
+    min-height: 2.5rem;
+  }
+}
+
+.overlay-enter-active,
+.overlay-leave-active {
+  transition: opacity var(--duration-base) var(--ease);
+}
+
+.overlay-enter-active .dialog,
+.overlay-leave-active .dialog {
+  transition: transform var(--duration-base) var(--ease);
+}
+
+.overlay-enter-from,
+.overlay-leave-to {
+  opacity: 0;
+}
+
+.overlay-enter-from .dialog,
+.overlay-leave-to .dialog {
+  transform: scale(0.98);
+}
+
+/* Where toasts appear: the top of the window, centred. <RToastHost> renders this. */
+.toast-host {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 0.75rem);
+  right: 1rem;
+  left: 1rem;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+/* At the bottom of the window instead. */
+.toast-host--bottom {
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem);
+  flex-direction: column-reverse;
+}
+
+/* A short message that leaves by itself. useToast() shows it.
+   <div class="toast"><span class="toast__message">Moved to trash</span><button class="toast__action">Undo</button></div> */
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-full);
+  background: var(--pop);
+  box-shadow: var(--shadow-pop);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--text);
+  cursor: default;
+  pointer-events: auto;
+}
+
+/* An icon before the message; it takes the colour of the tone. */
+.toast__icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  color: var(--text-2);
+}
+
+/* Something worked: the icon turns green. */
+.toast--success > .toast__icon {
+  color: var(--success);
+}
+
+/* Something failed: the icon turns red. */
+.toast--danger > .toast__icon {
+  color: var(--danger);
+}
+
+/* The text. One line, cut with an ellipsis. */
+.toast__message {
+  min-width: 0;
+  max-width: 28rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What follows the message: undo, open. */
+.toast__action {
+  flex-shrink: 0;
+  margin-right: -0.375rem;
+  padding: 0.125rem 0.375rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  color: var(--text-2);
+  cursor: pointer;
+}
+
+.toast__action:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.toast-enter-active,
+.toast-leave-active {
+  transition:
+    opacity var(--duration-base) var(--ease),
+    transform var(--duration-base) var(--ease);
+}
+
+.toast-leave-active {
+  position: absolute;
+}
+
+.toast-enter-from,
+.toast-leave-to {
+  opacity: 0;
+  transform: translateY(-0.25rem);
+}
+
+.toast-host--bottom > .toast-enter-from,
+.toast-host--bottom > .toast-leave-to {
+  transform: translateY(0.25rem);
+}
+
+.toast-move {
+  transition: transform var(--duration-base) var(--ease);
+}
+
+/* ==========================================================================
+   Glyphs
+   ========================================================================== */
+
+/* The few icons the components draw themselves, so they need no icon set.
+   Sized by font-size, coloured by the text colour. An app's own icons come
+   from its icon set and are passed to components as a class name.
+   <span class="ri ri-check" aria-hidden="true"></span> */
+.ri {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  vertical-align: middle;
+  mask: var(--ri) center / 100% 100% no-repeat;
+}
+
+/* A tick: the chosen item of a list. */
+.ri-check {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4.8 12l4.8 4.8 9.6-9.6'/%3E%3C/svg%3E");
+}
+
+/* Opens downwards: a select. */
+.ri-chevron-down {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M5.4 8.7l6.25 6.25a.5.5 0 00.7 0L18.6 8.7'/%3E%3C/svg%3E");
+}
+
+/* Leads further: a submenu, a link to more. */
+.ri-chevron-right {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M8.7 5.4l6.25 6.25a.5.5 0 010 .7L8.7 18.6'/%3E%3C/svg%3E");
+}
+
+/* Close or clear. */
+.ri-x {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M6 6L18 18M18 6L6 18'/%3E%3C/svg%3E");
+}
+
+/* Send, or back to the top. */
+.ri-arrow-up {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 19V5.5M6 11.25l5.65-5.65a.5.5 0 01.7 0L18 11.25'/%3E%3C/svg%3E");
+}
+
+/* On to the latest. */
+.ri-arrow-down {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 5v13.5M6 12.75l5.65 5.65a.5.5 0 00.7 0L18 12.75'/%3E%3C/svg%3E");
+}
+
+/* Stop what is running. */
+.ri-stop {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Crect x='6.5' y='6.5' width='11' height='11' rx='2.5'/%3E%3C/svg%3E");
+}
+
+/* Copy to the clipboard. */
+.ri-copy {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Crect x='9' y='9' width='10.5' height='10.5' rx='2.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M5 14.5V7A2 2 0 017 5h7.5'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   States
+   ========================================================================== */
+
+/* Something the reader has to know, said in place: a turn that failed, a
+   limit reached, a change that cannot be undone. Not for praise or decoration.
+   <div class="callout callout--danger">
+     <span class="i-jannchie-alert-circle" aria-hidden="true"></span>
+     <div>The provider closed the connection. Nothing was changed.</div>
+   </div> */
+.callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  color: var(--text-2);
+}
+
+/* Its icon sits on the first line. */
+.callout > :where([class*='i-'], .ri, .spinner):first-child {
+  flex-shrink: 0;
+  margin-top: 0.1875rem;
+  font-size: 0.875rem;
+}
+
+/* It failed. */
+.callout--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* It may go wrong, or it stopped halfway. */
+.callout--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* Work in progress with no known end: in a button, a menu, beside a title.
+   <button class="btn" disabled><span class="spinner" aria-hidden="true"></span> Saving</button> */
+.spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  border: 0.125em solid var(--groove);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spinner-turn 0.7s linear infinite;
+}
+
+@keyframes spinner-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* For a screen reader only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* A grey block where content is still loading. Give it a width and a height.
+   <span class="skeleton" style="width: 10rem; height: 0.75rem"></span> */
+.skeleton {
+  border-radius: var(--radius-sm);
+  background: var(--placeholder);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+/* Nothing here yet, or nothing found:
+   <div class="empty-state">
+     <span class="empty-icon"><span class="i-jannchie-music" aria-hidden="true"></span></span>
+     <p class="empty-title">…</p>
+     <p class="empty-text">…</p>
+     <button class="btn">…</button>
+   </div> */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1rem;
+  text-align: center;
+}
+
+/* The tile holding the icon of an empty state. */
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-bottom: 0.875rem;
+  border-radius: 10px;
+  background: var(--fill);
+  font-size: 1.125rem;
+  color: var(--text-2);
+}
+
+/* A failed load: the same tile in the danger tone. */
+.empty-icon--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* What is missing, in a few words. */
+.empty-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* One sentence on what will appear here, or what to do. */
+.empty-text {
+  max-width: 22rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.empty-state > .btn {
+  margin-top: 1rem;
+}

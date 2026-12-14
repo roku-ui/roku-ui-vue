@@ -1,0 +1,467 @@
+import type { VNode } from 'vue'
+import type { MenuItem, SelectOption } from '../src'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import { RConfirmHost, RDialog, RMenuHost, RPopover, RSelect, RToastHost, useConfirm, useMenu, useToast } from '../src'
+
+type Sort = 'recent' | 'title' | 'plays'
+
+const sorts: SelectOption<Sort>[] = [
+  { value: 'recent', label: 'Recently added' },
+  { value: 'title', label: 'Title', disabled: true },
+  { value: 'plays', label: 'Play count', note: 'high to low' },
+]
+
+const mounted: Array<{ unmount: () => void }> = []
+
+function track<T extends { unmount: () => void }>(wrapper: T): T {
+  mounted.push(wrapper)
+  return wrapper
+}
+
+function query<T extends HTMLElement = HTMLElement>(selector: string): T | null {
+  return document.body.querySelector<T>(selector)
+}
+
+function queryAll(selector: string): HTMLElement[] {
+  return [...document.body.querySelectorAll<HTMLElement>(selector)]
+}
+
+function key(target: Element, name: string): KeyboardEvent {
+  const event = new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })
+  target.dispatchEvent(event)
+  return event
+}
+
+function mountSelect(modelValue: Sort | null = 'recent') {
+  return track(mount(RSelect<Sort>, {
+    attachTo: document.body,
+    props: { options: sorts, label: 'Sort by', modelValue },
+  }))
+}
+
+function nameField(): VNode[] {
+  return [h('input', { class: 'input', id: 'name' })]
+}
+
+function footerButtons(): VNode[] {
+  return [h('button', { id: 'cancel' }, 'Cancel'), h('button', { id: 'create' }, 'Create')]
+}
+
+function mountDialog(props: Record<string, unknown> = {}, body: () => VNode[] = nameField) {
+  const open = ref(false)
+  const closed = vi.fn()
+  function render(): VNode[] {
+    return [
+      h('button', { id: 'opener', onClick: () => (open.value = true) }, 'Open'),
+      h(RDialog, {
+        'open': open.value,
+        'onUpdate:open': (value: boolean) => (open.value = value),
+        'title': 'New playlist',
+        'closeLabel': 'Close',
+        'onClose': closed,
+        ...props,
+      }, { default: body, footer: footerButtons }),
+    ]
+  }
+  track(mount(defineComponent({ setup: () => render }), { attachTo: document.body }))
+  return { open, closed }
+}
+
+async function openFromButton(): Promise<void> {
+  const opener = query<HTMLButtonElement>('#opener')!
+  opener.focus()
+  opener.click()
+  await flushPromises()
+}
+
+function mountConfirmHost(): void {
+  track(mount(RConfirmHost, { attachTo: document.body, props: { confirmLabel: 'Confirm', cancelLabel: 'Cancel' } }))
+}
+
+function menuItems(run: Record<string, () => void> = {}): MenuItem[] {
+  return [
+    { id: 'play', label: 'Play next', shortcut: 'Q', onSelect: run.play },
+    { id: 'add', label: 'Add to playlist', submenu: async () => [{ id: 'evening', label: 'Evening rotation', onSelect: run.evening }] },
+    { id: 'share', label: 'Share', disabled: true, onSelect: run.share },
+    { id: 'd1', divider: true },
+    { id: 'delete', label: 'Delete', danger: true, onSelect: run.delete },
+  ]
+}
+
+function mountMenuHost(): void {
+  track(mount(RMenuHost, { attachTo: document.body, props: { emptyLabel: 'Nothing here' } }))
+}
+
+async function openMenu(list: MenuItem[]): Promise<void> {
+  useMenu().open({ x: 10, y: 10, items: list })
+  await flushPromises()
+}
+
+function menuLabels(menu: Element): string[] {
+  return [...menu.querySelectorAll('.menu__label')].map(label => label.textContent!.trim())
+}
+
+afterEach(() => {
+  for (const wrapper of mounted.splice(0)) {
+    wrapper.unmount()
+  }
+  document.body.innerHTML = ''
+  // These keep their state in the module: leave none of it for the next test.
+  useMenu().close()
+  useConfirm().cancel()
+  for (const toast of useToast().toasts.value) {
+    useToast().dismiss(toast.id)
+  }
+  vi.useRealTimers()
+})
+
+describe('select', () => {
+  it('shows the label of the current value on a combobox button', () => {
+    const wrapper = mountSelect('plays')
+    const trigger = wrapper.get('button')
+    expect(trigger.attributes('role')).toBe('combobox')
+    expect(trigger.attributes('aria-label')).toBe('Sort by')
+    expect(trigger.attributes('aria-expanded')).toBe('false')
+    expect(trigger.text()).toBe('Play count')
+    expect(query('[role=listbox]')).toBeNull()
+  })
+
+  it('shows the placeholder when nothing is chosen', () => {
+    const wrapper = track(mount(RSelect<Sort>, { props: { options: sorts, label: 'Sort by', modelValue: null, placeholder: 'Any order' } }))
+    expect(wrapper.get('button').text()).toBe('Any order')
+  })
+
+  it('opens a list in the body, with the chosen option marked', async () => {
+    const wrapper = mountSelect('plays')
+    await wrapper.get('button').trigger('click')
+    const list = query('[role=listbox]')!
+    expect(wrapper.element.contains(list)).toBe(false)
+    expect(wrapper.get('button').attributes('aria-controls')).toBe(list.id)
+    const options = queryAll('[role=option]')
+    expect(options.map(option => option.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true'])
+    expect(options[2]!.classList.contains('is-active')).toBe(true)
+    expect(options[1]!.getAttribute('aria-disabled')).toBe('true')
+  })
+
+  it('chooses with the keyboard, skipping disabled options', async () => {
+    const wrapper = mountSelect('recent')
+    const trigger = wrapper.get('button')
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    expect(query('[role=listbox]')).not.toBeNull()
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    expect(queryAll('[role=option]')[2]!.classList.contains('is-active')).toBe(true)
+    await trigger.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('update:modelValue')).toEqual([['plays']])
+    expect(query('[role=listbox]')).toBeNull()
+  })
+
+  it('chooses on click and ignores a disabled option', async () => {
+    const wrapper = mountSelect('recent')
+    await wrapper.get('button').trigger('click')
+    queryAll('[role=option]')[1]!.click()
+    await nextTick()
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    queryAll('[role=option]')[2]!.click()
+    await nextTick()
+    expect(wrapper.emitted('update:modelValue')).toEqual([['plays']])
+  })
+
+  it('closes on esc without choosing', async () => {
+    const wrapper = mountSelect('recent')
+    const trigger = wrapper.get('button')
+    await trigger.trigger('click')
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    await trigger.trigger('keydown', { key: 'Escape' })
+    expect(query('[role=listbox]')).toBeNull()
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+})
+
+describe('dialog', () => {
+  it('renders nothing while closed', () => {
+    mountDialog()
+    expect(query('.dialog')).toBeNull()
+  })
+
+  it('is a modal named by its title', async () => {
+    mountDialog()
+    await openFromButton()
+    const dialog = query('.dialog')!
+    expect(dialog.getAttribute('role')).toBe('dialog')
+    expect(dialog.getAttribute('aria-modal')).toBe('true')
+    expect(query(`[id="${dialog.getAttribute('aria-labelledby')}"]`)!.textContent!.trim()).toBe('New playlist')
+    expect(query('[aria-label=Close]')).not.toBeNull()
+  })
+
+  it('moves focus to the first field of the body, and back when it closes', async () => {
+    const { open, closed } = mountDialog()
+    await openFromButton()
+    expect(document.activeElement).toBe(query('#name'))
+    expect(key(query('.dialog')!, 'Escape').defaultPrevented).toBe(true)
+    await flushPromises()
+    expect(open.value).toBe(false)
+    expect(closed).toHaveBeenCalledTimes(1)
+    expect(query('.dialog')).toBeNull()
+    expect(document.activeElement).toBe(query('#opener'))
+  })
+
+  it('starts on the element marked data-autofocus', async () => {
+    mountDialog({}, () => [h('input', { id: 'first' }), h('input', { 'id': 'second', 'data-autofocus': '' })])
+    await openFromButton()
+    expect(document.activeElement).toBe(query('#second'))
+  })
+
+  it('starts in the footer when the body has nothing to focus', async () => {
+    mountDialog({}, () => [h('p', 'Nothing to fill in.')])
+    await openFromButton()
+    expect(document.activeElement).toBe(query('#cancel'))
+  })
+
+  it('keeps tab inside', async () => {
+    mountDialog()
+    await openFromButton()
+    const last = query<HTMLButtonElement>('#create')!
+    last.focus()
+    expect(key(last, 'Tab').defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(query('[aria-label=Close]'))
+  })
+
+  it('closes on a press on the scrim, not on the box', async () => {
+    const { open } = mountDialog()
+    await openFromButton()
+    query('.dialog')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await flushPromises()
+    expect(open.value).toBe(true)
+    query('.overlay-backdrop')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await flushPromises()
+    expect(open.value).toBe(false)
+  })
+
+  it('stays open when not dismissible', async () => {
+    const { open } = mountDialog({ dismissible: false })
+    await openFromButton()
+    key(query('.dialog')!, 'Escape')
+    query('.overlay-backdrop')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await flushPromises()
+    expect(open.value).toBe(true)
+  })
+})
+
+describe('popover', () => {
+  it('opens against its trigger and closes on esc and on a press outside', async () => {
+    track(mount(RPopover, {
+      attachTo: document.body,
+      slots: {
+        trigger: ({ toggle, attrs }: { toggle: () => void, attrs: Record<string, unknown> }) => h('button', { id: 'filters', ...attrs, onClick: toggle }, 'Filters'),
+        default: ({ close }: { close: () => void }) => h('button', { id: 'apply', onClick: close }, 'Apply'),
+      },
+    }))
+    const trigger = query<HTMLButtonElement>('#filters')!
+    expect(trigger.getAttribute('aria-expanded')).toBe('false')
+
+    trigger.focus()
+    trigger.click()
+    await flushPromises()
+    const box = query('.popover')!
+    expect(box.closest('.anchor')).toBeNull()
+    expect(trigger.getAttribute('aria-expanded')).toBe('true')
+    expect(trigger.getAttribute('aria-controls')).toBe(box.id)
+    expect(document.activeElement).toBe(query('#apply'))
+
+    key(box, 'Escape')
+    await flushPromises()
+    expect(query('.popover')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+
+    trigger.click()
+    await flushPromises()
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await flushPromises()
+    expect(query('.popover')).toBeNull()
+
+    trigger.click()
+    await flushPromises()
+    query<HTMLButtonElement>('#apply')!.click()
+    await flushPromises()
+    expect(query('.popover')).toBeNull()
+  })
+})
+
+describe('confirm', () => {
+  it('resolves true when confirmed', async () => {
+    mountConfirmHost()
+    const answer = useConfirm().confirm({ title: 'Publish it?', message: 'Everyone can see it.' })
+    await flushPromises()
+    const dialog = query('.dialog')!
+    expect(dialog.getAttribute('role')).toBe('alertdialog')
+    expect(dialog.textContent).toContain('Publish it?')
+    expect(dialog.textContent).toContain('Everyone can see it.')
+    const [cancel, confirm] = queryAll('.dialog__footer button')
+    expect(cancel!.textContent!.trim()).toBe('Cancel')
+    expect(confirm!.textContent!.trim()).toBe('Confirm')
+    expect(confirm!.classList.contains('btn--primary')).toBe(true)
+    expect(document.activeElement).toBe(confirm)
+    confirm!.click()
+    await expect(answer).resolves.toBe(true)
+  })
+
+  it('starts a destructive question on cancel, with the danger tone', async () => {
+    mountConfirmHost()
+    const answer = useConfirm().confirm({ title: 'Delete it?', confirmLabel: 'Delete', danger: true })
+    await flushPromises()
+    const [cancel, confirm] = queryAll('.dialog__footer button')
+    expect(confirm!.textContent!.trim()).toBe('Delete')
+    expect(confirm!.classList.contains('btn--danger')).toBe(true)
+    expect(document.activeElement).toBe(cancel)
+    cancel!.click()
+    await expect(answer).resolves.toBe(false)
+  })
+
+  it('resolves false on esc', async () => {
+    mountConfirmHost()
+    const answer = useConfirm().confirm({ title: 'Delete it?' })
+    await flushPromises()
+    key(query('.dialog')!, 'Escape')
+    await expect(answer).resolves.toBe(false)
+  })
+
+  it('answers a pending question with no when another is asked', async () => {
+    const { confirm, cancel, active } = useConfirm()
+    const first = confirm({ title: 'First?' })
+    const second = confirm({ title: 'Second?' })
+    await expect(first).resolves.toBe(false)
+    expect(active.value?.title).toBe('Second?')
+    cancel()
+    await expect(second).resolves.toBe(false)
+    expect(active.value).toBeNull()
+  })
+})
+
+describe('toast', () => {
+  it('shows a message and removes it after its duration', () => {
+    vi.useFakeTimers()
+    const { show, toasts } = useToast()
+    show('Saved')
+    expect(toasts.value.map(toast => toast.message)).toEqual(['Saved'])
+    vi.advanceTimersByTime(1799)
+    expect(toasts.value).toHaveLength(1)
+    vi.advanceTimersByTime(1)
+    expect(toasts.value).toHaveLength(0)
+  })
+
+  it('keeps a toast with an action longer', () => {
+    vi.useFakeTimers()
+    const { show, toasts } = useToast()
+    show({ message: 'Deleted', action: { label: 'Undo', onSelect: () => {} } })
+    vi.advanceTimersByTime(5999)
+    expect(toasts.value).toHaveLength(1)
+    vi.advanceTimersByTime(1)
+    expect(toasts.value).toHaveLength(0)
+  })
+
+  it('replaces a toast with the same key and shows at most three', () => {
+    vi.useFakeTimers()
+    const { show, toasts } = useToast()
+    const first = show({ message: 'Volume 40%', key: 'volume' })
+    const second = show({ message: 'Volume 60%', key: 'volume' })
+    expect(second).toBe(first)
+    expect(toasts.value.map(toast => toast.message)).toEqual(['Volume 60%'])
+    show('One')
+    show('Two')
+    show('Three')
+    expect(toasts.value.map(toast => toast.message)).toEqual(['One', 'Two', 'Three'])
+  })
+
+  it('renders in a live region; the action runs and dismisses', async () => {
+    const undo = vi.fn()
+    track(mount(RToastHost, { attachTo: document.body }))
+    useToast().show({ message: 'Deleted', tone: 'danger', icon: 'i-trash', action: { label: 'Undo', onSelect: undo } })
+    await nextTick()
+    const host = query('.toast-host')!
+    expect(host.getAttribute('role')).toBe('status')
+    const toast = query('.toast')!
+    expect(toast.classList.contains('toast--danger')).toBe(true)
+    expect(query('.toast__message')!.textContent).toBe('Deleted')
+    query<HTMLButtonElement>('.toast__action')!.click()
+    await nextTick()
+    expect(undo).toHaveBeenCalledTimes(1)
+    expect(query('.toast')).toBeNull()
+  })
+})
+
+describe('menu', () => {
+  it('renders the items of a request, and nothing without one', async () => {
+    mountMenuHost()
+    expect(query('[role=menu]')).toBeNull()
+    await openMenu(menuItems())
+    const menu = query('[role=menu]')!
+    expect(menuLabels(menu)).toEqual(['Play next', 'Add to playlist', 'Share', 'Delete'])
+    expect(menu.querySelectorAll('[role=separator]')).toHaveLength(1)
+    const entries = [...menu.querySelectorAll<HTMLElement>('[role=menuitem]')]
+    expect(entries[2]!.getAttribute('aria-disabled') ?? String(entries[2]!.hasAttribute('disabled'))).toBe('true')
+    expect(entries[3]!.classList.contains('menu__item--danger')).toBe(true)
+    expect(entries[1]!.getAttribute('aria-haspopup')).toBe('menu')
+  })
+
+  it('runs an item on click and closes', async () => {
+    const play = vi.fn()
+    mountMenuHost()
+    await openMenu(menuItems({ play }))
+    query<HTMLElement>('[role=menuitem]')!.click()
+    await flushPromises()
+    expect(play).toHaveBeenCalledTimes(1)
+    expect(query('[role=menu]')).toBeNull()
+    expect(useMenu().request.value).toBeNull()
+  })
+
+  it('does not run a disabled item', async () => {
+    const share = vi.fn()
+    mountMenuHost()
+    await openMenu(menuItems({ share }))
+    queryAll('[role=menuitem]')[2]!.click()
+    await flushPromises()
+    expect(share).not.toHaveBeenCalled()
+    expect(query('[role=menu]')).not.toBeNull()
+  })
+
+  it('works from the keyboard, into a submenu that loads', async () => {
+    const evening = vi.fn()
+    mountMenuHost()
+    await openMenu(menuItems({ evening }))
+    key(document.body, 'ArrowDown')
+    key(document.body, 'ArrowDown')
+    key(document.body, 'ArrowRight')
+    await flushPromises()
+    const menus = queryAll('[role=menu]')
+    expect(menus).toHaveLength(2)
+    expect(menuLabels(menus[1]!)).toEqual(['Evening rotation'])
+    key(document.body, 'Enter')
+    await flushPromises()
+    expect(evening).toHaveBeenCalledTimes(1)
+    expect(query('[role=menu]')).toBeNull()
+  })
+
+  it('closes on esc and on a press outside', async () => {
+    mountMenuHost()
+    await openMenu(menuItems())
+    key(document.body, 'Escape')
+    await flushPromises()
+    expect(query('[role=menu]')).toBeNull()
+
+    await openMenu(menuItems())
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await flushPromises()
+    expect(query('[role=menu]')).toBeNull()
+  })
+
+  it('opens at the pointer from a contextmenu event, stopping the browser menu', async () => {
+    mountMenuHost()
+    const event = new MouseEvent('contextmenu', { clientX: 40, clientY: 50, cancelable: true })
+    useMenu().openFromEvent(event, menuItems())
+    await flushPromises()
+    expect(event.defaultPrevented).toBe(true)
+    expect(useMenu().request.value).toMatchObject({ x: 40, y: 50 })
+  })
+})

@@ -1,0 +1,52 @@
+<script setup lang="ts">
+// Renders the toasts shown through useToast(). Mount it once, near the root
+// of the app. Renders .toast-host and .toast (components.css).
+import { useToast } from '../composables/toast'
+
+withDefaults(defineProps<{
+  /** Which edge of the window the toasts appear at. */
+  position?: 'top' | 'bottom'
+}>(), {
+  position: 'top',
+})
+
+const { toasts, dismiss } = useToast()
+</script>
+
+<template>
+  <Teleport to="body">
+    <div
+      class="toast-host"
+      :class="{ 'toast-host--bottom': position === 'bottom' }"
+      role="status"
+      aria-live="polite"
+      aria-atomic="false"
+    >
+      <TransitionGroup name="toast">
+        <div
+          v-for="toast in toasts"
+          :key="toast.id"
+          class="toast"
+          :class="toast.tone === 'neutral' ? undefined : `toast--${toast.tone}`"
+          @click="dismiss(toast.id)"
+        >
+          <span
+            v-if="toast.icon"
+            class="toast__icon"
+            :class="toast.icon"
+            aria-hidden="true"
+          />
+          <span class="toast__message">{{ toast.message }}</span>
+          <button
+            v-if="toast.action"
+            type="button"
+            class="toast__action"
+            @click.stop="toast.action.onSelect(); dismiss(toast.id)"
+          >
+            {{ toast.action.label }}
+          </button>
+        </div>
+      </TransitionGroup>
+    </div>
+  </Teleport>
+</template>

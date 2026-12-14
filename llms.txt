@@ -1,0 +1,38 @@
+# Roku UI (@roku-ui/vue)
+
+> A quiet, compact design language for Vue 3 apps. Plain CSS tokens and classes do the
+> drawing; a few components add behaviour. No provider, no required build plugin.
+
+All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
+`docs/rules.md` before writing interface code with this library.
+
+## Guides
+
+- [Setup](docs/setup.md): install, the two ways to load the styles, the hosts to mount
+- [Rules](docs/rules.md): what the design does and never does; read this first
+- [Recipes](docs/recipes.md): markup for a page, a form, a list, an empty state
+- [Theming](docs/theming.md): changing accent, radius, density per app; light and dark
+- [Checking](docs/check.md): `roku check`, which finds classes and tokens that do not exist
+
+## Reference
+
+- [Tokens](docs/reference/tokens.md): every custom property with its dark and light value
+- [Classes](docs/reference/classes.md): every class, by section, with markup examples
+- [Composables](docs/composables.md): toasts, confirm, menus, scheme, focus, placement
+- [manifest.json](manifest.json): all of the above as data
+
+## Components
+
+- [RActivity](docs/components/RActivity.md): One line of what an agent is doing or did.
+- [RComposer](docs/components/RComposer.md): Where the person writes to an assistant.
+- [RConfirmHost](docs/components/RConfirmHost.md): Renders the question asked through useConfirm().
+- [RCopyButton](docs/components/RCopyButton.md): A button that copies a text and shows a tick for a moment.
+- [RDialog](docs/components/RDialog.md): A modal dialog.
+- [RIconButton](docs/components/RIconButton.md): A square button holding one icon.
+- [RMenuHost](docs/components/RMenuHost.md): Renders the menu opened through useMenu().
+- [RPopover](docs/components/RPopover.md): A box that opens against a button and holds anything.
+- [RResizeHandle](docs/components/RResizeHandle.md): A bar on the boundary between two columns, dragged to resize one of them.
+- [RSegmented](docs/components/RSegmented.md): A few exclusive options, one chosen at a time.
+- [RSelect](docs/components/RSelect.md): Choose one value from a list.
+- [RSwitch](docs/components/RSwitch.md): On or off, taking effect at once (a setting).
+- [RToastHost](docs/components/RToastHost.md): Renders the toasts shown through useToast().

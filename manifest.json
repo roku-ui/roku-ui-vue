@@ -1,0 +1,2546 @@
+{
+  "name": "@roku-ui/vue",
+  "version": "1.0.0-alpha.0",
+  "tokens": [
+    {
+      "name": "--font-sans",
+      "group": "Type",
+      "description": "Inter covers Latin only; CJK falls through to the system faces.",
+      "dark": "'Inter', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+    },
+    {
+      "name": "--font-mono",
+      "group": "Type",
+      "description": "Code, IDs, hashes, key caps: text that must line up by character. Not for labels or changing figures (those use .num).",
+      "dark": "'Berkeley Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', 'Source Han Mono SC', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace"
+    },
+    {
+      "name": "--bg",
+      "group": "Surfaces",
+      "description": "The app base: the window behind everything, and the sidebar.",
+      "dark": "#161618",
+      "light": "#f0f0f3"
+    },
+    {
+      "name": "--surface",
+      "group": "Surfaces",
+      "description": "The page panel, inset in the base.",
+      "dark": "#1d1d20",
+      "light": "#ffffff"
+    },
+    {
+      "name": "--surface-2",
+      "group": "Surfaces",
+      "description": "A card or box on the page (.panel).",
+      "dark": "#26262a",
+      "light": "#f4f4f6"
+    },
+    {
+      "name": "--surface-3",
+      "group": "Surfaces",
+      "description": "One step above a card.",
+      "dark": "#2d2d32",
+      "light": "#ececf0"
+    },
+    {
+      "name": "--surface-4",
+      "group": "Surfaces",
+      "description": "Two steps above a card: the top of the ladder.",
+      "dark": "#35353b",
+      "light": "#e2e2e7"
+    },
+    {
+      "name": "--pop",
+      "group": "Surfaces",
+      "description": "Menus, dialogs, toasts: with a --line-2 border and --shadow-pop.",
+      "dark": "#2a2a2f",
+      "light": "#ffffff"
+    },
+    {
+      "name": "--scrim",
+      "group": "Surfaces",
+      "description": "The veil over the page behind a dialog.",
+      "dark": "rgba(0, 0, 0, 0.5)",
+      "light": "rgba(0, 0, 0, 0.32)"
+    },
+    {
+      "name": "--fill",
+      "group": "Roles",
+      "description": "A control at rest: secondary button, field, the well of a segmented, a tag.",
+      "dark": "var(--surface-2)",
+      "light": "#e6e6ea"
+    },
+    {
+      "name": "--fill-hover",
+      "group": "Roles",
+      "description": "One step up: a filled control under the pointer, and the hover of a quiet one (ghost button, icon button, row).",
+      "dark": "var(--surface-3)",
+      "light": "#dcdce1"
+    },
+    {
+      "name": "--fill-active",
+      "group": "Roles",
+      "description": "Two steps up: pressed, chosen, selected. Also what sits on top of a fill.",
+      "dark": "var(--surface-4)",
+      "light": "#d0d0d6"
+    },
+    {
+      "name": "--groove",
+      "group": "Roles",
+      "description": "The empty part of a switch, a slider or a progress bar.",
+      "dark": "var(--surface-4)",
+      "light": "#dcdce1"
+    },
+    {
+      "name": "--placeholder",
+      "group": "Roles",
+      "description": "Where content is still to come: skeletons.",
+      "dark": "var(--surface-2)",
+      "light": "#ececf0"
+    },
+    {
+      "name": "--raised-fill",
+      "group": "Roles",
+      "description": "The same ladder on a raised box (.panel, .dialog, .popover).",
+      "dark": "var(--surface-4)",
+      "light": "#e6e6ea"
+    },
+    {
+      "name": "--raised-fill-hover",
+      "group": "Roles",
+      "description": "--fill-hover on a raised box.",
+      "dark": "var(--line-2)",
+      "light": "#dcdce1"
+    },
+    {
+      "name": "--raised-fill-active",
+      "group": "Roles",
+      "description": "--fill-active on a raised box.",
+      "dark": "var(--line-3)",
+      "light": "#d0d0d6"
+    },
+    {
+      "name": "--line",
+      "group": "Lines",
+      "description": "Between regions and groups: the edge of the page panel, a divider.",
+      "dark": "#2a2a2f",
+      "light": "#e2e2e6"
+    },
+    {
+      "name": "--line-2",
+      "group": "Lines",
+      "description": "The border of a floating layer.",
+      "dark": "#38383f",
+      "light": "#d0d0d6"
+    },
+    {
+      "name": "--line-3",
+      "group": "Lines",
+      "description": "The strongest line; rarely needed.",
+      "dark": "#48484f",
+      "light": "#b4b4bc"
+    },
+    {
+      "name": "--text",
+      "group": "Text",
+      "description": "Titles, values, whatever is read first.",
+      "dark": "#ededf0",
+      "light": "#18181b"
+    },
+    {
+      "name": "--text-2",
+      "group": "Text",
+      "description": "Secondary text: quiet controls, body copy in a dialog.",
+      "dark": "#a1a1aa",
+      "light": "#4b4b54"
+    },
+    {
+      "name": "--text-3",
+      "group": "Text",
+      "description": "Captions, hints, placeholders, secondary figures.",
+      "dark": "#8e8e98",
+      "light": "#62626b"
+    },
+    {
+      "name": "--text-disabled",
+      "group": "Text",
+      "description": "The text of a control that cannot be used. Never for content.",
+      "dark": "#5a5a62",
+      "light": "#a1a1aa"
+    },
+    {
+      "name": "--accent",
+      "group": "Accent",
+      "description": "The fill of the one primary action of a view, and of a chosen chip or switch.",
+      "dark": "#ededf0",
+      "light": "#18181b"
+    },
+    {
+      "name": "--accent-hover",
+      "group": "Accent",
+      "description": "--accent under the pointer.",
+      "dark": "#d6d6db",
+      "light": "#2e2e33"
+    },
+    {
+      "name": "--accent-contrast",
+      "group": "Accent",
+      "description": "Text and icons on --accent.",
+      "dark": "#1d1d20",
+      "light": "#fafafa"
+    },
+    {
+      "name": "--danger",
+      "group": "Status",
+      "description": "Destructive actions and errors, as text or icon.",
+      "dark": "#f0645a",
+      "light": "#b91c1c"
+    },
+    {
+      "name": "--danger-soft",
+      "group": "Status",
+      "description": "The fill behind --danger text.",
+      "dark": "rgba(240, 100, 90, 0.12)",
+      "light": "rgba(185, 28, 28, 0.1)"
+    },
+    {
+      "name": "--success",
+      "group": "Status",
+      "description": "Something finished or healthy, as text or icon.",
+      "dark": "#4cc38a",
+      "light": "#15803d"
+    },
+    {
+      "name": "--success-soft",
+      "group": "Status",
+      "description": "The fill behind --success text.",
+      "dark": "rgba(76, 195, 138, 0.12)",
+      "light": "rgba(21, 128, 61, 0.1)"
+    },
+    {
+      "name": "--warning",
+      "group": "Status",
+      "description": "Something that needs attention, as text or icon.",
+      "dark": "#e8b04b",
+      "light": "#9a5b06"
+    },
+    {
+      "name": "--warning-soft",
+      "group": "Status",
+      "description": "The fill behind --warning text.",
+      "dark": "rgba(232, 176, 75, 0.12)",
+      "light": "rgba(154, 91, 6, 0.12)"
+    },
+    {
+      "name": "--info",
+      "group": "Status",
+      "description": "Neutral information and links to more, as text or icon.",
+      "dark": "#6aa6f8",
+      "light": "#1d4ed8"
+    },
+    {
+      "name": "--info-soft",
+      "group": "Status",
+      "description": "The fill behind --info text.",
+      "dark": "rgba(106, 166, 248, 0.12)",
+      "light": "rgba(29, 78, 216, 0.1)"
+    },
+    {
+      "name": "--chart-1",
+      "group": "Charts",
+      "description": "",
+      "dark": "#4f8fe6",
+      "light": "#2a78d6"
+    },
+    {
+      "name": "--chart-2",
+      "group": "Charts",
+      "description": "",
+      "dark": "#ae4e22",
+      "light": "#c45920"
+    },
+    {
+      "name": "--chart-3",
+      "group": "Charts",
+      "description": "",
+      "dark": "#1cab93",
+      "light": "#12a594"
+    },
+    {
+      "name": "--chart-4",
+      "group": "Charts",
+      "description": "",
+      "dark": "#bb8b1c",
+      "light": "#d6960a"
+    },
+    {
+      "name": "--chart-5",
+      "group": "Charts",
+      "description": "",
+      "dark": "#cf6f96",
+      "light": "#d9709a"
+    },
+    {
+      "name": "--chart-6",
+      "group": "Charts",
+      "description": "",
+      "dark": "#68a74b",
+      "light": "#4f8d27"
+    },
+    {
+      "name": "--chart-6-soft",
+      "group": "Charts",
+      "description": "",
+      "dark": "#3a7716",
+      "light": "#7fbf5c"
+    },
+    {
+      "name": "--chart-7",
+      "group": "Charts",
+      "description": "",
+      "dark": "#9288d0",
+      "light": "#6f63b8"
+    },
+    {
+      "name": "--chart-8",
+      "group": "Charts",
+      "description": "",
+      "dark": "#d96f6f",
+      "light": "#d9595a"
+    },
+    {
+      "name": "--chart-other",
+      "group": "Charts",
+      "description": "",
+      "dark": "#6b6b70",
+      "light": "#8f8f94"
+    },
+    {
+      "name": "--seq-1",
+      "group": "Charts",
+      "description": "Magnitude: seven steps of one hue, near zero sinks into the surface and larger is lighter; no data is --groove.",
+      "dark": "#172235",
+      "light": "#dbe8fb"
+    },
+    {
+      "name": "--seq-2",
+      "group": "Charts",
+      "description": "",
+      "dark": "#184f95",
+      "light": "#9ec5f4"
+    },
+    {
+      "name": "--seq-3",
+      "group": "Charts",
+      "description": "",
+      "dark": "#256abf",
+      "light": "#6da7ec"
+    },
+    {
+      "name": "--seq-4",
+      "group": "Charts",
+      "description": "",
+      "dark": "#3987e5"
+    },
+    {
+      "name": "--seq-5",
+      "group": "Charts",
+      "description": "",
+      "dark": "#6da7ec",
+      "light": "#256abf"
+    },
+    {
+      "name": "--seq-6",
+      "group": "Charts",
+      "description": "",
+      "dark": "#9ec5f4",
+      "light": "#184f95"
+    },
+    {
+      "name": "--seq-7",
+      "group": "Charts",
+      "description": "",
+      "dark": "#cde2fb",
+      "light": "#0d366b"
+    },
+    {
+      "name": "--chart-grid",
+      "group": "Charts",
+      "description": "Grid lines and axes: hairlines that stay back but still show on a card.",
+      "dark": "#323238",
+      "light": "#e6e6ea"
+    },
+    {
+      "name": "--chart-axis",
+      "group": "Charts",
+      "description": "",
+      "dark": "#48484f",
+      "light": "#c8c8cf"
+    },
+    {
+      "name": "--radius-sm",
+      "group": "Shape",
+      "description": "Small things inside a control or a row: a menu item, a key cap, a thumbnail.",
+      "dark": "6px"
+    },
+    {
+      "name": "--radius-md",
+      "group": "Shape",
+      "description": "Controls: buttons, fields, rows.",
+      "dark": "8px"
+    },
+    {
+      "name": "--radius-lg",
+      "group": "Shape",
+      "description": "Boxes: panels, dialogs, the page panel.",
+      "dark": "12px"
+    },
+    {
+      "name": "--radius-full",
+      "group": "Shape",
+      "description": "Pills and circles: chips, switches, toasts.",
+      "dark": "999px"
+    },
+    {
+      "name": "--duration-fast",
+      "group": "Motion",
+      "description": "Hover, press, a change of colour.",
+      "dark": "120ms"
+    },
+    {
+      "name": "--duration-base",
+      "group": "Motion",
+      "description": "Things that appear or move: a dialog, a toast, the thumb of a switch.",
+      "dark": "160ms"
+    },
+    {
+      "name": "--ease",
+      "group": "Motion",
+      "description": "The one easing: quick out, no bounce.",
+      "dark": "cubic-bezier(0.2, 0, 0, 1)"
+    },
+    {
+      "name": "--focus",
+      "group": "Focus and floating layers",
+      "description": "The outline of an element focused from the keyboard.",
+      "dark": "rgba(237, 237, 240, 0.6)",
+      "light": "rgba(24, 24, 27, 0.55)"
+    },
+    {
+      "name": "--focus-ring",
+      "group": "Focus and floating layers",
+      "description": "The soft ring of a focused field, as a box-shadow.",
+      "dark": "0 0 0 2px rgba(237, 237, 240, 0.18)",
+      "light": "0 0 0 2px rgba(24, 24, 27, 0.14)"
+    },
+    {
+      "name": "--selection",
+      "group": "Focus and floating layers",
+      "description": "The background of selected text.",
+      "dark": "rgba(237, 237, 240, 0.2)",
+      "light": "rgba(24, 24, 27, 0.14)"
+    },
+    {
+      "name": "--shadow-pop",
+      "group": "Focus and floating layers",
+      "description": "Flat: floating layers stand apart by their lighter fill and a --line-2 border.",
+      "dark": "none",
+      "light": "0 8px 24px rgba(0, 0, 0, 0.12)"
+    },
+    {
+      "name": "--z-sticky",
+      "group": "Layers",
+      "description": "A header that sticks to the top of its panel.",
+      "dark": "10"
+    },
+    {
+      "name": "--z-overlay",
+      "group": "Layers",
+      "description": "The scrim of a dialog, and the dialog on it.",
+      "dark": "100"
+    },
+    {
+      "name": "--z-popover",
+      "group": "Layers",
+      "description": "A list or box opened from a control: select, popover. Over dialogs, since one can be opened inside.",
+      "dark": "140"
+    },
+    {
+      "name": "--z-menu",
+      "group": "Layers",
+      "description": "A menu opened at the pointer.",
+      "dark": "150"
+    },
+    {
+      "name": "--z-toast",
+      "group": "Layers",
+      "description": "Toasts: over everything.",
+      "dark": "160"
+    },
+    {
+      "name": "--page-pad",
+      "group": "Layout",
+      "description": "Horizontal padding of a page: 1rem, 1.5rem from 768px.",
+      "dark": "1rem"
+    },
+    {
+      "name": "--page-narrow",
+      "group": "Layout",
+      "description": "Reading width of form-like pages: 720px.",
+      "dark": "45rem"
+    },
+    {
+      "name": "--sidebar-w",
+      "group": "Layout",
+      "description": "Width of a sidebar that shows labels.",
+      "dark": "14.5rem"
+    },
+    {
+      "name": "--chat-width",
+      "group": "Layout",
+      "description": "Width of the reading column of a conversation: 704px.",
+      "dark": "44rem"
+    },
+    {
+      "name": "--sidebar-rail-w",
+      "group": "Layout",
+      "description": "Width of a sidebar reduced to icons.",
+      "dark": "4rem"
+    }
+  ],
+  "classes": [
+    {
+      "name": "page-title",
+      "kind": "block",
+      "block": "page-title",
+      "section": "Type",
+      "description": "The one title of a page. Small on purpose: weight carries it, not size."
+    },
+    {
+      "name": "section-title",
+      "kind": "block",
+      "block": "section-title",
+      "section": "Type",
+      "description": "The heading of a section of a page."
+    },
+    {
+      "name": "group-label",
+      "kind": "block",
+      "block": "group-label",
+      "section": "Type",
+      "description": "Quiet label over a group of rows: sidebar groups, menu groups."
+    },
+    {
+      "name": "num",
+      "kind": "block",
+      "block": "num",
+      "section": "Type",
+      "description": "Durations, counts, prices: the body font with fixed-width digits, so a changing number does not shift what is beside it."
+    },
+    {
+      "name": "text-link",
+      "kind": "block",
+      "block": "text-link",
+      "section": "Type",
+      "description": "A link in running text or beside a heading.",
+      "example": "<a class=\"text-link\" href=\"#text-link\">See all</a>"
+    },
+    {
+      "name": "kbd",
+      "kind": "block",
+      "block": "kbd",
+      "section": "Type",
+      "description": "A key of the keyboard, in running text or a menu.",
+      "example": "<span class=\"kbd\">Ctrl</span> <span class=\"kbd\">K</span>"
+    },
+    {
+      "name": "shell",
+      "kind": "block",
+      "block": "shell",
+      "section": "App shell",
+      "description": "The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an <RResizeHandle> between the two to let the user drag it.",
+      "example": "<div class=\"shell\">\n  <aside class=\"shell__side\">…navigation…</aside>\n  <main class=\"shell__panel\">…a .page…</main>\n</div>"
+    },
+    {
+      "name": "shell__side",
+      "kind": "part",
+      "block": "shell",
+      "section": "App shell",
+      "description": "The sidebar: a column of .btn.btn--ghost items under .group-label headings. Hidden below 768px, where the app brings its own navigation (a bottom bar, a drawer)."
+    },
+    {
+      "name": "shell__side--rail",
+      "kind": "variant",
+      "block": "shell",
+      "section": "App shell",
+      "description": "The sidebar reduced to a column of icons."
+    },
+    {
+      "name": "shell__panel",
+      "kind": "part",
+      "block": "shell",
+      "section": "App shell",
+      "description": "The panel the page lives in. It is what scrolls. Edge to edge below 768px."
+    },
+    {
+      "name": "resize-handle",
+      "kind": "block",
+      "block": "resize-handle",
+      "section": "App shell",
+      "description": "A bar on the boundary between two columns, dragged to resize one of them.",
+      "example": "<RResizeHandle> renders it. It takes no room: a quiet line shows on hover\nand while dragging, the focus colour only on keyboard focus."
+    },
+    {
+      "name": "shell--flush",
+      "kind": "variant",
+      "block": "shell",
+      "section": "App shell",
+      "description": "The plainer frame: the panel reaches the edges of the window and one line separates it from the sidebar."
+    },
+    {
+      "name": "page",
+      "kind": "block",
+      "block": "page",
+      "section": "Page layout",
+      "description": "Root of a page. The panel scrolls; the page lays out header, toolbar, body."
+    },
+    {
+      "name": "page-header",
+      "kind": "block",
+      "block": "page-header",
+      "section": "Page layout",
+      "description": "One compact row: title and a count on the left, actions on the right. Sticks to the top of the panel."
+    },
+    {
+      "name": "page-header__title",
+      "kind": "part",
+      "block": "page-header",
+      "section": "Page layout",
+      "description": "The title and what sits on its baseline."
+    },
+    {
+      "name": "page-header__meta",
+      "kind": "part",
+      "block": "page-header",
+      "section": "Page layout",
+      "description": "Count or other secondary fact beside the title."
+    },
+    {
+      "name": "page-header__actions",
+      "kind": "part",
+      "block": "page-header",
+      "section": "Page layout",
+      "description": "The buttons on the right. They wrap under the title when they do not fit."
+    },
+    {
+      "name": "page-toolbar",
+      "kind": "block",
+      "block": "page-toolbar",
+      "section": "Page layout",
+      "description": "Search, filters, sort: the row under the header."
+    },
+    {
+      "name": "page-top",
+      "kind": "block",
+      "block": "page-top",
+      "section": "Page layout",
+      "description": "Wrap header and toolbar in this to make both stick."
+    },
+    {
+      "name": "page-body",
+      "kind": "block",
+      "block": "page-body",
+      "section": "Page layout",
+      "description": "The content under the header and toolbar."
+    },
+    {
+      "name": "page--narrow",
+      "kind": "variant",
+      "block": "page",
+      "section": "Page layout",
+      "description": "Form-like pages keep a reading width; lists take the whole panel. Left-aligned, not centred, so every page's title starts on the same line."
+    },
+    {
+      "name": "section",
+      "kind": "block",
+      "block": "section",
+      "section": "Page layout",
+      "description": "A block of a page: a small heading row, then content."
+    },
+    {
+      "name": "section-head",
+      "kind": "block",
+      "block": "section-head",
+      "section": "Page layout",
+      "description": "The heading row of a section: its title on the left, a link or a control on the right."
+    },
+    {
+      "name": "divider",
+      "kind": "block",
+      "block": "divider",
+      "section": "Page layout",
+      "description": "Structure only: between groups, never around a control."
+    },
+    {
+      "name": "btn",
+      "kind": "block",
+      "block": "btn",
+      "section": "Buttons",
+      "description": "No variant = secondary: a quiet filled button.",
+      "example": "<button class=\"btn btn--primary\">Save</button>\n<button class=\"btn\">Import</button>\n<button class=\"btn btn--ghost\">Cancel</button>\n<button class=\"btn btn--danger\">Delete</button>\n<button class=\"btn btn--sm\">Small</button>\n<button class=\"btn\" disabled>Disabled</button>"
+    },
+    {
+      "name": "ri",
+      "kind": "block",
+      "block": "ri",
+      "section": "Glyphs",
+      "description": "The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name.",
+      "example": "<span class=\"ri ri-check\" aria-hidden=\"true\"></span>"
+    },
+    {
+      "name": "btn--secondary",
+      "kind": "variant",
+      "block": "btn",
+      "section": "Buttons",
+      "description": "The default, spelled out."
+    },
+    {
+      "name": "btn--primary",
+      "kind": "variant",
+      "block": "btn",
+      "section": "Buttons",
+      "description": "The main action of a view: one per view."
+    },
+    {
+      "name": "btn--ghost",
+      "kind": "variant",
+      "block": "btn",
+      "section": "Buttons",
+      "description": "No fill until hovered: a quiet action beside others, an item of a sidebar."
+    },
+    {
+      "name": "btn--danger",
+      "kind": "variant",
+      "block": "btn",
+      "section": "Buttons",
+      "description": "An action that destroys something."
+    },
+    {
+      "name": "btn--sm",
+      "kind": "variant",
+      "block": "btn",
+      "section": "Buttons",
+      "description": "Beside small controls: inside a row, in the head of a card."
+    },
+    {
+      "name": "btn--wide",
+      "kind": "variant",
+      "block": "btn",
+      "section": "Buttons",
+      "description": "Fills the row."
+    },
+    {
+      "name": "icon-btn",
+      "kind": "block",
+      "block": "icon-btn",
+      "section": "Buttons",
+      "description": "Square button holding one icon. <RIconButton> renders this.",
+      "example": "<button class=\"icon-btn\" aria-label=\"Refresh\"><span class=\"i-jannchie-refresh\" aria-hidden=\"true\"></span></button>\n<button class=\"icon-btn icon-btn--filled\" aria-label=\"Rename\"><span class=\"i-jannchie-edit\" aria-hidden=\"true\"></span></button>\n<button class=\"icon-btn icon-btn--primary icon-btn--round\" aria-label=\"Play\"><span class=\"i-jannchie-fill-play\" aria-hidden=\"true\"></span></button>"
+    },
+    {
+      "name": "icon-btn--sm",
+      "kind": "variant",
+      "block": "icon-btn",
+      "section": "Buttons",
+      "description": "Inside a row or beside small text."
+    },
+    {
+      "name": "icon-btn--lg",
+      "kind": "variant",
+      "block": "icon-btn",
+      "section": "Buttons",
+      "description": "A main control: the transport keys of a player."
+    },
+    {
+      "name": "icon-btn--filled",
+      "kind": "variant",
+      "block": "icon-btn",
+      "section": "Buttons",
+      "description": "Filled like a secondary button, for an icon button that stands alone."
+    },
+    {
+      "name": "icon-btn--primary",
+      "kind": "variant",
+      "block": "icon-btn",
+      "section": "Buttons",
+      "description": "The one light key of a view: play, send."
+    },
+    {
+      "name": "icon-btn--round",
+      "kind": "variant",
+      "block": "icon-btn",
+      "section": "Buttons",
+      "description": "The play key."
+    },
+    {
+      "name": "input",
+      "kind": "block",
+      "block": "input",
+      "section": "Fields",
+      "description": "Text input, textarea or select: a filled field, focus as a soft ring.",
+      "example": "<input class=\"input\" placeholder=\"Name\">\n<input class=\"input\" value=\"sk-\" aria-invalid=\"true\">"
+    },
+    {
+      "name": "input--lg",
+      "kind": "variant",
+      "block": "input",
+      "section": "Fields",
+      "description": "A touch taller, for a form that stands alone: sign in."
+    },
+    {
+      "name": "input--sm",
+      "kind": "variant",
+      "block": "input",
+      "section": "Fields",
+      "description": "In a toolbar or a card head, beside small controls."
+    },
+    {
+      "name": "search-field",
+      "kind": "block",
+      "block": "search-field",
+      "section": "Fields",
+      "description": "A field with a leading icon, usually search.",
+      "example": "<label class=\"search-field\">\n  <span class=\"i-jannchie-search\" aria-hidden=\"true\"></span>\n  <input class=\"search-field__input\" type=\"search\">\n</label>"
+    },
+    {
+      "name": "search-field__input",
+      "kind": "part",
+      "block": "search-field",
+      "section": "Fields",
+      "description": "The <input> inside a .search-field: no fill or ring of its own."
+    },
+    {
+      "name": "field",
+      "kind": "block",
+      "block": "field",
+      "section": "Fields",
+      "description": "A labelled control.",
+      "example": "<label class=\"field\"><span class=\"field__label\">…</span><input class=\"input\"></label>"
+    },
+    {
+      "name": "field__label",
+      "kind": "part",
+      "block": "field",
+      "section": "Fields",
+      "description": "Names the control."
+    },
+    {
+      "name": "field__hint",
+      "kind": "part",
+      "block": "field",
+      "section": "Fields",
+      "description": "A sentence under the control: what is expected of it."
+    },
+    {
+      "name": "field__hint--danger",
+      "kind": "variant",
+      "block": "field",
+      "section": "Fields",
+      "description": "What is wrong with the value. Pair it with aria-invalid=\"true\" on the control."
+    },
+    {
+      "name": "form-row",
+      "kind": "block",
+      "block": "form-row",
+      "section": "Fields",
+      "description": "A setting: what it is on the left, its control on the right.",
+      "example": "<div class=\"form-row\">\n  <div class=\"form-row__text\">\n    <p class=\"form-row__label\">Crossfade</p>\n    <p class=\"form-row__hint\">Blend the end of a track into the next.</p>\n  </div>\n  <button class=\"switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Crossfade\"><span class=\"switch__thumb\"></span></button>\n</div>"
+    },
+    {
+      "name": "form-row--stack",
+      "kind": "variant",
+      "block": "form-row",
+      "section": "Fields",
+      "description": "The control goes under the text: for wide controls and narrow screens."
+    },
+    {
+      "name": "form-row__text",
+      "kind": "part",
+      "block": "form-row",
+      "section": "Fields",
+      "description": "The label and its hint, stacked."
+    },
+    {
+      "name": "form-row__label",
+      "kind": "part",
+      "block": "form-row",
+      "section": "Fields",
+      "description": "What the setting is."
+    },
+    {
+      "name": "form-row__hint",
+      "kind": "part",
+      "block": "form-row",
+      "section": "Fields",
+      "description": "One sentence on what the setting changes."
+    },
+    {
+      "name": "form-row__control",
+      "kind": "part",
+      "block": "form-row",
+      "section": "Fields",
+      "description": "The control, or controls, on the right."
+    },
+    {
+      "name": "segmented",
+      "kind": "block",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "Exclusive options, also used as tabs. The chosen one is a filled block.",
+      "example": "<div class=\"segmented\" role=\"group\">\n  <button class=\"segmented__option\" aria-pressed=\"true\">…</button>\n</div>"
+    },
+    {
+      "name": "segmented__option",
+      "kind": "part",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "One option, a <button>. The chosen one carries aria-pressed, aria-checked, aria-selected or aria-current."
+    },
+    {
+      "name": "segmented--sm",
+      "kind": "variant",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "Beside a label, inside a row."
+    },
+    {
+      "name": "segmented--wide",
+      "kind": "variant",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "Stretches over the row, options sharing the width."
+    },
+    {
+      "name": "segmented__icon",
+      "kind": "part",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "The icon of an option."
+    },
+    {
+      "name": "segmented__option--icon",
+      "kind": "variant",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "Icon only: a square."
+    },
+    {
+      "name": "segmented__label--wide",
+      "kind": "variant",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "A label that gives way to its icon on a narrow screen."
+    },
+    {
+      "name": "chip",
+      "kind": "block",
+      "block": "chip",
+      "section": "Choice controls",
+      "description": "Pill. As a button it is a filter: light when on. As a span it is a tag; add .chip--success and friends for status.",
+      "example": "<button class=\"chip\" aria-pressed=\"true\">All</button>\n<button class=\"chip\" aria-pressed=\"false\">Albums</button>\n<span class=\"chip chip--sm\">Tag</span>\n<span class=\"chip chip--sm chip--success\">Synced</span>\n<span class=\"chip chip--sm chip--warning\">Pending</span>\n<span class=\"chip chip--sm chip--danger\">Failed</span>"
+    },
+    {
+      "name": "chip--sm",
+      "kind": "variant",
+      "block": "chip",
+      "section": "Choice controls",
+      "description": "A small tag inside a row or beside a title."
+    },
+    {
+      "name": "chip--success",
+      "kind": "variant",
+      "block": "chip",
+      "section": "Choice controls",
+      "description": "A tag for something finished or healthy."
+    },
+    {
+      "name": "chip--warning",
+      "kind": "variant",
+      "block": "chip",
+      "section": "Choice controls",
+      "description": "A tag for something waiting or needing attention."
+    },
+    {
+      "name": "chip--danger",
+      "kind": "variant",
+      "block": "chip",
+      "section": "Choice controls",
+      "description": "A tag for something failed."
+    },
+    {
+      "name": "switch",
+      "kind": "block",
+      "block": "switch",
+      "section": "Choice controls",
+      "description": "On or off, taking effect at once. <RSwitch> renders it.",
+      "example": "<button class=\"switch\" role=\"switch\" aria-checked=\"true\"><span class=\"switch__thumb\"></span></button>"
+    },
+    {
+      "name": "switch__thumb",
+      "kind": "part",
+      "block": "switch",
+      "section": "Choice controls",
+      "description": "The knob. An empty <span>."
+    },
+    {
+      "name": "list",
+      "kind": "block",
+      "block": "list",
+      "section": "Lists and cards",
+      "description": "Rows without dividers. Their fill reaches 8px past the text column, so the list pulls out by that much to keep the text on the page's edge.",
+      "example": "<ul class=\"list\">\n  <li class=\"list-row\">\n    <span class=\"list-row__index\">1</span>\n    <span class=\"list-row__media\"><span class=\"i-jannchie-music\" aria-hidden=\"true\"></span></span>\n    <div class=\"list-row__main\">\n      <p class=\"list-row__title\">Low tide</p>\n      <p class=\"list-row__sub\">Marrow & Kin</p>\n    </div>\n    <span class=\"list-row__meta\">3:42</span>\n  </li>\n  <li class=\"list-row is-selected\">\n    <span class=\"list-row__index\">2</span>\n    <span class=\"list-row__media\"><span class=\"i-jannchie-music\" aria-hidden=\"true\"></span></span>\n    <div class=\"list-row__main\">\n      <p class=\"list-row__title\">Paper lanterns</p>\n      <p class=\"list-row__sub\">Odessa Field</p>\n    </div>\n    <span class=\"list-row__meta\">4:05</span>\n  </li>\n</ul>"
+    },
+    {
+      "name": "list-row",
+      "kind": "block",
+      "block": "list-row",
+      "section": "Lists and cards",
+      "description": "One row: a <li>, <a> or <button>. Hover fills it; the selected one stays filled."
+    },
+    {
+      "name": "list-row__index",
+      "kind": "part",
+      "block": "list-row",
+      "section": "Lists and cards",
+      "description": "Position in the list."
+    },
+    {
+      "name": "list-row__media",
+      "kind": "part",
+      "block": "list-row",
+      "section": "Lists and cards",
+      "description": "A leading picture or icon tile: cover, avatar, file type."
+    },
+    {
+      "name": "list-row__main",
+      "kind": "part",
+      "block": "list-row",
+      "section": "Lists and cards",
+      "description": "The text column: takes the width that is left."
+    },
+    {
+      "name": "list-row__title",
+      "kind": "part",
+      "block": "list-row",
+      "section": "Lists and cards",
+      "description": "The first line. One line, cut with an ellipsis."
+    },
+    {
+      "name": "list-row__sub",
+      "kind": "part",
+      "block": "list-row",
+      "section": "Lists and cards",
+      "description": "The second line, quieter."
+    },
+    {
+      "name": "list-row__meta",
+      "kind": "part",
+      "block": "list-row",
+      "section": "Lists and cards",
+      "description": "Trailing facts: duration, date."
+    },
+    {
+      "name": "list-row__actions",
+      "kind": "part",
+      "block": "list-row",
+      "section": "Lists and cards",
+      "description": "Trailing buttons, shown when the row is hovered or holds focus."
+    },
+    {
+      "name": "panel",
+      "kind": "block",
+      "block": "panel",
+      "section": "Lists and cards",
+      "description": "A filled box for the few things that need one. A raised surface: what lies on it reads the stepped-up roles (see tokens.css)."
+    },
+    {
+      "name": "prose",
+      "kind": "block",
+      "block": "prose",
+      "section": "Running text",
+      "description": "Text written as a document and rendered from Markdown: the answer of an assistant, a description, a help page. It styles the plain elements inside it (p, h1 to h4, ul, ol, blockquote, a, code, pre, table, hr, img), so the HTML of a Markdown renderer needs no classes.",
+      "example": "<div class=\"prose\">\n  <h3>Crossfade</h3>\n  <p>Blends the end of a track into the <a href=\"#prose\">next one</a>. Set <code>0</code> to turn it off.</p>\n  <ul><li>Albums play gapless.</li><li>Radio always fades.</li></ul>\n</div>"
+    },
+    {
+      "name": "prose--sm",
+      "kind": "variant",
+      "block": "prose",
+      "section": "Running text",
+      "description": "Quieter and smaller: the reasoning of a model, a note under the text."
+    },
+    {
+      "name": "not-prose",
+      "kind": "block",
+      "block": "not-prose",
+      "section": "Running text",
+      "description": "A piece of an app inside running text: a live example, a card. What it holds is left alone by .prose."
+    },
+    {
+      "name": "code",
+      "kind": "block",
+      "block": "code",
+      "section": "Running text",
+      "description": "A block of code with a copy button. The --code-* properties colour a highlighter that writes CSS variables (shiki: createCssVariablesTheme with variablePrefix '--code-'); without one the code is plain.",
+      "example": "<div class=\"code\">\n  <button class=\"icon-btn icon-btn--sm code__copy\" aria-label=\"Copy\"><span class=\"i-jannchie-copy\" aria-hidden=\"true\"></span></button>\n  <pre><code>pnpm add @roku-ui/vue</code></pre>\n</div>"
+    },
+    {
+      "name": "code--wrap",
+      "kind": "variant",
+      "block": "code",
+      "section": "Running text",
+      "description": "The output of a tool, a log: long lines wrap, and past 24rem it scrolls."
+    },
+    {
+      "name": "code__copy",
+      "kind": "part",
+      "block": "code",
+      "section": "Running text",
+      "description": "The copy button, in the corner: shown while the block is hovered or it holds focus."
+    },
+    {
+      "name": "chat",
+      "kind": "block",
+      "block": "chat",
+      "section": "Conversation",
+      "description": "A conversation with an assistant. It fills its parent: what was said scrolls, the composer stays at the foot. Both keep to one reading column, --chat-width wide.",
+      "example": "<div class=\"chat\">\n  <div class=\"chat__scroll\">\n    <div class=\"chat__column\">…messages…</div>\n  </div>\n  <div class=\"chat__dock\">\n    <div class=\"chat__column\">…composer…</div>\n  </div>\n</div>"
+    },
+    {
+      "name": "chat__scroll",
+      "kind": "part",
+      "block": "chat",
+      "section": "Conversation",
+      "description": "The part that scrolls. Pass it to useStickToBottom()."
+    },
+    {
+      "name": "chat__column",
+      "kind": "part",
+      "block": "chat",
+      "section": "Conversation",
+      "description": "The reading column: centred, as wide as --chat-width."
+    },
+    {
+      "name": "chat__dock",
+      "kind": "part",
+      "block": "chat",
+      "section": "Conversation",
+      "description": "The foot: the composer, and what is docked on it."
+    },
+    {
+      "name": "chat__jump",
+      "kind": "part",
+      "block": "chat",
+      "section": "Conversation",
+      "description": "A small button floating over the foot, shown once the reader has left the end: back to the latest."
+    },
+    {
+      "name": "message",
+      "kind": "block",
+      "block": "message",
+      "section": "Conversation",
+      "description": "What one side said. As written it is the assistant: flat, as wide as the column, its body a .prose. With .message--user it is the person.",
+      "example": "<div class=\"message message--user\">\n  <div class=\"message__body\">Why does the build fail on Windows?</div>\n</div>\n<div class=\"message\">\n  <div class=\"message__body prose\"><p>The script calls <code>rm -rf</code>, which is not there.</p></div>\n  <div class=\"message__actions\"><button class=\"icon-btn icon-btn--sm\" aria-label=\"Copy\"><span class=\"ri ri-copy\" aria-hidden=\"true\"></span></button></div>\n</div>"
+    },
+    {
+      "name": "message--user",
+      "kind": "variant",
+      "block": "message",
+      "section": "Conversation",
+      "description": "What the person wrote: a filled bubble on the right, their line breaks kept."
+    },
+    {
+      "name": "message__body",
+      "kind": "part",
+      "block": "message",
+      "section": "Conversation",
+      "description": "The text."
+    },
+    {
+      "name": "message__attachments",
+      "kind": "part",
+      "block": "message",
+      "section": "Conversation",
+      "description": "Files sent with the message, over the text."
+    },
+    {
+      "name": "message__actions",
+      "kind": "part",
+      "block": "message",
+      "section": "Conversation",
+      "description": "Small buttons under the text (copy, edit, try again), shown while the message is hovered or holds focus."
+    },
+    {
+      "name": "activity",
+      "kind": "block",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "One line of what an agent is doing or did: thinking, a tool call, a notice.",
+      "example": "<RActivity> renders it and opens its body.\n<div class=\"activity\">\n  <span class=\"activity__icon i-jannchie-terminal\" aria-hidden=\"true\"></span>\n  <span class=\"activity__label\">Bash</span>\n  <span class=\"activity__detail\">pnpm test --run</span>\n  <span class=\"activity__time\">4.2s</span>\n  <span class=\"activity__meta\">61 passed</span>\n</div>\n<div class=\"activity activity--failed\">\n  <span class=\"activity__icon i-jannchie-terminal\" aria-hidden=\"true\"></span>\n  <span class=\"activity__label\">Bash</span>\n  <span class=\"activity__detail\">pnpm build</span>\n  <span class=\"activity__meta\">exit 1</span>\n</div>"
+    },
+    {
+      "name": "activity__icon",
+      "kind": "part",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "Its icon, or a .spinner while it runs."
+    },
+    {
+      "name": "activity__label",
+      "kind": "part",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "What it is: the name of the tool, \"Thinking\"."
+    },
+    {
+      "name": "activity__detail",
+      "kind": "part",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "About it: the command, the path, the first line. Cut when it does not fit."
+    },
+    {
+      "name": "activity__time",
+      "kind": "part",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "How long it took."
+    },
+    {
+      "name": "activity__meta",
+      "kind": "part",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "The outcome at a glance, at the end of the row."
+    },
+    {
+      "name": "activity__caret",
+      "kind": "part",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "The mark of a row that opens."
+    },
+    {
+      "name": "activity--running",
+      "kind": "variant",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "Still going."
+    },
+    {
+      "name": "activity--failed",
+      "kind": "variant",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "It went wrong."
+    },
+    {
+      "name": "activity--muted",
+      "kind": "variant",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "Of little weight: a step that was skipped, a note."
+    },
+    {
+      "name": "activity__body",
+      "kind": "part",
+      "block": "activity",
+      "section": "Conversation",
+      "description": "What an open row shows, hung under its icon."
+    },
+    {
+      "name": "composer",
+      "kind": "block",
+      "block": "composer",
+      "section": "Conversation",
+      "description": "Where the person writes: a box holding the text and, under it, a row of controls. <RComposer> renders it, with the keys of a chat."
+    },
+    {
+      "name": "composer__input",
+      "kind": "part",
+      "block": "composer",
+      "section": "Conversation",
+      "description": "The text area. It grows with the text, up to 15rem."
+    },
+    {
+      "name": "composer__top",
+      "kind": "part",
+      "block": "composer",
+      "section": "Conversation",
+      "description": "What is added to the message, over the text: attachments."
+    },
+    {
+      "name": "composer__bar",
+      "kind": "part",
+      "block": "composer",
+      "section": "Conversation",
+      "description": "The row of controls: tools on the left, send on the right."
+    },
+    {
+      "name": "composer__tools",
+      "kind": "part",
+      "block": "composer",
+      "section": "Conversation",
+      "description": "The left of the row: attach, the model, a mode."
+    },
+    {
+      "name": "attachment",
+      "kind": "block",
+      "block": "attachment",
+      "section": "Conversation",
+      "description": "A file added to a message: its name on a tile.",
+      "example": "<span class=\"attachment\">\n  <span class=\"i-jannchie-file\" aria-hidden=\"true\"></span>\n  <span class=\"attachment__name\">build.log</span>\n  <button class=\"attachment__remove\" aria-label=\"Remove\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button>\n</span>"
+    },
+    {
+      "name": "attachment--image",
+      "kind": "variant",
+      "block": "attachment",
+      "section": "Conversation",
+      "description": "A picture: the tile is the picture. Put an <img> in it."
+    },
+    {
+      "name": "attachment__name",
+      "kind": "part",
+      "block": "attachment",
+      "section": "Conversation",
+      "description": "The name of the file, cut when it does not fit."
+    },
+    {
+      "name": "attachment__remove",
+      "kind": "part",
+      "block": "attachment",
+      "section": "Conversation",
+      "description": "Takes the file off again, in the corner: shown while the tile is hovered or it holds focus."
+    },
+    {
+      "name": "overlay-backdrop",
+      "kind": "block",
+      "block": "overlay-backdrop",
+      "section": "Floating layers",
+      "description": "Modal scrim. Use with <Transition name=\"overlay\">."
+    },
+    {
+      "name": "dialog",
+      "kind": "block",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A modal box. <RDialog> renders it, with its parts; write these classes by hand only for a layer <RDialog> cannot be."
+    },
+    {
+      "name": "dialog--sm",
+      "kind": "variant",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A short question: confirm, rename."
+    },
+    {
+      "name": "dialog--lg",
+      "kind": "variant",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A form with several fields, or a table."
+    },
+    {
+      "name": "dialog__header",
+      "kind": "part",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "The title, and a close button on the right."
+    },
+    {
+      "name": "dialog__title",
+      "kind": "part",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "The name of the dialog: an <h2>."
+    },
+    {
+      "name": "dialog__body",
+      "kind": "part",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "The content. It scrolls when the dialog is taller than the window."
+    },
+    {
+      "name": "dialog__text",
+      "kind": "part",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A paragraph of explanation in a dialog."
+    },
+    {
+      "name": "dialog__footer",
+      "kind": "part",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "The actions, right-aligned, the main one last."
+    },
+    {
+      "name": "popover",
+      "kind": "block",
+      "block": "popover",
+      "section": "Floating layers",
+      "description": "A floating surface, drawn over the page: menus, select lists, popovers."
+    },
+    {
+      "name": "select-trigger",
+      "kind": "block",
+      "block": "select-trigger",
+      "section": "Floating layers",
+      "description": "A button that opens a menu: the current value, then a chevron.",
+      "example": "<button class=\"select-trigger\" aria-expanded=\"false\">\n  <span class=\"select-trigger__value\">…</span>\n  <span class=\"select-trigger__chevron ri ri-chevron-down\"></span>\n</button>"
+    },
+    {
+      "name": "select-trigger--field",
+      "kind": "variant",
+      "block": "select-trigger",
+      "section": "Floating layers",
+      "description": "In a form, beside inputs: their type, the value in body colour."
+    },
+    {
+      "name": "select-trigger--sm",
+      "kind": "variant",
+      "block": "select-trigger",
+      "section": "Floating layers",
+      "description": "In a narrow place: a sidebar, the head of a card."
+    },
+    {
+      "name": "select-trigger__icon",
+      "kind": "part",
+      "block": "select-trigger",
+      "section": "Floating layers",
+      "description": "An icon before the value."
+    },
+    {
+      "name": "select-trigger__value",
+      "kind": "part",
+      "block": "select-trigger",
+      "section": "Floating layers",
+      "description": "The current value. Cut with an ellipsis."
+    },
+    {
+      "name": "select-trigger__chevron",
+      "kind": "part",
+      "block": "select-trigger",
+      "section": "Floating layers",
+      "description": "The arrow; it turns over while the list is open."
+    },
+    {
+      "name": "anchor",
+      "kind": "block",
+      "block": "anchor",
+      "section": "Floating layers",
+      "description": "What <RSelect> and <RPopover> wrap their button in."
+    },
+    {
+      "name": "anchor--wide",
+      "kind": "variant",
+      "block": "anchor",
+      "section": "Floating layers",
+      "description": "Fills the row, when the button inside does."
+    },
+    {
+      "name": "floating",
+      "kind": "block",
+      "block": "floating",
+      "section": "Floating layers",
+      "description": "A layer placed in the window against the element that opened it (see useAnchored): teleported to <body>, so no scrolling box clips it, and over dialogs, since one can be opened inside."
+    },
+    {
+      "name": "menu",
+      "kind": "block",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The list inside a .popover. useMenu() and <RSelect> render it.",
+      "example": "<ul class=\"popover menu\" style=\"width: 14rem\">\n  <li class=\"menu__item is-active\"><span class=\"menu__label\">Rename</span><span class=\"menu__shortcut\">F2</span></li>\n  <li class=\"menu__item\"><span class=\"menu__label\">Move to</span><span class=\"menu__caret ri ri-chevron-right\"></span></li>\n  <li class=\"menu__divider\"></li>\n  <li class=\"menu__item menu__item--danger\"><span class=\"menu__label\">Delete</span></li>\n</ul>"
+    },
+    {
+      "name": "menu__item",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "One action or option: a <li> or a <button>."
+    },
+    {
+      "name": "menu__item--danger",
+      "kind": "variant",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "An action that destroys something."
+    },
+    {
+      "name": "menu__icon",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "A leading icon; takes the item's colour when the item is disabled or dangerous."
+    },
+    {
+      "name": "menu__label",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The text of an item. Cut with an ellipsis."
+    },
+    {
+      "name": "menu__note",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "A quiet note after the label."
+    },
+    {
+      "name": "menu__shortcut",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "Trailing facts pushed to the far edge: a keyboard shortcut, the arrow of a submenu."
+    },
+    {
+      "name": "menu__caret",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The arrow of an item that opens a submenu."
+    },
+    {
+      "name": "menu__divider",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "Between groups of items."
+    },
+    {
+      "name": "menu-layer",
+      "kind": "block",
+      "block": "menu-layer",
+      "section": "Floating layers",
+      "description": "Where <RMenuHost> puts the menus opened through useMenu(): over the whole window and everything but toasts, letting presses through to the page."
+    },
+    {
+      "name": "menu--floating",
+      "kind": "variant",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "A menu placed in the window by its top-left corner."
+    },
+    {
+      "name": "menu__check",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The tick of the chosen item, pushed to the far edge."
+    },
+    {
+      "name": "toast-host",
+      "kind": "block",
+      "block": "toast-host",
+      "section": "Floating layers",
+      "description": "Where toasts appear: the top of the window, centred. <RToastHost> renders this."
+    },
+    {
+      "name": "toast-host--bottom",
+      "kind": "variant",
+      "block": "toast-host",
+      "section": "Floating layers",
+      "description": "At the bottom of the window instead."
+    },
+    {
+      "name": "toast",
+      "kind": "block",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "A short message that leaves by itself. useToast() shows it.",
+      "example": "<div class=\"toast\"><span class=\"toast__message\">Moved to trash</span><button class=\"toast__action\">Undo</button></div>"
+    },
+    {
+      "name": "toast__icon",
+      "kind": "part",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "An icon before the message; it takes the colour of the tone."
+    },
+    {
+      "name": "toast--success",
+      "kind": "variant",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "Something worked: the icon turns green."
+    },
+    {
+      "name": "toast--danger",
+      "kind": "variant",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "Something failed: the icon turns red."
+    },
+    {
+      "name": "toast__message",
+      "kind": "part",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "The text. One line, cut with an ellipsis."
+    },
+    {
+      "name": "toast__action",
+      "kind": "part",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "What follows the message: undo, open."
+    },
+    {
+      "name": "ri-check",
+      "kind": "block",
+      "block": "ri-check",
+      "section": "Glyphs",
+      "description": "A tick: the chosen item of a list."
+    },
+    {
+      "name": "ri-chevron-down",
+      "kind": "block",
+      "block": "ri-chevron-down",
+      "section": "Glyphs",
+      "description": "Opens downwards: a select."
+    },
+    {
+      "name": "ri-chevron-right",
+      "kind": "block",
+      "block": "ri-chevron-right",
+      "section": "Glyphs",
+      "description": "Leads further: a submenu, a link to more."
+    },
+    {
+      "name": "ri-x",
+      "kind": "block",
+      "block": "ri-x",
+      "section": "Glyphs",
+      "description": "Close or clear."
+    },
+    {
+      "name": "ri-arrow-up",
+      "kind": "block",
+      "block": "ri-arrow-up",
+      "section": "Glyphs",
+      "description": "Send, or back to the top."
+    },
+    {
+      "name": "ri-arrow-down",
+      "kind": "block",
+      "block": "ri-arrow-down",
+      "section": "Glyphs",
+      "description": "On to the latest."
+    },
+    {
+      "name": "ri-stop",
+      "kind": "block",
+      "block": "ri-stop",
+      "section": "Glyphs",
+      "description": "Stop what is running."
+    },
+    {
+      "name": "ri-copy",
+      "kind": "block",
+      "block": "ri-copy",
+      "section": "Glyphs",
+      "description": "Copy to the clipboard."
+    },
+    {
+      "name": "callout",
+      "kind": "block",
+      "block": "callout",
+      "section": "States",
+      "description": "Something the reader has to know, said in place: a turn that failed, a limit reached, a change that cannot be undone. Not for praise or decoration.",
+      "example": "<div class=\"callout callout--danger\">\n  <span class=\"i-jannchie-alert-circle\" aria-hidden=\"true\"></span>\n  <div>The provider closed the connection. Nothing was changed.</div>\n</div>"
+    },
+    {
+      "name": "spinner",
+      "kind": "block",
+      "block": "spinner",
+      "section": "States",
+      "description": "Work in progress with no known end: in a button, a menu, beside a title.",
+      "example": "<button class=\"btn\" disabled><span class=\"spinner\" aria-hidden=\"true\"></span> Saving</button>"
+    },
+    {
+      "name": "callout--danger",
+      "kind": "variant",
+      "block": "callout",
+      "section": "States",
+      "description": "It failed."
+    },
+    {
+      "name": "callout--warning",
+      "kind": "variant",
+      "block": "callout",
+      "section": "States",
+      "description": "It may go wrong, or it stopped halfway."
+    },
+    {
+      "name": "sr-only",
+      "kind": "block",
+      "block": "sr-only",
+      "section": "States",
+      "description": "For a screen reader only."
+    },
+    {
+      "name": "skeleton",
+      "kind": "block",
+      "block": "skeleton",
+      "section": "States",
+      "description": "A grey block where content is still loading. Give it a width and a height.",
+      "example": "<span class=\"skeleton\" style=\"width: 10rem; height: 0.75rem\"></span>"
+    },
+    {
+      "name": "empty-state",
+      "kind": "block",
+      "block": "empty-state",
+      "section": "States",
+      "description": "Nothing here yet, or nothing found.",
+      "example": "<div class=\"empty-state\">\n  <span class=\"empty-icon\"><span class=\"i-jannchie-music\" aria-hidden=\"true\"></span></span>\n  <p class=\"empty-title\">…</p>\n  <p class=\"empty-text\">…</p>\n  <button class=\"btn\">…</button>\n</div>"
+    },
+    {
+      "name": "empty-icon",
+      "kind": "block",
+      "block": "empty-icon",
+      "section": "States",
+      "description": "The tile holding the icon of an empty state."
+    },
+    {
+      "name": "empty-icon--danger",
+      "kind": "variant",
+      "block": "empty-icon",
+      "section": "States",
+      "description": "A failed load: the same tile in the danger tone."
+    },
+    {
+      "name": "empty-title",
+      "kind": "block",
+      "block": "empty-title",
+      "section": "States",
+      "description": "What is missing, in a few words."
+    },
+    {
+      "name": "empty-text",
+      "kind": "block",
+      "block": "empty-text",
+      "section": "States",
+      "description": "One sentence on what will appear here, or what to do."
+    }
+  ],
+  "states": [
+    "is-active",
+    "is-parent",
+    "is-selected",
+    "is-set"
+  ],
+  "transitions": [
+    "menu",
+    "overlay",
+    "toast"
+  ],
+  "components": [
+    {
+      "name": "RActivity",
+      "source": "src/components/RActivity.vue",
+      "doc": "docs/components/RActivity.md",
+      "description": "One line of what an agent is doing or did: thinking, a tool call, a notice.\nWith a body it is a button that opens it: the reasoning, the input and\noutput of the tool. Renders .activity (components.css).",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What it is, in the user's language: the name of the tool, \"Thinking\"."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "Icon class, e.g. `i-jannchie-terminal`."
+        },
+        {
+          "name": "detail",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "About it, cut when it does not fit: the command, the path, the first line."
+        },
+        {
+          "name": "meta",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "The outcome at a glance, at the end of the row: \"61 passed\", \"exit 1\"."
+        },
+        {
+          "name": "time",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "How long it took or has been taking, as it is to be read: \"4.2s\"."
+        },
+        {
+          "name": "tone",
+          "type": "\"neutral\" | \"running\" | \"failed\" | \"muted\"",
+          "required": false,
+          "default": "\"neutral\"",
+          "description": "`running` is still going (the icon becomes a spinner), `failed` went wrong, `muted` is of little weight."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "model": "v-model:open",
+          "description": "Whether the body is shown."
+        }
+      ],
+      "events": [],
+      "slots": [
+        {
+          "name": "default",
+          "type": "",
+          "description": "What the row opens to show. Without it the row is a plain line and cannot be pressed."
+        }
+      ]
+    },
+    {
+      "name": "RComposer",
+      "source": "src/components/RComposer.vue",
+      "doc": "docs/components/RComposer.md",
+      "description": "Where the person writes to an assistant: a text area that grows with the\ntext, Enter to send, a send key, and a stop key while an answer is on its\nway. It guards the keys of an input method, so the Enter that picks a word\nin Chinese or Japanese does not send. Renders .composer (components.css).",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The accessible name of the text area, in the user's language: \"Message\"."
+        },
+        {
+          "name": "sendLabel",
+          "type": "string",
+          "required": true,
+          "description": "What the send key does, in the user's language: its accessible name and tooltip."
+        },
+        {
+          "name": "stopLabel",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "The same for the stop key. Needed with `running`."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "Shown while the text area is empty."
+        },
+        {
+          "name": "running",
+          "type": "boolean",
+          "required": false,
+          "description": "An answer is on its way: the stop key shows, and Esc presses it. Sending stays possible; what a message sent meanwhile does is the app's choice."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be sent now. The text can still be written."
+        },
+        {
+          "name": "submitKey",
+          "type": "\"enter\" | \"mod-enter\"",
+          "required": false,
+          "default": "\"enter\"",
+          "description": "Which key sends. `enter`: Enter sends and Shift+Enter breaks the line. `mod-enter`: Ctrl or ⌘ with Enter sends, Enter breaks the line (for long texts)."
+        },
+        {
+          "name": "modelValue",
+          "type": "string",
+          "required": true,
+          "model": "v-model",
+          "description": "The text being written."
+        }
+      ],
+      "events": [
+        {
+          "name": "submit",
+          "type": "[text: string]",
+          "description": "Send was asked for, with the text trimmed. The text area is emptied."
+        },
+        {
+          "name": "stop",
+          "type": "[]",
+          "description": "Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`."
+        },
+        {
+          "name": "files",
+          "type": "[files: File[]]",
+          "description": "Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`. */ stop: [] /** Files were pasted or dropped on the composer."
+        },
+        {
+          "name": "keydown",
+          "type": "[event: KeyboardEvent]",
+          "description": "Send was asked for, with the text trimmed. The text area is emptied. */ submit: [text: string] /** The stop key or Esc was pressed while `running`. */ stop: [] /** Files were pasted or dropped on the composer. */ files: [files: File[]] /** A key went down in the text area, before the composer acts on it. Call `preventDefault()` to take the key (a menu of commands open over the composer). Not sent for the keys of an input method."
+        }
+      ],
+      "slots": [
+        {
+          "name": "top",
+          "type": "",
+          "description": "Over the text: the attachments."
+        },
+        {
+          "name": "tools",
+          "type": "",
+          "description": "The left of the row of controls: attach, the model, a mode."
+        },
+        {
+          "name": "actions",
+          "type": "",
+          "description": "Just before the send key."
+        }
+      ]
+    },
+    {
+      "name": "RConfirmHost",
+      "source": "src/components/RConfirmHost.vue",
+      "doc": "docs/components/RConfirmHost.md",
+      "description": "Renders the question asked through useConfirm(). Mount it once, near the\nroot of the app. The library carries no text of its own, so the two default\nbutton labels are given here, in the user's language.",
+      "props": [
+        {
+          "name": "confirmLabel",
+          "type": "string",
+          "required": true,
+          "description": "Default label of the button that goes ahead: \"Confirm\", \"确定\"."
+        },
+        {
+          "name": "cancelLabel",
+          "type": "string",
+          "required": true,
+          "description": "Default label of the button that backs out: \"Cancel\", \"取消\"."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RCopyButton",
+      "source": "src/components/RCopyButton.vue",
+      "doc": "docs/components/RCopyButton.md",
+      "description": "A button that copies a text and shows a tick for a moment: on a block of\ncode, under a message. Renders .icon-btn (components.css).",
+      "props": [
+        {
+          "name": "text",
+          "type": "string | (() => string)",
+          "required": true,
+          "description": "What is copied. A function is called at the press, for text that is costly to build."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the button does, in the user's language: the accessible name and the tooltip."
+        },
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "Said in its place for a moment after copying: \"Copied\"."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"sm\"",
+          "description": "`sm` inside a row or under a message."
+        }
+      ],
+      "events": [
+        {
+          "name": "copy",
+          "type": "[ok: boolean]",
+          "description": "After the press: whether the text reached the clipboard."
+        }
+      ],
+      "slots": []
+    },
+    {
+      "name": "RDialog",
+      "source": "src/components/RDialog.vue",
+      "doc": "docs/components/RDialog.md",
+      "description": "A modal dialog: a titled box over a scrim. It moves focus inside when it\nopens, keeps Tab there, closes on Esc or a press on the scrim, and gives\nfocus back when it closes. Renders .overlay-backdrop and .dialog\n(components.css).\n\nFocus starts on the element marked `data-autofocus`, else on the first\nfield or button of the body, else of the footer.",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "required": true,
+          "description": "The dialog's name: its heading, and what a screen reader announces."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` for a short question, `lg` for a form with several fields."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the close button in the header, in the user's language. Without it there is no close button."
+        },
+        {
+          "name": "dismissible",
+          "type": "boolean",
+          "required": false,
+          "default": "true",
+          "description": "Whether Esc and a press on the scrim close it. Turn off while a submission is in flight."
+        },
+        {
+          "name": "role",
+          "type": "\"dialog\" | \"alertdialog\"",
+          "required": false,
+          "default": "\"dialog\"",
+          "description": "`alertdialog` for a question that interrupts and must be answered."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": true,
+          "model": "v-model:open",
+          "description": "Whether the dialog is showing."
+        }
+      ],
+      "events": [
+        {
+          "name": "close",
+          "type": "[]",
+          "description": "The user dismissed it (Esc, scrim or close button), after `open` turned false."
+        }
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "type": "",
+          "description": "The body. It scrolls when taller than the window."
+        },
+        {
+          "name": "footer",
+          "type": "",
+          "description": "The actions, right-aligned: the main one last."
+        }
+      ]
+    },
+    {
+      "name": "RIconButton",
+      "source": "src/components/RIconButton.vue",
+      "doc": "docs/components/RIconButton.md",
+      "description": "A square button holding one icon. It has no visible text, so `label` is\nrequired: it names the button for a screen reader and shows as a tooltip.\nRenders .icon-btn (components.css).",
+      "props": [
+        {
+          "name": "icon",
+          "type": "string",
+          "required": true,
+          "description": "Icon class, e.g. `i-jannchie-play`."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the button does, in the user's language: the accessible name and the tooltip."
+        },
+        {
+          "name": "tone",
+          "type": "\"ghost\" | \"filled\" | \"primary\"",
+          "required": false,
+          "default": "\"ghost\"",
+          "description": "`ghost` has no fill until hovered, `filled` is a quiet filled key, `primary` the one light key of a view."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` inside a row or beside small text, `lg` for a main control."
+        },
+        {
+          "name": "round",
+          "type": "boolean",
+          "required": false,
+          "description": "A circle instead of a rounded square."
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "default": "undefined",
+          "description": "Makes it a toggle: pass its on/off state. Leave out for a plain button."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It cannot be pressed now."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RMenuHost",
+      "source": "src/components/RMenuHost.vue",
+      "doc": "docs/components/RMenuHost.md",
+      "description": "Renders the menu opened through useMenu(). Mount it once, near the root of\nthe app. Renders .menu--floating inside .menu-layer (components.css).\n\nKeyboard: the arrow keys move, Enter / Space run the item, ArrowRight opens\na submenu and ArrowLeft leaves it, Home / End go to the ends, Esc closes one\nlevel. The menu closes when the page is pressed, scrolled or resized, and\nfocus returns to where it was.",
+      "props": [
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Shown in a submenu that turned out to have no items, in the user's language. Without it the submenu shows nothing."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RPopover",
+      "source": "src/components/RPopover.vue",
+      "doc": "docs/components/RPopover.md",
+      "description": "A box that opens against a button and holds anything: a few settings, a\nfilter form, a date picker. Focus moves into it and Tab stays there; a press\noutside or Esc closes it and focus returns to the button. For a list of\nactions use useMenu(); for choosing one value use <RSelect>. Renders a\n.popover placed against the button (components.css).",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "\"start\"",
+          "description": "Which edge of the button the box lines up with."
+        },
+        {
+          "name": "wide",
+          "type": "boolean",
+          "required": false,
+          "description": "The wrapper fills the row (when the button inside does)."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "model": "v-model:open",
+          "description": "Whether the box is showing. Optional: without it the popover keeps its own state."
+        }
+      ],
+      "events": [],
+      "slots": [
+        {
+          "name": "trigger",
+          "type": "{ open: boolean; toggle: () => void; attrs: { 'aria-expanded': boolean; 'aria-controls': string; 'aria-haspopup': \"dialog\"; }; }",
+          "description": "The button that opens the box. Bind `attrs` to it and call `toggle` when it is pressed."
+        },
+        {
+          "name": "default",
+          "type": "{ close: () => void; }",
+          "description": "What the box holds. `close` closes it, e.g. after applying a choice."
+        }
+      ]
+    },
+    {
+      "name": "RResizeHandle",
+      "source": "src/components/RResizeHandle.vue",
+      "doc": "docs/components/RResizeHandle.md",
+      "description": "A bar on the boundary between two columns, dragged to resize one of them:\nthe sidebar of a .shell, a detail pane. It takes no room of its own. The\nwidth is the model, in pixels; the app applies it (for a shell, as the\n--sidebar-w of the .shell). Renders .resize-handle (components.css).\n\nA double click returns to the width the app started with. From the\nkeyboard: the arrow keys move by 16px, Home and End go to the limits, Enter\nreturns to the starting width.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What it resizes, for a screen reader: \"Sidebar width\"."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": true,
+          "description": "The narrowest the column gets, in pixels."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": true,
+          "description": "The widest the column gets, in pixels."
+        },
+        {
+          "name": "side",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "\"start\"",
+          "description": "Which side of the handle the resized column is on: `start` for a sidebar before it, `end` for a pane after it."
+        },
+        {
+          "name": "storageKey",
+          "type": "string",
+          "required": false,
+          "description": "localStorage key the width is remembered under. Without it the width lasts until the page is reloaded."
+        },
+        {
+          "name": "modelValue",
+          "type": "number",
+          "required": true,
+          "model": "v-model",
+          "description": "The width of the column, in pixels."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RSegmented",
+      "source": "src/components/RSegmented.vue",
+      "doc": "docs/components/RSegmented.md",
+      "description": "A few exclusive options, one chosen at a time: a view switch, a metric, a\ntime preset. Also what this design uses for tabs. Renders .segmented\n(components.css).\n\nKeyboard follows the WAI-ARIA radio group: the group is one Tab stop (the\nchosen option, or the first), the arrow keys move and choose, Home / End go\nto the ends.",
+      "props": [
+        {
+          "name": "options",
+          "type": "readonly SegmentedOption<T>[]",
+          "required": true,
+          "description": "The options, in order. Two to four."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the group chooses, for a screen reader: \"View\", \"Metric\"."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` sits beside a label inside a row."
+        },
+        {
+          "name": "wide",
+          "type": "boolean",
+          "required": false,
+          "description": "Fills the row, the options sharing its width."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "None of the options can be chosen now."
+        },
+        {
+          "name": "modelValue",
+          "type": "T | null",
+          "required": true,
+          "model": "v-model",
+          "description": "The chosen value. `null` means none is chosen (a custom range that matches no preset)."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RSelect",
+      "source": "src/components/RSelect.vue",
+      "doc": "docs/components/RSelect.md",
+      "description": "Choose one value from a list: a button showing the current value, which\nopens a list with the chosen item ticked. Use it instead of a native\n<select>, whose list is drawn by the system and ignores the design. For a\nhandful of options that fit in a row, use <RSegmented>.\nRenders .select-trigger, and a .menu placed against it (components.css).\n\nKeyboard follows the ARIA combobox: focus stays on the button, the arrow\nkeys move the highlight, Enter / Space choose, Esc closes, a letter jumps to\nthe next option that starts with it.",
+      "props": [
+        {
+          "name": "options",
+          "type": "readonly SelectOption<T>[]",
+          "required": true,
+          "description": "What can be chosen, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What is being chosen, for a screen reader: \"Sort by\", \"Language\"."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown on the button when the value matches no option."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a narrow place: a sidebar, the heading row of a card."
+        },
+        {
+          "name": "wide",
+          "type": "boolean",
+          "required": false,
+          "description": "Fills the row and reads like an input: for a form field."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "description": "Icon class shown before the value."
+        },
+        {
+          "name": "set",
+          "type": "boolean",
+          "required": false,
+          "description": "The value is a filter in effect: the button takes the fill of a chosen option."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "\"start\"",
+          "description": "Which edge of the button the list lines up with."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It cannot be opened now."
+        },
+        {
+          "name": "modelValue",
+          "type": "T | null",
+          "required": true,
+          "model": "v-model",
+          "description": "The chosen value. `null` means none is chosen: the placeholder shows."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RSwitch",
+      "source": "src/components/RSwitch.vue",
+      "doc": "docs/components/RSwitch.md",
+      "description": "On or off, taking effect at once (a setting). For a choice that is submitted\nwith a form, use a checkbox. Renders .switch (components.css).",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "The accessible name. Leave out only when the switch sits inside a <label> that names it."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It cannot be changed now."
+        },
+        {
+          "name": "modelValue",
+          "type": "boolean",
+          "required": true,
+          "model": "v-model",
+          "description": "Whether it is on."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RToastHost",
+      "source": "src/components/RToastHost.vue",
+      "doc": "docs/components/RToastHost.md",
+      "description": "Renders the toasts shown through useToast(). Mount it once, near the root\nof the app. Renders .toast-host and .toast (components.css).",
+      "props": [
+        {
+          "name": "position",
+          "type": "\"top\" | \"bottom\"",
+          "required": false,
+          "default": "\"top\"",
+          "description": "Which edge of the window the toasts appear at."
+        }
+      ],
+      "events": [],
+      "slots": []
+    }
+  ],
+  "composables": [
+    {
+      "name": "hasOpenLayer",
+      "source": "src/composables/layers.ts",
+      "signature": "hasOpenLayer(): boolean",
+      "description": "Whether a dialog, menu, select or popover is open anywhere. A page-level\nkeyboard shortcut checks this first and stays out of the way:\n`if (hasOpenLayer()) return`.",
+      "returns": []
+    },
+    {
+      "name": "schemeScript",
+      "source": "src/composables/scheme.ts",
+      "signature": "schemeScript(options: SchemeOptions = {}): string",
+      "description": "The body of an inline script for index.html that sets `data-scheme` before\nthe first paint, from the same storage key `useScheme` uses:\n`<script>${schemeScript()}</script>`.",
+      "returns": [],
+      "types": "type SchemeMode = 'system' | 'light' | 'dark'\n\ntype Scheme = 'light' | 'dark'\n\ninterface SchemeOptions {\n  /** localStorage key the choice is kept under. Defaults to `roku:scheme`. */\n  storageKey?: string\n}\n\ninterface SchemeState {\n  /** What the user chose. Assign to change it; `system` follows the device. */\n  mode: Ref<SchemeMode>\n  /** What is showing now. */\n  scheme: Ref<Scheme>\n  /** system -> light -> dark -> system */\n  cycle: () => void\n}"
+    },
+    {
+      "name": "useAnchored",
+      "source": "src/composables/anchored.ts",
+      "signature": "useAnchored(\n  open: Ref<boolean>,\n  anchor: Ref<HTMLElement | null | undefined>,\n  layer: Ref<HTMLElement | null | undefined>,\n  options: AnchoredOptions = {},\n)",
+      "description": "Places a floating layer against the element that opened it: under it, or\nover it when there is more room there, kept inside the window, and at least\nas wide as the anchor. The layer must be `position: fixed` (the `.floating`\nclass) and should be teleported to <body>, so no scrolling box can clip it.\nIt follows the anchor while the page scrolls or resizes.\n\nBind the returned `style` to the layer. <RSelect> and <RPopover> already do\nthis; use it for a layer of your own (a date picker, a colour picker).",
+      "returns": [
+        {
+          "name": "place",
+          "description": "Recompute the position, after the layer's content changed size."
+        },
+        {
+          "name": "style",
+          "description": "`left`, `top` and `min-width` for the layer."
+        }
+      ],
+      "types": "interface AnchoredOptions {\n  /** Which edge of the anchor the layer lines up with. Defaults to `start`. */\n  align?: MaybeRefOrGetter<'start' | 'end'>\n  /** Pixels between the anchor and the layer. Defaults to 4. */\n  gap?: number\n}"
+    },
+    {
+      "name": "useConfirm",
+      "source": "src/composables/confirm.ts",
+      "signature": "useConfirm()",
+      "description": "A question with two answers, as a promise:\n`if (await useConfirm().confirm({ title: 'Delete this?', danger: true })) …`.\nCallable anywhere, not only in setup. Mount one <RConfirmHost /> in the app\nto render it.",
+      "returns": [
+        {
+          "name": "accept",
+          "description": "Answer the pending question with yes."
+        },
+        {
+          "name": "active",
+          "description": "The pending question, or null."
+        },
+        {
+          "name": "cancel",
+          "description": "Answer the pending question with no."
+        },
+        {
+          "name": "confirm",
+          "description": "Ask. Resolves true when confirmed, false when cancelled or replaced."
+        }
+      ],
+      "types": "interface ConfirmOptions {\n  title: string\n  message?: string\n  /** Label of the button that goes ahead. Defaults to <RConfirmHost>'s `confirmLabel`. */\n  confirmLabel?: string\n  /** Label of the button that backs out. Defaults to <RConfirmHost>'s `cancelLabel`. */\n  cancelLabel?: string\n  /** The action destroys something: the confirm button takes the danger tone and focus starts on cancel. */\n  danger?: boolean\n}"
+    },
+    {
+      "name": "useCopy",
+      "source": "src/composables/copy.ts",
+      "signature": "useCopy(options: CopyOptions = {})",
+      "description": "Copies text to the clipboard and says so for a moment, so a button can show\na tick. <RCopyButton> is this with a button around it; use the composable\nfor a row or a menu item that copies.",
+      "returns": [
+        {
+          "name": "copied",
+          "description": "True for a moment after a copy went through."
+        },
+        {
+          "name": "copy",
+          "description": "Copy the text. Resolves to false when the browser refused."
+        }
+      ],
+      "types": "interface CopyOptions {\n  /** Milliseconds `copied` stays true. Defaults to 1500. */\n  duration?: number\n}"
+    },
+    {
+      "name": "useFocusTrap",
+      "source": "src/composables/focus.ts",
+      "signature": "useFocusTrap(\n  isOpen: Ref<boolean>,\n  container: Ref<HTMLElement | null | undefined>,\n  options: FocusTrapOptions = {},\n)",
+      "description": "Focus for a layer that opens over the page: moves focus into `container`\nwhen `isOpen` turns true, keeps Tab cycling inside it, and gives focus back\nto where it was when the layer closes. Bind the returned `onKeydown` to the\ncontainer. <RDialog> does all of this already; use this for a layer of your\nown (a drawer, a sheet).",
+      "returns": [],
+      "types": "interface FocusTrapOptions {\n  /** Element to focus when the container opens. Defaults to the first focusable inside it. */\n  initialFocus?: () => HTMLElement | null | undefined\n  /** Keep Tab inside the container. Defaults to true. */\n  trap?: boolean\n}"
+    },
+    {
+      "name": "useLayer",
+      "source": "src/composables/layers.ts",
+      "signature": "useLayer(open: Ref<boolean>): void",
+      "description": "Counts a layer of your own among the open ones while `open` is true, so\n`hasOpenLayer()` knows about it. The library's own layers already do this.",
+      "returns": []
+    },
+    {
+      "name": "useMenu",
+      "source": "src/composables/menu.ts",
+      "signature": "useMenu()",
+      "description": "A menu of actions opened at the pointer (`@contextmenu=\"openFromEvent($event, items)\"`)\nor under a button (`openFromAnchor(button, items)`). Callable anywhere, not\nonly in setup. Mount one <RMenuHost /> in the app to render it. For choosing\none value out of several, use <RSelect> instead.",
+      "returns": [
+        {
+          "name": "close",
+          "description": "Close the menu. It also closes by itself: on a choice, Esc, a press outside, a scroll."
+        },
+        {
+          "name": "open",
+          "description": "Open at a point of the window: `open({ x, y, items })`."
+        },
+        {
+          "name": "openFromAnchor",
+          "description": "Open under an element, usually the button that was pressed."
+        },
+        {
+          "name": "openFromEvent",
+          "description": "Open at the pointer; also stops the browser's own context menu."
+        },
+        {
+          "name": "request",
+          "description": "The menu showing now, or null."
+        }
+      ],
+      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** Icon class, e.g. `i-jannchie-trash`. */\n  icon?: string\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Items of a second level, or a function that loads them when the item is reached. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ntype MenuItem = MenuAction | MenuDivider\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
+    },
+    {
+      "name": "useOutsidePress",
+      "source": "src/composables/layers.ts",
+      "signature": "useOutsidePress(\n  open: Ref<boolean>,\n  inside: () => Array<HTMLElement | null | undefined>,\n  onOutside: () => void,\n): void",
+      "description": "Calls `onOutside` for a pointer press that lands outside every element\n`inside` returns, while `open` is true. How a select, a popover or a menu\ncloses when the page is clicked.",
+      "returns": []
+    },
+    {
+      "name": "useScheme",
+      "source": "src/composables/scheme.ts",
+      "signature": "useScheme(options: SchemeOptions = {}): SchemeState",
+      "description": "Light and dark. The scheme is the `data-scheme` attribute of <html>, which\ntokens.css reads; this keeps it in step with the user's choice and with the\ndevice. One state for the whole app: the first call decides `storageKey`.\nThe change is instant: colours do not fade from one scheme to the other.\n\nTo avoid a flash of the wrong scheme before the app starts, put\n`schemeScript()` in an inline script in index.html.",
+      "returns": []
+    },
+    {
+      "name": "useStickToBottom",
+      "source": "src/composables/stick.ts",
+      "signature": "useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | undefined>, options: StickToBottomOptions = {})",
+      "description": "Keeps a scrolling box at its end while its content grows: the list of a\nconversation while an answer streams in. It follows until the reader scrolls\nup, and follows again once they are back at the end. The reader's own\nscrolling decides, never how far the end has moved away, so a long answer\ndoes not pull the page out of their hands and does not stop being followed.\n\nPass the element that scrolls (`.chat__scroll`). Show a \"latest\" button while\n`following` is false, and call `toBottom()` from it and after the person\nsends a message.",
+      "returns": [
+        {
+          "name": "following",
+          "description": "False once the reader has scrolled away from the end."
+        },
+        {
+          "name": "toBottom",
+          "description": "Go to the end and follow again."
+        }
+      ],
+      "types": "interface StickToBottomOptions {\n  /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */\n  slack?: number\n}"
+    },
+    {
+      "name": "useToast",
+      "source": "src/composables/toast.ts",
+      "signature": "useToast()",
+      "description": "Short messages that leave by themselves. Callable anywhere, not only in\nsetup: `useToast().show('Saved')`. Mount one <RToastHost /> in the app to\nrender them. At most three show at once.",
+      "returns": [
+        {
+          "name": "dismiss",
+          "description": "Remove a toast now, by the id `show` returned."
+        },
+        {
+          "name": "show",
+          "description": "Show a toast. Returns its id."
+        },
+        {
+          "name": "toasts",
+          "description": "The toasts showing now, oldest first."
+        }
+      ],
+      "types": "type ToastTone = 'neutral' | 'success' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** Icon class, e.g. `i-jannchie-check`. */\n  icon?: string\n  tone?: ToastTone\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  icon?: string\n  action?: ToastAction\n}"
+    }
+  ]
+}

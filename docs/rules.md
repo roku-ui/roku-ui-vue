@@ -1,0 +1,115 @@
+# Rules
+
+What this design does and what it never does. Read before writing interface code.
+
+## The shape of an app
+
+- A sidebar on the app base (`--bg`), the page in an inset panel one step lighter
+  (`--surface`), cards on the page another step up (`--surface-2`). Depth is that ladder
+  of greys; there are no shadows on anything that is not floating.
+- The frame is `.shell`. As written the panel is inset: it floats on the base with a
+  margin and round corners. `.shell shell--flush` is the plainer frame: the panel reaches
+  the edges and one line separates it from the sidebar. An app picks one and keeps it.
+- A page is `.page` > `.page-header` + optional `.page-toolbar` + `.page-body`. The
+  header is one compact row: the title and a count on the left, actions on the right.
+- Form-like pages (settings, an editor) are `.page page--narrow`. Lists and tables take
+  the whole panel.
+
+## Density
+
+- Body text is 14px (`0.875rem`); secondary text 13px or 12px. Nothing is larger than a
+  page title (17px, weight 500). Hierarchy comes from weight and colour, not from size.
+- Only two weights: 400 and 500. No bold, no uppercase labels, no letter-spacing.
+- Controls are 32px tall (`2rem`); `--sm` is 28px, for use inside a row. On a touch
+  screen they grow to 40px by themselves.
+- Radii: 6px inside a control, 8px for controls, 12px for boxes. Chips and switches are
+  pills.
+- Gaps come from a short scale: `0.25rem` inside a control, `0.5rem` between controls,
+  `0.75rem` to `1rem` inside a box, `1.5rem` to `2rem` between sections.
+
+## Fills, not outlines
+
+- A control has no border. It is a fill (`--fill`), one step lighter on hover
+  (`--fill-hover`), another when pressed or chosen (`--fill-active`).
+- Paint controls with the role tokens (`--fill*`, `--groove`, `--placeholder`), never
+  with a `--surface-N`: inside `.panel`, `.dialog` and `.popover` the roles step up by
+  themselves, so a control never sinks into the box it sits on.
+- Lines (`--line`) only separate structure: the edge of the page panel, a divider
+  between groups, the border of a floating layer. Never around a button, a field, a
+  card or a row.
+- The selected one of a group is a filled block. Nothing is marked by an underline or a
+  coloured edge.
+
+## Colour
+
+- The accent is neutral: near white in dark, near black in light. It is the fill of the
+  one primary action of a view (`btn btn--primary`) and of a chosen chip or switch. One
+  primary action per view.
+- Colour means status and nothing else: `--danger`, `--success`, `--warning`, `--info`,
+  as text or icon over the matching `-soft` fill. Do not use colour to decorate.
+- Never write a colour by hand (`#fff`, `rgb(…)`). Read a token. An app that needs a
+  colour of its own defines a custom property for it once.
+- No gradients, no glows, no blurred glass.
+
+## Type
+
+- Figures that change (counts, durations, prices, table columns) use the body font with
+  `.num` (`font-variant-numeric: tabular-nums`). Not a monospace font.
+- Monospace (`--font-mono`) is for text that must line up by character: code, terminal
+  output, hashes, IDs, key caps. Not for labels, buttons or headings.
+- Sentence case everywhere: "New playlist", not "New Playlist".
+
+## Icons
+
+- One icon set, drawn at `1em`-relative sizes the classes already set; an icon inside a
+  `.btn` or `.menu__item` needs no size of its own.
+- Decorative icons carry `aria-hidden="true"`. A button with only an icon is
+  `RIconButton`, whose `label` is required.
+
+## Choosing a control
+
+| To | Use |
+| --- | --- |
+| Trigger an action | `<button class="btn">`; the main one `btn--primary`, a destructive one `btn--danger` |
+| An action with only an icon | `RIconButton` |
+| One of 2 to 4 options, or tabs | `RSegmented` |
+| One of many options | `RSelect` (never a native `<select>`) |
+| A setting that applies at once | `RSwitch` |
+| Filter by a set of tags | `<button class="chip">` with `aria-pressed` |
+| A list of actions on a thing | `useMenu` (and a "more" `RIconButton` that opens it) |
+| A few controls against a button | `RPopover` |
+| A task that needs focus | `RDialog` |
+| A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |
+| Say that something happened | `useToast` (never `alert`) |
+| Nothing to show yet | `.empty-state`; while loading, `.skeleton` |
+
+## Conversations
+
+- The person's message is a filled bubble on the right; the assistant's answer is plain
+  running text (`.prose`) with no bubble, no avatar and no name.
+- What an agent does is one quiet line per step (`RActivity`). Colour marks only a step
+  that failed.
+- One reading column, `--chat-width` wide, shared by the messages and the composer.
+- The full pattern is in the [recipes](recipes.md#a-conversation).
+
+## Behaviour
+
+- Everything works from the keyboard. The components do this; a hand-written control
+  must be a `<button>` or an `<a>`, not a `<div @click>`.
+- Focus shows as a 2px outline, only when it came from the keyboard. Do not remove it.
+- Motion is 120ms for a change of colour, 160ms for something that appears, with
+  `--ease`. Nothing bounces. `prefers-reduced-motion` turns it off.
+- Switching between light and dark is instant. No colour fades from one scheme to the
+  other, and no transition is added to make it "smooth".
+- Hover is a hint, never the only way to reach something: actions revealed on hover
+  (`.list-row__actions`) are always shown on touch screens.
+
+## Extending
+
+- A component or class that does not exist here is written in the app, with tokens, in
+  the same vocabulary: 32px tall, `--radius-md`, a `--fill` background, no border.
+- Give it a name of its own. Do not add a variant or a part to a block of this library
+  (`.btn--huge`, `.list-row__cover`): the block then stops being what these docs say it
+  is. `roku check` reports it.
+- Do not restyle a class of this library from the app. To change how the whole app
+  looks, redefine tokens ([theming](theming.md)).

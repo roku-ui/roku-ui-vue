@@ -1,0 +1,359 @@
+# Recipes
+
+Markup for the things every app has. Layout utilities (`flex`, `gap-2`) are UnoCSS /
+Tailwind; without a utility framework, write the same in the app's CSS.
+
+## The app
+
+```vue
+<template>
+  <div class="shell">
+    <aside class="shell__side">
+      <p class="group-label">Library</p>
+      <nav class="flex flex-col gap-px">
+        <RouterLink v-for="item in nav" :key="item.to" :to="item.to" class="btn btn--ghost justify-start">
+          <span :class="item.icon" aria-hidden="true" />
+          {{ item.label }}
+        </RouterLink>
+      </nav>
+    </aside>
+    <main class="shell__panel">
+      <RouterView />
+    </main>
+  </div>
+  <RToastHost />
+  <RMenuHost />
+  <RConfirmHost confirm-label="Confirm" cancel-label="Cancel" />
+</template>
+```
+
+The current link is filled by `aria-current="page"`, which `RouterLink` sets.
+
+Add `shell--flush` for the plainer frame (the panel flush with the window, a line
+beside the sidebar). To let the user drag the sidebar wider, put an
+[`RResizeHandle`](components/RResizeHandle.md) between the two:
+
+```vue
+<script setup lang="ts">
+import { RResizeHandle } from '@roku-ui/vue'
+import { ref } from 'vue'
+
+const sidebar = ref(232)
+</script>
+
+<template>
+  <div class="shell" :style="{ '--sidebar-w': `${sidebar}px` }">
+    <aside class="shell__side">…</aside>
+    <RResizeHandle v-model="sidebar" label="Sidebar width" :min="180" :max="400" storage-key="app:sidebar" />
+    <main class="shell__panel">…</main>
+  </div>
+</template>
+```
+
+## A page with a list
+
+```vue
+<template>
+  <div class="page">
+    <div class="page-top">
+      <header class="page-header">
+        <div class="page-header__title">
+          <h1 class="page-title">Tracks</h1>
+          <span class="page-header__meta num">{{ tracks.length }}</span>
+        </div>
+        <div class="page-header__actions">
+          <RIconButton icon="i-jannchie-refresh" label="Refresh" @click="reload" />
+          <button type="button" class="btn btn--primary" @click="creating = true">
+            <span class="i-jannchie-plus" aria-hidden="true" />
+            New playlist
+          </button>
+        </div>
+      </header>
+      <div class="page-toolbar">
+        <label class="search-field">
+          <span class="i-jannchie-search" aria-hidden="true" />
+          <input v-model="query" class="search-field__input" type="search" placeholder="Search">
+        </label>
+        <RSegmented v-model="view" :options="views" label="View" />
+        <RSelect v-model="sort" :options="sorts" label="Sort by" />
+      </div>
+    </div>
+
+    <div class="page-body">
+      <ul class="list">
+        <li
+          v-for="(track, index) in tracks"
+          :key="track.id"
+          class="list-row"
+          @contextmenu="menu.openFromEvent($event, actions(track))"
+        >
+          <span class="list-row__index num">{{ index + 1 }}</span>
+          <img class="list-row__media" :src="track.cover" alt="">
+          <div class="list-row__main">
+            <p class="list-row__title">{{ track.title }}</p>
+            <p class="list-row__sub">{{ track.artist }}</p>
+          </div>
+          <div class="list-row__actions">
+            <RIconButton
+              icon="i-jannchie-dots"
+              label="More"
+              size="sm"
+              @click="menu.openFromAnchor($event.currentTarget as HTMLElement, actions(track))"
+            />
+          </div>
+          <span class="list-row__meta num">{{ track.duration }}</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+</template>
+```
+
+`page-top` makes the header and toolbar stick together; leave it out and only the header
+sticks.
+
+## Loading and empty
+
+```vue
+<template>
+  <ul v-if="loading" class="list" aria-busy="true">
+    <li v-for="n in 6" :key="n" class="list-row">
+      <span class="skeleton list-row__media" />
+      <div class="list-row__main grid gap-1.5">
+        <span class="skeleton h-3 w-40" />
+        <span class="skeleton h-3 w-24" />
+      </div>
+    </li>
+  </ul>
+
+  <div v-else-if="tracks.length === 0" class="empty-state">
+    <span class="empty-icon"><span class="i-jannchie-music" aria-hidden="true" /></span>
+    <p class="empty-title">No tracks yet</p>
+    <p class="empty-text">Import a folder to start a library.</p>
+    <button type="button" class="btn" @click="importing = true">Import</button>
+  </div>
+
+  <ul v-else class="list">…</ul>
+</template>
+```
+
+A failed load is the same empty state with `empty-icon empty-icon--danger`, what went
+wrong in `empty-title`, and a "Try again" button.
+
+## A settings page
+
+A narrow page of sections; each section a panel of rows, one setting per row.
+
+```vue
+<template>
+  <div class="page page--narrow">
+    <header class="page-header">
+      <div class="page-header__title">
+        <h1 class="page-title">Settings</h1>
+      </div>
+    </header>
+    <div class="page-body">
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">Playback</h2>
+        </div>
+        <div class="panel px-4 py-1">
+          <div class="form-row">
+            <div class="form-row__text">
+              <p class="form-row__label">Crossfade</p>
+              <p class="form-row__hint">Blend the end of a track into the next.</p>
+            </div>
+            <RSwitch v-model="crossfade" label="Crossfade" />
+          </div>
+          <div class="form-row">
+            <p class="form-row__label">Quality</p>
+            <div class="form-row__control">
+              <RSegmented v-model="quality" :options="qualities" label="Quality" size="sm" />
+            </div>
+          </div>
+          <div class="form-row form-row--stack">
+            <p class="form-row__label">Library folder</p>
+            <input v-model="folder" class="input">
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+```
+
+A panel has no padding of its own: rows of settings take `px-4 py-1`, a list goes edge
+to edge.
+
+## A form in a dialog
+
+```vue
+<template>
+  <RDialog v-model:open="open" title="New playlist" close-label="Close" :dismissible="!saving">
+    <form id="new-playlist" class="grid gap-3" @submit.prevent="save">
+      <label class="field">
+        <span class="field__label">Name</span>
+        <input v-model="name" class="input" :aria-invalid="error ? 'true' : undefined">
+        <span v-if="error" class="field__hint field__hint--danger">{{ error }}</span>
+      </label>
+      <div class="field">
+        <span class="field__label">Order</span>
+        <RSelect v-model="order" :options="orders" label="Order" wide />
+      </div>
+    </form>
+    <template #footer>
+      <button type="button" class="btn btn--ghost" :disabled="saving" @click="open = false">Cancel</button>
+      <button type="submit" form="new-playlist" class="btn btn--primary" :disabled="saving">
+        <span v-if="saving" class="spinner" aria-hidden="true" />
+        Create
+      </button>
+    </template>
+  </RDialog>
+</template>
+```
+
+## Deleting something
+
+```ts
+const { confirm } = useConfirm()
+const toast = useToast()
+
+async function remove(track: Track): Promise<void> {
+  const yes = await confirm({
+    title: `Delete "${track.title}"?`,
+    message: 'The file is removed from the library.',
+    confirmLabel: 'Delete',
+    danger: true,
+  })
+  if (!yes) {
+    return
+  }
+  await api.remove(track.id)
+  toast.show({ message: 'Deleted', action: { label: 'Undo', onSelect: () => api.restore(track.id) } })
+}
+```
+
+## Filter chips
+
+```vue
+<template>
+  <div class="flex flex-wrap gap-2" role="group" aria-label="Kind">
+    <button
+      v-for="kind in kinds"
+      :key="kind"
+      type="button"
+      class="chip"
+      :aria-pressed="selected.has(kind)"
+      @click="toggle(kind)"
+    >
+      {{ kind }}
+    </button>
+  </div>
+</template>
+```
+
+A status tag is the same class on a `<span>`: `<span class="chip chip--sm chip--success">Synced</span>`.
+
+## A conversation
+
+A chat with an assistant is one column: what was said scrolls, the composer stays at
+the foot. [`RComposer`](components/RComposer.md) has the whole of it running.
+
+```vue
+<script setup lang="ts">
+import { RActivity, RComposer, useStickToBottom } from '@roku-ui/vue'
+import { ref, useTemplateRef } from 'vue'
+
+const draft = ref('')
+const scroller = useTemplateRef<HTMLElement>('scroller')
+const { following, toBottom } = useStickToBottom(scroller)
+</script>
+
+<template>
+  <div class="chat">
+    <div ref="scroller" class="chat__scroll">
+      <div class="chat__column">
+        <div class="message message--user">
+          <div class="message__body">Why does the build fail on Windows?</div>
+        </div>
+        <RActivity icon="i-jannchie-terminal" label="Bash" detail="pnpm build" meta="exit 1" tone="failed">
+          <div class="code code--wrap"><pre><code>{{ output }}</code></pre></div>
+        </RActivity>
+        <div class="message">
+          <!-- The HTML of your Markdown renderer, with raw HTML turned off. -->
+          <div class="message__body prose" v-html="answer" />
+        </div>
+      </div>
+    </div>
+    <div class="chat__dock">
+      <button v-if="!following" type="button" class="chat__jump" @click="toBottom">Latest</button>
+      <div class="chat__column">
+        <RComposer v-model="draft" label="Message" send-label="Send" stop-label="Stop" :running="running" @submit="send" @stop="stop" />
+      </div>
+    </div>
+  </div>
+</template>
+```
+
+- **Who said it** is told by shape, not by a name or an avatar: the person is a filled
+  bubble on the right (`.message message--user`), the assistant is plain running text as
+  wide as the column (`.message` holding a `.prose`).
+- **Answers are Markdown.** The library has no renderer: use the one the app has and put
+  its HTML in a `.prose`, which styles plain elements. A code block is a
+  [`.code`](reference/classes.md#code) with an [`RCopyButton`](components/RCopyButton.md).
+- **What the agent does** between the question and the answer (thinking, tool calls) is
+  a stack of [`RActivity`](components/RActivity.md) rows, each opening to its detail.
+- **Following the end** is [`useStickToBottom`](composables.md#usesticktobottom): call
+  `toBottom()` after the person sends, and show `.chat__jump` while `following` is false.
+- **Width**: `--chat-width` on the `.chat` or on `:root`.
+
+Asking before a tool runs is a box in the column, over the composer, with the two
+answers side by side and the safe one ghost:
+
+```html
+<section class="panel flex flex-col gap-2 p-3" aria-label="Approval">
+  <p class="text-sm"><b>Bash</b> wants to run</p>
+  <div class="code code--wrap"><pre><code>rm -rf dist</code></pre></div>
+  <div class="flex justify-end gap-2">
+    <button class="btn btn--ghost btn--sm">Deny</button>
+    <button class="btn btn--primary btn--sm">Allow</button>
+  </div>
+</section>
+```
+
+A turn that failed says so in place, with what the provider answered:
+
+```html
+<div class="callout callout--danger">
+  <span class="i-jannchie-alert-circle" aria-hidden="true"></span>
+  <div>The provider closed the connection. Nothing was changed.</div>
+</div>
+```
+
+## Something the library does not have
+
+Write it in the app from tokens, in the same vocabulary. A progress bar:
+
+```vue
+<template>
+  <div class="progress" role="progressbar" :aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress__bar" :style="{ width: `${percent}%` }" />
+  </div>
+</template>
+
+<style scoped>
+.progress {
+  height: 0.25rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--groove);
+}
+
+.progress__bar {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--duration-base) var(--ease);
+}
+</style>
+```
