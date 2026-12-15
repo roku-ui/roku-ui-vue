@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// roku check [paths…]   find classes and tokens that do not exist, and colours written by hand
+// roku check [paths…]   find classes, tokens and components that do not exist, colours written
+//                       by hand, and native controls the rules say never to use
 // roku docs [name]      print a page of the docs; without a name, the index
 //
 // Both read what ships in this package (manifest.json, docs/), so they describe
@@ -16,12 +17,20 @@ const help = `roku ${manifest.version}
 
   roku check [paths…] [--strict] [--json]
       Check source files (default: src) against the design:
-        unknown-class   a variant or part that does not exist, such as btn--large      (error)
-        extended-class  a variant or part the app added to a Roku UI block             (warning)
-        unknown-token   var(--name) that neither Roku UI nor the app defines           (error)
-        raw-color       a colour written by hand in a stylesheet instead of a token    (warning)
+        unknown-class     a variant or part that does not exist, such as btn--large         (error)
+        extended-class    a variant or part the app added to a Roku UI block                (warning)
+        unknown-token     var(--name) that neither Roku UI nor the app defines              (error)
+        raw-color         a colour written by hand in a stylesheet instead of a token       (warning)
+        removed-component a component that was removed, such as RIconButton                 (error)
+        removed-prop      a prop that was renamed, such as <RTabs :tabs>                    (error)
+        native-select     a <select>, where RSelect belongs                                 (error)
+        native-datalist   a <datalist> or <input list>, where RCombobox belongs             (error)
+        native-dialog     window.confirm, alert, prompt: useConfirm, useToast               (error)
+        native-title      a title on an HTML element, where v-tooltip belongs               (warning)
+        native-secret     <input type="password"> for a secret, where RSecretField belongs  (warning)
+        heavy-weight      font-weight above 500, font-semibold, font-bold                   (warning)
       Exits 1 on an error; with --strict, on a warning too.
-      A line containing "roku-ignore" is skipped.
+      A line containing "roku-ignore" is skipped. Each message says what to write instead.
 
   roku docs [name]
       Print a page: a component (RDialog), a guide (rules, setup, recipes, theming,
@@ -98,11 +107,275 @@ function styleRanges(file, text) {
   return ranges
 }
 
+// ---------------------------------------------------------------------------
+// usage: what the rules page says never to write
+// ---------------------------------------------------------------------------
+
+// What a release removed or renamed. Code written from memory of an older version
+// fails here with what to write now. Add to it at every removal or rename.
+const removed = {
+  components: {
+    RIconButton: { use: '`<RButton icon="…" label="…" />` with no text (`tone="filled"` is now `variant="secondary"`)', docs: 'RButton' },
+    RCopyButton: { use: '`<RButton :copy="text" label="…" size="sm" />` (the event after copying is `copied`)', docs: 'RButton' },
+  },
+  props: {
+    RTabs: { tabs: 'options' },
+  },
+}
+
+// The HTML elements, so that a component never counts as one (`<Button>`, `<icon>`).
+const htmlTags = new Set(`a abbr address area article aside audio b bdi bdo blockquote body br button canvas
+  caption cite code col colgroup data datalist dd del details dfn dialog div dl dt em fieldset figcaption figure
+  footer form h1 h2 h3 h4 h5 h6 header hgroup hr i img input ins kbd label legend li main mark menu meter nav ol
+  optgroup option output p picture pre progress q rp rt ruby s samp search section select small span strong sub
+  summary sup table tbody td textarea tfoot th thead time tr u ul var video`.split(/\s+/))
+// Where `title` is not a tooltip: it names a frame, spells out an abbreviation, or labels a stylesheet.
+const titledTags = new Set(['abbr', 'dfn', 'iframe', 'link', 'style', 'object', 'embed'])
+
+const tagPattern = /<([a-z][\w.:-]*)((?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>=`]+))?)*)\s*\/?>/gi
+const attrPattern = /([^\s"'<>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'<>=`]+))?/g
+const weightPattern = /font-weight\s*:\s*(?:bold(?:er)?|[6-9]00)\b/g
+const weightClassPattern = /(?<![\w-])font-(?:semibold|bold|extrabold|black)(?![\w-])/g
+const dialogPattern = /(?<![\w$.])(?:(?:window|globalThis)\s*\??\.\s*)?(confirm|alert|prompt)\s*\(/g
+
+const scriptKeywords = new Set(['return', 'typeof', 'case', 'in', 'of', 'void', 'await', 'yield'])
+
+function weightMessage(written) {
+  return `\`${written}\`: the design has two weights, 400 and 500. Use 500 (\`font-weight: 500\`, \`font-medium\`); hierarchy comes from weight and colour, not bold (\`roku docs rules\`).`
+}
+
+function camel(name) {
+  return name.replaceAll(/-(\w)/g, (_, letter) => letter.toUpperCase())
+}
+
+function pascal(name) {
+  return camel(name).replace(/^\w/, letter => letter.toUpperCase())
+}
+
+/** Replace `text[start, end)` with spaces, keeping line breaks, so offsets still point at the original. */
+function blank(text, start, end) {
+  return text.slice(0, start) + text.slice(start, end).replaceAll(/[^\n]/g, ' ') + text.slice(end)
+}
+
+/** Script with its comments and the contents of its strings, template literals and regular expressions blanked. */
+function maskScript(code) {
+  let out = ''
+  let i = 0
+  let last = ''
+  let word = ''
+  while (i < code.length) {
+    const char = code[i]
+    const next = code[i + 1]
+    let end = -1
+    if (char === '/' && next === '/') {
+      end = code.indexOf('\n', i)
+      end = end === -1 ? code.length : end
+    }
+    else if (char === '/' && next === '*') {
+      end = code.indexOf('*/', i + 2)
+      end = end === -1 ? code.length : end + 2
+    }
+    else if (char === '"' || char === '\'' || char === '`' || (char === '/' && /^$|[(,=:[!&|?{};+\-*%<>~^]$/.test(last))) {
+      end = i + 1
+      let inClass = false
+      while (end < code.length) {
+        const c = code[end]
+        if (c === '\\') {
+          end += 2
+          continue
+        }
+        if (char === '/' && c === '[') {
+          inClass = true
+        }
+        else if (char === '/' && c === ']') {
+          inClass = false
+        }
+        else if ((c === char && !inClass) || (c === '\n' && char !== '`')) {
+          break
+        }
+        end++
+      }
+      end = Math.min(end + 1, code.length)
+      // Keep the quotes, so `emit('confirm')` still reads as a call with an argument.
+      out += char + code.slice(i + 1, end - 1).replaceAll(/[^\n]/g, ' ') + code[end - 1]
+      last = char
+      word = ''
+      i = end
+      continue
+    }
+    if (end !== -1) {
+      out += code.slice(i, end).replaceAll(/[^\n]/g, ' ')
+      word = ''
+      i = end
+      continue
+    }
+    out += char
+    word = /[\w$]/.test(char) ? word + char : ''
+    if (!/\s/.test(char)) {
+      // After a keyword such as `return`, a slash starts a regular expression.
+      last = scriptKeywords.has(word) ? '(' : char
+    }
+    i++
+  }
+  return out
+}
+
+/**
+ * The file split into what is markup and what is script, each as a copy of the whole
+ * text with everything else (and comments, and the contents of strings) blanked.
+ */
+function sections(file, text) {
+  const extension = path.extname(file)
+  const empty = text.replaceAll(/[^\n]/g, ' ')
+  if (['.ts', '.tsx', '.js', '.jsx', '.mjs'].includes(extension)) {
+    return { markup: '', script: maskScript(text) }
+  }
+  if (extension !== '.vue' && extension !== '.html') {
+    return { markup: '', script: '' }
+  }
+  let script = empty
+  let markup = text
+  for (const match of text.matchAll(/(<(script|style)\b[^>]*>)([\s\S]*?)<\/\2>/g)) {
+    const start = match.index + match[1].length
+    const end = start + match[3].length
+    markup = blank(markup, match.index, match.index + match[0].length)
+    if (match[2] === 'script' && !/type=["'](?!module|text\/javascript)/.test(match[1])) {
+      script = script.slice(0, start) + maskScript(match[3]) + script.slice(end)
+    }
+  }
+  if (extension === '.vue') {
+    // Only the <template> block is markup; whatever else an SFC holds (<i18n>, <docs>) is not.
+    const open = text.match(/^<template\b[^>]*>/m)
+    const close = text.lastIndexOf('</template>')
+    markup = open && close > open.index ? blank(blank(markup, close, markup.length), 0, open.index + open[0].length) : empty
+  }
+  for (const match of markup.matchAll(/<!--[\s\S]*?(?:-->|$)/g)) {
+    markup = blank(markup, match.index, match.index + match[0].length)
+  }
+  return { markup, script }
+}
+
+/** Names the script declares or imports, so that a call to one is not the browser's. */
+function declaresName(script, name) {
+  return new RegExp(String.raw`\b(?:const|let|var|function\*?|class|import)\s+${name}\b`).test(script)
+    || new RegExp(String.raw`\b(?:const|let|var)\s*[{[][^}\]]*\b${name}\b`).test(script)
+    || new RegExp(String.raw`\bimport\s*(?:type\s*)?(?:[\w$]+\s*,\s*)?\{[^}]*\b${name}\b`).test(script)
+    || new RegExp(String.raw`[(,]\s*${name}\s*[,):=?]`).test(script)
+}
+
+/** The index just past the parenthesis that closes the one at `open`. */
+function closingParen(code, open) {
+  let depth = 0
+  for (let i = open; i < code.length; i++) {
+    if (code[i] === '(') {
+      depth++
+    }
+    else if (code[i] === ')' && --depth === 0) {
+      return i + 1
+    }
+  }
+  return code.length
+}
+
+const dialogUse = {
+  confirm: 'Ask with `useConfirm`: `if (await useConfirm().confirm({ title: \'Delete this?\', danger: true })) …`, and mount one `<RConfirmHost />` (`roku docs composables`).',
+  alert: 'Say it with `useToast`: `useToast().show(\'Saved\')`, and mount one `<RToastHost />` (`roku docs composables`).',
+  prompt: 'Ask in an `RDialog` that holds an `<input class="input">` (`roku docs RDialog`).',
+}
+
+function checkMarkup(markup, report) {
+  for (const tag of markup.matchAll(tagPattern)) {
+    const name = tag[1]
+    const attrs = new Map()
+    for (const attr of tag[2].matchAll(attrPattern)) {
+      if (/^(?::|v-bind:)?class$/.test(attr[1]) && attr[2]) {
+        for (const weight of attr[2].matchAll(weightClassPattern)) {
+          report(tag.index + 1 + name.length + attr.index + attr[0].indexOf(attr[2]) + weight.index, 'heavy-weight', 'warning', weightMessage(weight[0]))
+        }
+      }
+      const key = attr[1].replace(/^(?::|v-bind:)/, '').replace(/\..*$/, '')
+      const value = attr[2]?.replaceAll(/^["']|["']$/g, '') ?? ''
+      attrs.set(key, { raw: attr[1], value, bound: attr[1] !== key, index: tag.index + 1 + name.length + attr.index })
+    }
+    const component = /^[A-Z]|-/.test(name) ? pascal(name) : undefined
+
+    if (component && removed.components[component]) {
+      const { use, docs } = removed.components[component]
+      report(tag.index, 'removed-component', 'error', `\`${component}\` no longer exists. Write ${use} (\`roku docs ${docs}\`).`)
+      continue
+    }
+    if (component && removed.props[component]) {
+      for (const [key, attr] of attrs) {
+        const prop = camel(key.replace(/^v-model:/, ''))
+        const replacement = removed.props[component][prop]
+        if (replacement) {
+          report(attr.index, 'removed-prop', 'error', `\`${component}\` has no prop \`${prop}\`. It is \`${replacement}\` now: write \`${attr.raw.replace(key.replace(/^v-model:/, ''), replacement)}="…"\` (\`roku docs ${component}\`).`)
+        }
+      }
+      continue
+    }
+    if (!htmlTags.has(name)) {
+      continue
+    }
+
+    if (name === 'select') {
+      report(tag.index, 'native-select', 'error', attrs.has('multiple')
+        ? 'A native `<select multiple>`. Use `RMultiSelect` with `options` and `v-model` (`roku docs RMultiSelect`).'
+        : 'A native `<select>`. Use `RSelect` with `options` and `v-model`; `group` on the options puts them under headings (`roku docs RSelect`).')
+    }
+    if (name === 'datalist') {
+      report(tag.index, 'native-datalist', 'error', 'A `<datalist>`. Use `RCombobox`, a field that offers its `options` (`roku docs RCombobox`).')
+    }
+    if (name === 'input' && attrs.has('list')) {
+      report(attrs.get('list').index, 'native-datalist', 'error', 'An `<input list>` offers the values of a `<datalist>`. Use `RCombobox` with `options` and `v-model` (`roku docs RCombobox`).')
+    }
+    if (name === 'input' && attrs.has('type')) {
+      const { value, bound, index } = attrs.get('type')
+      const password = bound ? /(["'`])password\1/.test(value) : value === 'password'
+      // The password of the app's own account is for the browser's password manager to fill.
+      const account = /^(?:current|new)-password$/.test(attrs.get('autocomplete')?.value ?? '')
+      if (password && !account) {
+        report(index, 'native-secret', 'warning', 'A password field for a secret of a service (an API key, a token). Use `RSecretField`, which never reads back what is kept and has the button that shows it (`roku docs RSecretField`). For the password of the app\'s own account, mark it `autocomplete="current-password"` or `"new-password"`.')
+      }
+    }
+    if (attrs.has('title') && !titledTags.has(name) && !(name === 'input' && attrs.has('pattern'))) {
+      const { raw, value, bound, index } = attrs.get('title')
+      if (value.trim() !== '') {
+        const short = value.length <= 60 && !/[\n`]/.test(value)
+        const directive = short ? bound ? `v-tooltip="${value}"` : `v-tooltip="'${value.replaceAll('\'', String.raw`\'`)}'"` : `v-tooltip="…"`
+        const given = short ? '' : ` with the same ${bound ? 'expression' : 'text'}`
+        const button = name === 'button' ? ' A button with only an icon is `<RButton icon="…" label="…" />`, which shows its `label` this way.' : ''
+        report(index, 'native-title', 'warning', `\`${raw}\` on \`<${name}>\` shows the browser's own tooltip: slow, unstyled, never on touch or from the keyboard. Write \`${directive}\`${given} (import \`vTooltip\`; \`roku docs composables\`).${button}`)
+      }
+    }
+  }
+}
+
+function checkScript(script, report) {
+  for (const match of script.matchAll(dialogPattern)) {
+    const name = match[1]
+    const global = !match[0].startsWith(name)
+    if (!global) {
+      if (declaresName(script, name)) {
+        continue
+      }
+      // A method that has the name (`confirm() { … }`, `confirm(): void`) is not a call.
+      const after = script.slice(closingParen(script, match.index + match[0].length - 1)).match(/^\s*(\S)/)?.[1]
+      const before = script.slice(0, match.index).match(/(\S)\s*$/)?.[1]
+      if (after === '{' || (after === ':' && /^$|[{},;]/.test(before ?? ''))) {
+        continue
+      }
+    }
+    report(match.index, 'native-dialog', 'error', `\`${match[0].replace(/\s*\($/, '').replaceAll(/\s/g, '')}()\` opens the browser's own dialog. ${dialogUse[name]}`)
+  }
+}
+
 const classPattern = /(?<![\w-])([a-z][a-z0-9]*(?:-[a-z0-9]+)*)((?:__[a-z0-9]+(?:-[a-z0-9]+)*)?(?:--[a-z0-9]+(?:-[a-z0-9]+)*)?)(?![\w-])/g
 const varPattern = /var\(\s*(--[\w-]+)\s*([,)])/g
 const colorPattern = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(/gi
 
 function checkFile(file, text, declared, ownClasses, problems) {
+  const found = []
   const lineStarts = [0, ...[...text.matchAll(/\n/g)].map(match => match.index + 1)]
   const lines = text.split('\n')
 
@@ -114,7 +387,7 @@ function checkFile(file, text, declared, ownClasses, problems) {
     if (lines[line].includes('roku-ignore')) {
       return
     }
-    problems.push({ file, line: line + 1, column: index - lineStarts[line] + 1, rule, severity, message })
+    found.push({ file, line: line + 1, column: index - lineStarts[line] + 1, rule, severity, message })
   }
 
   for (const match of text.matchAll(classPattern)) {
@@ -151,7 +424,15 @@ function checkFile(file, text, declared, ownClasses, problems) {
       }
       report(index, 'raw-color', 'warning', `A colour written by hand (\`${match[0].replace(/\($/, '(…)')}\`). Use a token, or define one for it.`)
     }
+    for (const match of text.slice(start, end).matchAll(weightPattern)) {
+      report(start + match.index, 'heavy-weight', 'warning', weightMessage(match[0].replaceAll(/\s+/g, ' ')))
+    }
   }
+
+  const { markup, script } = sections(file, text)
+  checkMarkup(markup, report)
+  checkScript(script, report)
+  problems.push(...found.sort((a, b) => a.line - b.line || a.column - b.column))
 }
 
 function runCheck(args) {

@@ -46,6 +46,8 @@ const revealed = ref(false)
 // `class` and `style` size the box; everything else (name, id, listeners) is for the <input>.
 const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
 
+// This is the password field `roku check` sends apps here for (native-secret).
+const inputType = computed(() => revealed.value ? 'text' : 'password')
 const canReveal = computed(() => !!props.revealLabel && model.value !== '')
 const canClear = computed(() => !!props.clearLabel && props.stored && model.value === '')
 
@@ -68,7 +70,7 @@ watch(model, (value) => {
       v-model="model"
       class="input"
       :class="{ 'input--sm': size === 'sm', 'input--lg': size === 'lg' }"
-      :type="revealed ? 'text' : 'password'"
+      :type="inputType"
       autocomplete="off"
       autocapitalize="off"
       autocorrect="off"

@@ -42,4 +42,6 @@ most mistakes with this library are a class or token that sounds right and does 
 ## After writing
 
 Run `npx roku check` (see `docs/check.md`) and fix what it reports: unknown classes,
-unknown tokens, colours written by hand.
+tokens and props, removed components, colours written by hand, and native controls
+where the library has its own (`<select>`, `<datalist>`, `title`, `window.confirm`,
+`alert`, `<input type="password">`). Each message says what to write instead.

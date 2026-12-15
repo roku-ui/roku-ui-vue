@@ -142,6 +142,125 @@ describe('roku check', () => {
     expect(result.problems).toEqual([])
   })
 
+  function rules(result: ReturnType<typeof check>) {
+    return result.problems.map(problem => [problem.rule, problem.line])
+  }
+
+  it('reports a native select, and names the component to use', () => {
+    const result = check({ 'Page.vue': `<template>\n  <select v-model="a" />\n  <select multiple />\n</template>\n` })
+    expect(result.status).toBe(1)
+    expect(rules(result)).toEqual([['native-select', 2], ['native-select', 3]])
+    expect(result.problems[0]!.message).toContain('roku docs RSelect')
+    expect(result.problems[1]!.message).toContain('RMultiSelect')
+  })
+
+  it('does not take a component named like an element, a comment or an ignored line for one', () => {
+    const result = check({
+      'Page.vue': `<template>
+  <!-- never a <select> or a <datalist> -->
+  <Select v-model="a" title="Pick" />
+  <r-select v-model="a" :options="o" label="Pick" />
+  <select v-model="a" /> <!-- roku-ignore: shows the native control -->
+</template>
+`,
+      'page.html': `<script>const html = '<select></select>'</script>\n`,
+    })
+    expect(result.problems).toEqual([])
+  })
+
+  it('reports a datalist and the field that uses one', () => {
+    const result = check({ 'Page.vue': `<template>\n  <input list="cities">\n  <datalist id="cities" />\n</template>\n` })
+    expect(rules(result)).toEqual([['native-datalist', 2], ['native-datalist', 3]])
+    expect(result.problems[0]!.message).toContain('RCombobox')
+  })
+
+  it('warns about a title on an html element, and writes the tooltip for it', () => {
+    const result = check({ 'Page.vue': `<template>\n  <span title="Saved">x</span>\n  <button :title="t('close')" />\n</template>\n` })
+    expect(result.status).toBe(0)
+    expect(rules(result)).toEqual([['native-title', 2], ['native-title', 3]])
+    expect(result.problems[0]!.message).toContain(`v-tooltip="'Saved'"`)
+    expect(result.problems[1]!.message).toContain('RButton')
+  })
+
+  it('leaves a title that is a prop or not a tooltip', () => {
+    const result = check({
+      'Page.vue': String.raw`<template>
+  <RDialog v-model:open="open" title="Edit">
+    <AppCard :title="name" />
+    <component :is="tag" title="x" />
+    <abbr title="HyperText Markup Language">HTML</abbr>
+    <iframe src="/v" title="Video" />
+    <svg><title>Logo</title></svg>
+    <input pattern="\d+" title="Digits only">
+  </RDialog>
+</template>
+`,
+    })
+    expect(result.problems).toEqual([])
+  })
+
+  it('reports the browser\'s dialogs', () => {
+    const result = check({ 'a.ts': `if (!window.confirm('Sure?')) {\n  alert('Gone')\n}\nconst name = prompt('Name')\n` })
+    expect(result.status).toBe(1)
+    expect(rules(result)).toEqual([['native-dialog', 1], ['native-dialog', 2], ['native-dialog', 4]])
+    expect(result.problems[0]!.message).toContain('useConfirm')
+    expect(result.problems[1]!.message).toContain('useToast')
+  })
+
+  it('leaves a confirm the file declares, and dialogs in comments, strings and methods', () => {
+    const result = check({
+      'Page.vue': `<script setup lang="ts">
+import { useConfirm } from '@roku-ui/vue'
+const { confirm } = useConfirm()
+async function remove() {
+  if (await confirm({ title: 'Delete this?', danger: true })) emit('confirm')
+}
+// window.confirm('in a comment')
+const help = 'call alert("x") to'
+</script>
+`,
+      'b.ts': `import { prompt } from './prompt'\nexport const ask = () => prompt({ title: 'Name' })\nconst api = {\n  alert(text: string) { return text },\n}\nclass Box { confirm(): void {} }\nbox.alert('x')\n`,
+    })
+    expect(result.problems).toEqual([])
+  })
+
+  it('warns about a password field for a secret, not for the password of the account', () => {
+    const result = check({
+      'Page.vue': `<template>
+  <input v-model="key" type="password">
+  <input :type="shown ? 'text' : 'password'">
+  <input v-model="password" type="password" autocomplete="current-password">
+</template>
+`,
+    })
+    expect(result.status).toBe(0)
+    expect(rules(result)).toEqual([['native-secret', 2], ['native-secret', 3]])
+    expect(result.problems[0]!.message).toContain('RSecretField')
+  })
+
+  it('reports a component or a prop that no longer exists, with what replaced it', () => {
+    const result = check({
+      'Page.vue': `<template>
+  <RIconButton icon="i-x" label="Close" />
+  <r-copy-button text="x" label="Copy" />
+  <RTabs v-model="tab" :tabs="items" />
+  <RTabs v-model="tab" :options="items" title="Parts" />
+</template>
+`,
+    })
+    expect(result.status).toBe(1)
+    expect(rules(result)).toEqual([['removed-component', 2], ['removed-component', 3], ['removed-prop', 4]])
+    expect(result.problems[0]!.message).toContain('RButton')
+    expect(result.problems[2]!.message).toContain(':options="…"')
+  })
+
+  it('warns about a weight above 500', () => {
+    const result = check({
+      'Page.vue': `<template>\n  <b class="font-semibold">x</b>\n  <i class="font-medium" />\n</template>\n<style>\n.a { font-weight: 700; }\n.b { font-weight: 500; }\n</style>\n`,
+    })
+    expect(rules(result)).toEqual([['heavy-weight', 2], ['heavy-weight', 6]])
+  })
+
   it('finds nothing in the playground', () => {
     const result = run('bin/roku.mjs', ['check', 'playground', '--strict'])
     expect(result.out).toContain('0 errors, 0 warnings')

@@ -3,7 +3,7 @@
 // below 768px (where the sidebar is gone) the button that lists the pages.
 import type { MenuItem } from '@roku-ui/vue'
 import type { DocHeading } from './markdown'
-import { RButton, useMenu } from '@roku-ui/vue'
+import { RButton, useMenu, vTooltip } from '@roku-ui/vue'
 import { useRouter } from 'vue-router'
 import { nav } from './nav'
 
@@ -47,10 +47,10 @@ function openPages(event: MouseEvent): void {
         <slot name="actions" />
         <a
           v-if="file"
+          v-tooltip="'This page as Markdown, the way an agent reads it'"
           class="btn btn--ghost btn--sm"
           :href="`${base}docs/${file}`"
           target="_blank"
-          title="This page as Markdown, the way an agent reads it"
         >
           <span
             class="i-jannchie-file-text"

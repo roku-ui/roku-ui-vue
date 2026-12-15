@@ -72,8 +72,9 @@ means status. The whole set of rules is [docs/rules.md](docs/rules.md).
   token, class, component prop and composable as data. Both are generated from the
   sources and ship in the package.
 - `npx roku docs <name>` prints a page of the docs for the installed version.
-- `npx roku check` reports classes and tokens that do not exist and colours written by
-  hand ([docs/check.md](docs/check.md)).
+- `npx roku check` reports classes, tokens and props that do not exist, colours written
+  by hand, and the native controls the rules replace (`<select>`, `title`,
+  `window.confirm`), each with what to write instead ([docs/check.md](docs/check.md)).
 - [`skill/roku-ui`](skill/roku-ui/SKILL.md) is a Claude skill: copy it to
   `.claude/skills/roku-ui/` in your app.
 

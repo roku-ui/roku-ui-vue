@@ -586,7 +586,7 @@ function llms(manifest) {
     '- [Rules](docs/rules.md): what the design does and never does; read this first',
     '- [Recipes](docs/recipes.md): markup for a page, a form, a list, an empty state',
     '- [Theming](docs/theming.md): changing accent, radius, density per app; light and dark',
-    '- [Checking](docs/check.md): `roku check`, which finds classes and tokens that do not exist',
+    '- [Checking](docs/check.md): `roku check`, which finds classes, tokens and props that do not exist, and native controls the rules replace',
     '',
     '## Reference',
     '',
