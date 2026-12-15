@@ -152,6 +152,41 @@ interface CopyOptions {
 }
 ```
 
+## useDragSelect
+
+```ts
+useDragSelect(
+  container: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  options: DragSelectOptions,
+)
+```
+
+Selects things by dragging a box over them, as on a desktop: photos in a
+grid, files in a list. Give it the element that holds them and, inside that
+element, draw `<div v-if="dragging" class="drag-select" :style="style" />`.
+It starts with the main button of a mouse, not on a control, and never by
+touch, where the same gesture scrolls. A drag is no click: the click that
+would follow it is stopped. Selecting by dragging alone leaves out the
+keyboard: give each item a checkbox or a click of its own as well.
+
+Returns:
+
+- `dragging`: Whether a box is being dragged.
+- `style`: `left`, `top`, `width` and `height` of the box, for the `.drag-select`.
+
+```ts
+interface DragSelectOptions {
+  /** Selector of the things that can be selected inside the container: `.photo`. */
+  items: string
+  /** Called as the box grows, with the items it touches. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */
+  onSelect: (items: HTMLElement[], event: PointerEvent) => void
+  /** Called when the drag begins, before the first `onSelect`: keep what is selected now, to add to it. */
+  onStart?: (event: PointerEvent) => void
+  /** Called when the button is let go after a drag. */
+  onEnd?: (event: PointerEvent) => void
+}
+```
+
 ## useFocusTrap
 
 ```ts

@@ -27,6 +27,7 @@ const help = `roku ${manifest.version}
         native-datalist   a <datalist> or <input list>, where RCombobox belongs             (error)
         native-dialog     window.confirm, alert, prompt: useConfirm, useToast               (error)
         native-title      a title on an HTML element, where v-tooltip belongs               (warning)
+        native-field      <input type="number"> or "date", where RNumberField, RDatePicker belong   (warning)
         native-secret     <input type="password"> for a secret, where RSecretField belongs  (warning)
         heavy-weight      font-weight above 500, font-semibold, font-bold                   (warning)
       Exits 1 on an error; with --strict, on a warning too.
@@ -121,6 +122,76 @@ const removed = {
   props: {
     RTabs: { tabs: 'options' },
   },
+}
+
+// What the library before 1.0 exported, and what stands in its place (docs/migration.md).
+// The names are common words (`Image`, `Tag`), so one is only reported where it is
+// imported from a package of the library, or written as its Nuxt module named it (`RBtn`).
+const legacy = {
+  AppShell: 'the classes `.shell` and `RSidebar`',
+  AspectRatio: 'the CSS property `aspect-ratio`',
+  AutoHeightTransition: 'the class `.fold`',
+  Avatar: 'the class `.avatar`',
+  Btn: '`RButton`',
+  BtnGroup: '`RSegmented`',
+  Calendar: '`RCalendar`',
+  CalendarInput: '`RDatePicker`',
+  ChatContainer: 'the class `.chat`',
+  ChatMessage: 'the class `.message`',
+  ChatSystem: 'the class `.chat` with `RComposer`',
+  Checkbox: '`<input class="checkbox" type="checkbox">`',
+  Chip: 'the class `.chip`',
+  ColorInput: '`RColorField`',
+  ColorSwatch: 'the class `.swatch`',
+  Drawer: '`RDialog` with a `placement`',
+  Dropzone: '`RDropzone`',
+  FullscreenOverlay: '`RDialog` with `size="full"`',
+  Icon: 'an icon class on a `<span aria-hidden="true">`',
+  Image: 'an `<img>`',
+  Indicator: 'the class `.indicator`',
+  Menu: '`useMenu` with `RMenuHost`',
+  MenuItem: '`useMenu` with `RMenuHost`',
+  Modal: '`RDialog`',
+  ModalSystem: '`useConfirm` with `RConfirmHost`',
+  Notification: 'the class `.callout`, or `useToast`',
+  NotificationSystem: '`RToastHost`',
+  Notifications: '`useToast`',
+  NumberField: '`RNumberField`',
+  Overlay: 'the class `.overlay-backdrop`',
+  Paper: 'the class `.panel`',
+  PinInput: '`RPinField`',
+  Popover: '`RPopover`',
+  Progress: 'the class `.progress`',
+  Rating: '`RRating`',
+  RokuProvider: 'nothing: there is no provider',
+  SchemeSwitch: '`useScheme` with an `RButton`',
+  ScrollArea: 'the CSS property `overflow`',
+  Select: '`RSelect`',
+  SelectArea: '`useDragSelect`',
+  Slider: '`<input class="slider" type="range">`',
+  Step: 'the class `.steps`',
+  Switch: '`RSwitch`',
+  TabItem: '`RTabs`',
+  Tabs: '`RTabs`',
+  Tag: 'the class `.chip`',
+  TextField: '`<input class="input">` in a `.field`',
+  ThemeProvider: 'the tokens',
+  Tooltip: '`v-tooltip`',
+  TreeList: '`RTree`',
+  VirtualWaterfall: '`Waterfall` from the package `vue-wf`',
+  Waterfall: '`Waterfall` from the package `vue-wf`',
+  rokuPreset: '`presetRoku` from `@roku-ui/vue/uno`',
+  useId: '`useId` from `vue`',
+  useNotifications: '`useToast`',
+  useSchemeString: '`useScheme`',
+  useThemeStyles: 'the tokens',
+}
+
+const componentNames = new Set(manifest.components.map(component => component.name))
+
+/** The old name behind an identifier: `AppShellHeader` is a part of `AppShell`. */
+function legacyUse(name) {
+  return Object.hasOwn(legacy, name) ? legacy[name] : (/^AppShell(?:Aside|Footer|Header|Main|Navbar)$/.test(name) ? legacy.AppShell : undefined)
 }
 
 // The HTML elements, so that a component never counts as one (`<Button>`, `<icon>`).
@@ -283,7 +354,25 @@ const dialogUse = {
   prompt: 'Ask in an `RDialog` that holds an `<input class="input">` (`roku docs RDialog`).',
 }
 
-function checkMarkup(markup, report) {
+const legacyImportPattern = /\bimport\s*\{([^}]*)\}\s*from\s*["']@roku-ui\/(?:vue|preset)["']/g
+
+/** Imports of what the library no longer exports. `script` has strings blanked, so it says which imports are code. */
+function checkImports(text, script, report) {
+  for (const match of text.matchAll(legacyImportPattern)) {
+    if (!script.startsWith('import', match.index)) {
+      continue
+    }
+    const from = match.index + match[0].indexOf('{') + 1
+    for (const name of match[1].matchAll(/(?:^|,)\s*(\w+)/g)) {
+      const use = legacyUse(name[1])
+      if (use) {
+        report(from + name.index + name[0].length - name[1].length, 'removed-component', 'error', `\`${name[1]}\` is from before 1.0. Use ${use} (\`roku docs migration\`).`)
+      }
+    }
+  }
+}
+
+function checkMarkup(markup, script, report) {
   for (const tag of markup.matchAll(tagPattern)) {
     const name = tag[1]
     const attrs = new Map()
@@ -302,6 +391,11 @@ function checkMarkup(markup, report) {
     if (component && removed.components[component]) {
       const { use, docs } = removed.components[component]
       report(tag.index, 'removed-component', 'error', `\`${component}\` no longer exists. Write ${use} (\`roku docs ${docs}\`).`)
+      continue
+    }
+    const old = component && /^R[A-Z]/.test(component) && !componentNames.has(component) && !declaresName(script, component) ? legacyUse(component.slice(1)) : undefined
+    if (old) {
+      report(tag.index, 'removed-component', 'error', `\`${component}\` is from before 1.0. Use ${old} (\`roku docs migration\`).`)
       continue
     }
     if (component && removed.props[component]) {
@@ -332,6 +426,12 @@ function checkMarkup(markup, report) {
     if (name === 'input' && attrs.has('type')) {
       const { value, bound, index } = attrs.get('type')
       const password = bound ? /(["'`])password\1/.test(value) : value === 'password'
+      if (!bound && value === 'number') {
+        report(index, 'native-field', 'warning', 'An `<input type="number">` changes under the scroll wheel and hands back a string. Use `RNumberField` (`roku docs RNumberField`).')
+      }
+      if (!bound && value === 'date') {
+        report(index, 'native-field', 'warning', 'An `<input type="date">` opens the calendar of the system. Use `RDatePicker`, which holds the same `YYYY-MM-DD` string (`roku docs RDatePicker`).')
+      }
       // The password of the app's own account is for the browser's password manager to fill.
       const account = /^(?:current|new)-password$/.test(attrs.get('autocomplete')?.value ?? '')
       if (password && !account) {
@@ -430,7 +530,8 @@ function checkFile(file, text, declared, ownClasses, problems) {
   }
 
   const { markup, script } = sections(file, text)
-  checkMarkup(markup, report)
+  checkMarkup(markup, script, report)
+  checkImports(text, script, report)
   checkScript(script, report)
   problems.push(...found.sort((a, b) => a.line - b.line || a.column - b.column))
 }

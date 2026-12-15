@@ -343,6 +343,43 @@ async function remove(track: Track): Promise<void> {
 
 A status tag is the same class on a `<span>`: `<span class="chip chip--sm chip--success">Synced</span>`.
 
+## Selecting by dragging
+
+A grid of pictures where a box dragged over several selects them. With Shift or Ctrl held
+it adds to what is selected. The checkbox on each does the same from the keyboard and on
+a touch screen, where a drag scrolls.
+
+```vue
+<script setup lang="ts">
+import { useDragSelect } from '@roku-ui/vue'
+import { ref, useTemplateRef } from 'vue'
+
+const selected = ref(new Set<string>())
+let before = new Set<string>()
+
+const grid = useTemplateRef('grid')
+const { dragging, style } = useDragSelect(grid, {
+  items: '.photo',
+  onStart: (event) => {
+    before = event.shiftKey || event.ctrlKey ? new Set(selected.value) : new Set()
+  },
+  onSelect: (items) => {
+    selected.value = new Set([...before, ...items.map(item => item.dataset.id!)])
+  },
+})
+</script>
+
+<template>
+  <div ref="grid" class="photos">
+    <div v-for="photo in photos" :key="photo.id" class="photo" :data-id="photo.id">
+      <img :src="photo.src" :alt="photo.name" draggable="false">
+      <input v-model="selected" class="checkbox" type="checkbox" :value="photo.id" :aria-label="photo.name">
+    </div>
+    <div v-if="dragging" class="drag-select" :style="style" />
+  </div>
+</template>
+```
+
 ## A conversation
 
 A chat with an assistant is one column: what was said scrolls, the composer stays at

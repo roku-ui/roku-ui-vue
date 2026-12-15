@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // A box that opens against a button and holds anything: a few settings, a
-// filter form, a date picker. Focus moves into it and Tab stays there; a press
-// outside or Esc closes it and focus returns to the button. For a list of
-// actions use useMenu(); for choosing one value use <RSelect>. Renders a
+// filter form. Focus moves into it and Tab stays there; a press
+// outside or Esc closes it and focus returns to the button. It starts on the
+// element marked `data-autofocus`, else on the first field or button. For a list of
+// actions use useMenu(); for choosing one value use <RSelect>;
+// for a date, <RDatePicker>. Renders a
 // .popover placed against the button (components.css).
 import { ref, useId } from 'vue'
 import { useAnchored } from '../composables/anchored'
@@ -37,7 +39,9 @@ const root = ref<HTMLElement>()
 const layer = ref<HTMLElement>()
 
 const { style } = useAnchored(open, root, layer, { align: () => props.align })
-const { onKeydown: trapTab } = useFocusTrap(open, layer)
+const { onKeydown: trapTab } = useFocusTrap(open, layer, {
+  initialFocus: () => layer.value?.querySelector<HTMLElement>('[data-autofocus]'),
+})
 useLayer(open)
 useOutsidePress(open, () => [root.value, layer.value], close)
 

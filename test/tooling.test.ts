@@ -254,6 +254,32 @@ const help = 'call alert("x") to'
     expect(result.problems[2]!.message).toContain(':options="…"')
   })
 
+  it('reports what the library had before 1.0, but not an app component of the same name', () => {
+    const result = check({
+      'Page.vue': `<script setup lang="ts">
+import { Btn, RButton, TextField as Field } from '@roku-ui/vue'
+import { Image } from './own'
+import RTag from './RTag.vue'
+</script>
+<template>
+  <Btn>Go</Btn>
+  <Image />
+  <RTag />
+  <RCalendarInput />
+</template>
+`,
+      'uno.config.ts': `// import { rokuPreset } from '@roku-ui/preset'\nimport { rokuPreset } from '@roku-ui/preset'\n`,
+    })
+    expect(rules(result)).toEqual([['removed-component', 2], ['removed-component', 2], ['removed-component', 10], ['removed-component', 2]])
+    expect(result.problems[0]!.message).toContain('RButton')
+    expect(result.problems[2]!.message).toContain('RDatePicker')
+  })
+
+  it('warns about a native number and date field', () => {
+    const result = check({ 'Page.vue': `<template>\n  <input type="number">\n  <input type="date">\n  <input type="time">\n</template>\n` })
+    expect(rules(result)).toEqual([['native-field', 2], ['native-field', 3]])
+  })
+
   it('warns about a weight above 500', () => {
     const result = check({
       'Page.vue': `<template>\n  <b class="font-semibold">x</b>\n  <i class="font-medium" />\n</template>\n<style>\n.a { font-weight: 700; }\n.b { font-weight: 500; }\n</style>\n`,

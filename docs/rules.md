@@ -83,14 +83,18 @@ What this design does and what it never does. Read before writing interface code
 | One of many options | `RSelect` (never a native `<select>`); `group` on the options puts them under headings |
 | Several of many options, as a filter | `RMultiSelect` |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
+| A date, several days, a range of days | `RDatePicker` (never an `<input type="date">`); standing in the page, `RCalendar` |
 | Several things that can each be on, sent together | `<input class="checkbox" type="checkbox">` in a `.choice` label |
 | One of several, as a list down a form | `<input class="radio" type="radio">` in a `.choice` label |
 | An amount on a scale | `<input class="slider" type="range">` |
+| A number that has to be exact | `RNumberField` (never an `<input type="number">`) |
 | A setting that applies at once | `RSwitch` |
 | Filter by a set of tags | `<button class="chip">` with `aria-pressed` |
+| Select things by dragging a box over them | `useDragSelect`, with a checkbox on each as well |
 | A list of actions on a thing | `useMenu` (and a "more" `RButton` that opens it) |
 | A few controls against a button | `RPopover` |
 | A task that needs focus | `RDialog` |
+| A picture or an editor over the whole window | `RDialog` with `size="full"` |
 | The detail of a row, with the list still in use | `.side-pane` after the list |
 | The detail of a thing, over the page | `RDialog` with `placement="right"` |
 | A count, a total, an average | `.stat` on a `.panel` |
@@ -99,15 +103,22 @@ What this design does and what it never does. Read before writing interface code
 | A popover or a menu, on a phone | `RDialog` with `placement="bottom"` |
 | Take files from the desktop | `RDropzone` |
 | An API key, a token, a password of a service | `RSecretField` (never an `<input type="password">`) |
+| A code of a known length, from a phone or another device | `RPinField` |
+| A colour | `RColorField`; one of a few fixed ones, buttons with a `.swatch` |
+| A rating | `RRating` |
 | Name a control under the pointer | `v-tooltip` (never a `title`); `RButton` does it from its `label` |
 | Who a row is about | `.avatar` |
 | Order a table by a column | `<button class="table__sort">` in a `<th aria-sort>` |
 | A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |
 | Say that something happened | `useToast` (never `alert`) |
 | A part shown when asked for | `<details class="disclosure">` |
+| A part that another control shows and hides | `.fold` with `is-open` |
 | A text area that grows with its text | `<textarea class="input" rows="1">` with `useAutosize` |
 | Nothing to show yet | `.empty-state`; while loading, `.skeleton` |
 | How far a piece of work has got | `.progress`; with no known end, `.spinner` |
+| Where one is in a task of several steps | `.steps` |
+| A state at a glance, beside its word | `.dot` |
+| How many are waiting | `.badge`; on the corner of a button, in an `.indicator` |
 | Figures compared down columns | `.table` |
 
 ## Conversations
