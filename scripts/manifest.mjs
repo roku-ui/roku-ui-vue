@@ -380,7 +380,7 @@ function readComposables() {
     const lines = source.split('\n')
     const inFile = []
     for (let i = 0; i < lines.length; i++) {
-      const name = lines[i].match(/^export function (\w+)/)?.[1]
+      const name = lines[i].match(/^export (?:function|const) (\w+)/)?.[1]
       if (!name || !exported.has(name)) {
         continue
       }
@@ -388,7 +388,7 @@ function readComposables() {
       while (!lines[end].trimEnd().endsWith('{')) {
         end++
       }
-      const signature = lines.slice(i, end + 1).join('\n').replace(/^export function /, '').replace(/\s*\{$/, '')
+      const signature = lines.slice(i, end + 1).join('\n').replace(/^export (?:function|const) /, '').replace(/\s*(?:=\s*)?\{$/, '')
       let start = i - 1
       let doc = ''
       if (lines[start]?.trim() === '*/') {
@@ -609,7 +609,7 @@ function composablesDoc(composables) {
     '',
     '# Composables',
     '',
-    'Imported from `@roku-ui/vue`. `useToast`, `useConfirm` and `useMenu` keep their state',
+    'Imported from `@roku-ui/vue`, with the one directive (`vTooltip`). `useToast`, `useConfirm` and `useMenu` keep their state',
     'in the module, so they can be called anywhere (a store, an event handler), not only in',
     '`setup`; each needs its host component mounted once (see [setup](setup.md)).',
   ]

@@ -474,8 +474,14 @@
     {
       "name": "--z-toast",
       "group": "Layers",
-      "description": "Toasts: over everything.",
+      "description": "Toasts: over the page and its layers.",
       "dark": "160"
+    },
+    {
+      "name": "--z-tooltip",
+      "group": "Layers",
+      "description": "The label of the control under the pointer: over everything, toasts too.",
+      "dark": "170"
     },
     {
       "name": "--page-pad",
@@ -552,6 +558,50 @@
       "section": "Type",
       "description": "A key of the keyboard, in running text or a menu.",
       "example": "<span class=\"kbd\">Ctrl</span> <span class=\"kbd\">K</span>"
+    },
+    {
+      "name": "shortcuts",
+      "kind": "block",
+      "block": "shortcuts",
+      "section": "Type",
+      "description": "What the keys do: a list of actions with their keys, for a shortcuts dialog.",
+      "example": "<dl class=\"shortcuts\" style=\"width: 18rem\">\n  <div class=\"shortcuts__row\"><dt>Play or pause</dt><dd><kbd class=\"kbd\">Space</kbd></dd></div>\n  <div class=\"shortcuts__row\"><dt>Search</dt><dd><kbd class=\"kbd\">Ctrl</kbd><kbd class=\"kbd\">K</kbd></dd></div>\n  <div class=\"shortcuts__row\"><dt>Next or previous</dt><dd><kbd class=\"kbd\">J</kbd><span>/</span><kbd class=\"kbd\">K</kbd></dd></div>\n</dl>"
+    },
+    {
+      "name": "shortcuts__row",
+      "kind": "part",
+      "block": "shortcuts",
+      "section": "Type",
+      "description": "One action: its name in a <dt>, its keys in a <dd>."
+    },
+    {
+      "name": "avatar",
+      "kind": "block",
+      "block": "avatar",
+      "section": "Type",
+      "description": "Who it is: a picture, or a letter where there is none.",
+      "example": "<span class=\"avatar avatar--sm\">J</span>\n<span class=\"avatar\">J</span>\n<span class=\"avatar avatar--lg\">J</span>\n<span class=\"avatar avatar--round\">J</span>"
+    },
+    {
+      "name": "avatar--sm",
+      "kind": "variant",
+      "block": "avatar",
+      "section": "Type",
+      "description": "In a row of a list, beside small text."
+    },
+    {
+      "name": "avatar--lg",
+      "kind": "variant",
+      "block": "avatar",
+      "section": "Type",
+      "description": "The head of a card or a profile."
+    },
+    {
+      "name": "avatar--round",
+      "kind": "variant",
+      "block": "avatar",
+      "section": "Type",
+      "description": "A person, where the app tells people from things by shape."
     },
     {
       "name": "shell",
@@ -1186,7 +1236,14 @@
       "block": "table",
       "section": "Lists and cards",
       "description": "Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row. For things that are opened or acted on, a .list reads better.",
-      "example": "<table class=\"table\">\n  <thead>\n    <tr><th>Command</th><th class=\"table__num\">Runs</th><th class=\"table__num\">Failed</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>pnpm test</td><td class=\"table__num\">128</td><td class=\"table__num\">2.3%</td></tr>\n    <tr><td>pnpm build</td><td class=\"table__num\">64</td><td class=\"table__num\">0%</td></tr>\n  </tbody>\n</table>"
+      "example": "<table class=\"table\">\n  <thead>\n    <tr><th aria-sort=\"none\"><button class=\"table__sort\">Command</button></th><th class=\"table__num\" aria-sort=\"descending\"><button class=\"table__sort\">Runs</button></th><th class=\"table__num\">Failed</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>pnpm test</td><td class=\"table__num\">128</td><td class=\"table__num\">2.3%</td></tr>\n    <tr><td>pnpm build</td><td class=\"table__num\">64</td><td class=\"table__num\">0%</td></tr>\n  </tbody>\n</table>"
+    },
+    {
+      "name": "table__sort",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "The heading of a column the rows can be ordered by: a button in the <th>, which carries aria-sort (\"ascending\", \"descending\", or \"none\"). The arrow follows it."
     },
     {
       "name": "table__num",
@@ -1487,6 +1544,48 @@
       "block": "dialog",
       "section": "Floating layers",
       "description": "A form with several fields, or a table."
+    },
+    {
+      "name": "overlay-backdrop--right",
+      "kind": "variant",
+      "block": "overlay-backdrop",
+      "section": "Floating layers",
+      "description": "The scrim of a drawer at the right: no margin, the dialog at that edge."
+    },
+    {
+      "name": "overlay-backdrop--left",
+      "kind": "variant",
+      "block": "overlay-backdrop",
+      "section": "Floating layers",
+      "description": "The scrim of a drawer at the left."
+    },
+    {
+      "name": "overlay-backdrop--bottom",
+      "kind": "variant",
+      "block": "overlay-backdrop",
+      "section": "Floating layers",
+      "description": "The scrim of a sheet at the bottom."
+    },
+    {
+      "name": "dialog--right",
+      "kind": "variant",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A drawer: the height of the window, at its right. For the detail of a thing without leaving the list, a queue, a filter panel."
+    },
+    {
+      "name": "dialog--left",
+      "kind": "variant",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A drawer at the left: navigation on a narrow screen."
+    },
+    {
+      "name": "dialog--bottom",
+      "kind": "variant",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A sheet rising from the bottom: what a phone shows in place of a popover or a menu."
     },
     {
       "name": "dialog__header",
@@ -1866,6 +1965,22 @@
       "description": "It may go wrong, or it stopped halfway."
     },
     {
+      "name": "dropzone",
+      "kind": "block",
+      "block": "dropzone",
+      "section": "States",
+      "description": "Where files are dropped or chosen. <RDropzone> renders it, a <label> around the file input.",
+      "example": "<label class=\"dropzone\" style=\"width: 18rem\"><span class=\"i-jannchie-upload\" aria-hidden=\"true\"></span>Drop audio files here, or press to choose</label>"
+    },
+    {
+      "name": "tooltip",
+      "kind": "block",
+      "block": "tooltip",
+      "section": "States",
+      "description": "The small label of the control under the pointer. The v-tooltip directive shows it; it is not written by hand.",
+      "example": "<span class=\"tooltip\" style=\"position: static\">Refresh</span>"
+    },
+    {
       "name": "sr-only",
       "kind": "block",
       "block": "sr-only",
@@ -1941,6 +2056,8 @@
   ],
   "states": [
     "is-active",
+    "is-disabled",
+    "is-over",
     "is-parent",
     "is-selected",
     "is-set"
@@ -2020,7 +2137,7 @@
       "name": "RButton",
       "source": "src/components/RButton.vue",
       "doc": "docs/components/RButton.md",
-      "description": "The button: text, an icon and text, or an icon alone. One component for all\nthree, so they share their variants, sizes and states.\n\nWithout text it is a square holding the icon, and `label` is what names it:\nfor a screen reader, and as its tooltip. Give `copy` and the press copies\nthat text and shows a tick for a moment. `loading` puts a spinner in place\nof the icon and stops the press.\nRenders .btn, or .icon-btn when there is no text (components.css). A link\nthat looks like a button is not this: write `<a class=\"btn\">`.",
+      "description": "The button: text, an icon and text, or an icon alone. One component for all\nthree, so they share their variants, sizes and states.\n\nWithout text it is a square holding the icon, and `label` is what names it:\nfor a screen reader, and as its tooltip (v-tooltip, not the browser's). Give `copy` and the press copies\nthat text and shows a tick for a moment. `loading` puts a spinner in place\nof the icon and stops the press.\nRenders .btn, or .icon-btn when there is no text (components.css). A link\nthat looks like a button is not this: write `<a class=\"btn\">`.",
       "props": [
         {
           "name": "variant",
@@ -2298,7 +2415,7 @@
       "name": "RDialog",
       "source": "src/components/RDialog.vue",
       "doc": "docs/components/RDialog.md",
-      "description": "A modal dialog: a titled box over a scrim. It moves focus inside when it\nopens, keeps Tab there, closes on Esc or a press on the scrim, and gives\nfocus back when it closes. Renders .overlay-backdrop and .dialog\n(components.css).\n\nFocus starts on the element marked `data-autofocus`, else on the first\nfield or button of the body, else of the footer.",
+      "description": "A modal dialog: a titled box over a scrim, in the middle of the window; or\nwith `placement` a drawer at its side, or a sheet rising from the bottom\n(what a phone uses in place of a popover). It moves focus inside when it\nopens, keeps Tab there, closes on Esc or a press on the scrim, and gives\nfocus back when it closes. Renders .overlay-backdrop and .dialog\n(components.css).\n\nFocus starts on the element marked `data-autofocus`, else on the first\nfield or button of the body, else of the footer.",
       "props": [
         {
           "name": "title",
@@ -2312,6 +2429,13 @@
           "required": false,
           "default": "\"md\"",
           "description": "`sm` for a short question, `lg` for a form with several fields."
+        },
+        {
+          "name": "placement",
+          "type": "\"center\" | \"right\" | \"left\" | \"bottom\"",
+          "required": false,
+          "default": "\"center\"",
+          "description": "Where it sits: the middle of the window, a drawer the height of the window at its `right` or `left`, or a sheet at the `bottom`."
         },
         {
           "name": "closeLabel",
@@ -2358,6 +2482,57 @@
           "name": "footer",
           "type": "",
           "description": "The actions, right-aligned: the main one last."
+        }
+      ]
+    },
+    {
+      "name": "RDropzone",
+      "source": "src/components/RDropzone.vue",
+      "doc": "docs/components/RDropzone.md",
+      "description": "Where files are dropped, or chosen: an area that takes a drop from the\ndesktop and opens the file picker on a press. It hands the files over and\nkeeps none: uploading and listing them is the app's.\nRenders .dropzone (components.css).\n\nFiles that do not match `accept` are left out of a drop, as the picker\nalready leaves them out; `rejected` says which.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the files are for, in the user's language: the accessible name of the picker."
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "required": false,
+          "description": "The kinds of file taken, as for `<input type=\"file\">`: `audio/*`, `.json,.png`."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "required": false,
+          "description": "More than one file at a time."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be added now."
+        }
+      ],
+      "events": [
+        {
+          "name": "files",
+          "type": "[files: File[]]",
+          "description": "Files were dropped or chosen: the ones that match `accept`."
+        },
+        {
+          "name": "rejected",
+          "type": "[files: File[]]",
+          "description": "A drop held files that do not match `accept`: those files."
+        }
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "type": "{ over: boolean; }",
+          "description": "What the area says: an icon, a line of text. It is told whether files are held over it."
         }
       ]
     },
@@ -2949,6 +3124,13 @@
         }
       ],
       "types": "type ToastTone = 'neutral' | 'success' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** Icon class, e.g. `i-jannchie-check`. */\n  icon?: string\n  tone?: ToastTone\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  icon?: string\n  action?: ToastAction\n}"
+    },
+    {
+      "name": "vTooltip",
+      "source": "src/composables/tooltip.ts",
+      "signature": "vTooltip: ObjectDirective<HTMLElement, string | null | undefined>",
+      "description": "A directive: `v-tooltip=\"'Refresh'\"` shows a small label by a control when\nthe pointer rests on it or the keyboard reaches it, in place of the\nbrowser's own `title`. Import it as `vTooltip` in `<script setup>` and it is\nready to use. An empty value shows nothing. It names nothing for a screen\nreader when the text repeats the control's `aria-label`; <RButton> already\nuses it for its `label`.",
+      "returns": []
     }
   ]
 }

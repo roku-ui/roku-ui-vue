@@ -6,7 +6,7 @@ Plain global CSS in `src/styles/components.css`. A block (`.btn`), its parts
 (`.dialog__title`) and its variants (`.btn--primary`). Only the names listed here
 exist: `roku check` reports a variant or part that does not.
 
-State is one of `.is-active`, `.is-parent`, `.is-selected`, `.is-set`, or the matching aria attribute
+State is one of `.is-active`, `.is-disabled`, `.is-over`, `.is-parent`, `.is-selected`, `.is-set`, or the matching aria attribute
 (`aria-pressed="true"`, `aria-selected="true"`, `aria-current="page"`, `aria-checked="true"`,
 `aria-invalid="true"`, `aria-expanded="true"`, `aria-disabled="true"`): prefer the attribute, it
 tells a screen reader the same thing.
@@ -46,6 +46,39 @@ A key of the keyboard, in running text or a menu.
 ```html
 <span class="kbd">Ctrl</span> <span class="kbd">K</span>
 ```
+
+### `.shortcuts`
+
+What the keys do: a list of actions with their keys, for a shortcuts dialog.
+
+```html
+<dl class="shortcuts" style="width: 18rem">
+  <div class="shortcuts__row"><dt>Play or pause</dt><dd><kbd class="kbd">Space</kbd></dd></div>
+  <div class="shortcuts__row"><dt>Search</dt><dd><kbd class="kbd">Ctrl</kbd><kbd class="kbd">K</kbd></dd></div>
+  <div class="shortcuts__row"><dt>Next or previous</dt><dd><kbd class="kbd">J</kbd><span>/</span><kbd class="kbd">K</kbd></dd></div>
+</dl>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.shortcuts__row` | part | One action: its name in a `<dt>`, its keys in a `<dd>`. |
+
+### `.avatar`
+
+Who it is: a picture, or a letter where there is none.
+
+```html
+<span class="avatar avatar--sm">J</span>
+<span class="avatar">J</span>
+<span class="avatar avatar--lg">J</span>
+<span class="avatar avatar--round">J</span>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.avatar--sm` | variant | In a row of a list, beside small text. |
+| `.avatar--lg` | variant | The head of a card or a profile. |
+| `.avatar--round` | variant | A person, where the app tells people from things by shape. |
 
 ## App shell
 
@@ -231,6 +264,22 @@ Something the reader has to know, said in place: a turn that failed, a limit rea
 | --- | --- | --- |
 | `.callout--danger` | variant | It failed. |
 | `.callout--warning` | variant | It may go wrong, or it stopped halfway. |
+
+### `.dropzone`
+
+Where files are dropped or chosen. `<RDropzone>` renders it, a `<label>` around the file input.
+
+```html
+<label class="dropzone" style="width: 18rem"><span class="i-jannchie-upload" aria-hidden="true"></span>Drop audio files here, or press to choose</label>
+```
+
+### `.tooltip`
+
+The small label of the control under the pointer. The v-tooltip directive shows it; it is not written by hand.
+
+```html
+<span class="tooltip" style="position: static">Refresh</span>
+```
 
 ### `.sr-only`
 
@@ -525,7 +574,7 @@ Rows of figures compared down their columns: a ranking, a list of runs. Hovering
 ```html
 <table class="table">
   <thead>
-    <tr><th>Command</th><th class="table__num">Runs</th><th class="table__num">Failed</th></tr>
+    <tr><th aria-sort="none"><button class="table__sort">Command</button></th><th class="table__num" aria-sort="descending"><button class="table__sort">Runs</button></th><th class="table__num">Failed</th></tr>
   </thead>
   <tbody>
     <tr><td>pnpm test</td><td class="table__num">128</td><td class="table__num">2.3%</td></tr>
@@ -536,6 +585,7 @@ Rows of figures compared down their columns: a ranking, a list of runs. Hovering
 
 | Class | Kind | Use |
 | --- | --- | --- |
+| `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. |
 | `.table__num` | part | A column of figures: right-aligned, digits of one width. On the `<th>` and the `<td>`. |
 
 ### `.panel`
@@ -694,6 +744,12 @@ A file added to a message: its name on a tile.
 
 Modal scrim. Use with `<Transition name="overlay">`.
 
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.overlay-backdrop--right` | variant | The scrim of a drawer at the right: no margin, the dialog at that edge. |
+| `.overlay-backdrop--left` | variant | The scrim of a drawer at the left. |
+| `.overlay-backdrop--bottom` | variant | The scrim of a sheet at the bottom. |
+
 ### `.dialog`
 
 A modal box. `<RDialog>` renders it, with its parts; write these classes by hand only for a layer `<RDialog>` cannot be.
@@ -702,6 +758,9 @@ A modal box. `<RDialog>` renders it, with its parts; write these classes by hand
 | --- | --- | --- |
 | `.dialog--sm` | variant | A short question: confirm, rename. |
 | `.dialog--lg` | variant | A form with several fields, or a table. |
+| `.dialog--right` | variant | A drawer: the height of the window, at its right. For the detail of a thing without leaving the list, a queue, a filter panel. |
+| `.dialog--left` | variant | A drawer at the left: navigation on a narrow screen. |
+| `.dialog--bottom` | variant | A sheet rising from the bottom: what a phone shows in place of a popover or a menu. |
 | `.dialog__header` | part | The title, and a close button on the right. |
 | `.dialog__title` | part | The name of the dialog: an `<h2>`. |
 | `.dialog__body` | part | The content. It scrolls when the dialog is taller than the window. |

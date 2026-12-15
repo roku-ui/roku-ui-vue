@@ -87,6 +87,12 @@ What this design does and what it never does. Read before writing interface code
 | A list of actions on a thing | `useMenu` (and a "more" `RButton` that opens it) |
 | A few controls against a button | `RPopover` |
 | A task that needs focus | `RDialog` |
+| The detail of a thing, beside the list | `RDialog` with `placement="right"` |
+| A popover or a menu, on a phone | `RDialog` with `placement="bottom"` |
+| Take files from the desktop | `RDropzone` |
+| Name a control under the pointer | `v-tooltip` (never a `title`); `RButton` does it from its `label` |
+| Who a row is about | `.avatar` |
+| Order a table by a column | `<button class="table__sort">` in a `<th aria-sort>` |
 | A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |
 | Say that something happened | `useToast` (never `alert`) |
 | A part shown when asked for | `<details class="disclosure">` |

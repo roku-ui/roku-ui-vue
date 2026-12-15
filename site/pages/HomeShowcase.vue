@@ -55,17 +55,13 @@ function create(): void {
     label="Refresh"
     @click="toast.show('Up to date')"
   />
-  <button
-    type="button"
-    class="btn btn--primary"
+  <RButton
+    icon="i-jannchie-plus"
+    variant="primary"
     @click="open = true"
   >
-    <span
-      class="i-jannchie-plus"
-      aria-hidden="true"
-    />
     New playlist
-  </button>
+  </RButton>
 
   <RDialog
     v-model:open="open"
@@ -89,20 +85,18 @@ function create(): void {
       </div>
     </div>
     <template #footer>
-      <button
-        type="button"
-        class="btn btn--ghost"
+      <RButton
+        variant="ghost"
         @click="open = false"
       >
         Cancel
-      </button>
-      <button
-        type="button"
-        class="btn btn--primary"
+      </RButton>
+      <RButton
+        variant="primary"
         @click="create"
       >
         Create
-      </button>
+      </RButton>
     </template>
   </RDialog>
 </template>

@@ -21,7 +21,7 @@ Then ask from anywhere:
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { useConfirm, useToast } from '@roku-ui/vue'
+import { RButton, useConfirm, useToast } from '@roku-ui/vue'
 
 const { confirm } = useConfirm()
 const toast = useToast()
@@ -51,12 +51,12 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <button type="button" class="btn" @click="publish">
+  <RButton @click="publish">
     Publish
-  </button>
-  <button type="button" class="btn btn--danger" @click="remove">
+  </RButton>
+  <RButton variant="danger" @click="remove">
     Delete
-  </button>
+  </RButton>
 </template>
 ```
 <!-- demo:end -->

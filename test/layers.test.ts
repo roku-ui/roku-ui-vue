@@ -462,6 +462,14 @@ describe('dialog', () => {
     expect(query('.dialog')).toBeNull()
   })
 
+  it('sits at an edge of the window when given a placement', async () => {
+    mountDialog({ placement: 'right' })
+    await openFromButton()
+    expect(query('.dialog')!.classList.contains('dialog--right')).toBe(true)
+    expect(query('.overlay-backdrop')!.classList.contains('overlay-backdrop--right')).toBe(true)
+    expect(query('.dialog')!.getAttribute('aria-modal')).toBe('true')
+  })
+
   it('is a modal named by its title', async () => {
     mountDialog()
     await openFromButton()

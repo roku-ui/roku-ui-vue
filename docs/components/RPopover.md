@@ -12,7 +12,7 @@ use [`RSelect`](RSelect.md).
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RPopover, RSwitch } from '@roku-ui/vue'
+import { RButton, RPopover, RSwitch } from '@roku-ui/vue'
 import { ref } from 'vue'
 
 const artist = ref('')
@@ -22,10 +22,9 @@ const onlyLiked = ref(false)
 <template>
   <RPopover>
     <template #trigger="{ toggle, attrs }">
-      <button type="button" class="btn" v-bind="attrs" @click="toggle">
-        <span class="i-jannchie-filter" aria-hidden="true" />
+      <RButton icon="i-jannchie-filter" v-bind="attrs" @click="toggle">
         Filters
-      </button>
+      </RButton>
     </template>
     <template #default="{ close }">
       <div class="grid w-64 gap-3 p-3">
@@ -37,9 +36,9 @@ const onlyLiked = ref(false)
           <span>Only liked</span>
           <RSwitch v-model="onlyLiked" label="Only liked" />
         </div>
-        <button type="button" class="btn btn--primary btn--wide" @click="close">
+        <RButton variant="primary" wide @click="close">
           Apply
-        </button>
+        </RButton>
       </div>
     </template>
   </RPopover>

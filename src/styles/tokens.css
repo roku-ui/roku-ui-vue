@@ -24,7 +24,7 @@
  *             --seq-1…7 (one hue, near zero → large), --chart-grid / --chart-axis
  *   Shape     --radius-sm 6 / --radius-md 8 / --radius-lg 12 / --radius-full
  *   Motion    --duration-fast 120ms / --duration-base 160ms, --ease
- *   Layers    --z-sticky < --z-overlay < --z-popover < --z-menu < --z-toast
+ *   Layers    --z-sticky < --z-overlay < --z-popover < --z-menu < --z-toast < --z-tooltip
  *   Layout    --page-pad, --page-narrow, --chat-width, --sidebar-w, --sidebar-rail-w
  *
  * An app changes the look by redefining tokens in its own stylesheet, after
@@ -241,8 +241,10 @@
   --z-popover: 140;
   /* A menu opened at the pointer. */
   --z-menu: 150;
-  /* Toasts: over everything. */
+  /* Toasts: over the page and its layers. */
   --z-toast: 160;
+  /* The label of the control under the pointer: over everything, toasts too. */
+  --z-tooltip: 170;
 
   /* ---- Layout ---- */
   /* Horizontal padding of a page: 1rem, 1.5rem from 768px. */

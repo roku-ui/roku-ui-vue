@@ -63,10 +63,9 @@ const sidebar = ref(232)
         </div>
         <div class="page-header__actions">
           <RButton icon="i-jannchie-refresh" label="Refresh" @click="reload" />
-          <button type="button" class="btn btn--primary" @click="creating = true">
-            <span class="i-jannchie-plus" aria-hidden="true" />
+          <RButton icon="i-jannchie-plus" variant="primary" @click="creating = true">
             New playlist
-          </button>
+          </RButton>
         </div>
       </header>
       <div class="page-toolbar">
@@ -130,7 +129,7 @@ sticks.
     <span class="empty-icon"><span class="i-jannchie-music" aria-hidden="true" /></span>
     <p class="empty-title">No tracks yet</p>
     <p class="empty-text">Import a folder to start a library.</p>
-    <button type="button" class="btn" @click="importing = true">Import</button>
+    <RButton @click="importing = true">Import</RButton>
   </div>
 
   <ul v-else class="list">…</ul>
@@ -202,12 +201,72 @@ to edge.
       </div>
     </form>
     <template #footer>
-      <button type="button" class="btn btn--ghost" :disabled="saving" @click="open = false">Cancel</button>
-      <button type="submit" form="new-playlist" class="btn btn--primary" :disabled="saving">
-        <span v-if="saving" class="spinner" aria-hidden="true" />
-        Create
-      </button>
+      <RButton variant="ghost" :disabled="saving" @click="open = false">Cancel</RButton>
+      <RButton variant="primary" type="submit" form="new-playlist" :loading="saving">Create</RButton>
     </template>
+  </RDialog>
+</template>
+```
+
+## A drawer, and a sheet on a phone
+
+A drawer is a dialog at the side of the window: the detail of a thing without leaving the
+list, a queue, a filter panel. A sheet is a dialog at the bottom: what a phone shows in
+place of a popover. Both are [`RDialog`](components/RDialog.md) with a `placement`, so
+focus, Esc and the scrim behave as in any dialog.
+
+```vue
+<template>
+  <RDialog v-model:open="showQueue" title="Up next" close-label="Close" placement="right">
+    <ul class="list">…</ul>
+  </RDialog>
+
+  <!-- A popover on a wide screen, a sheet on a narrow one -->
+  <RDialog v-model:open="showSort" title="Sort by" close-label="Close" :placement="narrow ? 'bottom' : 'center'" size="sm">
+    …
+  </RDialog>
+</template>
+```
+
+## The shortcuts of the app
+
+A dialog that lists what the keys do, opened with `?`. The list is
+[`.shortcuts`](reference/classes.md#shortcuts), a key is a `.kbd`. Check
+`hasOpenLayer()` before acting on a page-level key, so a key typed into a dialog or a menu
+does nothing behind it.
+
+```vue
+<script setup lang="ts">
+import { hasOpenLayer, RDialog } from '@roku-ui/vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+const open = ref(false)
+const groups = [
+  { title: 'Playback', rows: [{ name: 'Play or pause', keys: ['Space'] }, { name: 'Next track', keys: ['Shift', 'N'] }] },
+  { title: 'Anywhere', rows: [{ name: 'Search', keys: ['Ctrl', 'K'] }, { name: 'This list', keys: ['?'] }] },
+]
+
+function onKey(event: KeyboardEvent): void {
+  const typing = (event.target as HTMLElement).closest('input, textarea, [contenteditable]')
+  if (event.key === '?' && !typing && !hasOpenLayer()) {
+    open.value = true
+  }
+}
+onMounted(() => document.addEventListener('keydown', onKey))
+onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
+</script>
+
+<template>
+  <RDialog v-model:open="open" title="Keyboard shortcuts" close-label="Close">
+    <section v-for="group in groups" :key="group.title" class="section">
+      <h3 class="group-label">{{ group.title }}</h3>
+      <dl class="shortcuts">
+        <div v-for="row in group.rows" :key="row.name" class="shortcuts__row">
+          <dt>{{ row.name }}</dt>
+          <dd><kbd v-for="cap in row.keys" :key="cap" class="kbd">{{ cap }}</kbd></dd>
+        </div>
+      </dl>
+    </section>
   </RDialog>
 </template>
 ```
@@ -310,13 +369,13 @@ const { following, toBottom } = useStickToBottom(scroller)
 Asking before a tool runs is a box in the column, over the composer, with the two
 answers side by side and the safe one ghost:
 
-```html
+```vue
 <section class="panel flex flex-col gap-2 p-3" aria-label="Approval">
   <p class="text-sm"><b>Bash</b> wants to run</p>
   <div class="code code--wrap"><pre><code>rm -rf dist</code></pre></div>
   <div class="flex justify-end gap-2">
-    <button class="btn btn--ghost btn--sm">Deny</button>
-    <button class="btn btn--primary btn--sm">Allow</button>
+    <RButton variant="ghost" size="sm" @click="deny">Deny</RButton>
+    <RButton variant="primary" size="sm" @click="allow">Allow</RButton>
   </div>
 </section>
 ```

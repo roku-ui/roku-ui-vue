@@ -1,5 +1,7 @@
 <script setup lang="ts">
-// A modal dialog: a titled box over a scrim. It moves focus inside when it
+// A modal dialog: a titled box over a scrim, in the middle of the window; or
+// with `placement` a drawer at its side, or a sheet rising from the bottom
+// (what a phone uses in place of a popover). It moves focus inside when it
 // opens, keeps Tab there, closes on Esc or a press on the scrim, and gives
 // focus back when it closes. Renders .overlay-backdrop and .dialog
 // (components.css).
@@ -9,12 +11,15 @@
 import { computed, ref, useId } from 'vue'
 import { focusableIn, useFocusTrap } from '../composables/focus'
 import { useLayer } from '../composables/layers'
+import { vTooltip } from '../composables/tooltip'
 
 const props = withDefaults(defineProps<{
   /** The dialog's name: its heading, and what a screen reader announces. */
   title: string
   /** `sm` for a short question, `lg` for a form with several fields. */
   size?: 'sm' | 'md' | 'lg'
+  /** Where it sits: the middle of the window, a drawer the height of the window at its `right` or `left`, or a sheet at the `bottom`. */
+  placement?: 'center' | 'right' | 'left' | 'bottom'
   /** Name of the close button in the header, in the user's language. Without it there is no close button. */
   closeLabel?: string
   /** Whether Esc and a press on the scrim close it. Turn off while a submission is in flight. */
@@ -23,6 +28,7 @@ const props = withDefaults(defineProps<{
   role?: 'dialog' | 'alertdialog'
 }>(), {
   size: 'md',
+  placement: 'center',
   dismissible: true,
   role: 'dialog',
 })
@@ -88,12 +94,13 @@ function onBackdropPress(event: MouseEvent): void {
       <div
         v-if="open"
         class="overlay-backdrop"
+        :class="placement === 'center' ? undefined : `overlay-backdrop--${placement}`"
         @mousedown="onBackdropPress"
       >
         <div
           ref="panel"
           class="dialog"
-          :class="{ 'dialog--sm': size === 'sm', 'dialog--lg': size === 'lg' }"
+          :class="[{ 'dialog--sm': size === 'sm', 'dialog--lg': size === 'lg' }, placement === 'center' ? undefined : `dialog--${placement}`]"
           :role="role"
           aria-modal="true"
           :aria-labelledby="titleId"
@@ -109,10 +116,10 @@ function onBackdropPress(event: MouseEvent): void {
             </h2>
             <button
               v-if="closeLabel"
+              v-tooltip="closeLabel"
               type="button"
               class="icon-btn"
               :aria-label="closeLabel"
-              :title="closeLabel"
               @click="close"
             >
               <span

@@ -1,8 +1,8 @@
 import type { SegmentedOption } from '../src'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
-import { RButton, RResizeHandle, RSegmented, RSwitch, RTabs, schemeScript, useAutosize, useScheme } from '../src'
+import { describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, ref, withDirectives } from 'vue'
+import { RButton, RDropzone, RResizeHandle, RSegmented, RSwitch, RTabs, schemeScript, useAutosize, useScheme, vTooltip } from '../src'
 
 type View = 'list' | 'grid' | 'table'
 
@@ -178,6 +178,159 @@ describe('autosize', () => {
   })
 })
 
+function mountTip(text = 'Refresh', attrs: Record<string, string> = {}) {
+  const value = ref<string | undefined>(text)
+  function render() {
+    return withDirectives(h('button', attrs, 'R'), [[vTooltip, value.value]])
+  }
+  const wrapper = mount(defineComponent({ setup: () => render }), { attachTo: document.body })
+  return { wrapper, value }
+}
+
+function bubble(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('.tooltip')
+}
+
+describe('tooltip', () => {
+  it('shows after the pointer has rested, and goes when it leaves', async () => {
+    vi.useFakeTimers()
+    const { wrapper } = mountTip()
+    await wrapper.trigger('pointerenter')
+    expect(bubble()?.hidden ?? true).toBe(true)
+    vi.advanceTimersByTime(600)
+    expect(bubble()!.hidden).toBe(false)
+    expect(bubble()!.textContent).toBe('Refresh')
+    expect(bubble()!.getAttribute('role')).toBe('tooltip')
+    expect(wrapper.attributes('aria-describedby')).toBe(bubble()!.id)
+    await wrapper.trigger('pointerleave')
+    expect(bubble()!.hidden).toBe(true)
+    expect(wrapper.attributes('aria-describedby')).toBeUndefined()
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it('does not describe a control it only repeats the name of, and goes on a press or esc', async () => {
+    vi.useFakeTimers()
+    const { wrapper } = mountTip('Refresh', { 'aria-label': 'Refresh' })
+    await wrapper.trigger('pointerenter')
+    vi.advanceTimersByTime(600)
+    expect(bubble()!.hidden).toBe(false)
+    expect(wrapper.attributes('aria-describedby')).toBeUndefined()
+    await wrapper.trigger('pointerdown')
+    expect(bubble()!.hidden).toBe(true)
+    // Right after one bubble, the next needs no rest.
+    await wrapper.trigger('pointerenter')
+    vi.advanceTimersByTime(1)
+    expect(bubble()!.hidden).toBe(false)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(bubble()!.hidden).toBe(true)
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+
+  it('follows its value, shows nothing for an empty one, and leaves with its control', async () => {
+    vi.useFakeTimers()
+    const { wrapper, value } = mountTip('Copy')
+    await wrapper.trigger('pointerenter')
+    vi.advanceTimersByTime(600)
+    value.value = 'Copied'
+    await nextTick()
+    expect(bubble()!.textContent).toBe('Copied')
+    value.value = undefined
+    await nextTick()
+    expect(bubble()!.hidden).toBe(true)
+    await wrapper.trigger('pointerenter')
+    vi.advanceTimersByTime(600)
+    expect(bubble()!.hidden).toBe(true)
+    value.value = 'Copy'
+    await nextTick()
+    await wrapper.trigger('pointerenter')
+    vi.advanceTimersByTime(600)
+    expect(bubble()!.hidden).toBe(false)
+    wrapper.unmount()
+    expect(bubble()!.hidden).toBe(true)
+    vi.useRealTimers()
+  })
+
+  it('does not show for a finger', async () => {
+    vi.useFakeTimers()
+    const { wrapper } = mountTip()
+    const event = new Event('pointerenter')
+    Object.defineProperty(event, 'pointerType', { value: 'touch' })
+    wrapper.element.dispatchEvent(event)
+    vi.advanceTimersByTime(2000)
+    expect(bubble()?.hidden ?? true).toBe(true)
+    wrapper.unmount()
+    vi.useRealTimers()
+  })
+})
+
+function file(name: string, type: string): File {
+  return new File(['x'], name, { type })
+}
+function drop(el: Element, files: File[]): Event {
+  const event = new Event('drop', { bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'dataTransfer', { value: { files, types: ['Files'] } })
+  el.dispatchEvent(event)
+  return event
+}
+function hold(el: Element, type: string): void {
+  const event = new Event(type, { bubbles: true, cancelable: true })
+  Object.defineProperty(event, 'dataTransfer', { value: { files: [], types: ['Files'] } })
+  el.dispatchEvent(event)
+}
+
+describe('dropzone', () => {
+  it('is a label around a file input that carries its name and limits', () => {
+    const wrapper = mount(RDropzone, { props: { label: 'Add images', accept: 'image/*', multiple: true }, slots: { default: 'Drop here' } })
+    expect(wrapper.element.tagName).toBe('LABEL')
+    expect(wrapper.classes()).toEqual(['dropzone'])
+    const input = wrapper.get('input')
+    expect(input.attributes('type')).toBe('file')
+    expect(input.attributes('aria-label')).toBe('Add images')
+    expect(input.attributes('accept')).toBe('image/*')
+    expect(input.attributes('multiple')).toBeDefined()
+    expect(wrapper.text()).toBe('Drop here')
+  })
+
+  it('says when files are held over it', async () => {
+    const wrapper = mount(RDropzone, { props: { label: 'Add' }, slots: { default: ({ over }: { over: boolean }) => (over ? 'over' : 'idle') } })
+    hold(wrapper.element, 'dragenter')
+    hold(wrapper.element, 'dragenter')
+    await nextTick()
+    expect(wrapper.classes()).toContain('is-over')
+    expect(wrapper.text()).toBe('over')
+    hold(wrapper.element, 'dragleave')
+    await nextTick()
+    expect(wrapper.classes()).toContain('is-over')
+    hold(wrapper.element, 'dragleave')
+    await nextTick()
+    expect(wrapper.classes()).not.toContain('is-over')
+  })
+
+  it('hands over the dropped files that match, and says which do not', () => {
+    const wrapper = mount(RDropzone, { props: { label: 'Add', accept: 'image/*,.json', multiple: true } })
+    const png = file('a.png', 'image/png')
+    const json = file('b.JSON', '')
+    const text = file('c.txt', 'text/plain')
+    expect(drop(wrapper.element, [png, json, text]).defaultPrevented).toBe(true)
+    expect(wrapper.emitted('files')).toEqual([[[png, json]]])
+    expect(wrapper.emitted('rejected')).toEqual([[[text]]])
+  })
+
+  it('takes one file unless told multiple, and none while disabled', async () => {
+    const wrapper = mount(RDropzone, { props: { label: 'Add' } })
+    const a = file('a.png', 'image/png')
+    const b = file('b.png', 'image/png')
+    drop(wrapper.element, [a, b])
+    expect(wrapper.emitted('files')).toEqual([[[a]]])
+    await wrapper.setProps({ disabled: true })
+    drop(wrapper.element, [b])
+    expect(wrapper.emitted('files')).toHaveLength(1)
+    expect(wrapper.classes()).toContain('is-disabled')
+  })
+})
+
 describe('button', () => {
   it('is a .btn around its text, secondary unless told otherwise', () => {
     const wrapper = mount(RButton, { slots: { default: 'Save' } })
@@ -203,7 +356,8 @@ describe('button', () => {
     const wrapper = mount(RButton, { props: { icon: 'i-refresh', label: 'Refresh' } })
     expect(wrapper.classes()).toEqual(['icon-btn'])
     expect(wrapper.attributes('aria-label')).toBe('Refresh')
-    expect(wrapper.attributes('title')).toBe('Refresh')
+    // Its tooltip is the library's, not the browser's.
+    expect(wrapper.attributes('title')).toBeUndefined()
     expect(wrapper.find('.i-refresh').attributes('aria-hidden')).toBe('true')
   })
 

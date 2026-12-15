@@ -10,10 +10,12 @@ For a yes/no question, do not build a dialog: use [`useConfirm`](../composables.
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RDialog } from '@roku-ui/vue'
+import { RButton, RDialog } from '@roku-ui/vue'
 import { ref } from 'vue'
 
 const open = ref(false)
+const drawer = ref(false)
+const sheet = ref(false)
 const name = ref('')
 
 function create(): void {
@@ -22,9 +24,15 @@ function create(): void {
 </script>
 
 <template>
-  <button type="button" class="btn btn--primary" @click="open = true">
+  <RButton variant="primary" @click="open = true">
     New playlist
-  </button>
+  </RButton>
+  <RButton @click="drawer = true">
+    Open a drawer
+  </RButton>
+  <RButton @click="sheet = true">
+    Open a sheet
+  </RButton>
 
   <RDialog v-model:open="open" title="New playlist" close-label="Close">
     <form id="new-playlist" @submit.prevent="create">
@@ -34,13 +42,35 @@ function create(): void {
       </label>
     </form>
     <template #footer>
-      <button type="button" class="btn btn--ghost" @click="open = false">
+      <RButton variant="ghost" @click="open = false">
         Cancel
-      </button>
-      <button type="submit" form="new-playlist" class="btn btn--primary">
+      </RButton>
+      <RButton variant="primary" type="submit" form="new-playlist">
         Create
-      </button>
+      </RButton>
     </template>
+  </RDialog>
+
+  <!-- A drawer at the side, a sheet at the bottom -->
+  <RDialog v-model:open="drawer" title="Up next" close-label="Close" placement="right" size="sm">
+    <ul class="list">
+      <li class="list-row">
+        Aurora
+      </li>
+      <li class="list-row">
+        Borealis
+      </li>
+    </ul>
+  </RDialog>
+  <RDialog v-model:open="sheet" title="Sort by" close-label="Close" placement="bottom" size="sm">
+    <ul class="list">
+      <li class="list-row">
+        Recently added
+      </li>
+      <li class="list-row">
+        Play count
+      </li>
+    </ul>
   </RDialog>
 </template>
 ```
@@ -50,8 +80,11 @@ function create(): void {
 
 - Focus starts on the element marked `data-autofocus`, else on the first field or button
   of the body, else of the footer.
-- The footer holds the actions, the main one last. Cancel is `btn btn--ghost`; the main
-  action is `btn btn--primary`, or `btn btn--danger` when it destroys something.
+- The footer holds the actions, the main one last. Cancel is `variant="ghost"`; the main
+  action is `variant="primary"`, or `variant="danger"` when it destroys something.
+- `placement="right"` or `"left"` makes it a drawer the height of the window, for the
+  detail of a thing without leaving the list. `placement="bottom"` makes it a sheet: what
+  a phone shows in place of a popover. Focus, Esc and the scrim work the same.
 - While a submission is in flight, pass `:dismissible="false"` so the dialog cannot be
   closed under the request.
 - A select, popover or menu opened inside a dialog is drawn over it, not clipped by it.
@@ -65,6 +98,7 @@ function create(): void {
 | --- | --- | --- | --- |
 | `title` (required) | `string` |  | The dialog's name: its heading, and what a screen reader announces. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` for a short question, `lg` for a form with several fields. |
+| `placement` | `"center" \| "right" \| "left" \| "bottom"` | `"center"` | Where it sits: the middle of the window, a drawer the height of the window at its `right` or `left`, or a sheet at the `bottom`. |
 | `closeLabel` | `string` |  | Name of the close button in the header, in the user's language. Without it there is no close button. |
 | `dismissible` | `boolean` | `true` | Whether Esc and a press on the scrim close it. Turn off while a submission is in flight. |
 | `role` | `"dialog" \| "alertdialog"` | `"dialog"` | `alertdialog` for a question that interrupts and must be answered. |

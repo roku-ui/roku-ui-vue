@@ -58,7 +58,8 @@ function save(): void {
 ## Notes
 
 - Without text it is a square holding the `icon`, and `label` is required: it names the
-  button for a screen reader and shows as its tooltip.
+  button for a screen reader and shows as its tooltip (the library's own, the
+  [`vTooltip`](../composables.md#vtooltip) directive; do not add a `title`).
 - `variant="primary"` is the main action of a view, one per view. Left out, a button with
   text is `secondary` (a quiet fill) and an icon alone is `ghost`: a row of icon buttons
   is all ghost.

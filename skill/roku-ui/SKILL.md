@@ -25,7 +25,7 @@ most mistakes with this library are a class or token that sounds right and does 
 - Behaviour comes from the components: `RDialog`, `RPopover`, `RSelect`, `RMultiSelect`, `RCombobox`,
   `RSegmented`, `RTabs`, `RSwitch`, `RButton`, and `useConfirm` / `useToast` / `useMenu` for things asked
   for from anywhere. Never `window.confirm`, `alert`, a native `<select>` or
-  `<datalist>`, or a hand-built modal.
+  `<datalist>`, a `title` for a tooltip (`v-tooltip`), or a hand-built modal or drawer.
 - Colours, radii, durations and z-indexes are tokens: `var(--text-2)`, `var(--radius-md)`.
   Never a hex or `rgb()` value. Controls are painted with `--fill` / `--fill-hover` /
   `--fill-active`, not with a `--surface-N`.

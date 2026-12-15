@@ -124,11 +124,11 @@ function save(): void {
         Roku UI
       </p>
       <nav class="flex flex-col gap-px">
-        <button
+        <RButton
           v-for="item in nav"
           :key="item.id"
-          type="button"
-          class="btn btn--ghost justify-start"
+          variant="ghost"
+          class="justify-start"
           :class="{ 'is-active': page === item.id }"
           :aria-current="page === item.id ? 'page' : undefined"
           @click="page = item.id"
@@ -138,7 +138,7 @@ function save(): void {
             aria-hidden="true"
           />
           {{ item.label }}
-        </button>
+        </RButton>
       </nav>
       <div class="mt-auto flex items-center justify-between px-2">
         <span class="text-text-3 text-xs">Scheme: {{ mode }}</span>
@@ -181,27 +181,16 @@ function save(): void {
               icon="i-jannchie-refresh"
               label="Refresh"
             />
-            <button
-              type="button"
-              class="btn"
-            >
-              <span
-                class="i-jannchie-upload"
-                aria-hidden="true"
-              />
+            <RButton icon="i-jannchie-upload">
               Import
-            </button>
-            <button
-              type="button"
-              class="btn btn--primary"
+            </RButton>
+            <RButton
+              icon="i-jannchie-plus"
+              variant="primary"
               @click="dialogOpen = true"
             >
-              <span
-                class="i-jannchie-plus"
-                aria-hidden="true"
-              />
               New playlist
-            </button>
+            </RButton>
           </div>
         </header>
 
@@ -233,18 +222,13 @@ function save(): void {
           />
           <RPopover align="end">
             <template #trigger="{ toggle, attrs }">
-              <button
-                type="button"
-                class="btn"
+              <RButton
+                icon="i-jannchie-filter"
                 v-bind="attrs"
                 @click="toggle"
               >
-                <span
-                  class="i-jannchie-filter"
-                  aria-hidden="true"
-                />
                 Filters
-              </button>
+              </RButton>
             </template>
             <template #default="{ close }">
               <div class="grid w-64 gap-3 p-3">
@@ -262,13 +246,13 @@ function save(): void {
                     label="Only with lyrics"
                   />
                 </div>
-                <button
-                  type="button"
-                  class="btn btn--primary btn--wide"
+                <RButton
+                  variant="primary"
+                  wide
                   @click="close"
                 >
                   Apply
-                </button>
+                </RButton>
               </div>
             </template>
           </RPopover>
@@ -282,54 +266,31 @@ function save(): void {
               </h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                class="btn btn--primary"
-              >
+              <RButton variant="primary">
                 Primary
-              </button>
-              <button
-                type="button"
-                class="btn"
-              >
+              </RButton>
+              <RButton>
                 Secondary
-              </button>
-              <button
-                type="button"
-                class="btn btn--ghost"
-              >
+              </RButton>
+              <RButton variant="ghost">
                 Ghost
-              </button>
-              <button
-                type="button"
-                class="btn btn--danger"
-              >
+              </RButton>
+              <RButton variant="danger">
                 Danger
-              </button>
-              <button
-                type="button"
-                class="btn"
-                disabled
-              >
+              </RButton>
+              <RButton disabled>
                 Disabled
-              </button>
-              <button
-                type="button"
-                class="btn btn--sm"
-              >
+              </RButton>
+              <RButton size="sm">
                 Small
-              </button>
-              <button
-                type="button"
-                class="btn"
-                disabled
-              >
+              </RButton>
+              <RButton disabled>
                 <span
                   class="spinner"
                   aria-hidden="true"
                 />
                 Saving
-              </button>
+              </RButton>
               <span class="divider h-5 w-px" />
               <RButton
                 icon="i-jannchie-heart"
@@ -534,13 +495,9 @@ function save(): void {
               <p class="empty-text">
                 Group tracks you play together.
               </p>
-              <button
-                type="button"
-                class="btn"
-                @click="dialogOpen = true"
-              >
+              <RButton @click="dialogOpen = true">
                 New playlist
-              </button>
+              </RButton>
             </div>
           </section>
         </div>
@@ -578,20 +535,18 @@ function save(): void {
         </div>
       </div>
       <template #footer>
-        <button
-          type="button"
-          class="btn btn--ghost"
+        <RButton
+          variant="ghost"
           @click="dialogOpen = false"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          class="btn btn--primary"
+        </RButton>
+        <RButton
+          variant="primary"
           @click="save"
         >
           Create
-        </button>
+        </RButton>
       </template>
     </RDialog>
 

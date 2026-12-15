@@ -137,7 +137,8 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 | `--z-overlay` | `100` |  | The scrim of a dialog, and the dialog on it. |
 | `--z-popover` | `140` |  | A list or box opened from a control: select, popover. Over dialogs, since one can be opened inside. |
 | `--z-menu` | `150` |  | A menu opened at the pointer. |
-| `--z-toast` | `160` |  | Toasts: over everything. |
+| `--z-toast` | `160` |  | Toasts: over the page and its layers. |
+| `--z-tooltip` | `170` |  | The label of the control under the pointer: over everything, toasts too. |
 
 ## Layout
 

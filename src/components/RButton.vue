@@ -3,13 +3,14 @@
 // three, so they share their variants, sizes and states.
 //
 // Without text it is a square holding the icon, and `label` is what names it:
-// for a screen reader, and as its tooltip. Give `copy` and the press copies
+// for a screen reader, and as its tooltip (v-tooltip, not the browser's). Give `copy` and the press copies
 // that text and shows a tick for a moment. `loading` puts a spinner in place
 // of the icon and stops the press.
 // Renders .btn, or .icon-btn when there is no text (components.css). A link
 // that looks like a button is not this: write `<a class="btn">`.
 import { computed, onMounted, warn } from 'vue'
 import { useCopy } from '../composables/copy'
+import { vTooltip } from '../composables/tooltip'
 
 const props = withDefaults(defineProps<{
   /** `primary` is the main action of a view, one per view. `secondary` is a quiet filled button, `ghost` has no fill until hovered, `danger` destroys something. Left out: `secondary` with text, `ghost` for an icon alone. */
@@ -108,12 +109,12 @@ onMounted(() => {
 
 <template>
   <button
+    v-tooltip="name"
     :type="type"
     :class="classes"
     :aria-label="name"
     :aria-pressed="pressed"
     :aria-busy="loading || undefined"
-    :title="name"
     :disabled="disabled || loading"
     @click="press"
   >

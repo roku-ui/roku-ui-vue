@@ -5,6 +5,7 @@
 // in Chinese or Japanese does not send. Renders .composer (components.css).
 import { useTemplateRef } from 'vue'
 import { useAutosize } from '../composables/autosize'
+import { vTooltip } from '../composables/tooltip'
 import { createCompositionGuard } from '../utils/ime'
 
 const props = withDefaults(defineProps<{
@@ -140,10 +141,10 @@ defineExpose({
       <slot name="actions" />
       <button
         v-if="running"
+        v-tooltip="stopLabel"
         type="button"
         class="icon-btn icon-btn--filled icon-btn--round"
         :aria-label="stopLabel"
-        :title="stopLabel"
         aria-keyshortcuts="Escape"
         @click="emit('stop')"
       >
@@ -154,10 +155,10 @@ defineExpose({
       </button>
       <!-- aria-disabled, not disabled: the key keeps its place in the tab order while the text is empty. -->
       <button
+        v-tooltip="sendLabel"
         type="button"
         class="icon-btn icon-btn--primary icon-btn--round"
         :aria-label="sendLabel"
-        :title="sendLabel"
         :aria-disabled="!canSend()"
         @click="send"
       >

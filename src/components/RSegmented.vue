@@ -7,6 +7,7 @@
 // chosen option, or the first), the arrow keys move and choose, Home / End go
 // to the ends.
 import { computed, ref } from 'vue'
+import { vTooltip } from '../composables/tooltip'
 
 export interface SegmentedOption<V extends string = string> {
   value: V
@@ -92,13 +93,13 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       v-for="(option, index) in options"
       :key="option.value"
       ref="buttons"
+      v-tooltip="option.compact || option.iconOnly ? option.label : undefined"
       type="button"
       role="radio"
       class="segmented__option"
       :class="{ 'is-active': model === option.value, 'segmented__option--icon': option.iconOnly }"
       :aria-checked="model === option.value"
       :aria-label="option.compact || option.iconOnly ? option.label : undefined"
-      :title="option.compact || option.iconOnly ? option.label : undefined"
       :tabindex="index === tabStop ? 0 : -1"
       :disabled="disabled"
       @click="pick(index)"

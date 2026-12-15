@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useToast } from '@roku-ui/vue'
+import { RButton, useToast } from '@roku-ui/vue'
 import { ref } from 'vue'
 
 const toast = useToast()
@@ -21,20 +21,16 @@ function remove(): void {
 </script>
 
 <template>
-  <button type="button" class="btn" @click="toast.show('Saved')">
+  <RButton @click="toast.show('Saved')">
     Saved
-  </button>
-  <button
-    type="button"
-    class="btn"
-    @click="toast.show({ message: 'Upload failed', tone: 'danger', icon: 'i-jannchie-alert-circle' })"
-  >
+  </RButton>
+  <RButton @click="toast.show({ message: 'Upload failed', tone: 'danger', icon: 'i-jannchie-alert-circle' })">
     Failed
-  </button>
-  <button type="button" class="btn" @click="louder">
+  </RButton>
+  <RButton @click="louder">
     Volume
-  </button>
-  <button type="button" class="btn" @click="remove">
+  </RButton>
+  <RButton @click="remove">
     With undo
-  </button>
+  </RButton>
 </template>

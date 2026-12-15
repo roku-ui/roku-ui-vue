@@ -2,7 +2,7 @@
 
 # Composables
 
-Imported from `@roku-ui/vue`. `useToast`, `useConfirm` and `useMenu` keep their state
+Imported from `@roku-ui/vue`, with the one directive (`vTooltip`). `useToast`, `useConfirm` and `useMenu` keep their state
 in the module, so they can be called anywhere (a store, an event handler), not only in
 `setup`; each needs its host component mounted once (see [setup](setup.md)).
 
@@ -340,3 +340,16 @@ interface Toast {
   action?: ToastAction
 }
 ```
+
+## vTooltip
+
+```ts
+vTooltip: ObjectDirective<HTMLElement, string | null | undefined>
+```
+
+A directive: `v-tooltip="'Refresh'"` shows a small label by a control when
+the pointer rests on it or the keyboard reaches it, in place of the
+browser's own `title`. Import it as `vTooltip` in `<script setup>` and it is
+ready to use. An empty value shows nothing. It names nothing for a screen
+reader when the text repeats the control's `aria-label`; `<RButton>` already
+uses it for its `label`.

@@ -112,6 +112,86 @@
   white-space: nowrap;
 }
 
+/* What the keys do: a list of actions with their keys, for a shortcuts dialog.
+   <dl class="shortcuts" style="width: 18rem">
+     <div class="shortcuts__row"><dt>Play or pause</dt><dd><kbd class="kbd">Space</kbd></dd></div>
+     <div class="shortcuts__row"><dt>Search</dt><dd><kbd class="kbd">Ctrl</kbd><kbd class="kbd">K</kbd></dd></div>
+     <div class="shortcuts__row"><dt>Next or previous</dt><dd><kbd class="kbd">J</kbd><span>/</span><kbd class="kbd">K</kbd></dd></div>
+   </dl> */
+.shortcuts {
+  display: grid;
+  margin: 0;
+}
+
+/* One action: its name in a <dt>, its keys in a <dd>. */
+.shortcuts__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2rem;
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+.shortcuts__row > dd {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  color: var(--text-3);
+}
+
+/* Who it is: a picture, or a letter where there is none.
+   <span class="avatar avatar--sm">J</span>
+   <span class="avatar">J</span>
+   <span class="avatar avatar--lg">J</span>
+   <span class="avatar avatar--round">J</span> */
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--text-2);
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.avatar > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* In a row of a list, beside small text. */
+.avatar--sm {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.6875rem;
+}
+
+/* The head of a card or a profile. */
+.avatar--lg {
+  width: 2.5rem;
+  height: 2.5rem;
+  font-size: 1rem;
+}
+
+/* A person, where the app tells people from things by shape. */
+.avatar--round {
+  border-radius: 50%;
+}
+
 /* ==========================================================================
    App shell
    ========================================================================== */
@@ -1602,7 +1682,7 @@ a.chip:hover {
    reads better.
    <table class="table">
      <thead>
-       <tr><th>Command</th><th class="table__num">Runs</th><th class="table__num">Failed</th></tr>
+       <tr><th aria-sort="none"><button class="table__sort">Command</button></th><th class="table__num" aria-sort="descending"><button class="table__sort">Runs</button></th><th class="table__num">Failed</th></tr>
      </thead>
      <tbody>
        <tr><td>pnpm test</td><td class="table__num">128</td><td class="table__num">2.3%</td></tr>
@@ -1650,6 +1730,57 @@ a.chip:hover {
 
 .table tbody tr:hover > td {
   background: var(--fill-hover);
+}
+
+/* The heading of a column the rows can be ordered by: a button in the <th>,
+   which carries aria-sort ("ascending", "descending", or "none"). The arrow
+   follows it. */
+.table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.table__sort:hover,
+th:is([aria-sort='ascending'], [aria-sort='descending']) > .table__sort {
+  color: var(--text);
+}
+
+.table__sort::after {
+  flex-shrink: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentColor;
+  content: '';
+  opacity: 0;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 19V5.5M6 11.25l5.65-5.65a.5.5 0 01.7 0L18 11.25'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.table__sort:hover::after {
+  opacity: 0.4;
+}
+
+th[aria-sort='ascending'] > .table__sort::after {
+  opacity: 1;
+}
+
+th[aria-sort='descending'] > .table__sort::after {
+  opacity: 1;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 5v13.5M6 12.75l5.65 5.65a.5.5 0 00.7 0L18 12.75'/%3E%3C/svg%3E");
+}
+
+.table__num > .table__sort {
+  /* The arrow goes before the name: a column of figures ends at the edge. */
+  flex-direction: row-reverse;
 }
 
 /* A column of figures: right-aligned, digits of one width. On the <th> and the <td>. */
@@ -2388,6 +2519,48 @@ button.activity[aria-expanded='true'] {
   width: min(100%, 40rem);
 }
 
+/* The scrim of a drawer at the right: no margin, the dialog at that edge. */
+.overlay-backdrop--right {
+  justify-content: flex-end;
+  padding: 0;
+}
+
+/* The scrim of a drawer at the left. */
+.overlay-backdrop--left {
+  justify-content: flex-start;
+  padding: 0;
+}
+
+/* The scrim of a sheet at the bottom. */
+.overlay-backdrop--bottom {
+  align-items: flex-end;
+  padding: 0;
+}
+
+/* A drawer: the height of the window, at its right. For the detail of a thing
+   without leaving the list, a queue, a filter panel. */
+.dialog--right,
+.dialog--left {
+  height: 100dvh;
+  max-height: none;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+
+/* A drawer at the left: navigation on a narrow screen. */
+.dialog--left {
+  border-width: 0 1px 0 0;
+}
+
+/* A sheet rising from the bottom: what a phone shows in place of a popover
+   or a menu. */
+.dialog--bottom {
+  max-height: min(85dvh, calc(100dvh - 3rem));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-width: 1px 1px 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
 /* The panel takes focus when a dialog opens; that is not worth a ring. */
 .dialog:focus,
 .dialog:focus-visible {
@@ -2878,6 +3051,21 @@ button.menu__item--danger:hover {
   transform: scale(0.98);
 }
 
+.overlay-enter-from .dialog--right,
+.overlay-leave-to .dialog--right {
+  transform: translateX(100%);
+}
+
+.overlay-enter-from .dialog--left,
+.overlay-leave-to .dialog--left {
+  transform: translateX(-100%);
+}
+
+.overlay-enter-from .dialog--bottom,
+.overlay-leave-to .dialog--bottom {
+  transform: translateY(100%);
+}
+
 /* Where toasts appear: the top of the window, centred. <RToastHost> renders this. */
 .toast-host {
   position: fixed;
@@ -3087,6 +3275,77 @@ button.menu__item--danger:hover {
 .callout--warning {
   background: var(--warning-soft);
   color: var(--warning);
+}
+
+/* Where files are dropped or chosen. <RDropzone> renders it, a <label> around
+   the file input.
+   <label class="dropzone" style="width: 18rem"><span class="i-jannchie-upload" aria-hidden="true"></span>Drop audio files here, or press to choose</label> */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 7rem;
+  padding: 1.25rem;
+  border: 1px dashed var(--line-3);
+  border-radius: var(--radius-lg);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-2);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.dropzone > :is(.ri, [class^='i-'], [class*=' i-']) {
+  font-size: 1.25rem;
+  color: var(--text-3);
+}
+
+.dropzone:hover {
+  background: var(--fill);
+  color: var(--text);
+}
+
+.dropzone:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+/* Files are held over it. */
+.dropzone.is-over {
+  border-color: var(--text-2);
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.dropzone.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* The small label of the control under the pointer. The v-tooltip directive
+   shows it; it is not written by hand.
+   <span class="tooltip" style="position: static">Refresh</span> */
+.tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-tooltip);
+  max-width: min(16rem, calc(100vw - 1rem));
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  background: var(--pop);
+  box-shadow: var(--shadow-pop);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text);
+  pointer-events: none;
 }
 
 /* Work in progress with no known end: in a button, a menu, beside a title.
