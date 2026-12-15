@@ -1549,7 +1549,8 @@ textarea.input {
    Choice controls
    ========================================================================== */
 
-/* Exclusive options, also used as tabs. The chosen one is a filled block.
+/* The few options of a value, one chosen: a filled block in a groove. For the
+   parts of a view, each with content of its own, use .tabs.
    <div class="segmented" role="group">
      <button class="segmented__option" aria-pressed="true">…</button>
    </div> */
@@ -1674,7 +1675,8 @@ textarea.input {
   scrollbar-width: none;
 }
 
-/* One tab: the chosen one is filled. */
+/* One tab: the chosen one is filled. A <button>, or a link where each tab is a
+   page: the link to the page that shows carries aria-current="page". */
 .tabs__tab {
   display: inline-flex;
   flex-shrink: 0;
@@ -1690,6 +1692,7 @@ textarea.input {
   letter-spacing: inherit;
   color: var(--text-2);
   text-align: left;
+  text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -1707,7 +1710,8 @@ textarea.input {
   color: var(--text);
 }
 
-.tabs__tab[aria-selected='true'] {
+.tabs__tab[aria-selected='true'],
+.tabs__tab[aria-current='page'] {
   background: var(--fill-active);
   color: var(--text);
 }

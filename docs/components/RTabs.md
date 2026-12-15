@@ -65,8 +65,11 @@ const view = ref('text')
   parent, not in the part.
 - `vertical` suits more than a few tabs or a settings page; on a narrow screen the rail
   turns back into a row that scrolls sideways.
-- For a few exclusive values in a toolbar (a view switch, a time range) with no part of
-  their own, use [`RSegmented`](RSegmented.md).
+- Not for a value. Where the options draw or count the same content another way (list or
+  grid, a time range), use [`RSegmented`](RSegmented.md).
+- For tabs that are pages with an address, write the classes by hand:
+  `<nav class="tabs__list" aria-label="Settings">` with `<RouterLink class="tabs__tab">`
+  (the active link gets `aria-current="page"`).
 - `label` is read by a screen reader; it is not drawn.
 
 ## API

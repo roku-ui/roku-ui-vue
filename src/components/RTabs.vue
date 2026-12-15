@@ -5,8 +5,8 @@
 // Renders .tabs (components.css).
 //
 // The part is a slot named after the tab's value; or one default slot that is
-// told the value. For a few exclusive values in a toolbar (a view switch, a
-// time range), with nothing of its own to show, use <RSegmented>.
+// told the value. Where the options only change how the same content is drawn
+// or counted (list or grid, a time range), use <RSegmented>.
 //
 // Keyboard follows the WAI-ARIA tabs: the list is one Tab stop (the chosen
 // tab), the arrow keys move and choose, Home / End go to the ends.

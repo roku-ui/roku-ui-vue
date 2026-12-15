@@ -624,7 +624,7 @@ A month of days to choose from. `<RCalendar>` renders it: on the page, or in the
 
 ### `.segmented`
 
-Exclusive options, also used as tabs. The chosen one is a filled block.
+The few options of a value, one chosen: a filled block in a groove. For the parts of a view, each with content of its own, use .tabs.
 
 ```html
 <div class="segmented" role="group">
@@ -659,7 +659,7 @@ Parts of a view, one shown at a time: a row of tabs over the part they show. `<R
 | Class | Kind | Use |
 | --- | --- | --- |
 | `.tabs__list` | part | The tabs. A row scrolls sideways when it does not fit. |
-| `.tabs__tab` | part | One tab: the chosen one is filled. |
+| `.tabs__tab` | part | One tab: the chosen one is filled. A `<button>`, or a link where each tab is a page: the link to the page that shows carries aria-current="page". |
 | `.tabs__note` | part | A count or a state after the label. |
 | `.tabs__panel` | part | The part of the chosen tab. |
 | `.tabs__label` | part | The name of a tab. |

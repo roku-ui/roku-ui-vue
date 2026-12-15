@@ -1,8 +1,8 @@
 # RSegmented
 
-A few exclusive options, one chosen at a time: a view switch, a metric, a time preset.
-It is also what this design uses for tabs. More than about four options, or options that
-do not fit in a row: use [`RSelect`](RSelect.md).
+A value with a few options, one chosen at a time: list or grid, a metric, a time preset.
+More than about four options, or options that do not fit in a row: use
+[`RSelect`](RSelect.md).
 
 ## Example
 
@@ -41,12 +41,14 @@ const range = ref<Range | null>('30')
 
 ## Notes
 
+- Not for tabs. Ask what pressing an option does: it changes a value, and the same content
+  is drawn or counted another way (the tracks as a list or as a grid, the plays of 7 or 30
+  days), or it leads to content of its own (General, Providers). The second is
+  [`RTabs`](RTabs.md).
 - The model may be `null`: no option is chosen (a custom date range that matches no
   preset). Declare the ref as `T | null`.
 - The chosen option is a filled block. Nothing in this design is marked as selected by
   an underline.
-- For tabs that are links, write the classes by hand: `<nav class="segmented">` with
-  `<RouterLink class="segmented__option">` (the active link gets `aria-current="page"`).
 
 ## API
 

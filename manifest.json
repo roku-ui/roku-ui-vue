@@ -1170,7 +1170,7 @@
       "kind": "block",
       "block": "segmented",
       "section": "Choice controls",
-      "description": "Exclusive options, also used as tabs. The chosen one is a filled block.",
+      "description": "The few options of a value, one chosen: a filled block in a groove. For the parts of a view, each with content of its own, use .tabs.",
       "example": "<div class=\"segmented\" role=\"group\">\n  <button class=\"segmented__option\" aria-pressed=\"true\">…</button>\n</div>"
     },
     {
@@ -1235,7 +1235,7 @@
       "kind": "part",
       "block": "tabs",
       "section": "Choice controls",
-      "description": "One tab: the chosen one is filled."
+      "description": "One tab: the chosen one is filled. A <button>, or a link where each tab is a page: the link to the page that shows carries aria-current=\"page\"."
     },
     {
       "name": "tabs__note",
@@ -3816,7 +3816,7 @@
       "name": "RSegmented",
       "source": "src/components/RSegmented.vue",
       "doc": "docs/components/RSegmented.md",
-      "description": "A few exclusive options, one chosen at a time: a view switch, a metric, a\ntime preset. Renders .segmented (components.css). For parts of a view shown\none at a time, use <RTabs>.\n\nKeyboard follows the WAI-ARIA radio group: the group is one Tab stop (the\nchosen option, or the first), the arrow keys move and choose, Home / End go\nto the ends.",
+      "description": "A value with a few options, one chosen at a time: list or grid, a metric, a\ntime preset. It changes how the same content is drawn or counted, or fills a\nfield of a form. Where each option leads to content of its own, use <RTabs>.\nRenders .segmented (components.css).\n\nKeyboard follows the WAI-ARIA radio group: the group is one Tab stop (the\nchosen option, or the first), the arrow keys move and choose, Home / End go\nto the ends.",
       "props": [
         {
           "name": "options",
@@ -4002,7 +4002,7 @@
       "name": "RTabs",
       "source": "src/components/RTabs.vue",
       "doc": "docs/components/RTabs.md",
-      "description": "Parts of a view, one shown at a time: the sections of a settings dialog, the\neditors of a record. A row of tabs over the part they show, or with\n`vertical` a rail down its side (it turns into a row on a narrow screen).\nRenders .tabs (components.css).\n\nThe part is a slot named after the tab's value; or one default slot that is\ntold the value. For a few exclusive values in a toolbar (a view switch, a\ntime range), with nothing of its own to show, use <RSegmented>.\n\nKeyboard follows the WAI-ARIA tabs: the list is one Tab stop (the chosen\ntab), the arrow keys move and choose, Home / End go to the ends.",
+      "description": "Parts of a view, one shown at a time: the sections of a settings dialog, the\neditors of a record. A row of tabs over the part they show, or with\n`vertical` a rail down its side (it turns into a row on a narrow screen).\nRenders .tabs (components.css).\n\nThe part is a slot named after the tab's value; or one default slot that is\ntold the value. Where the options only change how the same content is drawn\nor counted (list or grid, a time range), use <RSegmented>.\n\nKeyboard follows the WAI-ARIA tabs: the list is one Tab stop (the chosen\ntab), the arrow keys move and choose, Home / End go to the ends.",
       "props": [
         {
           "name": "options",

@@ -78,8 +78,8 @@ What this design does and what it never does. Read before writing interface code
 | An action with only an icon | `RButton` with an `icon`, a `label` and no text |
 | Copy a text | `RButton` with `copy` |
 | A link that looks like a button | `<a class="btn">` |
-| One of 2 to 4 options in a toolbar | `RSegmented` |
-| Parts of a view, one shown at a time | `RTabs` |
+| A value with 2 to 4 options: list or grid, a time range | `RSegmented` |
+| Parts of a view, each with content of its own, one shown at a time | `RTabs`; where each is a page, links in a `.tabs__list` |
 | One of many options | `RSelect` (never a native `<select>`); `group` on the options puts them under headings |
 | Several of many options, as a filter | `RMultiSelect` |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |

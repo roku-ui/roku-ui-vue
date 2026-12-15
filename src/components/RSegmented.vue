@@ -1,7 +1,8 @@
 <script setup lang="ts" generic="T extends string">
-// A few exclusive options, one chosen at a time: a view switch, a metric, a
-// time preset. Renders .segmented (components.css). For parts of a view shown
-// one at a time, use <RTabs>.
+// A value with a few options, one chosen at a time: list or grid, a metric, a
+// time preset. It changes how the same content is drawn or counted, or fills a
+// field of a form. Where each option leads to content of its own, use <RTabs>.
+// Renders .segmented (components.css).
 //
 // Keyboard follows the WAI-ARIA radio group: the group is one Tab stop (the
 // chosen option, or the first), the arrow keys move and choose, Home / End go
