@@ -1,7 +1,7 @@
 {
   "name": "@roku-ui/vue",
   "type": "module",
-  "version": "1.0.0-alpha.7",
+  "version": "1.0.0-alpha.8",
   "packageManager": "pnpm@10.30.1",
   "description": "A quiet, compact design language for Vue apps: plain CSS tokens and classes, a few behaviour components, and docs an agent can read.",
   "author": "Jianqi Pan",
