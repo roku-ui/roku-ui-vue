@@ -186,6 +186,18 @@ useLayer(open: Ref<boolean>): void
 Counts a layer of your own among the open ones while `open` is true, so
 `hasOpenLayer()` knows about it. The library's own layers already do this.
 
+## useMediaQuery
+
+```ts
+useMediaQuery(query: string): Readonly<Ref<boolean>>
+```
+
+Whether a CSS media query matches, kept up to date as the window changes:
+`useMediaQuery('(min-width: 768px)')`. False on the server and, inside a
+component, until it is mounted, so the first render on the client is the
+one the server made. To show or hide something, prefer a class that does it
+in CSS (`.shell__menu`): it is right from the first paint.
+
 ## useMenu
 
 ```ts
@@ -264,6 +276,23 @@ The change is instant: colours do not fade from one scheme to the other.
 
 To avoid a flash of the wrong scheme before the app starts, put
 `schemeScript()` in an inline script in index.html.
+
+## useSidebar
+
+```ts
+useSidebar()
+```
+
+The drawer the sidebar becomes below 768px. One for the app, shared by the
+`<RSidebar>` in the shell and the button that opens it in a page:
+`<RButton class="shell__menu" icon="i-jannchie-menu" label="Menu" @click="useSidebar().show()" />`.
+At 768px and above there is no drawer: `show()` does nothing there.
+
+Returns:
+
+- `close`: Close the drawer. It also closes by itself: on Esc, a press on the scrim, a click on a link inside it, the window growing past 768px.
+- `open`: Whether the drawer is open.
+- `show`: Open the drawer.
 
 ## useStickToBottom
 

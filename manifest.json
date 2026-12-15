@@ -608,7 +608,7 @@
       "kind": "block",
       "block": "shell",
       "section": "App shell",
-      "description": "The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an <RResizeHandle> between the two to let the user drag it.",
+      "description": "The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an <RResizeHandle> between the two to let the user drag it. Write the sidebar as <RSidebar>, which makes it a drawer below 768px.",
       "example": "<div class=\"shell\">\n  <aside class=\"shell__side\">…navigation…</aside>\n  <main class=\"shell__panel\">…a .page…</main>\n</div>"
     },
     {
@@ -616,7 +616,7 @@
       "kind": "part",
       "block": "shell",
       "section": "App shell",
-      "description": "The sidebar: a column of .btn.btn--ghost items under .group-label headings. Hidden below 768px, where the app brings its own navigation (a bottom bar, a drawer)."
+      "description": "The sidebar: a column of .btn.btn--ghost items under .group-label headings. Hidden below 768px; <RSidebar> renders it and opens it there as a drawer from the left, from a .shell__menu button in the page."
     },
     {
       "name": "shell__side--rail",
@@ -624,6 +624,28 @@
       "block": "shell",
       "section": "App shell",
       "description": "The sidebar reduced to a column of icons."
+    },
+    {
+      "name": "shell__menu",
+      "kind": "part",
+      "block": "shell",
+      "section": "App shell",
+      "description": "The button that opens the sidebar's drawer: the first thing in the .page-header__title, calling useSidebar().show(). It shows only below 768px, where the sidebar is hidden."
+    },
+    {
+      "name": "shell__close",
+      "kind": "part",
+      "block": "shell",
+      "section": "App shell",
+      "description": "The close button at the top of the sidebar's drawer. <RSidebar> renders it when given a close-label."
+    },
+    {
+      "name": "shell__scrim",
+      "kind": "part",
+      "block": "shell",
+      "section": "App shell",
+      "description": "The scrim behind the sidebar's drawer; a press on it closes the drawer.",
+      "example": "<RSidebar> renders it, with <Transition name=\"overlay\">."
     },
     {
       "name": "shell__panel",
@@ -639,6 +661,13 @@
       "section": "App shell",
       "description": "A bar on the boundary between two columns, dragged to resize one of them.",
       "example": "<RResizeHandle> renders it. It takes no room: a quiet line shows on hover\nand while dragging, the focus colour only on keyboard focus."
+    },
+    {
+      "name": "page-header__title",
+      "kind": "part",
+      "block": "page-header",
+      "section": "Page layout",
+      "description": "The title and what sits on its baseline."
     },
     {
       "name": "shell--flush",
@@ -660,13 +689,6 @@
       "block": "page-header",
       "section": "Page layout",
       "description": "One compact row: title and a count on the left, actions on the right. Sticks to the top of the panel."
-    },
-    {
-      "name": "page-header__title",
-      "kind": "part",
-      "block": "page-header",
-      "section": "Page layout",
-      "description": "The title and what sits on its baseline."
     },
     {
       "name": "page-header__meta",
@@ -2180,6 +2202,7 @@
   "states": [
     "is-active",
     "is-disabled",
+    "is-open",
     "is-over",
     "is-parent",
     "is-selected",
@@ -3044,6 +3067,42 @@
       "slots": []
     },
     {
+      "name": "RSidebar",
+      "source": "src/components/RSidebar.vue",
+      "doc": "docs/components/RSidebar.md",
+      "description": "The sidebar of a .shell. At 768px and above it is the column beside the\npanel; below, it is hidden and opens as a drawer from the left when a page\nasks for it: a button with .shell__menu at the start of the .page-header\ncalls `useSidebar().show()`. Its content is written once, in the slot: it is\nthe same element in both, so what it holds keeps its state (a scroll\nposition, the open branches of a tree).\n\nAs a drawer it is a modal: focus moves inside (to the current page's link\nwhen there is one), Tab stays there, Esc, a press on the scrim or a click on\na link inside closes it, and focus goes back to the button. When the window\ngrows past 768px it closes by itself. Renders aside.shell__side, and\n.shell__scrim while the drawer is open (components.css).",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the sidebar is, for a screen reader: \"Navigation\". It names the column and the drawer."
+        },
+        {
+          "name": "closeLabel",
+          "type": "string",
+          "required": false,
+          "description": "Name of the close button at the top of the drawer, in the user's language. Without it there is no close button; Esc and the scrim still close it."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": "undefined",
+          "model": "v-model:open",
+          "description": "Whether the drawer is open. Leave it out in an app: the sidebar then uses the app's one drawer, `useSidebar()`, which a button in any page can open."
+        }
+      ],
+      "events": [],
+      "slots": [
+        {
+          "name": "default",
+          "type": "{ close: () => void; }",
+          "description": "The content: links under .group-label headings, a tree. A click on a link closes the drawer; call `close` for anything else that should (a button that changes the view)."
+        }
+      ]
+    },
+    {
       "name": "RSwitch",
       "source": "src/components/RSwitch.vue",
       "doc": "docs/components/RSwitch.md",
@@ -3234,6 +3293,13 @@
       "returns": []
     },
     {
+      "name": "useMediaQuery",
+      "source": "src/composables/media.ts",
+      "signature": "useMediaQuery(query: string): Readonly<Ref<boolean>>",
+      "description": "Whether a CSS media query matches, kept up to date as the window changes:\n`useMediaQuery('(min-width: 768px)')`. False on the server and, inside a\ncomponent, until it is mounted, so the first render on the client is the\none the server made. To show or hide something, prefer a class that does it\nin CSS (`.shell__menu`): it is right from the first paint.",
+      "returns": []
+    },
+    {
       "name": "useMenu",
       "source": "src/composables/menu.ts",
       "signature": "useMenu()",
@@ -3275,6 +3341,26 @@
       "signature": "useScheme(options: SchemeOptions = {}): SchemeState",
       "description": "Light and dark. The scheme is the `data-scheme` attribute of <html>, which\ntokens.css reads; this keeps it in step with the user's choice and with the\ndevice. One state for the whole app: the first call decides `storageKey`.\nThe change is instant: colours do not fade from one scheme to the other.\n\nTo avoid a flash of the wrong scheme before the app starts, put\n`schemeScript()` in an inline script in index.html.",
       "returns": []
+    },
+    {
+      "name": "useSidebar",
+      "source": "src/composables/sidebar.ts",
+      "signature": "useSidebar()",
+      "description": "The drawer the sidebar becomes below 768px. One for the app, shared by the\n<RSidebar> in the shell and the button that opens it in a page:\n`<RButton class=\"shell__menu\" icon=\"i-jannchie-menu\" label=\"Menu\" @click=\"useSidebar().show()\" />`.\nAt 768px and above there is no drawer: `show()` does nothing there.",
+      "returns": [
+        {
+          "name": "close",
+          "description": "Close the drawer. It also closes by itself: on Esc, a press on the scrim, a click on a link inside it, the window growing past 768px."
+        },
+        {
+          "name": "open",
+          "description": "Whether the drawer is open."
+        },
+        {
+          "name": "show",
+          "description": "Open the drawer."
+        }
+      ]
     },
     {
       "name": "useStickToBottom",

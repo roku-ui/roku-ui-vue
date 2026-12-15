@@ -8,7 +8,7 @@ Tailwind; without a utility framework, write the same in the app's CSS.
 ```vue
 <template>
   <div class="shell">
-    <aside class="shell__side">
+    <RSidebar label="Navigation" close-label="Close">
       <p class="group-label">Library</p>
       <nav class="flex flex-col gap-px">
         <RouterLink v-for="item in nav" :key="item.to" :to="item.to" class="btn btn--ghost justify-start">
@@ -16,7 +16,7 @@ Tailwind; without a utility framework, write the same in the app's CSS.
           {{ item.label }}
         </RouterLink>
       </nav>
-    </aside>
+    </RSidebar>
     <main class="shell__panel">
       <RouterView />
     </main>
@@ -29,13 +29,41 @@ Tailwind; without a utility framework, write the same in the app's CSS.
 
 The current link is filled by `aria-current="page"`, which `RouterLink` sets.
 
+Below 768px the sidebar is hidden and [`RSidebar`](components/RSidebar.md) opens it as a
+drawer. Every page puts the button that opens it first in its title row; `.shell__menu`
+shows it only below 768px:
+
+```vue
+<script setup lang="ts">
+import { RButton, useSidebar } from '@roku-ui/vue'
+
+const sidebar = useSidebar()
+</script>
+
+<template>
+  <div class="page">
+    <header class="page-header">
+      <div class="page-header__title">
+        <RButton class="shell__menu" icon="i-jannchie-menu" label="Menu" size="sm" @click="sidebar.show" />
+        <h1 class="page-title">Tracks</h1>
+      </div>
+    </header>
+    …
+  </div>
+</template>
+```
+
+A click on a link in the drawer closes it. Anything else in the sidebar that navigates
+(a button that switches the view) calls the `close` of the slot:
+`<RSidebar v-slot="{ close }" …>`.
+
 Add `shell--flush` for the plainer frame (the panel flush with the window, a line
 beside the sidebar). To let the user drag the sidebar wider, put an
 [`RResizeHandle`](components/RResizeHandle.md) between the two:
 
 ```vue
 <script setup lang="ts">
-import { RResizeHandle } from '@roku-ui/vue'
+import { RResizeHandle, RSidebar } from '@roku-ui/vue'
 import { ref } from 'vue'
 
 const sidebar = ref(232)
@@ -43,7 +71,7 @@ const sidebar = ref(232)
 
 <template>
   <div class="shell" :style="{ '--sidebar-w': `${sidebar}px` }">
-    <aside class="shell__side">…</aside>
+    <RSidebar label="Navigation" close-label="Close">…</RSidebar>
     <RResizeHandle v-model="sidebar" label="Sidebar width" :min="180" :max="400" storage-key="app:sidebar" />
     <main class="shell__panel">…</main>
   </div>
@@ -58,6 +86,7 @@ const sidebar = ref(232)
     <div class="page-top">
       <header class="page-header">
         <div class="page-header__title">
+          <RButton class="shell__menu" icon="i-jannchie-menu" label="Menu" size="sm" @click="sidebar.show" />
           <h1 class="page-title">Tracks</h1>
           <span class="page-header__meta num">{{ tracks.length }}</span>
         </div>
@@ -148,6 +177,7 @@ A narrow page of sections; each section a panel of rows, one setting per row.
   <div class="page page--narrow">
     <header class="page-header">
       <div class="page-header__title">
+        <RButton class="shell__menu" icon="i-jannchie-menu" label="Menu" size="sm" @click="sidebar.show" />
         <h1 class="page-title">Settings</h1>
       </div>
     </header>

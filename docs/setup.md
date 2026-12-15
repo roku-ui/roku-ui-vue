@@ -111,12 +111,12 @@ hosts once, at the root; mount only the ones the app uses.
 ```vue
 <!-- App.vue -->
 <script setup lang="ts">
-import { RConfirmHost, RMenuHost, RToastHost } from '@roku-ui/vue'
+import { RConfirmHost, RMenuHost, RSidebar, RToastHost } from '@roku-ui/vue'
 </script>
 
 <template>
   <div class="shell">
-    <aside class="shell__side">…</aside>
+    <RSidebar label="Navigation" close-label="Close">…</RSidebar>
     <main class="shell__panel">
       <RouterView />
     </main>

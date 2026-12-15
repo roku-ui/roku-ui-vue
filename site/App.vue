@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RButton, RConfirmHost, RMenuHost, RResizeHandle, RToastHost, useScheme } from '@roku-ui/vue'
+import { RButton, RConfirmHost, RMenuHost, RResizeHandle, RSidebar, RToastHost, useScheme } from '@roku-ui/vue'
 import { computed, ref } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { nav, version } from './nav'
@@ -27,7 +27,10 @@ useRouter().afterEach((to, from) => {
     class="shell shell--flush"
     :style="{ '--sidebar-w': `${sidebar}px` }"
   >
-    <aside class="shell__side">
+    <RSidebar
+      label="Pages"
+      close-label="Close"
+    >
       <div class="flex items-center justify-between gap-2 px-2 pb-2 pt-1.5">
         <RouterLink
           to="/"
@@ -75,7 +78,7 @@ useRouter().afterEach((to, from) => {
           @click="cycle"
         />
       </div>
-    </aside>
+    </RSidebar>
     <RResizeHandle
       v-model="sidebar"
       label="Sidebar width"

@@ -10,7 +10,7 @@ A sidebar the user can widen, remembered across visits:
 
 ```vue
 <script setup lang="ts">
-import { RResizeHandle } from '@roku-ui/vue'
+import { RResizeHandle, RSidebar } from '@roku-ui/vue'
 import { ref } from 'vue'
 
 const sidebar = ref(232)
@@ -18,7 +18,7 @@ const sidebar = ref(232)
 
 <template>
   <div class="shell" :style="{ '--sidebar-w': `${sidebar}px` }">
-    <aside class="shell__side">…</aside>
+    <RSidebar label="Navigation" close-label="Close">…</RSidebar>
     <RResizeHandle
       v-model="sidebar"
       label="Sidebar width"

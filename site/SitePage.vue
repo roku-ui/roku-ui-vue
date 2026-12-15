@@ -1,11 +1,8 @@
 <script setup lang="ts">
 // The frame of every page of the site: the sticky header with the title, and
-// below 768px (where the sidebar is gone) the button that lists the pages.
-import type { MenuItem } from '@roku-ui/vue'
+// below 768px (where the sidebar is a drawer) the button that opens it.
 import type { DocHeading } from './markdown'
-import { RButton, useMenu, vTooltip } from '@roku-ui/vue'
-import { useRouter } from 'vue-router'
-import { nav } from './nav'
+import { RButton, useSidebar, vTooltip } from '@roku-ui/vue'
 
 defineProps<{
   title: string
@@ -16,28 +13,19 @@ defineProps<{
 }>()
 
 const base = import.meta.env.BASE_URL
-const menu = useMenu()
-const router = useRouter()
-
-function openPages(event: MouseEvent): void {
-  const items: MenuItem[] = nav.flatMap((group, index) => [
-    ...(index > 0 ? [{ id: `divider-${index}`, divider: true as const }] : []),
-    ...group.items.map(item => ({ id: item.to, label: item.label, onSelect: () => router.push(item.to) })),
-  ])
-  menu.openFromAnchor(event.currentTarget as HTMLElement, items)
-}
+const sidebar = useSidebar()
 </script>
 
 <template>
   <div class="page">
     <header class="page-header">
-      <div class="page-header__title items-center!">
+      <div class="page-header__title">
         <RButton
-          class="md:hidden"
+          class="shell__menu"
           icon="i-jannchie-menu"
           label="Pages"
           size="sm"
-          @click="openPages"
+          @click="sidebar.show"
         />
         <h1 class="page-title">
           {{ title }}

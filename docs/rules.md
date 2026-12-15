@@ -10,6 +10,10 @@ What this design does and what it never does. Read before writing interface code
 - The frame is `.shell`. As written the panel is inset: it floats on the base with a
   margin and round corners. `.shell shell--flush` is the plainer frame: the panel reaches
   the edges and one line separates it from the sidebar. An app picks one and keeps it.
+- The sidebar is `<RSidebar>`. Below 768px it is hidden, and a menu button at the start
+  of each page's title row (`.shell__menu`, shown only there) opens it as a drawer from
+  the left. The app writes the sidebar once; it brings no other navigation for a
+  narrow screen.
 - A page is `.page` > `.page-header` + optional `.page-toolbar` + `.page-body`. The
   header is one compact row: the title and a count on the left, actions on the right.
 - Form-like pages (settings, an editor) are `.page page--narrow`. Lists and tables take

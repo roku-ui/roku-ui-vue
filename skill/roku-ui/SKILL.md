@@ -25,7 +25,8 @@ most mistakes with this library are a class or token that sounds right and does 
   over a class without `!`: the classes are in the cascade layer `roku`. If one does
   not, the styles are loaded in the wrong way (`docs/setup.md`); do not write `!`.
 - Behaviour comes from the components: `RDialog`, `RPopover`, `RSelect`, `RMultiSelect`, `RCombobox`,
-  `RSecretField`, `RSegmented`, `RTabs`, `RSwitch`, `RButton`, and `useConfirm` / `useToast` / `useMenu` for things asked
+  `RSecretField`, `RSegmented`, `RTabs`, `RSwitch`, `RButton`, `RSidebar` (the sidebar of the
+  shell, a drawer below 768px), and `useConfirm` / `useToast` / `useMenu` for things asked
   for from anywhere. Never `window.confirm`, `alert`, a native `<select>` or
   `<datalist>`, an `<input type="password">` for an API key, a `title` for a tooltip (`v-tooltip`), or a hand-built modal or drawer.
 - Colours, radii, durations and z-indexes are tokens: `var(--text-2)`, `var(--radius-md)`.

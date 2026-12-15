@@ -202,7 +202,8 @@
    As written the panel is inset: it floats on the base with a margin and round
    corners. Add .shell--flush for the plainer frame.
    The sidebar is --sidebar-w wide: set that on the .shell to change it, and put
-   an <RResizeHandle> between the two to let the user drag it.
+   an <RResizeHandle> between the two to let the user drag it. Write the sidebar
+   as <RSidebar>, which makes it a drawer below 768px.
    <div class="shell">
      <aside class="shell__side">…navigation…</aside>
      <main class="shell__panel">…a .page…</main>
@@ -214,8 +215,8 @@
 }
 
 /* The sidebar: a column of .btn.btn--ghost items under .group-label headings.
-   Hidden below 768px, where the app brings its own navigation (a bottom bar,
-   a drawer). */
+   Hidden below 768px; <RSidebar> renders it and opens it there as a drawer
+   from the left, from a .shell__menu button in the page. */
 .shell__side {
   display: none;
   flex: 0 0 var(--sidebar-w);
@@ -230,6 +231,34 @@
 .shell__side--rail {
   flex-basis: var(--sidebar-rail-w);
   align-items: center;
+}
+
+/* The sidebar takes focus when its drawer opens; that is not worth a ring. */
+.shell__side:focus {
+  outline: none;
+}
+
+/* The button that opens the sidebar's drawer: the first thing in the
+   .page-header__title, calling useSidebar().show(). It shows only below 768px,
+   where the sidebar is hidden. */
+.shell__menu {
+  flex-shrink: 0;
+}
+
+/* The close button at the top of the sidebar's drawer. <RSidebar> renders it
+   when given a close-label. */
+.shell__close {
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+
+/* The scrim behind the sidebar's drawer; a press on it closes the drawer.
+   <RSidebar> renders it, with <Transition name="overlay">. */
+.shell__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--scrim);
 }
 
 /* The panel the page lives in. It is what scrolls. Edge to edge below 768px. */
@@ -306,9 +335,49 @@
   border-radius: 0;
 }
 
+/* Below 768px the open sidebar is a drawer over the page, the height of the
+   window, at its left. It looks as the sidebar does, on the base. */
+@media (max-width: 767.98px) {
+  .shell__side.is-open {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: var(--z-overlay);
+    display: flex;
+    width: min(var(--sidebar-w), calc(100vw - 3rem));
+    padding-top: max(0.5rem, env(safe-area-inset-top, 0px));
+    padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    border-right: 1px solid var(--line-2);
+    background: var(--bg);
+    box-shadow: var(--shadow-pop);
+    animation: shell-drawer-in var(--duration-base) var(--ease);
+  }
+
+  .shell__side--rail.is-open {
+    width: var(--sidebar-rail-w);
+  }
+
+  /* With the button that opens the drawer before the title, the title row is
+     centred on the button instead of on the baseline. */
+  .page-header__title:has(> .shell__menu) {
+    align-items: center;
+  }
+}
+
+@keyframes shell-drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
 @media (min-width: 768px) {
   .shell__side {
     display: flex;
+  }
+
+  /* A .shell__menu is inside the shell: two classes win over the button's own display. */
+  .shell .shell__menu,
+  .shell__scrim {
+    display: none;
   }
 
   .shell > .resize-handle {

@@ -37,6 +37,7 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [RSecretField](docs/components/RSecretField.md): A field for a secret the page writes and never reads.
 - [RSegmented](docs/components/RSegmented.md): A few exclusive options, one chosen at a time.
 - [RSelect](docs/components/RSelect.md): Choose one value from a list.
+- [RSidebar](docs/components/RSidebar.md): The sidebar of a .shell.
 - [RSwitch](docs/components/RSwitch.md): On or off, taking effect at once (a setting).
 - [RTabs](docs/components/RTabs.md): Parts of a view, one shown at a time.
 - [RToastHost](docs/components/RToastHost.md): Renders the toasts shown through useToast().

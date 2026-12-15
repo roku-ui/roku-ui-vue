@@ -10,11 +10,13 @@ import {
   RResizeHandle,
   RSegmented,
   RSelect,
+  RSidebar,
   RSwitch,
   RToastHost,
   useConfirm,
   useMenu,
   useScheme,
+  useSidebar,
   useToast,
 } from '../src'
 
@@ -22,6 +24,7 @@ const { mode, cycle } = useScheme()
 const toast = useToast()
 const { confirm } = useConfirm()
 const menu = useMenu()
+const { show: showSidebar } = useSidebar()
 
 const nav = [
   { id: 'library', label: 'Library', icon: 'i-jannchie-music' },
@@ -119,7 +122,11 @@ function save(): void {
     :class="{ 'shell--flush': flush }"
     :style="{ '--sidebar-w': `${sidebar}px` }"
   >
-    <aside class="shell__side">
+    <RSidebar
+      v-slot="{ close }"
+      label="Navigation"
+      close-label="Close"
+    >
       <p class="group-label px-2 pb-1 pt-2">
         Roku UI
       </p>
@@ -131,7 +138,7 @@ function save(): void {
           class="justify-start"
           :class="{ 'is-active': page === item.id }"
           :aria-current="page === item.id ? 'page' : undefined"
-          @click="page = item.id"
+          @click="page = item.id; close()"
         >
           <span
             :class="item.icon"
@@ -158,7 +165,7 @@ function save(): void {
           />
         </span>
       </div>
-    </aside>
+    </RSidebar>
 
     <RResizeHandle
       v-model="sidebar"
@@ -171,6 +178,13 @@ function save(): void {
       <div class="page page--narrow">
         <header class="page-header">
           <div class="page-header__title">
+            <RButton
+              class="shell__menu"
+              icon="i-jannchie-menu"
+              label="Menu"
+              size="sm"
+              @click="showSidebar"
+            />
             <h1 class="page-title">
               Library
             </h1>

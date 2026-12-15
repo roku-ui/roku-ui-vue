@@ -6,7 +6,7 @@ Plain global CSS in `src/styles/components.css`. A block (`.btn`), its parts
 (`.dialog__title`) and its variants (`.btn--primary`). Only the names listed here
 exist: `roku check` reports a variant or part that does not.
 
-State is one of `.is-active`, `.is-disabled`, `.is-over`, `.is-parent`, `.is-selected`, `.is-set`, or the matching aria attribute
+State is one of `.is-active`, `.is-disabled`, `.is-open`, `.is-over`, `.is-parent`, `.is-selected`, `.is-set`, or the matching aria attribute
 (`aria-pressed="true"`, `aria-selected="true"`, `aria-current="page"`, `aria-checked="true"`,
 `aria-invalid="true"`, `aria-expanded="true"`, `aria-disabled="true"`): prefer the attribute, it
 tells a screen reader the same thing.
@@ -84,7 +84,7 @@ Who it is: a picture, or a letter where there is none.
 
 ### `.shell`
 
-The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an `<RResizeHandle>` between the two to let the user drag it.
+The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an `<RResizeHandle>` between the two to let the user drag it. Write the sidebar as `<RSidebar>`, which makes it a drawer below 768px.
 
 ```html
 <div class="shell">
@@ -95,8 +95,11 @@ The frame of an app: a sidebar on the base, the page in a panel beside it. As wr
 
 | Class | Kind | Use |
 | --- | --- | --- |
-| `.shell__side` | part | The sidebar: a column of .btn.btn--ghost items under .group-label headings. Hidden below 768px, where the app brings its own navigation (a bottom bar, a drawer). |
+| `.shell__side` | part | The sidebar: a column of .btn.btn--ghost items under .group-label headings. Hidden below 768px; `<RSidebar>` renders it and opens it there as a drawer from the left, from a .shell__menu button in the page. |
 | `.shell__side--rail` | variant | The sidebar reduced to a column of icons. |
+| `.shell__menu` | part | The button that opens the sidebar's drawer: the first thing in the .page-header__title, calling useSidebar().show(). It shows only below 768px, where the sidebar is hidden. |
+| `.shell__close` | part | The close button at the top of the sidebar's drawer. `<RSidebar>` renders it when given a close-label. |
+| `.shell__scrim` | part | The scrim behind the sidebar's drawer; a press on it closes the drawer. |
 | `.shell__panel` | part | The panel the page lives in. It is what scrolls. Edge to edge below 768px. |
 | `.shell--flush` | variant | The plainer frame: the panel reaches the edges of the window and one line separates it from the sidebar. |
 
