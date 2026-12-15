@@ -20,7 +20,7 @@ const componentGroups: Array<{ label: string, names: string[] }> = [
   { label: 'Choosing', names: ['RSelect', 'RMultiSelect', 'RCombobox', 'RSegmented', 'RSwitch', 'RRating'] },
   { label: 'Entering', names: ['RNumberField', 'RDatePicker', 'RCalendar', 'RColorField', 'RPinField', 'RSecretField', 'RDropzone'] },
   { label: 'Layers and messages', names: ['RDialog', 'RPopover', 'RCommand', 'RConfirmHost', 'RToastHost'] },
-  { label: 'Structure', names: ['RSidebar', 'RResizeHandle', 'RTabs', 'RTree'] },
+  { label: 'Structure', names: ['RSidebar', 'RResizeHandle', 'RTabs', 'RTable', 'RTree'] },
   { label: 'Conversation', names: ['RComposer', 'RActivity'] },
 ]
 

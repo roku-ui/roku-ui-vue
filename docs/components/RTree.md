@@ -11,12 +11,12 @@ them one level in, under a guide line.
 <script setup lang="ts">
 import type { TreeNode } from '@roku-ui/vue'
 import { RButton, RTree, useMenu } from '@roku-ui/vue'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 
 const folder = { icon: 'i-jannchie-folder', openIcon: 'i-jannchie-folder-open' }
 const file = { icon: 'i-jannchie-file-text' }
 
-const files: TreeNode[] = [
+const nodes: TreeNode[] = [
   { key: 'src', label: 'src', note: '4', ...folder, children: [
     { key: 'src/components', label: 'components', note: '2', ...folder, children: [
       { key: 'src/components/RTree.vue', label: 'RTree.vue', ...file },
@@ -30,42 +30,14 @@ const files: TreeNode[] = [
   ] },
   { key: 'README.md', label: 'README.md', ...file },
 ]
-const sizes: Record<string, number> = {
-  'src/components/RTree.vue': 9,
-  'src/components/RTabs.vue': 4,
-  'src/index.ts': 2,
-  'src/old.ts': 1,
-  'docs/rules.md': 7,
-  'README.md': 3,
+const sizes: Record<string, string> = {
+  'src/components/RTree.vue': '9 KB',
+  'src/components/RTabs.vue': '4 KB',
+  'src/index.ts': '2 KB',
+  'src/old.ts': '1 KB',
+  'docs/rules.md': '7 KB',
+  'README.md': '3 KB',
 }
-
-// The tree draws nodes in the order given: sort siblings among siblings, folders first.
-type Column = 'name' | 'size'
-const sort = ref<{ by: Column, dir: 'ascending' | 'descending' } | null>(null)
-function sortBy(by: Column): void {
-  // Names start A to Z, sizes largest first; a second click turns it round, a third goes back to the order given.
-  const [first, second] = by === 'name' ? ['ascending', 'descending'] as const : ['descending', 'ascending'] as const
-  if (sort.value?.by === by) {
-    sort.value = sort.value.dir === first ? { by, dir: second } : null
-  }
-  else {
-    sort.value = { by, dir: first }
-  }
-}
-function compare(a: TreeNode, b: TreeNode): number {
-  if (!sort.value) {
-    return 0
-  }
-  const order = sort.value.by === 'size' ? (sizes[a.key] ?? 0) - (sizes[b.key] ?? 0) : a.label.localeCompare(b.label)
-  return sort.value.dir === 'ascending' ? order : -order
-}
-function ordered(list: readonly TreeNode[]): TreeNode[] {
-  return [...list]
-    .sort((a, b) => Number(!!b.children) - Number(!!a.children) || compare(a, b))
-    .map(node => node.children ? { ...node, children: ordered(node.children) } : node)
-}
-const nodes = computed(() => ordered(files))
-const ariaSort = (by: Column) => sort.value?.by === by ? sort.value.dir : 'none'
 
 const expanded = ref(['src'])
 const current = ref<string>()
@@ -85,16 +57,6 @@ function menu(event: MouseEvent | KeyboardEvent, node: TreeNode): void {
 
 <template>
   <div class="w-full">
-    <div class="tree-head">
-      <span class="tree-head__name" role="columnheader" :aria-sort="ariaSort('name')">
-        <button type="button" class="table__sort" @click="sortBy('name')">Name</button>
-      </span>
-      <span class="tree-head__meta">
-        <span class="w-12 text-right" role="columnheader" :aria-sort="ariaSort('size')">
-          <button type="button" class="table__sort" @click="sortBy('size')">Size</button>
-        </span>
-      </span>
-    </div>
     <RTree
       v-model:expanded="expanded"
       v-model:current="current"
@@ -109,7 +71,7 @@ function menu(event: MouseEvent | KeyboardEvent, node: TreeNode): void {
         <RButton size="sm" icon="i-jannchie-dots" label="More" @click="menu($event, node)" />
       </template>
       <template #meta="{ node }">
-        <span class="w-12 text-right">{{ sizes[node.key] ? `${sizes[node.key]} KB` : '' }}</span>
+        <span class="w-12 text-right">{{ sizes[node.key] }}</span>
       </template>
     </RTree>
     <p class="text-text-3 m-0 mt-3 text-sm">
@@ -145,11 +107,8 @@ function menu(event: MouseEvent | KeyboardEvent, node: TreeNode): void {
 - Call `reveal(key)` on the component (a template ref) to open the ancestors of a node,
   scroll to it and make it current: from a breadcrumb, a link in the detail, a search.
 - Give the `meta` columns fixed widths (`w-16 text-right`) so they line up down the tree.
-  To name them, put a [`.tree-head`](../reference/classes.md#tree-head) right before the
-  tree, with the same widths in `.tree-head__meta`; it stays in view while the rows scroll.
-- To let the rows be ordered by a column, make its name a `.table__sort` button in a
-  `role="columnheader"` that carries `aria-sort`, and sort `nodes` yourself: siblings
-  among siblings, so a branch keeps its children. The tree draws nodes in the order given.
+- Where the rows are compared down those columns, or ordered by one of them, use
+  [`RTable`](RTable.md): its rows open the same way.
 
 ## API
 

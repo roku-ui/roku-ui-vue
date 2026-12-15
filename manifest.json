@@ -1490,6 +1490,20 @@
       "description": "One node. Hover fills it; the current one stays filled."
     },
     {
+      "name": "table__row",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "A row <RTable> renders. The current one stays filled; a tick alone does not fill it."
+    },
+    {
+      "name": "table__cell",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "Any other column: one line, cut with an ellipsis."
+    },
+    {
       "name": "tree__row--muted",
       "kind": "variant",
       "block": "tree",
@@ -1525,6 +1539,14 @@
       "description": "The box that ticks a row. Until something is ticked it shows only on the row under the pointer and the current one."
     },
     {
+      "name": "table",
+      "kind": "block",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row; the row that is chosen, or whose detail is open beside the table, carries is-selected and stays filled. For things that are opened or acted on and have no columns to compare, a .list reads better.",
+      "example": "<table class=\"table\">\n  <thead>\n    <tr><th aria-sort=\"none\"><button class=\"table__sort\">Command</button></th><th class=\"table__num\" aria-sort=\"descending\"><button class=\"table__sort\">Runs</button></th><th class=\"table__num\">Failed</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>pnpm test</td><td class=\"table__num\">128</td><td class=\"table__num\">2.3%</td></tr>\n    <tr class=\"is-selected\"><td>pnpm build</td><td class=\"table__num\">64</td><td class=\"table__num\">0%</td></tr>\n  </tbody>\n</table>"
+    },
+    {
       "name": "tree__icon",
       "kind": "part",
       "block": "tree",
@@ -1553,41 +1575,11 @@
       "description": "Columns at the end of the row: a date, a count. Give each a fixed width so they line up down the tree."
     },
     {
-      "name": "tree-head",
-      "kind": "block",
-      "block": "tree-head",
-      "section": "Lists and cards",
-      "description": "The names of a tree's columns, over the tree: what its rows' .tree__meta columns hold. Put it right before the .tree; it lines up with the rows and stays in view while they scroll under it. A name the rows can be ordered by is a .table__sort button in a role=\"columnheader\" that carries aria-sort; the app orders the nodes (siblings among siblings) and keeps branches whole.",
-      "example": "<div class=\"tree-head\" style=\"width: 20rem\">\n  <span class=\"tree-head__name\" role=\"columnheader\" aria-sort=\"none\"><button class=\"table__sort\">Name</button></span>\n  <span class=\"tree-head__meta\"><span role=\"columnheader\" aria-sort=\"descending\" class=\"w-12 text-right\"><button class=\"table__sort\">Size</button></span></span>\n</div>"
-    },
-    {
-      "name": "tree-head__name",
-      "kind": "part",
-      "block": "tree-head",
-      "section": "Lists and cards",
-      "description": "The name column: over the labels, taking the width that is left."
-    },
-    {
-      "name": "tree-head__meta",
-      "kind": "part",
-      "block": "tree-head",
-      "section": "Lists and cards",
-      "description": "The names of the .tree__meta columns, in the same widths and gaps."
-    },
-    {
       "name": "tree__insert",
       "kind": "part",
       "block": "tree",
       "section": "Lists and cards",
       "description": "A row of the app's own between rows: the field a new child is typed into."
-    },
-    {
-      "name": "table",
-      "kind": "block",
-      "block": "table",
-      "section": "Lists and cards",
-      "description": "Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row; the row that is chosen, or whose detail is open beside the table, carries is-selected and stays filled. For things that are opened or acted on and have no columns to compare, a .list reads better.",
-      "example": "<table class=\"table\">\n  <thead>\n    <tr><th aria-sort=\"none\"><button class=\"table__sort\">Command</button></th><th class=\"table__num\" aria-sort=\"descending\"><button class=\"table__sort\">Runs</button></th><th class=\"table__num\">Failed</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>pnpm test</td><td class=\"table__num\">128</td><td class=\"table__num\">2.3%</td></tr>\n    <tr class=\"is-selected\"><td>pnpm build</td><td class=\"table__num\">64</td><td class=\"table__num\">0%</td></tr>\n  </tbody>\n</table>"
     },
     {
       "name": "table--sticky",
@@ -1601,7 +1593,7 @@
       "kind": "part",
       "block": "table",
       "section": "Lists and cards",
-      "description": "The heading of a column the rows can be ordered by: a button in the <th>, which carries aria-sort (\"ascending\", \"descending\", or \"none\"). The arrow follows it. Outside a table (the .tree-head over a tree) the button sits in an element with role=\"columnheader\" that carries aria-sort."
+      "description": "The heading of a column the rows can be ordered by: a button in the <th>, which carries aria-sort (\"ascending\", \"descending\", or \"none\"). The arrow follows it."
     },
     {
       "name": "table__num",
@@ -1609,6 +1601,69 @@
       "block": "table",
       "section": "Lists and cards",
       "description": "A column of figures: right-aligned, digits of one width. On the <th> and the <td>."
+    },
+    {
+      "name": "table-box",
+      "kind": "block",
+      "block": "table-box",
+      "section": "Lists and cards",
+      "description": "Around the table <RTable> renders: the width its columns go by when they are left out."
+    },
+    {
+      "name": "table__row--muted",
+      "kind": "variant",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "Something that ended, kept for the record."
+    },
+    {
+      "name": "table__name",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "The first column, which takes the width that is left."
+    },
+    {
+      "name": "table__lead",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "The inside of the first column: the levels above, the arrow, the box, the icon and the label, as in a .tree__row, whose parts they are."
+    },
+    {
+      "name": "table__actions",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "Buttons for the row, at the end of its first column, shown when it is hovered or current. The hidden ones cannot be focused either: Tab leaves the table."
+    },
+    {
+      "name": "table__insert",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "A row of the app's own between rows: the field a new one is typed into."
+    },
+    {
+      "name": "table__cell--sm",
+      "kind": "variant",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "A column left out where the table is narrower than 30rem."
+    },
+    {
+      "name": "table__cell--md",
+      "kind": "variant",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "A column left out where the table is narrower than 40rem."
+    },
+    {
+      "name": "table__cell--lg",
+      "kind": "variant",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "A column left out where the table is narrower than 56rem."
     },
     {
       "name": "panel",
@@ -4286,6 +4341,111 @@
       ],
       "events": [],
       "slots": []
+    },
+    {
+      "name": "RTable",
+      "source": "src/components/RTable.vue",
+      "doc": "docs/components/RTable.md",
+      "description": "Rows compared down their columns, with a keyboard: one row is current, rows\ncan be ticked, ordered by a column, and opened to show the rows in them. For\nfigures that are only read, write a .table by hand; for a hierarchy with\nnothing to compare, use <RTree>. Renders .table in a .table-box\n(components.css).\n\nIt draws the rows in the order given. A press on a column's name changes\n`v-model:sort`; ordering `rows` by it is the app's (siblings among siblings,\nso a branch keeps its rows).\n\nThe table is one Tab stop, the current row. Up / Down, Home / End move; Enter\nor a double click activates; Space ticks, with `selectable`. Right opens a\nrow that holds rows, then goes into the cells, where Right / Left step and Up\n/ Down keep the column; Left from the first cell comes back to the row, then\ncloses it or goes out to its parent; `*` opens every row beside the current\none. It is an ARIA grid, and a treegrid when a row holds rows.",
+      "props": [
+        {
+          "name": "columns",
+          "type": "readonly TableColumn[]",
+          "required": true,
+          "description": "The columns, in order. The first one names the row."
+        },
+        {
+          "name": "rows",
+          "type": "readonly T[]",
+          "required": true,
+          "description": "The rows, in the order to draw them. They may hold fields of their own, for the columns."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the table holds, for a screen reader: \"Runs\", \"Memories\"."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false,
+          "description": "Show a box on every row to tick it; the ticked rows are `v-model:selected`."
+        },
+        {
+          "name": "sticky",
+          "type": "boolean",
+          "required": false,
+          "description": "The names of the columns stay in view while the rows scroll under them."
+        },
+        {
+          "name": "expandAll",
+          "type": "boolean",
+          "required": false,
+          "description": "Every row open, whatever `expanded` says: while a search shows only what matches."
+        },
+        {
+          "name": "insertAt",
+          "type": "string",
+          "required": false,
+          "description": "The key of the row whose rows the `insert` slot leads; `''` for the top of the table. The row is shown open."
+        },
+        {
+          "name": "sort",
+          "type": "TableSort | null",
+          "required": false,
+          "default": "null",
+          "model": "v-model:sort",
+          "description": "The column the rows are ordered by, or null for the order given."
+        },
+        {
+          "name": "expanded",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "model": "v-model:expanded",
+          "description": "The keys of the open rows."
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "model": "v-model:current",
+          "description": "The key of the current row: where the keyboard is, and the row that stays filled."
+        },
+        {
+          "name": "selected",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "model": "v-model:selected",
+          "description": "The keys of the ticked rows, with `selectable`. Of a row that holds rows, those in it."
+        }
+      ],
+      "events": [
+        {
+          "name": "activate",
+          "type": "[row: T]",
+          "description": "Enter was pressed on a row, or it was double-clicked."
+        },
+        {
+          "name": "menu",
+          "type": "[event: KeyboardEvent | MouseEvent, row: T]",
+          "description": "The context menu was asked for on a row: a right click, the Menu key or Shift+F10. Open a `useMenu()` menu at the event."
+        }
+      ],
+      "slots": [
+        {
+          "name": "actions",
+          "type": "{ row: T; depth: number; }",
+          "description": "Buttons for a row, at the end of its first column, shown when it is hovered or current. Use small icon buttons (`RButton size=\"sm\"`)."
+        },
+        {
+          "name": "insert",
+          "type": "{ depth: number; }",
+          "description": "A row of the app's own at the head of the row `insertAt` names: a field for a new one."
+        }
+      ]
     },
     {
       "name": "RTabs",

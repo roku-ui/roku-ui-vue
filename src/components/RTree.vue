@@ -17,7 +17,9 @@
 // shown when it is hovered or current, `label` a label of its own. `insertAt`
 // puts the `insert` slot at the head of a branch: the field a new child is
 // typed into.
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import type { TreeRow } from '../utils/tree-rows'
+import { ref } from 'vue'
+import { useTreeRows } from '../utils/tree-rows'
 
 export interface TreeNode {
   /** Unique in the whole tree. */
@@ -37,16 +39,6 @@ export interface TreeNode {
   unselectable?: boolean
   /** It cannot be activated or ticked; it can still be moved to and opened. */
   disabled?: boolean
-}
-
-interface Row {
-  node: TreeNode
-  depth: number
-  parent?: string
-  /** Position among its siblings, from 1, and how many they are. */
-  position: number
-  size: number
-  open: boolean
 }
 
 const props = defineProps<{
@@ -87,136 +79,25 @@ const current = defineModel<string | undefined>('current')
 /** The keys of the ticked leaves, with `selectable`. */
 const selected = defineModel<string[]>('selected', { default: () => [] })
 
-const id = useId()
 const root = ref<HTMLElement>()
 
-const openSet = computed(() => new Set(expanded.value))
-const selectedSet = computed(() => new Set(selected.value))
-
-/** Every node by key, with the key of its parent: to find a row's parent, and the ancestors to open when one is revealed. */
-const index = computed(() => {
-  const map = new Map<string, { node: TreeNode, parent?: string }>()
-  const walk = (nodes: readonly TreeNode[], parent?: string): void => {
-    for (const node of nodes) {
-      map.set(node.key, { node, parent })
-      if (node.children) {
-        walk(node.children, node.key)
-      }
-    }
-  }
-  walk(props.nodes)
-  return map
+const { rows, insertBefore, tabStop, visibleKeys, rowId, toggle, tickState, tick, onRowKey, reveal, focus } = useTreeRows<TreeNode>({
+  nodes: () => props.nodes,
+  root,
+  expanded,
+  current,
+  selected,
+  expandAll: () => props.expandAll,
+  insertAt: () => props.insertAt,
 })
 
-function isOpen(node: TreeNode): boolean {
-  return Boolean(node.children) && (props.expandAll || openSet.value.has(node.key) || props.insertAt === node.key)
-}
-
-const rows = computed<Row[]>(() => {
-  const out: Row[] = []
-  const walk = (nodes: readonly TreeNode[], depth: number, parent?: string): void => {
-    for (const [i, node] of nodes.entries()) {
-      const open = isOpen(node)
-      out.push({ node, depth, parent, position: i + 1, size: nodes.length, open })
-      if (open) {
-        walk(node.children!, depth + 1, node.key)
-      }
-    }
-  }
-  walk(props.nodes, 0)
-  return out
-})
-
-/** The row the `insert` slot comes before, or -1 at the end; undefined when there is no slot to show. */
-const insertBefore = computed(() => {
-  if (props.insertAt === undefined) {
-    return
-  }
-  if (props.insertAt === '') {
-    return { at: 0, depth: 0 }
-  }
-  const at = rows.value.findIndex(row => row.node.key === props.insertAt)
-  return at === -1 ? undefined : { at: at + 1, depth: rows.value[at]!.depth + 1 }
-})
-
-/** Where Tab lands: the current row, or the first when none is current or it is not drawn. */
-const tabStop = computed(() => {
-  const key = current.value
-  return key !== undefined && rows.value.some(row => row.node.key === key) ? key : rows.value[0]?.node.key
-})
-
-function rowId(key: string): string {
-  return `r${id}-${key}`.replaceAll(/[^\w-]/g, char => `_${char.charCodeAt(0).toString(36)}`)
-}
-
-function rowElement(key: string): HTMLElement | null | undefined {
-  return root.value?.querySelector<HTMLElement>(`#${rowId(key)}`)
-}
-
-function setOpen(key: string, open: boolean): void {
-  if (openSet.value.has(key) === open) {
-    return
-  }
-  expanded.value = open ? [...expanded.value, key] : expanded.value.filter(k => k !== key)
-}
-
-function toggle(row: Row): void {
-  setOpen(row.node.key, !openSet.value.has(row.node.key))
-}
-
-function focusRow(key: string | undefined, scroll = true): void {
-  if (key === undefined) {
-    return
-  }
-  current.value = key
-  void nextTick(() => {
-    const element = rowElement(key)
-    element?.focus({ preventScroll: true })
-    if (scroll) {
-      element?.scrollIntoView({ block: 'nearest' })
-    }
-  })
-}
-
-/** The leaves at and below a node that can be ticked. */
-function leavesOf(node: TreeNode): string[] {
-  if (!node.children) {
-    return node.disabled || node.unselectable ? [] : [node.key]
-  }
-  return node.children.flatMap(leavesOf)
-}
-
-function tickState(node: TreeNode): { checked: boolean, mixed: boolean, empty: boolean } {
-  const leaves = leavesOf(node)
-  const ticked = leaves.filter(key => selectedSet.value.has(key)).length
-  return { checked: ticked > 0 && ticked === leaves.length, mixed: ticked > 0 && ticked < leaves.length, empty: leaves.length === 0 }
-}
-
-function tick(node: TreeNode): void {
-  const leaves = leavesOf(node)
-  if (leaves.length === 0) {
-    return
-  }
-  const all = leaves.every(key => selectedSet.value.has(key))
-  const next = new Set(selected.value)
-  for (const key of leaves) {
-    if (all) {
-      next.delete(key)
-    }
-    else {
-      next.add(key)
-    }
-  }
-  selected.value = [...next]
-}
-
-function activate(row: Row): void {
+function activate(row: TreeRow<TreeNode>): void {
   if (!row.node.disabled) {
     emit('activate', row.node)
   }
 }
 
-function onClick(row: Row): void {
+function onClick(row: TreeRow<TreeNode>): void {
   current.value = row.node.key
   if (row.node.children) {
     toggle(row)
@@ -226,135 +107,16 @@ function onClick(row: Row): void {
   }
 }
 
-function onToggle(row: Row): void {
-  if (!row.node.children || props.expandAll) {
-    onClick(row)
-    return
-  }
-  current.value = row.node.key
-  toggle(row)
-}
-
 function onKeydown(event: KeyboardEvent, at: number): void {
   if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) {
     return
   }
-  const row = rows.value[at]!
-  const node = row.node
-  switch (event.key) {
-    case 'ArrowDown': {
-      focusRow(rows.value[at + 1]?.node.key)
-      break
-    }
-    case 'ArrowUp': {
-      focusRow(rows.value[at - 1]?.node.key)
-      break
-    }
-    case 'Home': {
-      focusRow(rows.value[0]?.node.key)
-      break
-    }
-    case 'End': {
-      focusRow(rows.value.at(-1)?.node.key)
-      break
-    }
-    case 'ArrowRight': {
-      if (!node.children) {
-        return
-      }
-      if (row.open) {
-        focusRow(node.children[0]?.key)
-      }
-      else {
-        setOpen(node.key, true)
-      }
-      break
-    }
-    case 'ArrowLeft': {
-      if (row.open && !props.expandAll) {
-        setOpen(node.key, false)
-      }
-      else {
-        focusRow(row.parent)
-      }
-      break
-    }
-    case 'Enter': {
-      if (node.children) {
-        toggle(row)
-      }
-      else {
-        activate(row)
-      }
-      break
-    }
-    case ' ': {
-      if (props.selectable) {
-        tick(node)
-      }
-      else if (node.children) {
-        toggle(row)
-      }
-      else {
-        activate(row)
-      }
-      break
-    }
-    case '*': {
-      const siblings = row.parent === undefined ? props.nodes : index.value.get(row.parent)!.node.children!
-      const branches = siblings.filter(sibling => sibling.children).map(sibling => sibling.key)
-      expanded.value = [...new Set([...expanded.value, ...branches])]
-      break
-    }
-    case 'ContextMenu': {
-      emit('menu', event, node)
-      break
-    }
-    case 'F10': {
-      if (!event.shiftKey) {
-        return
-      }
-      emit('menu', event, node)
-      break
-    }
-    default: {
-      return
-    }
-  }
-  event.preventDefault()
-}
-
-// A current row that leaves the tree (deleted, filtered out) hands the stop to the first row.
-watch(index, (map) => {
-  if (current.value !== undefined && !map.has(current.value)) {
-    current.value = undefined
-  }
-})
-
-/** Make a node current and show it: open its ancestors, scroll it into view, and focus it unless `focus` is false. */
-function reveal(key: string, options: { focus?: boolean } = {}): void {
-  const ancestors: string[] = []
-  for (let parent = index.value.get(key)?.parent; parent !== undefined; parent = index.value.get(parent)?.parent) {
-    ancestors.push(parent)
-  }
-  expanded.value = [...new Set([...expanded.value, ...ancestors])]
-  current.value = key
-  void nextTick(() => {
-    const element = rowElement(key)
-    element?.scrollIntoView({ block: 'nearest' })
-    if (options.focus !== false) {
-      element?.focus({ preventScroll: true })
-    }
+  onRowKey(event, at, {
+    selectable: props.selectable,
+    activate,
+    menu: (from, node) => emit('menu', from, node),
   })
 }
-
-/** Focus the current row, or the first. */
-function focus(): void {
-  focusRow(tabStop.value, false)
-}
-
-/** The keys of the rows as drawn, in order. */
-const visibleKeys = computed(() => rows.value.map(row => row.node.key))
 
 defineExpose({ reveal, focus, visibleKeys })
 </script>
@@ -396,7 +158,7 @@ defineExpose({ reveal, focus, visibleKeys })
         :aria-posinset="row.position"
         :aria-setsize="row.size"
         :aria-expanded="row.node.children ? row.open : undefined"
-        :aria-selected="selectable ? selectedSet.has(row.node.key) || tickState(row.node).checked : undefined"
+        :aria-selected="selectable ? tickState(row.node).checked : undefined"
         :aria-disabled="row.node.disabled || undefined"
         :tabindex="tabStop === row.node.key ? 0 : -1"
         @click="onClick(row)"
@@ -412,7 +174,7 @@ defineExpose({ reveal, focus, visibleKeys })
         <span
           class="tree__toggle"
           aria-hidden="true"
-          @click.stop="onToggle(row)"
+          @click.stop="onClick(row)"
           @dblclick.stop
         >
           <span
@@ -427,8 +189,8 @@ defineExpose({ reveal, focus, visibleKeys })
           tabindex="-1"
           :aria-label="row.node.label"
           :disabled="row.node.disabled || tickState(row.node).empty"
-          :checked="row.node.children ? tickState(row.node).checked : selectedSet.has(row.node.key)"
-          :indeterminate="row.node.children ? tickState(row.node).mixed : false"
+          :checked="tickState(row.node).checked"
+          :indeterminate="tickState(row.node).mixed"
           @click.stop
           @dblclick.stop
           @change="tick(row.node)"
