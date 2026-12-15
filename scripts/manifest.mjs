@@ -587,6 +587,7 @@ function llms(manifest) {
     '- [Recipes](docs/recipes.md): markup for a page, a form, a list, an empty state',
     '- [Theming](docs/theming.md): changing accent, radius, density per app; light and dark',
     '- [Checking](docs/check.md): `roku check`, which finds classes, tokens and props that do not exist, and native controls the rules replace',
+    '- [Migrating from 0.x](docs/migration.md): what stands in place of each component, composable and token of the old library',
     '',
     '## Reference',
     '',

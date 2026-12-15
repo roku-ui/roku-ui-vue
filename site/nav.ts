@@ -24,6 +24,7 @@ export const nav: NavGroup[] = [
       { to: '/recipes', label: 'Recipes', file: 'recipes.md' },
       { to: '/theming', label: 'Theming', file: 'theming.md' },
       { to: '/check', label: 'Checking', file: 'check.md' },
+      { to: '/migration', label: 'From 0.x', file: 'migration.md' },
     ],
   },
   {

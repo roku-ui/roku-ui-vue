@@ -994,6 +994,178 @@
       "example": "<input class=\"slider\" type=\"range\" min=\"0\" max=\"100\" value=\"40\" style=\"--value: 40%\" aria-label=\"Volume\">"
     },
     {
+      "name": "number-field",
+      "kind": "block",
+      "block": "number-field",
+      "section": "Fields",
+      "description": "A number, typed or stepped. <RNumberField> renders it. As wide as its parent, like an .input; give it a width to keep it short.",
+      "example": "<div class=\"number-field\" style=\"width: 9rem\">\n  <input class=\"input\" type=\"text\" inputmode=\"numeric\" role=\"spinbutton\" aria-label=\"Port\" value=\"8080\">\n  <button type=\"button\" class=\"number-field__step\" aria-label=\"Less\"><span class=\"ri ri-minus\" aria-hidden=\"true\"></span></button>\n  <button type=\"button\" class=\"number-field__step\" aria-label=\"More\"><span class=\"ri ri-plus\" aria-hidden=\"true\"></span></button>\n</div>"
+    },
+    {
+      "name": "number-field__step",
+      "kind": "part",
+      "block": "number-field",
+      "section": "Fields",
+      "description": "A button that takes a step off or adds one: two of them, at the end of the field."
+    },
+    {
+      "name": "number-field__unit",
+      "kind": "part",
+      "block": "number-field",
+      "section": "Fields",
+      "description": "What the number is counted in, after the figure."
+    },
+    {
+      "name": "color-field",
+      "kind": "block",
+      "block": "color-field",
+      "section": "Fields",
+      "description": "A colour as text, with a swatch that opens the picker. <RColorField> renders it. As wide as its parent, like an .input.",
+      "example": "<div class=\"color-field\" style=\"width: 9rem\">\n  <input class=\"color-field__swatch\" type=\"color\" aria-label=\"Accent\" value=\"#4f8fe6\"> <!-- roku-ignore -->\n  <input class=\"input\" type=\"text\" aria-label=\"Accent\" value=\"#4f8fe6\"> <!-- roku-ignore -->\n</div>"
+    },
+    {
+      "name": "color-field__swatch",
+      "kind": "part",
+      "block": "color-field",
+      "section": "Fields",
+      "description": "The colour itself, at the start of the field: an <input type=\"color\">."
+    },
+    {
+      "name": "pin-field",
+      "kind": "block",
+      "block": "pin-field",
+      "section": "Fields",
+      "description": "A code of a known length, a box for each character. <RPinField> renders it: one field lies over the boxes, which only draw what is in it.",
+      "example": "<div class=\"pin-field\">\n  <input class=\"pin-field__input\" type=\"text\" inputmode=\"numeric\" maxlength=\"4\" aria-label=\"Code\" value=\"42\">\n  <span class=\"pin-field__box\" aria-hidden=\"true\">4</span><span class=\"pin-field__box\" aria-hidden=\"true\">2</span><span class=\"pin-field__box\" aria-hidden=\"true\"></span><span class=\"pin-field__box\" aria-hidden=\"true\"></span>\n</div>"
+    },
+    {
+      "name": "pin-field__input",
+      "kind": "part",
+      "block": "pin-field",
+      "section": "Fields",
+      "description": "The field: it takes the typing and the pointer, and is not seen."
+    },
+    {
+      "name": "pin-field__box",
+      "kind": "part",
+      "block": "pin-field",
+      "section": "Fields",
+      "description": "One character. `is-active` is where the next one goes."
+    },
+    {
+      "name": "rating",
+      "kind": "block",
+      "block": "rating",
+      "section": "Fields",
+      "description": "Marks out of a few, usually five stars. <RRating> renders it. Each mark is drawn twice, and `--filled` is how much of the upper one shows.",
+      "example": "<div class=\"rating rating--still\" role=\"img\" aria-label=\"Rating: 1.5 / 3\">\n  <span class=\"rating__mark\" style=\"--filled: 100%\"><span class=\"ri ri-star\"></span><span class=\"rating__fill ri ri-star\"></span></span>\n  <span class=\"rating__mark\" style=\"--filled: 50%\"><span class=\"ri ri-star\"></span><span class=\"rating__fill ri ri-star\"></span></span>\n  <span class=\"rating__mark\" style=\"--filled: 0%\"><span class=\"ri ri-star\"></span><span class=\"rating__fill ri ri-star\"></span></span>\n</div>"
+    },
+    {
+      "name": "rating--sm",
+      "kind": "variant",
+      "block": "rating",
+      "section": "Fields",
+      "description": "In a row of a list."
+    },
+    {
+      "name": "rating--lg",
+      "kind": "variant",
+      "block": "rating",
+      "section": "Fields",
+      "description": "On its own: a form that asks for nothing else."
+    },
+    {
+      "name": "rating__mark",
+      "kind": "part",
+      "block": "rating",
+      "section": "Fields",
+      "description": "One mark. Its padding is part of it, so the pointer never falls between two."
+    },
+    {
+      "name": "rating__fill",
+      "kind": "part",
+      "block": "rating",
+      "section": "Fields",
+      "description": "The filled part of a mark."
+    },
+    {
+      "name": "rating--still",
+      "kind": "variant",
+      "block": "rating",
+      "section": "Fields",
+      "description": "It only shows a rating, or cannot be changed now."
+    },
+    {
+      "name": "calendar",
+      "kind": "block",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "A month of days to choose from. <RCalendar> renders it: on the page, or in the popover of an <RDatePicker>."
+    },
+    {
+      "name": "calendar__header",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "The month that shows, between the arrows to the ones beside it."
+    },
+    {
+      "name": "calendar__title",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "The name of the month. Pressed, it opens the months of the year."
+    },
+    {
+      "name": "calendar__grid",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "The table of days: always six weeks, so the months are equally tall."
+    },
+    {
+      "name": "calendar__weekday",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "The name of a weekday, at the head of its column."
+    },
+    {
+      "name": "calendar__cell",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "The cell of a day; it carries the band of a range."
+    },
+    {
+      "name": "calendar__day",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "A day. `aria-current=\"date\"` is today, `is-outside` one of the months beside."
+    },
+    {
+      "name": "calendar__month",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "A month among the twelve."
+    },
+    {
+      "name": "calendar__months",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "The twelve months, in place of the days. As tall as they are, so nothing under the calendar moves."
+    },
+    {
+      "name": "calendar__footer",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "Under the calendar of a date picker: the button that empties it."
+    },
+    {
       "name": "segmented",
       "kind": "block",
       "block": "segmented",
@@ -1107,6 +1279,21 @@
       "block": "disclosure",
       "section": "Choice controls",
       "description": "What it opens to show, under the label and in line with it."
+    },
+    {
+      "name": "fold",
+      "kind": "block",
+      "block": "fold",
+      "section": "Choice controls",
+      "description": "A part that opens and closes with its height: the options under a switch, the reply under a comment. Put `is-open` on it to open it. Closed, what is in it cannot be reached by Tab. Where the reader opens it by its heading, use a .disclosure.",
+      "example": "<div class=\"fold is-open\">\n  <div class=\"fold__body\">Shown while the switch above is on.</div>\n</div>"
+    },
+    {
+      "name": "fold__body",
+      "kind": "part",
+      "block": "fold",
+      "section": "Choice controls",
+      "description": "What opens. Give padding to something inside it: its own would show while closed."
     },
     {
       "name": "chip",
@@ -1739,6 +1926,20 @@
       "description": "Something read at length: a preview, a wide table, a diff."
     },
     {
+      "name": "dialog--full",
+      "kind": "variant",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "The whole window but its margin: a picture looked at closely, an editor."
+    },
+    {
+      "name": "dialog__body",
+      "kind": "part",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "The content. It scrolls when the dialog is taller than the window."
+    },
+    {
       "name": "overlay-backdrop--right",
       "kind": "variant",
       "block": "overlay-backdrop",
@@ -1795,13 +1996,6 @@
       "description": "The name of the dialog: an <h2>."
     },
     {
-      "name": "dialog__body",
-      "kind": "part",
-      "block": "dialog",
-      "section": "Floating layers",
-      "description": "The content. It scrolls when the dialog is taller than the window."
-    },
-    {
       "name": "dialog__text",
       "kind": "part",
       "block": "dialog",
@@ -1814,6 +2008,13 @@
       "block": "dialog",
       "section": "Floating layers",
       "description": "The actions, right-aligned, the main one last."
+    },
+    {
+      "name": "drag-select",
+      "kind": "block",
+      "block": "drag-select",
+      "section": "Floating layers",
+      "description": "The box drawn while things are selected by dragging over them. Render it inside the container given to useDragSelect(), with the style it returns."
     },
     {
       "name": "select-trigger",
@@ -2124,6 +2325,13 @@
       "description": "Leads further: a submenu, a link to more."
     },
     {
+      "name": "ri-chevron-left",
+      "kind": "block",
+      "block": "ri-chevron-left",
+      "section": "Glyphs",
+      "description": "Leads back: the month before, the page before."
+    },
+    {
       "name": "ri-x",
       "kind": "block",
       "block": "ri-x",
@@ -2171,6 +2379,34 @@
       "block": "ri-copy",
       "section": "Glyphs",
       "description": "Copy to the clipboard."
+    },
+    {
+      "name": "ri-minus",
+      "kind": "block",
+      "block": "ri-minus",
+      "section": "Glyphs",
+      "description": "Take one off."
+    },
+    {
+      "name": "ri-plus",
+      "kind": "block",
+      "block": "ri-plus",
+      "section": "Glyphs",
+      "description": "Add one."
+    },
+    {
+      "name": "ri-calendar",
+      "kind": "block",
+      "block": "ri-calendar",
+      "section": "Glyphs",
+      "description": "A date."
+    },
+    {
+      "name": "ri-star",
+      "kind": "block",
+      "block": "ri-star",
+      "section": "Glyphs",
+      "description": "A mark of a rating. Filled."
     },
     {
       "name": "callout",
@@ -2271,6 +2507,123 @@
       "example": "<span class=\"swatch\" style=\"background: var(--chart-1)\"></span>"
     },
     {
+      "name": "dot",
+      "kind": "block",
+      "block": "dot",
+      "section": "States",
+      "description": "A state at a glance: a service that is up, a thing not read yet. Never the only sign of it: put the word beside it, or give the dot role=\"img\" and a label.",
+      "example": "<span class=\"dot\"></span>\n<span class=\"dot dot--success\"></span>\n<span class=\"dot dot--warning\"></span>\n<span class=\"dot dot--danger\"></span>\n<span class=\"dot dot--info dot--live\"></span>"
+    },
+    {
+      "name": "dot--success",
+      "kind": "variant",
+      "block": "dot",
+      "section": "States",
+      "description": "Healthy, or done."
+    },
+    {
+      "name": "dot--warning",
+      "kind": "variant",
+      "block": "dot",
+      "section": "States",
+      "description": "Waiting, or needing attention."
+    },
+    {
+      "name": "dot--danger",
+      "kind": "variant",
+      "block": "dot",
+      "section": "States",
+      "description": "Failed, or down."
+    },
+    {
+      "name": "dot--info",
+      "kind": "variant",
+      "block": "dot",
+      "section": "States",
+      "description": "New, or only worth knowing."
+    },
+    {
+      "name": "dot--live",
+      "kind": "variant",
+      "block": "dot",
+      "section": "States",
+      "description": "Something is happening there now: a ring leaves the dot."
+    },
+    {
+      "name": "badge",
+      "kind": "block",
+      "block": "badge",
+      "section": "States",
+      "description": "How many are waiting: unread messages, open requests. Past 99 write \"99+\".",
+      "example": "<span class=\"badge\">3</span>\n<span class=\"badge badge--danger\">12</span>"
+    },
+    {
+      "name": "badge--danger",
+      "kind": "variant",
+      "block": "badge",
+      "section": "States",
+      "description": "They need an answer."
+    },
+    {
+      "name": "indicator",
+      "kind": "block",
+      "block": "indicator",
+      "section": "States",
+      "description": "Puts a .dot or a .badge on the corner of what it wraps: the button of a queue, an avatar. Say the same in the label of the button (\"Inbox, 3 new\").",
+      "example": "<span class=\"indicator\">\n  <button type=\"button\" class=\"btn\">Inbox</button>\n  <span class=\"indicator__mark badge\" aria-hidden=\"true\">3</span>\n</span>"
+    },
+    {
+      "name": "indicator__mark",
+      "kind": "part",
+      "block": "indicator",
+      "section": "States",
+      "description": "The mark on the corner: add it to the .dot or the .badge."
+    },
+    {
+      "name": "steps",
+      "kind": "block",
+      "block": "steps",
+      "section": "States",
+      "description": "Where one is in a task of several steps: an import, a first setup. A step behind is `is-done`, the one at hand `aria-current=\"step\"`, one that failed `is-failed`. Make the body a <button> for a step that can be gone back to.",
+      "example": "<ol class=\"steps\">\n  <li class=\"step is-done\"><button type=\"button\" class=\"step__body\"><span class=\"step__title\">Source</span></button></li>\n  <li class=\"step\" aria-current=\"step\"><div class=\"step__body\"><span class=\"step__title\">Fields</span><span class=\"step__hint\">3 of 8 matched</span></div></li>\n  <li class=\"step\"><div class=\"step__body\"><span class=\"step__title\">Import</span></div></li>\n</ol>"
+    },
+    {
+      "name": "step",
+      "kind": "block",
+      "block": "step",
+      "section": "States",
+      "description": "One step; a line runs from it to the next."
+    },
+    {
+      "name": "step__body",
+      "kind": "part",
+      "block": "step",
+      "section": "States",
+      "description": "The number of the step, its title and its hint."
+    },
+    {
+      "name": "step__title",
+      "kind": "part",
+      "block": "step",
+      "section": "States",
+      "description": "What the step is. One line, cut with an ellipsis."
+    },
+    {
+      "name": "step__hint",
+      "kind": "part",
+      "block": "step",
+      "section": "States",
+      "description": "A quieter line under the title."
+    },
+    {
+      "name": "steps--vertical",
+      "kind": "variant",
+      "block": "steps",
+      "section": "States",
+      "description": "Down the page, where the steps have hints or there is no room beside each other: a narrow window, a side pane.",
+      "example": "<ol class=\"steps steps--vertical\">\n  <li class=\"step is-done\"><div class=\"step__body\"><span class=\"step__title\">Uploaded</span><span class=\"step__hint\">12:04</span></div></li>\n  <li class=\"step is-failed\"><div class=\"step__body\"><span class=\"step__title\">Transcoded</span><span class=\"step__hint\">The file has no audio</span></div></li>\n  <li class=\"step\"><div class=\"step__body\"><span class=\"step__title\">Published</span></div></li>\n</ol>"
+    },
+    {
       "name": "empty-state",
       "kind": "block",
       "block": "empty-state",
@@ -2309,13 +2662,20 @@
   ],
   "states": [
     "is-active",
+    "is-between",
     "is-current",
     "is-disabled",
+    "is-done",
+    "is-empty",
+    "is-end",
+    "is-failed",
     "is-open",
+    "is-outside",
     "is-over",
     "is-parent",
     "is-selected",
-    "is-set"
+    "is-set",
+    "is-start"
   ],
   "transitions": [
     "menu",
@@ -2489,6 +2849,113 @@
           "description": "The text. Left out, the button is the icon alone and needs a `label`."
         }
       ]
+    },
+    {
+      "name": "RCalendar",
+      "source": "src/components/RCalendar.vue",
+      "doc": "docs/components/RCalendar.md",
+      "description": "A month of days to choose from, standing in the page: one day, several, or\na range. For a date in a form or a filter use <RDatePicker>, a button that\nopens this. Renders .calendar (components.css).\n\nDates are `YYYY-MM-DD` strings: a day, with no time and no time zone. The\nnames of months and weekdays come from the browser, in the language of\n`locale` or of the page (`<html lang>`), so the calendar takes no text.\n\nKeyboard follows the ARIA date grid: the arrow keys move by a day and a\nweek, Home / End to the ends of the week, Page Up / Page Down by a month and\nwith Shift by a year, Enter / Space choose. The heading opens the months.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What is being chosen, for a screen reader: \"Due date\"."
+        },
+        {
+          "name": "mode",
+          "type": "M",
+          "required": false,
+          "description": "One day (`single`, the default), several (`multiple`), or a first and a last (`range`). It decides what `v-model` holds."
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "description": "The first day that can be chosen, `YYYY-MM-DD`."
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "description": "The last day that can be chosen, `YYYY-MM-DD`."
+        },
+        {
+          "name": "disabledDate",
+          "type": "((date: string) => boolean)",
+          "required": false,
+          "description": "Days that cannot be chosen: return true for them."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "Language of the month and weekday names, e.g. `zh-CN`. Defaults to the page's."
+        },
+        {
+          "name": "weekStart",
+          "type": "number",
+          "required": false,
+          "description": "First day of the week, from 0, Sunday. Defaults to what is usual where the language is spoken."
+        },
+        {
+          "name": "modelValue",
+          "type": "CalendarValue<M> | null",
+          "required": true,
+          "model": "v-model",
+          "description": "The chosen day as `YYYY-MM-DD`; with `mode=\"multiple\"` a list of them, with `mode=\"range\"` a `{ start, end }`. `null` when none is chosen."
+        }
+      ],
+      "events": [
+        {
+          "name": "pick",
+          "type": "[]",
+          "description": "A choice was completed: a day, or both ends of a range. A picker closes on it."
+        }
+      ],
+      "slots": []
+    },
+    {
+      "name": "RColorField",
+      "source": "src/components/RColorField.vue",
+      "doc": "docs/components/RColorField.md",
+      "description": "A colour as text, with a swatch that opens the colour picker of the system:\nthe accent of a theme, the colour of a label. Renders .color-field\n(components.css).\n\nThe value is `#rrggbb`. The short form and one without its `#` are taken\nand written out; what is no colour is dropped when the field is left.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the colour is for, for a screen reader: \"Accent\". Both the field and the swatch carry it."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown while the field is empty."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be entered now."
+        },
+        {
+          "name": "modelValue",
+          "type": "string",
+          "required": true,
+          "model": "v-model",
+          "description": "The colour, as `#rrggbb`. Empty means none."
+        }
+      ],
+      "events": [],
+      "slots": []
     },
     {
       "name": "RCombobox",
@@ -2667,6 +3134,103 @@
       "slots": []
     },
     {
+      "name": "RDatePicker",
+      "source": "src/components/RDatePicker.vue",
+      "doc": "docs/components/RDatePicker.md",
+      "description": "A date in a form or a filter: a button showing the chosen day, which opens\na calendar against it. With `mode` it takes several days or a range. Use it\ninstead of an <input type=\"date\">, whose calendar is drawn by the system.\nRenders .select-trigger, and an <RCalendar> in a .popover (components.css).\n\nDates are `YYYY-MM-DD` strings, and are written out in the language of\n`locale` or of the page. Choosing closes the calendar, except for several\ndays, which are chosen one after another.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What is being chosen, for a screen reader: \"Due date\"."
+        },
+        {
+          "name": "mode",
+          "type": "M",
+          "required": false,
+          "description": "One day (`single`, the default), several (`multiple`), or a first and a last (`range`). It decides what `v-model` holds."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown on the button while nothing is chosen."
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "description": "The first day that can be chosen, `YYYY-MM-DD`."
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "description": "The last day that can be chosen, `YYYY-MM-DD`."
+        },
+        {
+          "name": "disabledDate",
+          "type": "((date: string) => boolean)",
+          "required": false,
+          "description": "Days that cannot be chosen: return true for them."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "Language of the dates, e.g. `zh-CN`. Defaults to the page's."
+        },
+        {
+          "name": "weekStart",
+          "type": "number",
+          "required": false,
+          "description": "First day of the week, from 0, Sunday. Defaults to what is usual where the language is spoken."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text of the button under the calendar that empties the choice; without it there is none."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone."
+        },
+        {
+          "name": "wide",
+          "type": "boolean",
+          "required": false,
+          "description": "Fills the row and reads like an input: for a form field."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "\"start\"",
+          "description": "Which edge of the button the calendar lines up with."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It cannot be opened now."
+        },
+        {
+          "name": "modelValue",
+          "type": "CalendarValue<M> | null",
+          "required": true,
+          "model": "v-model",
+          "description": "The chosen day as `YYYY-MM-DD`; with `mode=\"multiple\"` a list of them, with `mode=\"range\"` a `{ start, end }`. `null` when none is chosen."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
       "name": "RDialog",
       "source": "src/components/RDialog.vue",
       "doc": "docs/components/RDialog.md",
@@ -2680,10 +3244,10 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"full\"",
           "required": false,
           "default": "\"md\"",
-          "description": "`sm` for a short question, `lg` for a form with several fields, `xl` for something read at length: a preview, a table, a diff."
+          "description": "`sm` for a short question, `lg` for a form with several fields, `xl` for something read at length: a preview, a table, a diff, `full` for the whole window."
         },
         {
           "name": "placement",
@@ -2899,10 +3463,143 @@
       "slots": []
     },
     {
+      "name": "RNumberField",
+      "source": "src/components/RNumberField.vue",
+      "doc": "docs/components/RNumberField.md",
+      "description": "A number typed or stepped: a port, a count, a price. Use it instead of an\n<input type=\"number\">, which changes under the scroll wheel, takes \"1e5\" and\nhands back a string. For an amount where the exact figure does not matter\nuse a .slider. Renders .number-field (components.css).\n\nThe value is a number, or `null` while the field is empty. A figure outside\n`min` and `max` is brought back to them when the field is left. Up / Down\nstep, with Shift ten steps at a time; Page Up / Page Down do the same.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the number is, for a screen reader: \"Port\"."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "description": "The least it can be."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The most it can be."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "How much a key or a button changes it by; its decimals are how many the value keeps."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown while the field is empty."
+        },
+        {
+          "name": "unit",
+          "type": "string",
+          "required": false,
+          "description": "What it is counted in, drawn after the figure: \"ms\", \"%\"."
+        },
+        {
+          "name": "decreaseLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the button that takes a step off. The two buttons show when both are named."
+        },
+        {
+          "name": "increaseLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the button that adds a step."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be entered now."
+        },
+        {
+          "name": "modelValue",
+          "type": "number | null",
+          "required": true,
+          "model": "v-model",
+          "description": "The number; `null` while the field is empty."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RPinField",
+      "source": "src/components/RPinField.vue",
+      "doc": "docs/components/RPinField.md",
+      "description": "A code of a known length, one box a character: the code of a second factor,\na pairing code. One <input> lies under the boxes, so pasting, the code the\nphone offers from a message, and a screen reader work as in any field.\nRenders .pin-field (components.css).",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the code is, for a screen reader: \"Code from your authenticator\"."
+        },
+        {
+          "name": "length",
+          "type": "number",
+          "required": false,
+          "default": "6",
+          "description": "How many characters it has."
+        },
+        {
+          "name": "letters",
+          "type": "boolean",
+          "required": false,
+          "description": "Letters are taken too, not only digits."
+        },
+        {
+          "name": "masked",
+          "type": "boolean",
+          "required": false,
+          "description": "Draw dots in place of the characters."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be entered now: the code is being checked."
+        },
+        {
+          "name": "modelValue",
+          "type": "string",
+          "required": true,
+          "model": "v-model",
+          "description": "The characters entered so far."
+        }
+      ],
+      "events": [
+        {
+          "name": "complete",
+          "type": "[code: string]",
+          "description": "The last character was entered. Check the code here, with no button to press."
+        }
+      ],
+      "slots": []
+    },
+    {
       "name": "RPopover",
       "source": "src/components/RPopover.vue",
       "doc": "docs/components/RPopover.md",
-      "description": "A box that opens against a button and holds anything: a few settings, a\nfilter form, a date picker. Focus moves into it and Tab stays there; a press\noutside or Esc closes it and focus returns to the button. For a list of\nactions use useMenu(); for choosing one value use <RSelect>. Renders a\n.popover placed against the button (components.css).",
+      "description": "A box that opens against a button and holds anything: a few settings, a\nfilter form. Focus moves into it and Tab stays there; a press\noutside or Esc closes it and focus returns to the button. It starts on the\nelement marked `data-autofocus`, else on the first field or button. For a list of\nactions use useMenu(); for choosing one value use <RSelect>;\nfor a date, <RDatePicker>. Renders a\n.popover placed against the button (components.css).",
       "props": [
         {
           "name": "align",
@@ -2939,6 +3636,67 @@
           "description": "What the box holds. `close` closes it, e.g. after applying a choice."
         }
       ]
+    },
+    {
+      "name": "RRating",
+      "source": "src/components/RRating.vue",
+      "doc": "docs/components/RRating.md",
+      "description": "A mark out of five: a rating to give, or with `readonly` one to show.\nRenders .rating (components.css).\n\nKeyboard follows the ARIA slider: the arrow keys change it by one (by half\nwith `half`), Home / End go to none and to the most. Pressing the mark that\nis already given takes it back.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What is rated, for a screen reader: \"Your rating\"."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "5",
+          "description": "How many marks there are."
+        },
+        {
+          "name": "half",
+          "type": "boolean",
+          "required": false,
+          "description": "Half marks can be given. A `readonly` rating shows any fraction."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "description": "Icon class drawn for a mark, in place of the star."
+        },
+        {
+          "name": "readonly",
+          "type": "boolean",
+          "required": false,
+          "description": "Only shows the rating: an average, someone else's."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a row of a list."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It cannot be changed now."
+        },
+        {
+          "name": "modelValue",
+          "type": "number",
+          "required": true,
+          "model": "v-model",
+          "description": "The marks given, from 0 (none) to `max`."
+        }
+      ],
+      "events": [],
+      "slots": []
     },
     {
       "name": "RResizeHandle",
@@ -3480,6 +4238,23 @@
         }
       ],
       "types": "interface CopyOptions {\n  /** Milliseconds `copied` stays true. Defaults to 1500. */\n  duration?: number\n}"
+    },
+    {
+      "name": "useDragSelect",
+      "source": "src/composables/drag-select.ts",
+      "signature": "useDragSelect(\n  container: MaybeRefOrGetter<HTMLElement | null | undefined>,\n  options: DragSelectOptions,\n)",
+      "description": "Selects things by dragging a box over them, as on a desktop: photos in a\ngrid, files in a list. Give it the element that holds them and, inside that\nelement, draw `<div v-if=\"dragging\" class=\"drag-select\" :style=\"style\" />`.\nIt starts with the main button of a mouse, not on a control, and never by\ntouch, where the same gesture scrolls. A drag is no click: the click that\nwould follow it is stopped. Selecting by dragging alone leaves out the\nkeyboard: give each item a checkbox or a click of its own as well.",
+      "returns": [
+        {
+          "name": "dragging",
+          "description": "Whether a box is being dragged."
+        },
+        {
+          "name": "style",
+          "description": "`left`, `top`, `width` and `height` of the box, for the `.drag-select`."
+        }
+      ],
+      "types": "interface DragSelectOptions {\n  /** Selector of the things that can be selected inside the container: `.photo`. */\n  items: string\n  /** Called as the box grows, with the items it touches. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */\n  onSelect: (items: HTMLElement[], event: PointerEvent) => void\n  /** Called when the drag begins, before the first `onSelect`: keep what is selected now, to add to it. */\n  onStart?: (event: PointerEvent) => void\n  /** Called when the button is let go after a drag. */\n  onEnd?: (event: PointerEvent) => void\n}"
     },
     {
       "name": "useFocusTrap",

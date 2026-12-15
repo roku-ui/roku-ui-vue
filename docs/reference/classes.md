@@ -6,7 +6,7 @@ Plain global CSS in `src/styles/components.css`. A block (`.btn`), its parts
 (`.dialog__title`) and its variants (`.btn--primary`). Only the names listed here
 exist: `roku check` reports a variant or part that does not.
 
-State is one of `.is-active`, `.is-current`, `.is-disabled`, `.is-open`, `.is-over`, `.is-parent`, `.is-selected`, `.is-set`, or the matching aria attribute
+State is one of `.is-active`, `.is-between`, `.is-current`, `.is-disabled`, `.is-done`, `.is-empty`, `.is-end`, `.is-failed`, `.is-open`, `.is-outside`, `.is-over`, `.is-parent`, `.is-selected`, `.is-set`, `.is-start`, or the matching aria attribute
 (`aria-pressed="true"`, `aria-selected="true"`, `aria-current="page"`, `aria-checked="true"`,
 `aria-invalid="true"`, `aria-expanded="true"`, `aria-disabled="true"`): prefer the attribute, it
 tells a screen reader the same thing.
@@ -222,6 +222,10 @@ Opens downwards: a select.
 
 Leads further: a submenu, a link to more.
 
+### `.ri-chevron-left`
+
+Leads back: the month before, the page before.
+
 ### `.ri-x`
 
 Close or clear.
@@ -249,6 +253,22 @@ Hide it again.
 ### `.ri-copy`
 
 Copy to the clipboard.
+
+### `.ri-minus`
+
+Take one off.
+
+### `.ri-plus`
+
+Add one.
+
+### `.ri-calendar`
+
+A date.
+
+### `.ri-star`
+
+A mark of a rating. Filled.
 
 ## States
 
@@ -337,6 +357,80 @@ The colour key before a part's name in the legend of a .stack-bar or a chart. Gi
 ```html
 <span class="swatch" style="background: var(--chart-1)"></span>
 ```
+
+### `.dot`
+
+A state at a glance: a service that is up, a thing not read yet. Never the only sign of it: put the word beside it, or give the dot role="img" and a label.
+
+```html
+<span class="dot"></span>
+<span class="dot dot--success"></span>
+<span class="dot dot--warning"></span>
+<span class="dot dot--danger"></span>
+<span class="dot dot--info dot--live"></span>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.dot--success` | variant | Healthy, or done. |
+| `.dot--warning` | variant | Waiting, or needing attention. |
+| `.dot--danger` | variant | Failed, or down. |
+| `.dot--info` | variant | New, or only worth knowing. |
+| `.dot--live` | variant | Something is happening there now: a ring leaves the dot. |
+
+### `.badge`
+
+How many are waiting: unread messages, open requests. Past 99 write "99+".
+
+```html
+<span class="badge">3</span>
+<span class="badge badge--danger">12</span>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.badge--danger` | variant | They need an answer. |
+
+### `.indicator`
+
+Puts a .dot or a .badge on the corner of what it wraps: the button of a queue, an avatar. Say the same in the label of the button ("Inbox, 3 new").
+
+```html
+<span class="indicator">
+  <button type="button" class="btn">Inbox</button>
+  <span class="indicator__mark badge" aria-hidden="true">3</span>
+</span>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.indicator__mark` | part | The mark on the corner: add it to the .dot or the .badge. |
+
+### `.steps`
+
+Where one is in a task of several steps: an import, a first setup. A step behind is `is-done`, the one at hand `aria-current="step"`, one that failed `is-failed`. Make the body a `<button>` for a step that can be gone back to.
+
+```html
+<ol class="steps">
+  <li class="step is-done"><button type="button" class="step__body"><span class="step__title">Source</span></button></li>
+  <li class="step" aria-current="step"><div class="step__body"><span class="step__title">Fields</span><span class="step__hint">3 of 8 matched</span></div></li>
+  <li class="step"><div class="step__body"><span class="step__title">Import</span></div></li>
+</ol>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.steps--vertical` | variant | Down the page, where the steps have hints or there is no room beside each other: a narrow window, a side pane. |
+
+### `.step`
+
+One step; a line runs from it to the next.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.step__body` | part | The number of the step, its title and its hint. |
+| `.step__title` | part | What the step is. One line, cut with an ellipsis. |
+| `.step__hint` | part | A quieter line under the title. |
 
 ### `.empty-state`
 
@@ -442,6 +536,90 @@ An amount on a scale: volume, zoom, a threshold. A native range input, so the ke
 <input class="slider" type="range" min="0" max="100" value="40" style="--value: 40%" aria-label="Volume">
 ```
 
+### `.number-field`
+
+A number, typed or stepped. `<RNumberField>` renders it. As wide as its parent, like an .input; give it a width to keep it short.
+
+```html
+<div class="number-field" style="width: 9rem">
+  <input class="input" type="text" inputmode="numeric" role="spinbutton" aria-label="Port" value="8080">
+  <button type="button" class="number-field__step" aria-label="Less"><span class="ri ri-minus" aria-hidden="true"></span></button>
+  <button type="button" class="number-field__step" aria-label="More"><span class="ri ri-plus" aria-hidden="true"></span></button>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.number-field__step` | part | A button that takes a step off or adds one: two of them, at the end of the field. |
+| `.number-field__unit` | part | What the number is counted in, after the figure. |
+
+### `.color-field`
+
+A colour as text, with a swatch that opens the picker. `<RColorField>` renders it. As wide as its parent, like an .input.
+
+```html
+<div class="color-field" style="width: 9rem">
+  <input class="color-field__swatch" type="color" aria-label="Accent" value="#4f8fe6"> <!-- roku-ignore -->
+  <input class="input" type="text" aria-label="Accent" value="#4f8fe6"> <!-- roku-ignore -->
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.color-field__swatch` | part | The colour itself, at the start of the field: an `<input type="color">`. |
+
+### `.pin-field`
+
+A code of a known length, a box for each character. `<RPinField>` renders it: one field lies over the boxes, which only draw what is in it.
+
+```html
+<div class="pin-field">
+  <input class="pin-field__input" type="text" inputmode="numeric" maxlength="4" aria-label="Code" value="42">
+  <span class="pin-field__box" aria-hidden="true">4</span><span class="pin-field__box" aria-hidden="true">2</span><span class="pin-field__box" aria-hidden="true"></span><span class="pin-field__box" aria-hidden="true"></span>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.pin-field__input` | part | The field: it takes the typing and the pointer, and is not seen. |
+| `.pin-field__box` | part | One character. `is-active` is where the next one goes. |
+
+### `.rating`
+
+Marks out of a few, usually five stars. `<RRating>` renders it. Each mark is drawn twice, and `--filled` is how much of the upper one shows.
+
+```html
+<div class="rating rating--still" role="img" aria-label="Rating: 1.5 / 3">
+  <span class="rating__mark" style="--filled: 100%"><span class="ri ri-star"></span><span class="rating__fill ri ri-star"></span></span>
+  <span class="rating__mark" style="--filled: 50%"><span class="ri ri-star"></span><span class="rating__fill ri ri-star"></span></span>
+  <span class="rating__mark" style="--filled: 0%"><span class="ri ri-star"></span><span class="rating__fill ri ri-star"></span></span>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.rating--sm` | variant | In a row of a list. |
+| `.rating--lg` | variant | On its own: a form that asks for nothing else. |
+| `.rating__mark` | part | One mark. Its padding is part of it, so the pointer never falls between two. |
+| `.rating__fill` | part | The filled part of a mark. |
+| `.rating--still` | variant | It only shows a rating, or cannot be changed now. |
+
+### `.calendar`
+
+A month of days to choose from. `<RCalendar>` renders it: on the page, or in the popover of an `<RDatePicker>`.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.calendar__header` | part | The month that shows, between the arrows to the ones beside it. |
+| `.calendar__title` | part | The name of the month. Pressed, it opens the months of the year. |
+| `.calendar__grid` | part | The table of days: always six weeks, so the months are equally tall. |
+| `.calendar__weekday` | part | The name of a weekday, at the head of its column. |
+| `.calendar__cell` | part | The cell of a day; it carries the band of a range. |
+| `.calendar__day` | part | A day. `aria-current="date"` is today, `is-outside` one of the months beside. |
+| `.calendar__month` | part | A month among the twelve. |
+| `.calendar__months` | part | The twelve months, in place of the days. As tall as they are, so nothing under the calendar moves. |
+| `.calendar__footer` | part | Under the calendar of a date picker: the button that empties it. |
+
 ## Choice controls
 
 ### `.segmented`
@@ -501,6 +679,20 @@ A part that is shown when asked for: advanced settings, the detail of a row. A n
 | Class | Kind | Use |
 | --- | --- | --- |
 | `.disclosure__body` | part | What it opens to show, under the label and in line with it. |
+
+### `.fold`
+
+A part that opens and closes with its height: the options under a switch, the reply under a comment. Put `is-open` on it to open it. Closed, what is in it cannot be reached by Tab. Where the reader opens it by its heading, use a .disclosure.
+
+```html
+<div class="fold is-open">
+  <div class="fold__body">Shown while the switch above is on.</div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.fold__body` | part | What opens. Give padding to something inside it: its own would show while closed. |
 
 ### `.chip`
 
@@ -701,12 +893,13 @@ A modal box. `<RDialog>` renders it, with its parts; write these classes by hand
 | `.dialog--sm` | variant | A short question: confirm, rename. |
 | `.dialog--lg` | variant | A form with several fields, or a table. |
 | `.dialog--xl` | variant | Something read at length: a preview, a wide table, a diff. |
+| `.dialog--full` | variant | The whole window but its margin: a picture looked at closely, an editor. |
+| `.dialog__body` | part | The content. It scrolls when the dialog is taller than the window. |
 | `.dialog--right` | variant | A drawer: the height of the window, at its right. For the detail of a thing without leaving the list, a queue, a filter panel. |
 | `.dialog--left` | variant | A drawer at the left: navigation on a narrow screen. |
 | `.dialog--bottom` | variant | A sheet rising from the bottom: what a phone shows in place of a popover or a menu. |
 | `.dialog__header` | part | The title, and a close button on the right. |
 | `.dialog__title` | part | The name of the dialog: an `<h2>`. |
-| `.dialog__body` | part | The content. It scrolls when the dialog is taller than the window. |
 | `.dialog__text` | part | A paragraph of explanation in a dialog. |
 | `.dialog__footer` | part | The actions, right-aligned, the main one last. |
 
@@ -723,6 +916,10 @@ Modal scrim. Use with `<Transition name="overlay">`.
 | `.overlay-backdrop--right` | variant | The scrim of a drawer at the right: no margin, the dialog at that edge. |
 | `.overlay-backdrop--left` | variant | The scrim of a drawer at the left. |
 | `.overlay-backdrop--bottom` | variant | The scrim of a sheet at the bottom. |
+
+### `.drag-select`
+
+The box drawn while things are selected by dragging over them. Render it inside the container given to useDragSelect(), with the style it returns.
 
 ### `.select-trigger`
 

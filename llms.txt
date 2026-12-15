@@ -13,6 +13,7 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [Recipes](docs/recipes.md): markup for a page, a form, a list, an empty state
 - [Theming](docs/theming.md): changing accent, radius, density per app; light and dark
 - [Checking](docs/check.md): `roku check`, which finds classes, tokens and props that do not exist, and native controls the rules replace
+- [Migrating from 0.x](docs/migration.md): what stands in place of each component, composable and token of the old library
 
 ## Reference
 
@@ -25,14 +26,20 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 
 - [RActivity](docs/components/RActivity.md): One line of what an agent is doing or did.
 - [RButton](docs/components/RButton.md): The button.
+- [RCalendar](docs/components/RCalendar.md): A month of days to choose from, standing in the page.
+- [RColorField](docs/components/RColorField.md): A colour as text, with a swatch that opens the colour picker of the system.
 - [RCombobox](docs/components/RCombobox.md): A text field that offers values.
 - [RComposer](docs/components/RComposer.md): Where the person writes to an assistant.
 - [RConfirmHost](docs/components/RConfirmHost.md): Renders the question asked through useConfirm().
+- [RDatePicker](docs/components/RDatePicker.md): A date in a form or a filter.
 - [RDialog](docs/components/RDialog.md): A modal dialog.
 - [RDropzone](docs/components/RDropzone.md): Where files are dropped, or chosen.
 - [RMenuHost](docs/components/RMenuHost.md): Renders the menu opened through useMenu().
 - [RMultiSelect](docs/components/RMultiSelect.md): Choose several values from a list.
+- [RNumberField](docs/components/RNumberField.md): A number typed or stepped.
+- [RPinField](docs/components/RPinField.md): A code of a known length, one box a character.
 - [RPopover](docs/components/RPopover.md): A box that opens against a button and holds anything.
+- [RRating](docs/components/RRating.md): A mark out of five.
 - [RResizeHandle](docs/components/RResizeHandle.md): A bar on the boundary between two columns, dragged to resize one of them.
 - [RSecretField](docs/components/RSecretField.md): A field for a secret the page writes and never reads.
 - [RSegmented](docs/components/RSegmented.md): A few exclusive options, one chosen at a time.
