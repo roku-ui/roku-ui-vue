@@ -3,7 +3,8 @@
 // scheme that is on. A press copies the token as a var() reference.
 import { useScheme, useToast } from '@roku-ui/vue'
 import { computed } from 'vue'
-import manifest from '../../manifest.json'
+import { tokens as listed } from '../../manifest.json'
+import { tokenGroupId } from '../nav'
 import SitePage from '../SitePage.vue'
 
 interface Token {
@@ -15,7 +16,7 @@ interface Token {
 }
 
 const colourGroups = new Set(['Surfaces', 'Roles', 'Lines', 'Text', 'Accent', 'Status', 'Charts'])
-const tokens: Token[] = manifest.tokens
+const tokens: Token[] = listed
 
 const { scheme } = useScheme()
 const toast = useToast()
@@ -29,7 +30,7 @@ const groups = computed(() => {
   }))
 })
 
-const headings = computed(() => groups.value.map(group => ({ id: group.name.toLowerCase().replaceAll(' ', '-'), text: group.name, level: 2 })))
+const headings = computed(() => groups.value.map(group => ({ id: tokenGroupId(group.name), text: group.name, level: 2 })))
 
 function value(token: Token): string {
   return scheme.value === 'light' ? (token.light ?? token.dark) : token.dark

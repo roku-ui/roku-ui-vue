@@ -421,20 +421,14 @@
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  /* Beside a header, the button that closes the drawer stands in its row. */
   .shell__side--pinned > .shell__close {
     margin: 0.5rem 0.5rem 0;
   }
 
-  .shell__head + .shell__close {
-    position: absolute;
-    top: calc(env(safe-area-inset-top, 0px) + 0.625rem);
-    right: 0.75rem;
-    margin: 0;
-  }
-
-  .shell__head:has(+ .shell__close) {
-    padding-right: 3.5rem;
+  /* With a header it is the last thing in that row. */
+  .shell__head > .shell__close {
+    align-self: center;
+    margin: 0 -0.5rem 0 auto;
   }
 
   /* With the button that opens the drawer before the title, the title row is
@@ -589,8 +583,8 @@
 .page--narrow > .page-top > .page-header,
 .page--narrow > .page-top > .page-toolbar,
 .page--narrow > .page-body {
-  width: 100%;
-  max-width: calc(var(--page-narrow) + var(--page-pad) * 2);
+  /* On the content, not the box: its lines and colour still cross the panel. */
+  padding-right: max(var(--page-pad), calc(100% - var(--page-narrow) - var(--page-pad)));
 }
 
 /* A hairline appears under the stuck header once the page has scrolled. */
@@ -2529,6 +2523,45 @@ a.chip:hover {
   margin-left: 0;
 }
 
+/* The names of a tree's columns, over the tree: what its rows' .tree__meta
+   columns hold. Put it right before the .tree; it lines up with the rows and
+   stays in view while they scroll under it. A name the rows can be ordered by
+   is a .table__sort button in a role="columnheader" that carries aria-sort; the
+   app orders the nodes (siblings among siblings) and keeps branches whole.
+   <div class="tree-head" style="width: 20rem">
+     <span class="tree-head__name" role="columnheader" aria-sort="none"><button class="table__sort">Name</button></span>
+     <span class="tree-head__meta"><span role="columnheader" aria-sort="descending" class="w-12 text-right"><button class="table__sort">Size</button></span></span>
+   </div> */
+.tree-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  margin: 0 -0.5rem 0.25rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--ground);
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* The name column: over the labels, taking the width that is left. */
+.tree-head__name {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The names of the .tree__meta columns, in the same widths and gaps. */
+.tree-head__meta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 /* A row of the app's own between rows: the field a new child is typed into. */
 .tree__insert {
   --tree-step: 1.25rem;
@@ -2603,26 +2636,18 @@ a.chip:hover {
 }
 
 /* The head stays in view while the rows scroll under it: for a table in a box
-   that scrolls. It takes the colour of what it stands on: the page, a .panel,
-   a dialog. */
+   that scrolls. */
 .table--sticky th {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--surface);
-}
-
-.panel .table--sticky th {
-  background: var(--surface-2);
-}
-
-:is(.dialog, .popover) .table--sticky th {
-  background: var(--pop);
+  background: var(--ground);
 }
 
 /* The heading of a column the rows can be ordered by: a button in the <th>,
    which carries aria-sort ("ascending", "descending", or "none"). The arrow
-   follows it. */
+   follows it. Outside a table (the .tree-head over a tree) the button sits in
+   an element with role="columnheader" that carries aria-sort. */
 .table__sort {
   display: inline-flex;
   align-items: center;
@@ -2639,7 +2664,7 @@ a.chip:hover {
 }
 
 .table__sort:hover,
-th:is([aria-sort='ascending'], [aria-sort='descending']) > .table__sort {
+:is([aria-sort='ascending'], [aria-sort='descending']) > .table__sort {
   color: var(--text);
 }
 
@@ -2657,11 +2682,11 @@ th:is([aria-sort='ascending'], [aria-sort='descending']) > .table__sort {
   opacity: 0.4;
 }
 
-th[aria-sort='ascending'] > .table__sort::after {
+[aria-sort='ascending'] > .table__sort::after {
   opacity: 1;
 }
 
-th[aria-sort='descending'] > .table__sort::after {
+[aria-sort='descending'] > .table__sort::after {
   opacity: 1;
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 5v13.5M6 12.75l5.65 5.65a.5.5 0 00.7 0L18 12.75'/%3E%3C/svg%3E");
 }
@@ -4116,23 +4141,12 @@ button.menu__item--danger:hover {
   display: none;
 }
 
-/* A search over the page: a field, and under it what it finds. <RCommand>
-   renders it. */
+/* A search over the page: a field, and under it what it finds. It is a .dialog,
+   on .overlay-backdrop--top. <RCommand> renders it. */
 .command {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 36rem;
-  max-height: min(32rem, calc(100dvh - 12dvh - 1rem));
+  width: min(100%, 36rem);
+  max-height: min(32rem, calc(88dvh - 1rem));
   overflow: hidden;
-  border: 1px solid var(--line-2);
-  border-radius: var(--radius-lg);
-  background: var(--pop);
-  box-shadow: var(--shadow-pop);
-}
-
-.command:focus {
-  outline: none;
 }
 
 /* The row of the field, with a line under it in place of a box around it. */
@@ -4143,8 +4157,13 @@ button.menu__item--danger:hover {
   gap: 0.625rem;
   height: 3rem;
   padding: 0 0.625rem 0 0.875rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-2);
   color: var(--text-3);
+}
+
+/* Nothing is under it yet. */
+.command__field:has(+ .command__list:empty:last-child) {
+  border-bottom: none;
 }
 
 /* The field itself. */
@@ -4170,7 +4189,12 @@ button.menu__item--danger:hover {
   flex-shrink: 0;
   flex-wrap: wrap;
   gap: 0.375rem;
-  padding: 0.625rem 0.75rem 0.125rem;
+  padding: 0.625rem 0.875rem;
+}
+
+/* The room under the chips is theirs. */
+.command__filters + .command__list {
+  padding-top: 0;
 }
 
 /* What is found. It scrolls. */
@@ -4237,6 +4261,12 @@ button.menu__item--danger:hover {
   white-space: nowrap;
 }
 
+/* A name written in code: a class, a command. */
+.command__name--code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
 /* The quiet line under the name. */
 .command__note {
   overflow: hidden;
@@ -4268,7 +4298,7 @@ button.menu__item--danger:hover {
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0.875rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-2);
   font-size: 0.75rem;
   color: var(--text-3);
 }
@@ -4313,8 +4343,8 @@ button.menu__item--danger:hover {
   transition: opacity var(--duration-base) var(--ease);
 }
 
-.overlay-enter-active :is(.dialog, .command),
-.overlay-leave-active :is(.dialog, .command) {
+.overlay-enter-active .dialog,
+.overlay-leave-active .dialog {
   transition: transform var(--duration-base) var(--ease);
 }
 
@@ -4323,8 +4353,8 @@ button.menu__item--danger:hover {
   opacity: 0;
 }
 
-.overlay-enter-from :is(.dialog, .command),
-.overlay-leave-to :is(.dialog, .command) {
+.overlay-enter-from .dialog,
+.overlay-leave-to .dialog {
   transform: scale(0.98);
 }
 

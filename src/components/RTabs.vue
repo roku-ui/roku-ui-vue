@@ -11,6 +11,7 @@
 // Keyboard follows the WAI-ARIA tabs: the list is one Tab stop (the chosen
 // tab), the arrow keys move and choose, Home / End go to the ends.
 import { computed, ref, useId } from 'vue'
+import { nextEnabled } from '../utils/options'
 
 export interface TabOption<V extends string = string> {
   value: V
@@ -62,14 +63,8 @@ function pick(index: number): void {
 
 /** The next tab that can be chosen from `from`, going by `step`. */
 function next(from: number, step: 1 | -1): number {
-  const count = props.options.length
-  for (let tries = 0, index = from; tries < count; tries++) {
-    index = (index + step + count) % count
-    if (!props.options[index]?.disabled) {
-      return index
-    }
-  }
-  return from
+  const index = nextEnabled(props.options, from, step)
+  return index === -1 ? from : index
 }
 
 function onKeydown(event: KeyboardEvent, index: number): void {

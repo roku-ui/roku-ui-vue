@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import manifest from '../manifest.json'
 import { aliases } from '../site/aliases'
 import { markdown } from '../site/markdown'
-import { pages, ungrouped } from '../site/nav'
+import { pages } from '../site/nav'
 import { createSearch } from '../site/search'
 
 let entries: SearchEntry[] = []
@@ -94,7 +94,6 @@ describe('the search of the site', () => {
 
 describe('the sidebar of the site', () => {
   it('has every component, once', () => {
-    expect(ungrouped).toEqual([])
     const shown = pages.filter(page => page.to.startsWith('/components/')).map(page => page.label)
     expect([...shown].sort()).toEqual(manifest.components.map(component => component.name).sort())
   })

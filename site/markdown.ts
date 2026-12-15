@@ -11,6 +11,7 @@ import { copyFileSync, mkdirSync, readdirSync, readFileSync, statSync } from 'no
 import path from 'node:path'
 import MarkdownIt from 'markdown-it'
 import { createCssVariablesTheme, createHighlighter } from 'shiki'
+import { tokenGroupId } from './nav'
 
 export interface DocHeading {
   id: string
@@ -104,10 +105,8 @@ function walk(dir: string, files: string[] = []): string[] {
 
 export async function markdown(options: {
   root: string
-  /** The paths of the site's pages: `/components/RDialog`. Each is built as a file of its own. */
-  routes?: string[]
-  /** The pages, for the search. */
-  pages?: NavItem[]
+  /** The pages of the site. Each is built as a file of its own, and found by the search. */
+  pages: readonly NavItem[]
 }): Promise<Plugin> {
   const docs = path.join(options.root, 'docs')
   let config: ResolvedConfig
@@ -202,7 +201,7 @@ export async function markdown(options: {
     const manifest = JSON.parse(readFileSync(path.join(options.root, 'manifest.json'), 'utf8')) as Manifest
     const entries: SearchEntry[] = []
 
-    for (const page of options.pages ?? []) {
+    for (const page of options.pages) {
       if (!page.file) {
         entries.push({ kind: 'guide', name: page.label, note: 'What the library is, and how to start.', to: page.to })
         continue
@@ -234,7 +233,7 @@ export async function markdown(options: {
       entries.push({ kind: 'class', name: `.${item.name}`, note: firstSentence(item.description), to: `/reference/classes#${classAnchors.get(`.${item.block}`) ?? ''}`, text: oneLine(item.description) })
     }
     for (const token of manifest.tokens) {
-      entries.push({ kind: 'token', name: token.name, in: token.group, note: oneLine(token.description), to: `/reference/tokens#${token.group.toLowerCase().replaceAll(' ', '-')}` })
+      entries.push({ kind: 'token', name: token.name, in: token.group, note: oneLine(token.description), to: `/reference/tokens#${tokenGroupId(token.group)}` })
     }
     const composableAnchors = new Map(sections('composables.md').map(section => [section.title, section.id]))
     for (const item of manifest.composables) {
@@ -298,7 +297,7 @@ export async function markdown(options: {
       if (!output.dir) {
         return
       }
-      const names = (options.routes ?? []).map(route => route.replaceAll(/^\/|\/$/g, '')).filter(Boolean)
+      const names = options.pages.map(page => page.to.replaceAll(/^\/|\/$/g, '')).filter(Boolean)
       for (const name of [...names, '404']) {
         const file = path.join(output.dir, `${name}.html`)
         mkdirSync(path.dirname(file), { recursive: true })

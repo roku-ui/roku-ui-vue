@@ -12,7 +12,7 @@ import { computed, nextTick, ref, useId } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { useControlAttrs } from '../utils/attrs'
-import { controlFont, groupStarts, revealOption } from '../utils/options'
+import { controlFont, groupStarts, nextEnabled, revealOption } from '../utils/options'
 
 export interface SelectOption<V extends string = string> {
   value: V
@@ -105,14 +105,10 @@ function choose(option: SelectOption<T>): void {
 
 /** Move the highlight by `step`, skipping options that cannot be chosen. */
 function move(from: number, step: 1 | -1): void {
-  const count = props.options.length
-  for (let tries = 0, index = from; tries < count; tries++) {
-    index = (index + step + count) % count
-    if (!props.options[index]?.disabled) {
-      active.value = index
-      reveal()
-      return
-    }
+  const index = nextEnabled(props.options, from, step)
+  if (index !== -1) {
+    active.value = index
+    reveal()
   }
 }
 

@@ -825,6 +825,22 @@ Things nested in things, opened a level at a time: folders and files, paths and 
 | `.tree__meta` | part | Columns at the end of the row: a date, a count. Give each a fixed width so they line up down the tree. |
 | `.tree__insert` | part | A row of the app's own between rows: the field a new child is typed into. |
 
+### `.tree-head`
+
+The names of a tree's columns, over the tree: what its rows' .tree__meta columns hold. Put it right before the .tree; it lines up with the rows and stays in view while they scroll under it. A name the rows can be ordered by is a .table__sort button in a role="columnheader" that carries aria-sort; the app orders the nodes (siblings among siblings) and keeps branches whole.
+
+```html
+<div class="tree-head" style="width: 20rem">
+  <span class="tree-head__name" role="columnheader" aria-sort="none"><button class="table__sort">Name</button></span>
+  <span class="tree-head__meta"><span role="columnheader" aria-sort="descending" class="w-12 text-right"><button class="table__sort">Size</button></span></span>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.tree-head__name` | part | The name column: over the labels, taking the width that is left. |
+| `.tree-head__meta` | part | The names of the .tree__meta columns, in the same widths and gaps. |
+
 ### `.table`
 
 Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row; the row that is chosen, or whose detail is open beside the table, carries is-selected and stays filled. For things that are opened or acted on and have no columns to compare, a .list reads better.
@@ -843,8 +859,8 @@ Rows of figures compared down their columns: a ranking, a list of runs. Hovering
 
 | Class | Kind | Use |
 | --- | --- | --- |
-| `.table--sticky` | variant | The head stays in view while the rows scroll under it: for a table in a box that scrolls. It takes the colour of what it stands on: the page, a .panel, a dialog. |
-| `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. |
+| `.table--sticky` | variant | The head stays in view while the rows scroll under it: for a table in a box that scrolls. |
+| `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. Outside a table (the .tree-head over a tree) the button sits in an element with role="columnheader" that carries aria-sort. |
 | `.table__num` | part | A column of figures: right-aligned, digits of one width. On the `<th>` and the `<td>`. |
 
 ### `.panel`
@@ -889,208 +905,6 @@ The detail of the chosen row, beside the list and not over it: the list stays in
 | `.side-pane__head` | part | Its top row: what is open, and the actions on it. |
 | `.side-pane__title` | part | The name of what is open. One line. |
 | `.side-pane__body` | part | What it shows; it scrolls on its own. |
-
-## Floating layers
-
-### `.dialog`
-
-A modal box. `<RDialog>` renders it, with its parts; write these classes by hand only for a layer `<RDialog>` cannot be.
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.dialog--sm` | variant | A short question: confirm, rename. |
-| `.dialog--lg` | variant | A form with several fields, or a table. |
-| `.dialog--xl` | variant | Something read at length: a preview, a wide table, a diff. |
-| `.dialog--full` | variant | The whole window but its margin: a picture looked at closely, an editor. |
-| `.dialog__body` | part | The content. It scrolls when the dialog is taller than the window. |
-| `.dialog--right` | variant | A drawer: the height of the window, at its right. For the detail of a thing without leaving the list, a queue, a filter panel. |
-| `.dialog--left` | variant | A drawer at the left: navigation on a narrow screen. |
-| `.dialog--bottom` | variant | A sheet rising from the bottom: what a phone shows in place of a popover or a menu. |
-| `.dialog__header` | part | The title, and a close button on the right. |
-| `.dialog__title` | part | The name of the dialog: an `<h2>`. |
-| `.dialog__text` | part | A paragraph of explanation in a dialog. |
-| `.dialog__footer` | part | The actions, right-aligned, the main one last. |
-
-### `.popover`
-
-A floating surface, drawn over the page: menus, select lists, popovers.
-
-### `.overlay-backdrop`
-
-Modal scrim. Use with `<Transition name="overlay">`.
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.overlay-backdrop--right` | variant | The scrim of a drawer at the right: no margin, the dialog at that edge. |
-| `.overlay-backdrop--left` | variant | The scrim of a drawer at the left. |
-| `.overlay-backdrop--bottom` | variant | The scrim of a sheet at the bottom. |
-| `.overlay-backdrop--top` | variant | The scrim of a .command: near the top of the window, so it does not move as its list grows and shrinks. |
-
-### `.drag-select`
-
-The box drawn while things are selected by dragging over them. Render it inside the container given to useDragSelect(), with the style it returns.
-
-### `.select-trigger`
-
-A button that opens a menu: the current value, then a chevron.
-
-```html
-<button class="select-trigger" aria-expanded="false">
-  <span class="select-trigger__value">…</span>
-  <span class="select-trigger__chevron ri ri-chevron-down"></span>
-</button>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.select-trigger--field` | variant | In a form, beside inputs: their type, the value in body colour. |
-| `.select-trigger--lg` | variant | A touch taller, beside an .input--lg: a form that stands alone. |
-| `.select-trigger--sm` | variant | In a narrow place: a sidebar, the head of a card. |
-| `.select-trigger__icon` | part | An icon before the value. |
-| `.select-trigger__value` | part | The current value. Cut with an ellipsis. |
-| `.select-trigger__chevron` | part | The arrow; it turns over while the list is open. |
-
-### `.secret-field`
-
-A field for a secret the page writes and never reads: an API key, a token.
-
-```html
-<RSecretField> renders it. As wide as its parent, like an .input; give it a
-width to keep it short.
-<div class="secret-field" style="width: 16rem">
-  <input class="input" type="password" aria-label="API key" placeholder="••••••••••••">
-  <button type="button" class="secret-field__action" aria-label="Remove the key"><span class="ri ri-x" aria-hidden="true"></span></button>
-</div>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.secret-field__action` | part | The button at the end of the field: show what is typed, or remove the kept secret. |
-
-### `.combobox`
-
-A text field that offers values: what is typed is the value, the list under it only suggests. `<RCombobox>` renders it and its list. As wide as its parent, like an .input; give it a width to keep it short.
-
-```html
-<div class="combobox" style="width: 16rem">
-  <input class="input" role="combobox" aria-expanded="false" aria-label="Model" value="claude-opus-5-5">
-  <span class="combobox__chevron ri ri-chevron-down" aria-hidden="true"></span>
-</div>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.combobox__chevron` | part | The arrow that tells it from a plain field; it turns over while the list is open. |
-
-### `.anchor`
-
-What `<RSelect>` and `<RPopover>` wrap their button in.
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.anchor--wide` | variant | Fills the row, when the button inside does. |
-
-### `.floating`
-
-A layer placed in the window against the element that opened it (see useAnchored): teleported to `<body>`, so no scrolling box clips it, and over dialogs, since one can be opened inside.
-
-### `.menu`
-
-The list inside a .popover. useMenu() and `<RSelect>` render it.
-
-```html
-<ul class="popover menu" style="width: 14rem">
-  <li class="menu__item is-active"><span class="menu__label">Rename</span><span class="menu__shortcut">F2</span></li>
-  <li class="menu__item"><span class="menu__label">Move to</span><span class="menu__caret ri ri-chevron-right"></span></li>
-  <li class="menu__divider"></li>
-  <li class="menu__item menu__item--danger"><span class="menu__label">Delete</span></li>
-</ul>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.menu__item` | part | One action or option: a `<li>` or a `<button>`. |
-| `.menu__item--danger` | variant | An action that destroys something. |
-| `.menu__icon` | part | A leading icon; takes the item's colour when the item is disabled or dangerous. |
-| `.menu__label` | part | The text of an item. Cut with an ellipsis. |
-| `.menu__note` | part | A quiet note after the label. |
-| `.menu__shortcut` | part | Trailing facts pushed to the far edge: a keyboard shortcut, the arrow of a submenu. |
-| `.menu__caret` | part | The arrow of an item that opens a submenu. |
-| `.menu__group` | part | The heading over a group of options: `<RSelect>`, `<RCombobox>` and |
-| `.menu__divider` | part | Between groups of items. |
-| `.menu--floating` | variant | A menu placed in the window by its top-left corner. |
-| `.menu__check` | part | The tick of the chosen item, pushed to the far edge. |
-| `.menu__box` | part | The box of an option where several can be chosen: ticked while the item carries aria-selected="true". An empty `<span>` before the label. |
-
-### `.menu-layer`
-
-Where `<RMenuHost>` puts the menus opened through useMenu(): over the whole window and everything but toasts, letting presses through to the page.
-
-### `.multi-select`
-
-The layer of a list where several options are chosen: an optional filter field, the list, an optional action under it. `<RMultiSelect>` renders it.
-
-```html
-<div class="popover multi-select" style="width: 14rem">
-  <input class="input input--sm multi-select__search" placeholder="Search agents" aria-label="Search agents">
-  <ul class="menu" role="listbox" aria-multiselectable="true" aria-label="Agent">
-    <li class="menu__item is-active" role="option" aria-selected="true"><span class="menu__box"></span><span class="menu__label">Claude Code</span></li>
-    <li class="menu__item" role="option" aria-selected="false"><span class="menu__box"></span><span class="menu__label">Codex</span></li>
-    <li class="menu__item" role="option" aria-selected="true"><span class="menu__box"></span><span class="menu__label">Gemini</span><span class="menu__note">beta</span></li>
-  </ul>
-  <div class="multi-select__foot"><button class="menu__item">Clear</button></div>
-</div>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.multi-select__search` | part | The field that narrows the list. |
-| `.multi-select__empty` | part | Said in place of the list when the filter matches nothing. |
-| `.multi-select__foot` | part | Under the list: the action that chooses nothing again. |
-
-### `.command`
-
-A search over the page: a field, and under it what it finds. `<RCommand>` renders it.
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.command__field` | part | The row of the field, with a line under it in place of a box around it. |
-| `.command__input` | part | The field itself. |
-| `.command__filters` | part | Chips between the field and the list, which narrow the search. |
-| `.command__list` | part | What is found. It scrolls. |
-| `.command__group` | part | A heading over the items of a group. |
-| `.command__item` | part | One thing that was found. Filled while the arrow keys or the pointer are on it. |
-| `.command__icon` | part | The icon of an item. |
-| `.command__main` | part | The name of an item over its note. |
-| `.command__name` | part | The name, on one line. |
-| `.command__note` | part | The quiet line under the name. |
-| `.command__hint` | part | At the far edge of an item: its kind, its shortcut. |
-| `.command__empty` | part | In place of the items when nothing is found. |
-| `.command__footer` | part | Under the list: what the keys do. |
-
-### `.toast-host`
-
-Where toasts appear: the top of the window, centred. `<RToastHost>` renders this.
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.toast-host--bottom` | variant | At the bottom of the window instead. |
-
-### `.toast`
-
-A short message that leaves by itself. useToast() shows it.
-
-```html
-<div class="toast"><span class="toast__message">Moved to trash</span><button class="toast__action">Undo</button></div>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.toast__icon` | part | An icon before the message; it takes the colour of the tone. |
-| `.toast--success` | variant | Something worked: the icon turns green. |
-| `.toast--danger` | variant | Something failed: the icon turns red. |
-| `.toast__message` | part | The text. One line, cut with an ellipsis. |
-| `.toast__action` | part | What follows the message: undo, open. |
 
 ## Running text
 
@@ -1237,3 +1051,206 @@ A file added to a message: its name on a tile.
 | `.attachment--image` | variant | A picture: the tile is the picture. Put an `<img>` in it. |
 | `.attachment__name` | part | The name of the file, cut when it does not fit. |
 | `.attachment__remove` | part | Takes the file off again, in the corner: shown while the tile is hovered or it holds focus. |
+
+## Floating layers
+
+### `.overlay-backdrop`
+
+Modal scrim. Use with `<Transition name="overlay">`.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.overlay-backdrop--right` | variant | The scrim of a drawer at the right: no margin, the dialog at that edge. |
+| `.overlay-backdrop--left` | variant | The scrim of a drawer at the left. |
+| `.overlay-backdrop--bottom` | variant | The scrim of a sheet at the bottom. |
+| `.overlay-backdrop--top` | variant | The scrim of a .command: near the top of the window, so it does not move as its list grows and shrinks. |
+
+### `.dialog`
+
+A modal box. `<RDialog>` renders it, with its parts; write these classes by hand only for a layer `<RDialog>` cannot be.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.dialog--sm` | variant | A short question: confirm, rename. |
+| `.dialog--lg` | variant | A form with several fields, or a table. |
+| `.dialog--xl` | variant | Something read at length: a preview, a wide table, a diff. |
+| `.dialog--full` | variant | The whole window but its margin: a picture looked at closely, an editor. |
+| `.dialog__body` | part | The content. It scrolls when the dialog is taller than the window. |
+| `.dialog--right` | variant | A drawer: the height of the window, at its right. For the detail of a thing without leaving the list, a queue, a filter panel. |
+| `.dialog--left` | variant | A drawer at the left: navigation on a narrow screen. |
+| `.dialog--bottom` | variant | A sheet rising from the bottom: what a phone shows in place of a popover or a menu. |
+| `.dialog__header` | part | The title, and a close button on the right. |
+| `.dialog__title` | part | The name of the dialog: an `<h2>`. |
+| `.dialog__text` | part | A paragraph of explanation in a dialog. |
+| `.dialog__footer` | part | The actions, right-aligned, the main one last. |
+
+### `.popover`
+
+A floating surface, drawn over the page: menus, select lists, popovers.
+
+### `.drag-select`
+
+The box drawn while things are selected by dragging over them. Render it inside the container given to useDragSelect(), with the style it returns.
+
+### `.select-trigger`
+
+A button that opens a menu: the current value, then a chevron.
+
+```html
+<button class="select-trigger" aria-expanded="false">
+  <span class="select-trigger__value">…</span>
+  <span class="select-trigger__chevron ri ri-chevron-down"></span>
+</button>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.select-trigger--field` | variant | In a form, beside inputs: their type, the value in body colour. |
+| `.select-trigger--lg` | variant | A touch taller, beside an .input--lg: a form that stands alone. |
+| `.select-trigger--sm` | variant | In a narrow place: a sidebar, the head of a card. |
+| `.select-trigger__icon` | part | An icon before the value. |
+| `.select-trigger__value` | part | The current value. Cut with an ellipsis. |
+| `.select-trigger__chevron` | part | The arrow; it turns over while the list is open. |
+
+### `.secret-field`
+
+A field for a secret the page writes and never reads: an API key, a token.
+
+```html
+<RSecretField> renders it. As wide as its parent, like an .input; give it a
+width to keep it short.
+<div class="secret-field" style="width: 16rem">
+  <input class="input" type="password" aria-label="API key" placeholder="••••••••••••">
+  <button type="button" class="secret-field__action" aria-label="Remove the key"><span class="ri ri-x" aria-hidden="true"></span></button>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.secret-field__action` | part | The button at the end of the field: show what is typed, or remove the kept secret. |
+
+### `.combobox`
+
+A text field that offers values: what is typed is the value, the list under it only suggests. `<RCombobox>` renders it and its list. As wide as its parent, like an .input; give it a width to keep it short.
+
+```html
+<div class="combobox" style="width: 16rem">
+  <input class="input" role="combobox" aria-expanded="false" aria-label="Model" value="claude-opus-5-5">
+  <span class="combobox__chevron ri ri-chevron-down" aria-hidden="true"></span>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.combobox__chevron` | part | The arrow that tells it from a plain field; it turns over while the list is open. |
+
+### `.anchor`
+
+What `<RSelect>` and `<RPopover>` wrap their button in.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.anchor--wide` | variant | Fills the row, when the button inside does. |
+
+### `.floating`
+
+A layer placed in the window against the element that opened it (see useAnchored): teleported to `<body>`, so no scrolling box clips it, and over dialogs, since one can be opened inside.
+
+### `.menu`
+
+The list inside a .popover. useMenu() and `<RSelect>` render it.
+
+```html
+<ul class="popover menu" style="width: 14rem">
+  <li class="menu__item is-active"><span class="menu__label">Rename</span><span class="menu__shortcut">F2</span></li>
+  <li class="menu__item"><span class="menu__label">Move to</span><span class="menu__caret ri ri-chevron-right"></span></li>
+  <li class="menu__divider"></li>
+  <li class="menu__item menu__item--danger"><span class="menu__label">Delete</span></li>
+</ul>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.menu__item` | part | One action or option: a `<li>` or a `<button>`. |
+| `.menu__item--danger` | variant | An action that destroys something. |
+| `.menu__icon` | part | A leading icon; takes the item's colour when the item is disabled or dangerous. |
+| `.menu__label` | part | The text of an item. Cut with an ellipsis. |
+| `.menu__note` | part | A quiet note after the label. |
+| `.menu__shortcut` | part | Trailing facts pushed to the far edge: a keyboard shortcut, the arrow of a submenu. |
+| `.menu__caret` | part | The arrow of an item that opens a submenu. |
+| `.menu__group` | part | The heading over a group of options: `<RSelect>`, `<RCombobox>` and |
+| `.menu__divider` | part | Between groups of items. |
+| `.menu--floating` | variant | A menu placed in the window by its top-left corner. |
+| `.menu__check` | part | The tick of the chosen item, pushed to the far edge. |
+| `.menu__box` | part | The box of an option where several can be chosen: ticked while the item carries aria-selected="true". An empty `<span>` before the label. |
+
+### `.menu-layer`
+
+Where `<RMenuHost>` puts the menus opened through useMenu(): over the whole window and everything but toasts, letting presses through to the page.
+
+### `.multi-select`
+
+The layer of a list where several options are chosen: an optional filter field, the list, an optional action under it. `<RMultiSelect>` renders it.
+
+```html
+<div class="popover multi-select" style="width: 14rem">
+  <input class="input input--sm multi-select__search" placeholder="Search agents" aria-label="Search agents">
+  <ul class="menu" role="listbox" aria-multiselectable="true" aria-label="Agent">
+    <li class="menu__item is-active" role="option" aria-selected="true"><span class="menu__box"></span><span class="menu__label">Claude Code</span></li>
+    <li class="menu__item" role="option" aria-selected="false"><span class="menu__box"></span><span class="menu__label">Codex</span></li>
+    <li class="menu__item" role="option" aria-selected="true"><span class="menu__box"></span><span class="menu__label">Gemini</span><span class="menu__note">beta</span></li>
+  </ul>
+  <div class="multi-select__foot"><button class="menu__item">Clear</button></div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.multi-select__search` | part | The field that narrows the list. |
+| `.multi-select__empty` | part | Said in place of the list when the filter matches nothing. |
+| `.multi-select__foot` | part | Under the list: the action that chooses nothing again. |
+
+### `.command`
+
+A search over the page: a field, and under it what it finds. It is a .dialog, on .overlay-backdrop--top. `<RCommand>` renders it.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.command__field` | part | The row of the field, with a line under it in place of a box around it. |
+| `.command__list` | part | What is found. It scrolls. |
+| `.command__input` | part | The field itself. |
+| `.command__filters` | part | Chips between the field and the list, which narrow the search. |
+| `.command__group` | part | A heading over the items of a group. |
+| `.command__item` | part | One thing that was found. Filled while the arrow keys or the pointer are on it. |
+| `.command__icon` | part | The icon of an item. |
+| `.command__main` | part | The name of an item over its note. |
+| `.command__name` | part | The name, on one line. |
+| `.command__name--code` | variant | A name written in code: a class, a command. |
+| `.command__note` | part | The quiet line under the name. |
+| `.command__hint` | part | At the far edge of an item: its kind, its shortcut. |
+| `.command__empty` | part | In place of the items when nothing is found. |
+| `.command__footer` | part | Under the list: what the keys do. |
+
+### `.toast-host`
+
+Where toasts appear: the top of the window, centred. `<RToastHost>` renders this.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.toast-host--bottom` | variant | At the bottom of the window instead. |
+
+### `.toast`
+
+A short message that leaves by itself. useToast() shows it.
+
+```html
+<div class="toast"><span class="toast__message">Moved to trash</span><button class="toast__action">Undo</button></div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.toast__icon` | part | An icon before the message; it takes the colour of the tone. |
+| `.toast--success` | variant | Something worked: the icon turns green. |
+| `.toast--danger` | variant | Something failed: the icon turns red. |
+| `.toast__message` | part | The text. One line, cut with an ellipsis. |
+| `.toast__action` | part | What follows the message: undo, open. |

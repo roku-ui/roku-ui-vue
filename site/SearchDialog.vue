@@ -2,8 +2,8 @@
 // The search of the site: <RCommand> over its pages, components, classes and
 // tokens, which search.ts puts in order. The entries are loaded the first time
 // it opens.
-import type { createSearch as CreateSearch, SearchFilter, SearchKind, SearchResult } from './search'
-import { matchParts, RCommand } from '@roku-ui/vue'
+import type { SearchFilter, SearchKind, SearchResult } from './search'
+import { RCommand } from '@roku-ui/vue'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { createSearch, filters } from './search'
@@ -13,16 +13,15 @@ const open = defineModel<boolean>('open', { required: true })
 const router = useRouter()
 const query = ref('')
 const filter = ref<SearchFilter>('all')
-const search = shallowRef<ReturnType<typeof CreateSearch>>()
+const search = shallowRef<ReturnType<typeof createSearch>>()
 
-const kindNames: Record<SearchKind, string> = {
+/** A prop and a section say what they belong to instead. */
+const kindNames: Partial<Record<SearchKind, string>> = {
   guide: 'Guide',
   component: 'Component',
-  prop: 'Prop',
   class: 'Class',
   token: 'Token',
   composable: 'Composable',
-  text: 'Section',
 }
 
 function toItem(result: SearchResult) {
@@ -30,7 +29,7 @@ function toItem(result: SearchResult) {
     value: `${result.kind} ${result.in ?? ''} ${result.name} ${result.to}`,
     label: result.name,
     note: result.line,
-    hint: ['prop', 'text'].includes(result.kind) ? result.in : kindNames[result.kind],
+    hint: kindNames[result.kind] ?? result.in,
     href: router.resolve(result.to).href,
     to: result.to,
     code: !['guide', 'text'].includes(result.kind),
@@ -71,24 +70,6 @@ watch(open, async (value) => {
       >
         {{ item.label }}
       </button>
-    </template>
-    <template #item="{ item }">
-      <span class="command__main">
-        <span
-          class="command__name"
-          :class="{ 'site-found--code': item.code }"
-        ><component
-          :is="part.hit ? 'mark' : 'span'"
-          v-for="(part, index) in matchParts(item.label, query)"
-          :key="index"
-        >{{ part.text }}</component></span>
-        <span class="command__note"><component
-          :is="part.hit ? 'mark' : 'span'"
-          v-for="(part, index) in matchParts(item.note, query)"
-          :key="index"
-        >{{ part.text }}</component></span>
-      </span>
-      <span class="command__hint">{{ item.hint }}</span>
     </template>
   </RCommand>
 </template>
