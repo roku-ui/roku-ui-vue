@@ -14,6 +14,21 @@ export interface NavGroup {
   items: NavItem[]
 }
 
+/** The components by what they are for. A new one has to be put in a group: a test says so. */
+const componentGroups: Array<{ label: string, names: string[] }> = [
+  { label: 'Actions', names: ['RButton', 'RMenuHost'] },
+  { label: 'Choosing', names: ['RSelect', 'RMultiSelect', 'RCombobox', 'RSegmented', 'RSwitch', 'RRating'] },
+  { label: 'Entering', names: ['RNumberField', 'RDatePicker', 'RCalendar', 'RColorField', 'RPinField', 'RSecretField', 'RDropzone'] },
+  { label: 'Layers and messages', names: ['RDialog', 'RPopover', 'RCommand', 'RConfirmHost', 'RToastHost'] },
+  { label: 'Structure', names: ['RSidebar', 'RResizeHandle', 'RTabs', 'RTree'] },
+  { label: 'Conversation', names: ['RComposer', 'RActivity'] },
+]
+
+/** Components in no group, which the sidebar would not show. */
+export const ungrouped: string[] = manifest.components
+  .map(component => component.name)
+  .filter(name => !componentGroups.some(group => group.names.includes(name)))
+
 export const nav: NavGroup[] = [
   {
     label: 'Start',
@@ -28,14 +43,6 @@ export const nav: NavGroup[] = [
     ],
   },
   {
-    label: 'Components',
-    items: manifest.components.map(component => ({
-      to: `/components/${component.name}`,
-      label: component.name,
-      file: `components/${component.name}.md`,
-    })),
-  },
-  {
     label: 'Reference',
     items: [
       { to: '/reference/tokens', label: 'Tokens', file: 'reference/tokens.md' },
@@ -43,6 +50,10 @@ export const nav: NavGroup[] = [
       { to: '/composables', label: 'Composables', file: 'composables.md' },
     ],
   },
+  ...componentGroups.map(group => ({
+    label: group.label,
+    items: group.names.map(name => ({ to: `/components/${name}`, label: name, file: `components/${name}.md` })),
+  })),
 ]
 
 export const pages: NavItem[] = nav.flatMap(group => group.items)

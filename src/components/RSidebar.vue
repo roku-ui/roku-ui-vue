@@ -10,7 +10,8 @@
 // when there is one), Tab stays there, Esc, a press on the scrim or a click on
 // a link inside closes it, and focus goes back to the button. When the window
 // grows past 768px it closes by itself. Renders aside.shell__side, and
-// .shell__scrim while the drawer is open (components.css).
+// .shell__scrim while the drawer is open (components.css). With a `header` or a
+// `footer` those rows stay, and what is between them scrolls.
 import { computed, ref, watch } from 'vue'
 import { focusableIn, useFocusTrap } from '../composables/focus'
 import { useLayer } from '../composables/layers'
@@ -36,9 +37,13 @@ const emit = defineEmits<{
   'update:open': [open: boolean]
 }>()
 
-defineSlots<{
+const slots = defineSlots<{
   /** The content: links under .group-label headings, a tree. A click on a link closes the drawer; call `close` for anything else that should (a button that changes the view). */
   default?: (props: { close: () => void }) => unknown
+  /** One row that stays at the top while the content scrolls: the name of the app, a switcher. As tall as a .page-header. */
+  header?: (props: { close: () => void }) => unknown
+  /** One row that stays at the bottom: the account, the settings, the scheme. */
+  footer?: (props: { close: () => void }) => unknown
 }>()
 
 /** Where focus starts in the drawer: the current page's link, else the first thing past the close button. */
@@ -50,6 +55,9 @@ function firstStop(side: HTMLElement): HTMLElement {
   const stops = focusableIn(side)
   return stops.find(el => !el.classList.contains('shell__close')) ?? stops[0] ?? side
 }
+
+/** Rows that stay, with the content scrolling between them. */
+const pinned = computed(() => !!slots.header || !!slots.footer)
 
 const shared = useSidebar()
 const open = computed({
@@ -123,7 +131,7 @@ function onClick(event: MouseEvent): void {
     ref="side"
     v-bind="$attrs"
     class="shell__side"
-    :class="{ 'is-open': drawer }"
+    :class="{ 'is-open': drawer, 'shell__side--pinned': pinned }"
     :aria-label="label"
     :role="drawer ? 'dialog' : undefined"
     :aria-modal="drawer ? 'true' : undefined"
@@ -131,6 +139,15 @@ function onClick(event: MouseEvent): void {
     @keydown="onKeydown"
     @click="onClick"
   >
+    <div
+      v-if="$slots.header"
+      class="shell__head"
+    >
+      <slot
+        name="header"
+        :close="close"
+      />
+    </div>
     <button
       v-if="drawer && closeLabel"
       v-tooltip="closeLabel"
@@ -144,6 +161,24 @@ function onClick(event: MouseEvent): void {
         aria-hidden="true"
       />
     </button>
-    <slot :close="close" />
+    <div
+      v-if="pinned"
+      class="shell__scroll"
+    >
+      <slot :close="close" />
+    </div>
+    <slot
+      v-else
+      :close="close"
+    />
+    <div
+      v-if="$slots.footer"
+      class="shell__foot"
+    >
+      <slot
+        name="footer"
+        :close="close"
+      />
+    </div>
   </aside>
 </template>

@@ -7,7 +7,7 @@ behaviour, and the docs ship inside the package.
 ## Install
 
 ```sh
-pnpm add @roku-ui/vue
+pnpm add @roku-ui/vue@alpha
 ```
 
 ```ts

@@ -1,4 +1,4 @@
-// What the lists of <RSelect>, <RCombobox> and <RMultiSelect> share.
+// What the lists of <RSelect>, <RCombobox>, <RMultiSelect> and <RCommand> share.
 
 /**
  * Where the groups of a list start. For each option: the index of the first
@@ -22,7 +22,7 @@ export function groupStarts(options: readonly { group?: string }[]): number[] {
 export function revealOption(id: string): void {
   const option = document.querySelector(`#${CSS.escape(id)}`)
   const before = option?.previousElementSibling
-  if (before?.classList.contains('menu__group')) {
+  if (before?.matches('.menu__group, .command__group')) {
     before.scrollIntoView?.({ block: 'nearest' })
   }
   option?.scrollIntoView?.({ block: 'nearest' })

@@ -58,6 +58,13 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: balance;
 }
 
+/* What a search found in a text: the pieces `matchParts` says were hit. */
+mark {
+  border-radius: 0.1875rem;
+  background: color-mix(in oklab, var(--info) 22%, transparent);
+  color: inherit;
+}
+
 ::selection {
   background-color: var(--selection);
 }

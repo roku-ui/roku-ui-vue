@@ -4,6 +4,21 @@ The sidebar of a `.shell`. At 768px and above it is the column beside the panel,
 plain `<aside class="shell__side">` is. Below 768px it is hidden, and a button in the
 page opens it as a drawer from the left. The content is written once, in its slot.
 
+Two rows can stay while the rest scrolls: `header`, for the name of the app, and `footer`,
+for the account or the settings.
+
+```vue
+<RSidebar label="Navigation" close-label="Close">
+  <template #header>
+    <RouterLink to="/" class="font-medium">Audoria</RouterLink>
+  </template>
+  <nav class="flex flex-col gap-px">…</nav>
+  <template #footer>
+    <RouterLink to="/settings" class="btn btn--ghost flex-1 justify-start">Settings</RouterLink>
+  </template>
+</RSidebar>
+```
+
 In an app, the sidebar goes in the shell and the button in the header of each page:
 
 ```vue
@@ -118,6 +133,10 @@ const open = ref(false)
   second shell, such as one inside a page.
 - `shell__side--rail` (the column of icons) goes on the component as on the `<aside>`.
   An `<RResizeHandle>` after it keeps working on a wide screen.
+- The `header` is as tall as a `.page-header`. In `.shell--flush` both have a line under
+  them, and the two meet across the line between the columns.
+- With a `header` or a `footer` the sidebar has no padding of its own: the rows and the
+  part that scrolls (`.shell__scroll`) have theirs.
 - A plain `<aside class="shell__side">` still works, and is still hidden below 768px
   with nothing in its place.
 
@@ -137,4 +156,6 @@ const open = ref(false)
 | Slot | Props | Use |
 | --- | --- | --- |
 | `default` | `{ close: () => void; }` | The content: links under .group-label headings, a tree. A click on a link closes the drawer; call `close` for anything else that should (a button that changes the view). |
+| `header` | `{ close: () => void; }` | One row that stays at the top while the content scrolls: the name of the app, a switcher. As tall as a .page-header. |
+| `footer` | `{ close: () => void; }` | One row that stays at the bottom: the account, the settings, the scheme. |
 <!-- api:end -->

@@ -29,6 +29,7 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [RCalendar](docs/components/RCalendar.md): A month of days to choose from, standing in the page.
 - [RColorField](docs/components/RColorField.md): A colour as text, with a swatch that opens the colour picker of the system.
 - [RCombobox](docs/components/RCombobox.md): A text field that offers values.
+- [RCommand](docs/components/RCommand.md): A search over the page, opened by a key.
 - [RComposer](docs/components/RComposer.md): Where the person writes to an assistant.
 - [RConfirmHost](docs/components/RConfirmHost.md): Renders the question asked through useConfirm().
 - [RDatePicker](docs/components/RDatePicker.md): A date in a form or a filter.

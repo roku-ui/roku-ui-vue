@@ -58,7 +58,9 @@ A click on a link in the drawer closes it. Anything else in the sidebar that nav
 `<RSidebar v-slot="{ close }" …>`.
 
 Add `shell--flush` for the plainer frame (the panel flush with the window, a line
-beside the sidebar). To let the user drag the sidebar wider, put an
+beside the sidebar, a line under the `.page-header` that stays). Give the sidebar a
+`header` and its line meets that one. The `.page` has to be the direct child of the
+`.shell__panel` for this. To let the user drag the sidebar wider, put an
 [`RResizeHandle`](components/RResizeHandle.md) between the two:
 
 ```vue

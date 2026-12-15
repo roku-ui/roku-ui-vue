@@ -16,6 +16,41 @@ Whether a dialog, menu, select or popover is open anywhere. A page-level
 keyboard shortcut checks this first and stays out of the way:
 `if (hasOpenLayer()) return`.
 
+## matchParts
+
+```ts
+matchParts(text: string, query: string): Array<{ text: string, hit: boolean }>
+```
+
+A text cut where a word of the query is found, for showing what matched:
+draw each piece, the ones that `hit` in a `<mark>`. The text is compared as
+written: what `matchScore` found by an abbreviation has nothing to mark.
+
+```ts
+interface MatchFields {
+  /** What it is called. `date picker`, `DatePicker` and `date-picker` are one name. */
+  name: string
+  /** Other words for it, each found as a whole or from its start: an abbreviation, its name in another language. */
+  keywords?: readonly string[]
+  /** What it belongs to: the album of a track, the component of a prop. It narrows a query (`dialog size`), and finds nothing on its own. */
+  in?: string
+  /** Running text about it, found last. */
+  text?: string
+}
+```
+
+## matchScore
+
+```ts
+matchScore(query: string, fields: MatchFields): number
+```
+
+How well a thing matches what was typed, from 0, not at all, to 100, its
+name. Every word of the query has to be found. A name is found however it is
+written, from the start of any of its words, by their first letters (`dp`
+for "Date picker"), shortened (`dlg`), and with one letter wrong. Sort by it
+for a search of your own; `<RCommand>` does, unless told not to.
+
 ## schemeScript
 
 ```ts

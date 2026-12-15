@@ -99,3 +99,16 @@ its own.
 
 There is no `secondary` or `tertiary` colour: colour means status here
 ([rules](rules.md#colour)).
+
+## Between prereleases
+
+What an app already on an earlier `1.0.0-alpha` has to look at.
+
+### After alpha.6
+
+- In `.shell--flush`, the line under a `.page-header` is always there, where it used to
+  show once the page had scrolled, and the header keeps its full height over a
+  `.page-toolbar`. Remove a border of your own there.
+- `<mark>` is drawn by the library: a soft tint of `--info` behind the text.
+- `RSidebar` takes a `header` and a `footer`, which stay while the rest scrolls. Without
+  them nothing changes.

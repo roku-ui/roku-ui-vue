@@ -11,7 +11,7 @@
   display: flex;
   align-items: flex-start;
   gap: 3rem;
-  padding-top: 0.75rem;
+  padding-top: 1.25rem;
 }
 
 .site-content {
@@ -22,12 +22,12 @@
 
 .toc {
   position: sticky;
-  top: 4rem;
+  top: 4.5rem;
   display: none;
   flex: 0 0 11rem;
   flex-direction: column;
   gap: 0.125rem;
-  max-height: calc(100dvh - 5rem);
+  max-height: calc(100dvh - 5.5rem);
   overflow-y: auto;
 }
 
@@ -45,7 +45,8 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.toc__link:hover {
+.toc__link:hover,
+.toc__link[aria-current='location'] {
   color: var(--text);
 }
 
@@ -62,6 +63,33 @@
   .toc {
     display: flex;
   }
+}
+
+/* The pages before and after this one. */
+.site-turn {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 3rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.site-key {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 767.98px) {
+  .site-key {
+    display: none;
+  }
+}
+
+/* Names in the search are code. */
+.site-found--code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
 }
 
 /* ---- A live example: on the app base, so it reads as a piece of an app ---- */
