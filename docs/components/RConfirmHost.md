@@ -74,6 +74,6 @@ async function remove(): Promise<void> {
 
 | Prop | Type | Default | Use |
 | --- | --- | --- | --- |
-| `confirmLabel` (required) | `string` |  | Default label of the button that goes ahead: "Confirm", "确定". |
-| `cancelLabel` (required) | `string` |  | Default label of the button that backs out: "Cancel", "取消". |
+| `confirmLabel` (required) | `string` |  | Default label of the button that goes ahead: "Confirm". |
+| `cancelLabel` (required) | `string` |  | Default label of the button that backs out: "Cancel". |
 <!-- api:end -->
