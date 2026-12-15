@@ -59,7 +59,7 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', readPlace))
 
 <template>
   <div class="page">
-    <header class="page-header site-header">
+    <header class="page-header">
       <div class="page-header__title">
         <RButton
           class="shell__menu"

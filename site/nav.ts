@@ -19,7 +19,7 @@ const componentGroups: Array<{ label: string, names: string[] }> = [
   { label: 'Actions', names: ['RButton', 'RMenuHost'] },
   { label: 'Choosing', names: ['RSelect', 'RMultiSelect', 'RCombobox', 'RSegmented', 'RSwitch', 'RRating'] },
   { label: 'Entering', names: ['RNumberField', 'RDatePicker', 'RCalendar', 'RColorField', 'RPinField', 'RSecretField', 'RDropzone'] },
-  { label: 'Layers and messages', names: ['RDialog', 'RPopover', 'RConfirmHost', 'RToastHost'] },
+  { label: 'Layers and messages', names: ['RDialog', 'RPopover', 'RCommand', 'RConfirmHost', 'RToastHost'] },
   { label: 'Structure', names: ['RSidebar', 'RResizeHandle', 'RTabs', 'RTree'] },
   { label: 'Conversation', names: ['RComposer', 'RActivity'] },
 ]

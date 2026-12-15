@@ -277,4 +277,15 @@ describe('usemediaquery', () => {
     vi.stubGlobal('matchMedia', undefined)
     expect(useMediaQuery('(min-width: 768px)').value).toBe(false)
   })
+
+  it('keeps a header and a footer, and scrolls what is between them', () => {
+    const wrapper = mount(RSidebar, {
+      props: { label: 'Navigation' },
+      slots: { header: 'Name', default: 'Links', footer: 'Account' },
+    })
+    expect(wrapper.find('aside').classes()).toContain('shell__side--pinned')
+    expect(['.shell__head', '.shell__scroll', '.shell__foot'].map(name => wrapper.find(name).text())).toEqual(['Name', 'Links', 'Account'])
+    const plain = mount(RSidebar, { props: { label: 'Navigation' }, slots: { default: 'Links' } })
+    expect(plain.find('.shell__scroll').exists()).toBe(false)
+  })
 })

@@ -82,6 +82,7 @@ What this design does and what it never does. Read before writing interface code
 | Parts of a view, each with content of its own, one shown at a time | `RTabs`; where each is a page, links in a `.tabs__list` |
 | One of many options | `RSelect` (never a native `<select>`); `group` on the options puts them under headings |
 | Several of many options, as a filter | `RMultiSelect` |
+| Anything in the app, found by typing | `RCommand`, opened by Ctrl K and a button |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
 | A date, several days, a range of days | `RDatePicker` (never an `<input type="date">`); standing in the page, `RCalendar` |
 | Several things that can each be on, sent together | `<input class="checkbox" type="checkbox">` in a `.choice` label |

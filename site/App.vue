@@ -19,7 +19,7 @@ const schemeIcon = computed(() => ({
 // The panel is what scrolls: a new page starts at its top.
 /** The sidebar scrolls on its own: the page that shows is brought into view there. */
 function showPlace(): void {
-  document.querySelector('.site-side__scroll [aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  document.querySelector('.shell__scroll [aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
 }
 
 const router = useRouter()
@@ -57,11 +57,10 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
     :style="{ '--sidebar-w': `${sidebar}px` }"
   >
     <RSidebar
-      class="site-side"
       label="Pages"
       close-label="Close"
     >
-      <div class="site-side__head">
+      <template #header>
         <RouterLink
           to="/"
           class="font-medium"
@@ -69,28 +68,26 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
           Roku UI
         </RouterLink>
         <span class="chip chip--sm num">{{ version }}</span>
-      </div>
-      <div class="site-side__scroll">
-        <nav
-          v-for="group in nav"
-          :key="group.label"
-          class="flex flex-col gap-px pb-3"
-          :aria-label="group.label"
+      </template>
+      <nav
+        v-for="group in nav"
+        :key="group.label"
+        class="flex flex-col gap-px pb-3"
+        :aria-label="group.label"
+      >
+        <p class="group-label px-2 pb-1">
+          {{ group.label }}
+        </p>
+        <RouterLink
+          v-for="item in group.items"
+          :key="item.to"
+          :to="item.to"
+          class="btn btn--ghost btn--sm justify-start"
         >
-          <p class="group-label px-2 pb-1">
-            {{ group.label }}
-          </p>
-          <RouterLink
-            v-for="item in group.items"
-            :key="item.to"
-            :to="item.to"
-            class="btn btn--ghost btn--sm justify-start"
-          >
-            {{ item.label }}
-          </RouterLink>
-        </nav>
-      </div>
-      <div class="site-side__foot">
+          {{ item.label }}
+        </RouterLink>
+      </nav>
+      <template #footer>
         <a
           class="btn btn--ghost btn--sm"
           href="https://github.com/roku-ui/roku-ui-vue"
@@ -109,7 +106,7 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
           size="sm"
           @click="cycle"
         />
-      </div>
+      </template>
     </RSidebar>
     <RResizeHandle
       v-model="sidebar"

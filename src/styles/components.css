@@ -238,6 +238,66 @@
   outline: none;
 }
 
+/* A sidebar whose first and last rows stay while what is between them scrolls.
+   <RSidebar> adds it when given a header or a footer. */
+.shell__side--pinned {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The row that stays at the top of the sidebar: the name of the app. It is as
+   tall as a .page-header, so in .shell--flush the lines under the two are one. */
+.shell__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 3.25rem;
+  padding: 0 1rem;
+}
+
+/* What scrolls between the two rows. */
+.shell__scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  padding: 0.5rem;
+  overflow-y: auto;
+}
+
+/* The row that stays at the bottom of the sidebar: the account, the settings. */
+.shell__foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.shell__side--rail > :is(.shell__head, .shell__foot) {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.shell__side--rail > :is(.shell__scroll, .shell__foot) {
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Where the content scrolls under the rows, a line says so. */
+.shell--flush > .shell__side > .shell__head {
+  border-bottom: 1px solid var(--line);
+}
+
+.shell--flush > .shell__side > .shell__foot {
+  border-top: 1px solid var(--line);
+}
+
 /* The button that opens the sidebar's drawer: the first thing in the
    .page-header__title, calling useSidebar().show(). It shows only below 768px,
    where the sidebar is hidden. */
@@ -354,6 +414,27 @@
 
   .shell__side--rail.is-open {
     width: var(--sidebar-rail-w);
+  }
+
+  .shell__side--pinned.is-open {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Beside a header, the button that closes the drawer stands in its row. */
+  .shell__side--pinned > .shell__close {
+    margin: 0.5rem 0.5rem 0;
+  }
+
+  .shell__head + .shell__close {
+    position: absolute;
+    top: calc(env(safe-area-inset-top, 0px) + 0.625rem);
+    right: 0.75rem;
+    margin: 0;
+  }
+
+  .shell__head:has(+ .shell__close) {
+    padding-right: 3.5rem;
   }
 
   /* With the button that opens the drawer before the title, the title row is
@@ -526,6 +607,26 @@
       box-shadow: 0 1px 0 var(--line);
     }
   }
+}
+
+/* In the plainer frame the line under the header is always there, and on one
+   level with the line under the sidebar's .shell__head: they cross the one
+   between the columns. The page is the panel's own child. */
+.shell--flush > .shell__panel > .page > .page-header,
+.shell--flush > .shell__panel > .page > .page-top > .page-header {
+  min-height: 3.25rem;
+  padding-bottom: 0.625rem;
+  border-bottom: 1px solid var(--line);
+  animation: none;
+}
+
+.shell--flush > .shell__panel > .page > .page-header + .page-toolbar,
+.shell--flush > .shell__panel > .page > .page-top > .page-header + .page-toolbar {
+  padding-top: 0.75rem;
+}
+
+.shell--flush > .shell__panel > .page > .page-header + .page-body {
+  padding-top: 1rem;
 }
 
 /* A block of a page: a small heading row, then content. */
@@ -3453,6 +3554,13 @@ button.activity[aria-expanded='true'] {
   padding: 0;
 }
 
+/* The scrim of a .command: near the top of the window, so it does not move as
+   its list grows and shrinks. */
+.overlay-backdrop--top {
+  align-items: flex-start;
+  padding-top: max(1rem, 12dvh);
+}
+
 /* A drawer: the height of the window, at its right. For the detail of a thing
    without leaving the list, a queue, a filter panel. */
 .dialog--right,
@@ -4008,6 +4116,163 @@ button.menu__item--danger:hover {
   display: none;
 }
 
+/* A search over the page: a field, and under it what it finds. <RCommand>
+   renders it. */
+.command {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 36rem;
+  max-height: min(32rem, calc(100dvh - 12dvh - 1rem));
+  overflow: hidden;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-lg);
+  background: var(--pop);
+  box-shadow: var(--shadow-pop);
+}
+
+.command:focus {
+  outline: none;
+}
+
+/* The row of the field, with a line under it in place of a box around it. */
+.command__field {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.625rem;
+  height: 3rem;
+  padding: 0 0.625rem 0 0.875rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-3);
+}
+
+/* The field itself. */
+.command__input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+.command__input::placeholder {
+  color: var(--text-3);
+}
+
+/* Chips between the field and the list, which narrow the search. */
+.command__filters {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem 0.125rem;
+}
+
+/* What is found. It scrolls. */
+.command__list {
+  flex: 1;
+  min-height: 0;
+  padding: 0.375rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.command__list:empty {
+  display: none;
+}
+
+/* A heading over the items of a group. */
+.command__group {
+  padding: 0.5rem 0.5rem 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+/* One thing that was found. Filled while the arrow keys or the pointer are on it. */
+.command__item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.5rem;
+  border-radius: var(--radius-md);
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.command__item.is-active {
+  background: var(--fill);
+}
+
+.command__item[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* The icon of an item. */
+.command__icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  color: var(--text-3);
+}
+
+/* The name of an item over its note. */
+.command__main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The name, on one line. */
+.command__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The quiet line under the name. */
+.command__note {
+  overflow: hidden;
+  font-size: 0.75rem;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* At the far edge of an item: its kind, its shortcut. */
+.command__hint {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* In place of the items when nothing is found. */
+.command__empty {
+  margin: 0;
+  padding: 1.75rem 0.5rem;
+  color: var(--text-3);
+  text-align: center;
+}
+
+/* Under the list: what the keys do. */
+.command__footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
 /* Under the list: the action that chooses nothing again. */
 .multi-select__foot {
   flex-shrink: 0;
@@ -4048,8 +4313,8 @@ button.menu__item--danger:hover {
   transition: opacity var(--duration-base) var(--ease);
 }
 
-.overlay-enter-active .dialog,
-.overlay-leave-active .dialog {
+.overlay-enter-active :is(.dialog, .command),
+.overlay-leave-active :is(.dialog, .command) {
   transition: transform var(--duration-base) var(--ease);
 }
 
@@ -4058,8 +4323,8 @@ button.menu__item--danger:hover {
   opacity: 0;
 }
 
-.overlay-enter-from .dialog,
-.overlay-leave-to .dialog {
+.overlay-enter-from :is(.dialog, .command),
+.overlay-leave-to :is(.dialog, .command) {
   transform: scale(0.98);
 }
 
@@ -4226,6 +4491,11 @@ button.menu__item--danger:hover {
 /* Leads back: the month before, the page before. */
 .ri-chevron-left {
   --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M15.3 5.4L9.05 11.65a.5.5 0 000 .7l6.25 6.25'/%3E%3C/svg%3E");
+}
+
+/* A search field. */
+.ri-search {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M17.5 11A6.5 6.5 0 1 1 4.5 11A6.5 6.5 0 1 1 17.5 11ZM15.7 15.7L20.5 20.5'/%3E%3C/svg%3E");
 }
 
 /* Close or clear. */

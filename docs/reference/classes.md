@@ -97,11 +97,15 @@ The frame of an app: a sidebar on the base, the page in a panel beside it. As wr
 | --- | --- | --- |
 | `.shell__side` | part | The sidebar: a column of .btn.btn--ghost items under .group-label headings. Hidden below 768px; `<RSidebar>` renders it and opens it there as a drawer from the left, from a .shell__menu button in the page. |
 | `.shell__side--rail` | variant | The sidebar reduced to a column of icons. |
+| `.shell__side--pinned` | variant | A sidebar whose first and last rows stay while what is between them scrolls. |
+| `.shell__head` | part | The row that stays at the top of the sidebar: the name of the app. It is as tall as a .page-header, so in .shell--flush the lines under the two are one. |
+| `.shell__scroll` | part | What scrolls between the two rows. |
+| `.shell__foot` | part | The row that stays at the bottom of the sidebar: the account, the settings. |
+| `.shell--flush` | variant | Where the content scrolls under the rows, a line says so. |
 | `.shell__menu` | part | The button that opens the sidebar's drawer: the first thing in the .page-header__title, calling useSidebar().show(). It shows only below 768px, where the sidebar is hidden. |
 | `.shell__close` | part | The close button at the top of the sidebar's drawer. `<RSidebar>` renders it when given a close-label. |
 | `.shell__scrim` | part | The scrim behind the sidebar's drawer; a press on it closes the drawer. |
 | `.shell__panel` | part | The panel the page lives in. It is what scrolls. Edge to edge below 768px. |
-| `.shell--flush` | variant | The plainer frame: the panel reaches the edges of the window and one line separates it from the sidebar. |
 
 ### `.resize-handle`
 
@@ -225,6 +229,10 @@ Leads further: a submenu, a link to more.
 ### `.ri-chevron-left`
 
 Leads back: the month before, the page before.
+
+### `.ri-search`
+
+A search field.
 
 ### `.ri-x`
 
@@ -916,6 +924,7 @@ Modal scrim. Use with `<Transition name="overlay">`.
 | `.overlay-backdrop--right` | variant | The scrim of a drawer at the right: no margin, the dialog at that edge. |
 | `.overlay-backdrop--left` | variant | The scrim of a drawer at the left. |
 | `.overlay-backdrop--bottom` | variant | The scrim of a sheet at the bottom. |
+| `.overlay-backdrop--top` | variant | The scrim of a .command: near the top of the window, so it does not move as its list grows and shrinks. |
 
 ### `.drag-select`
 
@@ -1038,6 +1047,26 @@ The layer of a list where several options are chosen: an optional filter field, 
 | `.multi-select__search` | part | The field that narrows the list. |
 | `.multi-select__empty` | part | Said in place of the list when the filter matches nothing. |
 | `.multi-select__foot` | part | Under the list: the action that chooses nothing again. |
+
+### `.command`
+
+A search over the page: a field, and under it what it finds. `<RCommand>` renders it.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.command__field` | part | The row of the field, with a line under it in place of a box around it. |
+| `.command__input` | part | The field itself. |
+| `.command__filters` | part | Chips between the field and the list, which narrow the search. |
+| `.command__list` | part | What is found. It scrolls. |
+| `.command__group` | part | A heading over the items of a group. |
+| `.command__item` | part | One thing that was found. Filled while the arrow keys or the pointer are on it. |
+| `.command__icon` | part | The icon of an item. |
+| `.command__main` | part | The name of an item over its note. |
+| `.command__name` | part | The name, on one line. |
+| `.command__note` | part | The quiet line under the name. |
+| `.command__hint` | part | At the far edge of an item: its kind, its shortcut. |
+| `.command__empty` | part | In place of the items when nothing is found. |
+| `.command__footer` | part | Under the list: what the keys do. |
 
 ### `.toast-host`
 

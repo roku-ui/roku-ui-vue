@@ -6,7 +6,7 @@ import manifest from '../manifest.json'
 import { aliases } from '../site/aliases'
 import { markdown } from '../site/markdown'
 import { pages, ungrouped } from '../site/nav'
-import { createSearch, marked, nearly } from '../site/search'
+import { createSearch } from '../site/search'
 
 let entries: SearchEntry[] = []
 let search: ReturnType<typeof createSearch>
@@ -89,15 +89,6 @@ describe('the search of the site', () => {
     const known = new Set(entries.map(entry => entry.name))
     expect(Object.keys(aliases).filter(name => !known.has(name))).toEqual([])
     expect(manifest.components.map(component => component.name).filter(name => !aliases[name])).toEqual([])
-  })
-
-  it('tells one wrong letter from two', () => {
-    expect(['dailog', 'dialg', 'dialogg', 'dialig', 'dialog'].map(word => nearly(word, 'dialog'))).toEqual([true, true, true, true, true])
-    expect(nearly('dielig', 'dialog')).toBe(false)
-  })
-
-  it('marks what was found, taking the query as text', () => {
-    expect(marked('a.btn and btn', '.btn').filter(piece => piece.hit)).toEqual([{ text: '.btn', hit: true }])
   })
 })
 

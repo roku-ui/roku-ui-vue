@@ -24,7 +24,7 @@ most mistakes with this library are a class or token that sounds right and does 
   `field`). Utilities are for layout only (`flex`, `gap-2`, `min-w-0`). A utility wins
   over a class without `!`: the classes are in the cascade layer `roku`. If one does
   not, the styles are loaded in the wrong way (`docs/setup.md`); do not write `!`.
-- Behaviour comes from the components: `RDialog`, `RPopover`, `RSelect`, `RMultiSelect`, `RCombobox`,
+- Behaviour comes from the components: `RDialog`, `RPopover`, `RSelect`, `RMultiSelect`, `RCombobox`, `RCommand`,
   `RDatePicker`, `RNumberField`, `RSecretField`, `RSegmented`, `RTabs`, `RSwitch`, `RButton`, `RSidebar` (the sidebar of the
   shell, a drawer below 768px), and `useConfirm` / `useToast` / `useMenu` for things asked
   for from anywhere. Never `window.confirm`, `alert`, a native `<select>` or

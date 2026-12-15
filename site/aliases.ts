@@ -14,6 +14,7 @@ export const aliases: Record<string, string[]> = {
   'RButton': ['btn', 'iconbutton', 'copybutton', '按钮', '复制'],
   'RCalendar': ['date', 'dates', '日历', '日期'],
   'RColorField': ['colorinput', 'colorpicker', 'colourpicker', '颜色', '取色'],
+  'RCommand': ['command palette', 'cmdk', 'spotlight', 'search', 'quick open', '搜索', '命令面板', '快速打开'],
   'RCombobox': ['autocomplete', 'datalist', 'typeahead', '自动完成', '组合框', '输入建议'],
   'RComposer': ['prompt', 'chatinput', '输入框', '聊天输入'],
   'RConfirmHost': ['alert', 'modalsystem', '确认', '确认框'],
