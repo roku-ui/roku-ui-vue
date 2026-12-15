@@ -51,6 +51,25 @@ describe('the generated docs', () => {
   })
 })
 
+/** The declarations of the rule written exactly as `selector` in components.css. */
+function declarations(selector: string): string {
+  const css = readFileSync(path.join(root, 'src/styles/components.css'), 'utf8')
+  const start = css.indexOf(`\n${selector} {`)
+  expect(start, selector).not.toBe(-1)
+  return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim()
+}
+
+describe('the form controls', () => {
+  it('mark an invalid value the same way on a field and on the button of a select', () => {
+    expect(declarations('.select-trigger[aria-invalid=\'true\']')).toBe(declarations('.input[aria-invalid=\'true\']'))
+  })
+
+  it('have a large size of the same height on a field and on the button of a select', () => {
+    expect(declarations('.input--lg')).toContain('2.25rem')
+    expect(declarations('.select-trigger--lg')).toContain('height: 2.25rem')
+  })
+})
+
 describe('roku check', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'roku-check-'))
   afterAll(() => rmSync(dir, { recursive: true, force: true }))

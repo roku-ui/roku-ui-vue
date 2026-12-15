@@ -18,8 +18,11 @@ import type { SelectOption } from './RSelect.vue'
 import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
+import { useControlAttrs } from '../utils/attrs'
 import { createCompositionGuard } from '../utils/ime'
 import { controlFont, groupStarts, revealOption } from '../utils/options'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   /** What can be chosen, in order. */
@@ -36,8 +39,8 @@ const props = withDefaults(defineProps<{
   clearLabel?: string
   /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
   emptyLabel?: string
-  /** `sm` fits a narrow place: a sidebar, the heading row of a card. */
-  size?: 'sm' | 'md'
+  /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
+  size?: 'sm' | 'md' | 'lg'
   /** Fills the row and reads like an input: for a form field. */
   wide?: boolean
   /** Icon class shown before the value. */
@@ -55,6 +58,8 @@ const props = withDefaults(defineProps<{
 const model = defineModel<T[]>({ required: true })
 
 const id = useId()
+// `class` and `style` size the box; everything else (id, name, aria-*, listeners) is for the button.
+const { box: boxAttrs, control: triggerAttrs } = useControlAttrs()
 const root = ref<HTMLElement>()
 const font = ref<Record<string, string>>()
 const trigger = ref<HTMLButtonElement>()
@@ -291,15 +296,17 @@ function onFocusout(event: FocusEvent): void {
 <template>
   <div
     ref="root"
+    v-bind="boxAttrs"
     class="anchor"
     :class="{ 'anchor--wide': wide }"
     @focusout="onFocusout"
   >
     <button
+      v-bind="triggerAttrs"
       ref="trigger"
       type="button"
       class="select-trigger"
-      :class="{ 'is-set': model.length > 0, 'select-trigger--field': wide, 'select-trigger--sm': size === 'sm' }"
+      :class="{ 'is-set': model.length > 0, 'select-trigger--field': wide, 'select-trigger--sm': size === 'sm', 'select-trigger--lg': size === 'lg' }"
       role="combobox"
       aria-haspopup="listbox"
       :aria-expanded="open"

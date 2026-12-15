@@ -58,7 +58,13 @@ const model = ref<string | null>('claude-opus-5-5')
   group share one. Give the options in the order of their groups: the models of each provider, the
   zones of each region.
 - `set` marks a value that is a filter in effect (anything but the default), so a
-  toolbar shows which filters are on.
+  toolbar shows which filters are on. It is a prop because a select always holds a value
+  and only the app knows which one is the default; `RMultiSelect` needs none, since
+  anything chosen there is a filter in effect.
+- `class` and `style` go to the box (give it a width with `class="w-72"`); every other
+  attribute (`id`, `name`, `aria-invalid`, `aria-describedby`, `data-*`) and every
+  listener goes to the button, so `<label for>` and a form address the control.
+  `aria-invalid="true"` marks a value the form will not take, as on an `.input`.
 
 ## API
 
@@ -70,7 +76,7 @@ const model = ref<string | null>('claude-opus-5-5')
 | `options` (required) | `readonly SelectOption<T>[]` |  | What can be chosen, in order. |
 | `label` (required) | `string` |  | What is being chosen, for a screen reader: "Sort by", "Language". |
 | `placeholder` | `string` |  | Shown on the button when the value matches no option. |
-| `size` | `"sm" \| "md"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. |
 | `wide` | `boolean` |  | Fills the row and reads like an input: for a form field. |
 | `icon` | `string` |  | Icon class shown before the value. |
 | `set` | `boolean` |  | The value is a filter in effect: the button takes the fill of a chosen option. |

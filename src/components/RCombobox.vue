@@ -10,9 +10,10 @@
 // the arrow keys open the list and move the highlight, Enter takes the
 // highlighted value, Esc closes. Nothing is highlighted until an arrow key is
 // pressed, so Enter on typed text keeps the text.
-import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
+import { useControlAttrs } from '../utils/attrs'
 import { createCompositionGuard } from '../utils/ime'
 import { controlFont, groupStarts, revealOption } from '../utils/options'
 
@@ -35,8 +36,8 @@ const props = withDefaults(defineProps<{
   label: string
   /** Shown while the field is empty. */
   placeholder?: string
-  /** `sm` fits a toolbar or the heading row of a card. */
-  size?: 'sm' | 'md'
+  /** `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. */
+  size?: 'sm' | 'md' | 'lg'
   /** Narrow the list to the options containing what was typed. Turn it off when the app narrows them itself (a search on the server). */
   filter?: boolean
   /** Nothing can be entered now. */
@@ -49,7 +50,6 @@ const props = withDefaults(defineProps<{
 /** The text in the field. */
 const model = defineModel<string>({ required: true })
 
-const attrs = useAttrs()
 const id = useId()
 const root = ref<HTMLElement>()
 const list = ref<HTMLElement>()
@@ -61,12 +61,8 @@ const active = ref(-1)
 const typed = ref(false)
 const ime = createCompositionGuard()
 
-// `class` and `style` size the box; everything else (name, id, spellcheck) is for the <input>.
-const boxAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
-const inputAttrs = computed(() => {
-  const { class: _class, style: _style, ...rest } = attrs
-  return rest
-})
+// `class` and `style` size the box; everything else (name, id, spellcheck, listeners) is for the <input>.
+const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
 
 const shown = computed<ComboboxOption[]>(() => {
   const all = props.options.map(option => typeof option === 'string' ? { value: option } : option)
@@ -214,7 +210,7 @@ function onFocusout(event: FocusEvent): void {
       v-bind="inputAttrs"
       v-model="model"
       class="input"
-      :class="{ 'input--sm': size === 'sm' }"
+      :class="{ 'input--sm': size === 'sm', 'input--lg': size === 'lg' }"
       type="text"
       role="combobox"
       autocomplete="off"

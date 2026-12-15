@@ -25,7 +25,7 @@ export interface TabOption<V extends string = string> {
 
 const props = defineProps<{
   /** The tabs, in order. */
-  tabs: readonly TabOption<T>[]
+  options: readonly TabOption<T>[]
   /** What the tabs divide, for a screen reader: "Settings", "Character". */
   label: string
   /** A rail down the side of the part instead of a row over it: for more than a few tabs, or a settings page. */
@@ -52,7 +52,7 @@ function tabId(value: string): string {
 }
 
 function pick(index: number): void {
-  const tab = props.tabs[index]
+  const tab = props.options[index]
   if (!tab || tab.disabled) {
     return
   }
@@ -62,10 +62,10 @@ function pick(index: number): void {
 
 /** The next tab that can be chosen from `from`, going by `step`. */
 function next(from: number, step: 1 | -1): number {
-  const count = props.tabs.length
+  const count = props.options.length
   for (let tries = 0, index = from; tries < count; tries++) {
     index = (index + step + count) % count
-    if (!props.tabs[index]?.disabled) {
+    if (!props.options[index]?.disabled) {
       return index
     }
   }
@@ -90,7 +90,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       break
     }
     case 'End': {
-      target = next(props.tabs.length, -1)
+      target = next(props.options.length, -1)
       break
     }
     default: {
@@ -114,7 +114,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       :aria-orientation="vertical ? 'vertical' : undefined"
     >
       <button
-        v-for="(tab, index) in tabs"
+        v-for="(tab, index) in options"
         :id="tabId(tab.value)"
         :key="tab.value"
         ref="buttons"

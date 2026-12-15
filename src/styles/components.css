@@ -2840,12 +2840,22 @@ button.activity[aria-expanded='true'] {
   color: var(--text);
 }
 
+/* A touch taller, beside an .input--lg: a form that stands alone. */
+.select-trigger--lg {
+  height: 2.25rem;
+  font-size: 0.875rem;
+}
+
 /* In a narrow place: a sidebar, the head of a card. */
 .select-trigger--sm {
   height: 1.625rem;
   padding: 0 0.375rem 0 0.5rem;
   border-radius: var(--radius-sm);
   font-size: 0.75rem;
+}
+
+.select-trigger[aria-invalid='true'] {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
 /* An icon before the value. */

@@ -34,11 +34,47 @@ function key(target: Element, name: string): KeyboardEvent {
   return event
 }
 
-function mountSelect(modelValue: Sort | null = 'recent') {
+function mountSelect(modelValue: Sort | null = 'recent', attrs: Record<string, unknown> = {}) {
   return track(mount(RSelect<Sort>, {
     attachTo: document.body,
     props: { options: sorts, label: 'Sort by', modelValue },
+    attrs,
   }))
+}
+
+/** The button of a select of this size. */
+function sized(size: 'sm' | 'md' | 'lg') {
+  return track(mount(RSelect<Sort>, { props: { options: sorts, label: 'Sort by', modelValue: 'recent', size } })).get('button')
+}
+
+/** What an app puts on a form control: a box size, and what a label, a form and a test address. */
+function controlAttrs(onClick: () => void): Record<string, unknown> {
+  return {
+    'class': 'w-72',
+    'style': 'max-width: 20rem',
+    'id': 'sort',
+    'name': 'sort',
+    'aria-invalid': 'true',
+    'aria-describedby': 'sort-hint',
+    'data-test': 'sort',
+    onClick,
+  }
+}
+
+/** The box got `class` and `style` and nothing else; the control got the rest. */
+function expectSplit(box: Element, control: HTMLElement): void {
+  expect(box.classList.contains('w-72')).toBe(true)
+  expect(box.getAttribute('style')).toContain('max-width')
+  for (const name of ['id', 'name', 'aria-invalid', 'aria-describedby', 'data-test']) {
+    expect(box.hasAttribute(name), name).toBe(false)
+  }
+  expect(control.classList.contains('w-72')).toBe(false)
+  expect(control.hasAttribute('style')).toBe(false)
+  expect(control.id).toBe('sort')
+  expect(control.getAttribute('name')).toBe('sort')
+  expect(control.getAttribute('aria-invalid')).toBe('true')
+  expect(control.getAttribute('aria-describedby')).toBe('sort-hint')
+  expect(control.dataset.test).toBe('sort')
 }
 
 const models = ['claude-opus', { value: 'claude-sonnet', note: 'fast' }, { value: 'gpt-old', disabled: true }, 'gemini-pro']
@@ -259,9 +295,44 @@ describe('combobox', () => {
     expect(input.attributes('spellcheck')).toBe('false')
     expect(input.classes()).not.toContain('w-72')
   })
+
+  it('splits the attributes like the other fields, and shows an invalid value', async () => {
+    const onClick = vi.fn()
+    const { wrapper, input } = mountCombobox('', controlAttrs(onClick))
+    expectSplit(wrapper.get('.combobox').element, input.element as HTMLElement)
+    expect(input.classes()).toContain('input')
+    await input.trigger('click')
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(input.attributes('aria-expanded')).toBe('true')
+  })
+
+  it('comes in three sizes', () => {
+    expect(mountCombobox('', { size: 'sm' }).input.classes()).toContain('input--sm')
+    expect(mountCombobox('', { size: 'lg' }).input.classes()).toContain('input--lg')
+    expect(mountCombobox().input.classes()).not.toContain('input--lg')
+  })
 })
 
 describe('multi-select', () => {
+  it('gives class and style to the box and every other attribute to the button', async () => {
+    const onClick = vi.fn()
+    const { wrapper, trigger } = mountMultiSelect([], controlAttrs(onClick))
+    const box = wrapper.get('.anchor')
+    expectSplit(box.element, trigger.element as HTMLElement)
+    expect(box.classes()).toContain('anchor')
+    expect(trigger.classes()).toContain('select-trigger')
+    expect(trigger.attributes('aria-label')).toBe('Sort by')
+    await trigger.trigger('click')
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(query('[role=listbox]')).not.toBeNull()
+  })
+
+  it('comes in three sizes', () => {
+    expect(mountMultiSelect([], { size: 'sm' }).trigger.classes()).toContain('select-trigger--sm')
+    expect(mountMultiSelect([], { size: 'lg' }).trigger.classes()).toContain('select-trigger--lg')
+    expect(mountMultiSelect().trigger.classes()).not.toContain('select-trigger--lg')
+  })
+
   it('says what is chosen on the button', async () => {
     const { trigger, value } = mountMultiSelect()
     expect(trigger.text()).toBe('Any order')
@@ -395,6 +466,25 @@ describe('multi-select', () => {
 })
 
 describe('select', () => {
+  it('gives class and style to the box and every other attribute to the button', async () => {
+    const onClick = vi.fn()
+    const wrapper = mountSelect('recent', controlAttrs(onClick))
+    const trigger = wrapper.get('button')
+    expectSplit(wrapper.element, trigger.element as HTMLElement)
+    expect(wrapper.classes()).toContain('anchor')
+    expect(trigger.classes()).toContain('select-trigger')
+    expect(trigger.attributes('aria-label')).toBe('Sort by')
+    await trigger.trigger('click')
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(query('[role=listbox]')).not.toBeNull()
+  })
+
+  it('comes in three sizes', () => {
+    expect(sized('sm').classes()).toContain('select-trigger--sm')
+    expect(sized('lg').classes()).toContain('select-trigger--lg')
+    expect(sized('md').classes()).not.toContain('select-trigger--lg')
+  })
+
   it('shows the label of the current value on a combobox button', () => {
     const wrapper = mountSelect('plays')
     const trigger = wrapper.get('button')

@@ -91,7 +91,7 @@ function mountTabs(initial: Part = 'general') {
   const value = ref<Part>(initial)
   function render() {
     return h(RTabs<Part>, {
-      'tabs': parts,
+      'options': parts,
       'label': 'Settings',
       'modelValue': value.value,
       'onUpdate:modelValue': (next: Part) => (value.value = next),
@@ -143,7 +143,7 @@ describe('tabs', () => {
   })
 
   it('has no panel when it is given no part', () => {
-    const wrapper = mount(RTabs<Part>, { props: { tabs: parts, label: 'Settings', modelValue: 'general', vertical: true } })
+    const wrapper = mount(RTabs<Part>, { props: { options: parts, label: 'Settings', modelValue: 'general', vertical: true } })
     expect(wrapper.find('[role=tabpanel]').exists()).toBe(false)
     expect(wrapper.classes()).toContain('tabs--vertical')
     expect(wrapper.get('[role=tablist]').attributes('aria-orientation')).toBe('vertical')
@@ -537,6 +537,27 @@ function mountSecret(props: Record<string, unknown> = {}) {
 }
 
 describe('secret field', () => {
+  it('gives class and style to the box and every other attribute to the input', async () => {
+    const onFocus = vi.fn()
+    const { wrapper, input } = mountSecret({ 'class': 'w-72', 'style': 'max-width: 20rem', 'id': 'key', 'aria-invalid': 'true', 'aria-describedby': 'key-hint', onFocus })
+    expect(wrapper.attributes('style')).toContain('max-width')
+    expect(wrapper.attributes('id')).toBeUndefined()
+    expect(wrapper.attributes('aria-invalid')).toBeUndefined()
+    expect(input.attributes('id')).toBe('key')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-describedby')).toBe('key-hint')
+    expect(input.attributes('style')).toBeUndefined()
+    expect(input.classes()).toContain('input')
+    await input.trigger('focus')
+    expect(onFocus).toHaveBeenCalledTimes(1)
+  })
+
+  it('comes in three sizes', () => {
+    expect(mountSecret({ size: 'sm' }).input.classes()).toContain('input--sm')
+    expect(mountSecret({ size: 'lg' }).input.classes()).toContain('input--lg')
+    expect(mountSecret().input.classes()).not.toContain('input--lg')
+  })
+
   it('is a hidden field no password manager is asked to fill', () => {
     const { wrapper, input } = mountSecret({ class: 'w-72', name: 'key' })
     expect(wrapper.classes()).toEqual(['secret-field', 'w-72'])

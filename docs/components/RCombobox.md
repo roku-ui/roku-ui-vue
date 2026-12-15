@@ -54,7 +54,8 @@ const folder = ref('')
 - The values in the list read in the font of the field: `class="font-mono"` on the
   component sets both, for ids and paths.
 - `class` and `style` go to the box (give it a width with `class="w-72"`); every other
-  attribute (`name`, `id`, `spellcheck`) goes to the `<input>`.
+  attribute (`name`, `id`, `spellcheck, `aria-invalid`) and every listener goes to the `<input>`, as on
+  `RSelect` and `RMultiSelect`.
 - `label` is read by a screen reader; it is not drawn. A visible label is a
   `.field__label` or `.form-row__label` beside it.
 
@@ -68,7 +69,7 @@ const folder = ref('')
 | `options` (required) | `readonly (string \| ComboboxOption)[]` |  | The values on offer, in order: plain strings, or objects to add a note or disable one. |
 | `label` (required) | `string` |  | What is being entered, for a screen reader: "Model", "Path". |
 | `placeholder` | `string` |  | Shown while the field is empty. |
-| `size` | `"sm" \| "md"` | `"md"` | `sm` fits a toolbar or the heading row of a card. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. |
 | `filter` | `boolean` | `true` | Narrow the list to the options containing what was typed. Turn it off when the app narrows them itself (a search on the server). |
 | `disabled` | `boolean` |  | Nothing can be entered now. |
 | `v-model` (required) | `string` |  | The text in the field. |

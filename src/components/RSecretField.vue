@@ -8,8 +8,9 @@
 //
 // No text of its own: the button that shows what is being typed appears with
 // `revealLabel`, the one that removes the kept secret with `clearLabel`.
-import { computed, ref, useAttrs, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { vTooltip } from '../composables/tooltip'
+import { useControlAttrs } from '../utils/attrs'
 
 defineOptions({ inheritAttrs: false })
 
@@ -24,8 +25,8 @@ const props = withDefaults(defineProps<{
   revealLabel?: string
   /** Names the button that removes the kept secret; without it there is none. */
   clearLabel?: string
-  /** `sm` fits a toolbar or the heading row of a card. */
-  size?: 'sm' | 'md'
+  /** `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. */
+  size?: 'sm' | 'md' | 'lg'
   /** Nothing can be entered now. */
   disabled?: boolean
 }>(), {
@@ -40,15 +41,10 @@ const emit = defineEmits<{
 /** The secret being entered. Empty means the kept one stays as it is. */
 const model = defineModel<string>({ required: true })
 
-const attrs = useAttrs()
 const revealed = ref(false)
 
-// `class` and `style` size the box; everything else (name, id) is for the <input>.
-const boxAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
-const inputAttrs = computed(() => {
-  const { class: _class, style: _style, ...rest } = attrs
-  return rest
-})
+// `class` and `style` size the box; everything else (name, id, listeners) is for the <input>.
+const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
 
 const canReveal = computed(() => !!props.revealLabel && model.value !== '')
 const canClear = computed(() => !!props.clearLabel && props.stored && model.value === '')
@@ -71,7 +67,7 @@ watch(model, (value) => {
       v-bind="inputAttrs"
       v-model="model"
       class="input"
-      :class="{ 'input--sm': size === 'sm' }"
+      :class="{ 'input--sm': size === 'sm', 'input--lg': size === 'lg' }"
       :type="revealed ? 'text' : 'password'"
       autocomplete="off"
       autocapitalize="off"

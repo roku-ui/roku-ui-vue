@@ -31,7 +31,7 @@ const view = ref('text')
 
 <template>
   <!-- A rail down the side: one slot per tab, named after its value -->
-  <RTabs v-model="section" :tabs="sections" label="Settings" vertical class="w-full">
+  <RTabs v-model="section" :options="sections" label="Settings" vertical class="w-full">
     <template #general>
       <div class="form-row">
         <span>Play a sound when an answer is ready</span>
@@ -46,7 +46,7 @@ const view = ref('text')
   </RTabs>
 
   <!-- A row over the part: one slot for them all, told the chosen value -->
-  <RTabs v-model="view" :tabs="views" label="Greeting" class="w-full">
+  <RTabs v-model="view" :options="views" label="Greeting" class="w-full">
     <template #default="{ value }">
       <p class="text-text-3 m-0 text-sm">
         The greeting as {{ value }}.
@@ -76,7 +76,7 @@ const view = ref('text')
 
 | Prop | Type | Default | Use |
 | --- | --- | --- | --- |
-| `tabs` (required) | `readonly TabOption<T>[]` |  | The tabs, in order. |
+| `options` (required) | `readonly TabOption<T>[]` |  | The tabs, in order. |
 | `label` (required) | `string` |  | What the tabs divide, for a screen reader: "Settings", "Character". |
 | `vertical` | `boolean` |  | A rail down the side of the part instead of a row over it: for more than a few tabs, or a settings page. |
 | `v-model` (required) | `T` |  | The value of the chosen tab. |

@@ -1724,6 +1724,13 @@
       "description": "In a form, beside inputs: their type, the value in body colour."
     },
     {
+      "name": "select-trigger--lg",
+      "kind": "variant",
+      "block": "select-trigger",
+      "section": "Floating layers",
+      "description": "A touch taller, beside an .input--lg: a form that stands alone."
+    },
+    {
       "name": "select-trigger--sm",
       "kind": "variant",
       "block": "select-trigger",
@@ -2377,10 +2384,10 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\"",
+          "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "default": "\"md\"",
-          "description": "`sm` fits a toolbar or the heading row of a card."
+          "description": "`sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone."
         },
         {
           "name": "filter",
@@ -2718,10 +2725,10 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\"",
+          "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "default": "\"md\"",
-          "description": "`sm` fits a narrow place: a sidebar, the heading row of a card."
+          "description": "`sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone."
         },
         {
           "name": "wide",
@@ -2887,10 +2894,10 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\"",
+          "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "default": "\"md\"",
-          "description": "`sm` fits a toolbar or the heading row of a card."
+          "description": "`sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone."
         },
         {
           "name": "disabled",
@@ -2989,10 +2996,10 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\"",
+          "type": "\"sm\" | \"md\" | \"lg\"",
           "required": false,
           "default": "\"md\"",
-          "description": "`sm` fits a narrow place: a sidebar, the heading row of a card."
+          "description": "`sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone."
         },
         {
           "name": "wide",
@@ -3072,7 +3079,7 @@
       "description": "Parts of a view, one shown at a time: the sections of a settings dialog, the\neditors of a record. A row of tabs over the part they show, or with\n`vertical` a rail down its side (it turns into a row on a narrow screen).\nRenders .tabs (components.css).\n\nThe part is a slot named after the tab's value; or one default slot that is\ntold the value. For a few exclusive values in a toolbar (a view switch, a\ntime range), with nothing of its own to show, use <RSegmented>.\n\nKeyboard follows the WAI-ARIA tabs: the list is one Tab stop (the chosen\ntab), the arrow keys move and choose, Home / End go to the ends.",
       "props": [
         {
-          "name": "tabs",
+          "name": "options",
           "type": "readonly TabOption<T>[]",
           "required": true,
           "description": "The tabs, in order."

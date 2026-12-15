@@ -67,6 +67,11 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
   group share one. Give the options in the order of their groups. The filter field finds a group by its
   name, with everything under it.
 - Ctrl/⌘+A turns every option in view on, or off when they all are.
+- The button takes the fill of a filter in effect whenever something is chosen, by
+  itself: unlike `RSelect`, which takes `set` because only the app knows its default,
+  here nothing chosen is the default.
+- `class` and `style` go to the box; every other attribute (`id`, `name`,
+  `aria-invalid`, `aria-describedby`, `data-*`) and every listener goes to the button.
 - `label` is read by a screen reader; it is not drawn.
 
 ## API
@@ -83,7 +88,7 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
 | `searchLabel` | `string` |  | Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search agents". |
 | `clearLabel` | `string` |  | Puts an action under the list, while something is chosen, that chooses nothing again. Its text, in the user's language: "Clear". |
 | `emptyLabel` | `string` |  | Shown in place of the list when the filter matches nothing, in the user's language: "No match". |
-| `size` | `"sm" \| "md"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. |
 | `wide` | `boolean` |  | Fills the row and reads like an input: for a form field. |
 | `icon` | `string` |  | Icon class shown before the value. |
 | `align` | `"start" \| "end"` | `"start"` | Which edge of the button the list lines up with. |

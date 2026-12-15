@@ -688,6 +688,7 @@ A button that opens a menu: the current value, then a chevron.
 | Class | Kind | Use |
 | --- | --- | --- |
 | `.select-trigger--field` | variant | In a form, beside inputs: their type, the value in body colour. |
+| `.select-trigger--lg` | variant | A touch taller, beside an .input--lg: a form that stands alone. |
 | `.select-trigger--sm` | variant | In a narrow place: a sidebar, the head of a card. |
 | `.select-trigger__icon` | part | An icon before the value. |
 | `.select-trigger__value` | part | The current value. Cut with an ellipsis. |

@@ -76,7 +76,8 @@ function save(): void {
 - A `placeholder` replaces the dots: the end of the kept key (`…a1b2`) when the server
   gives one, or the name of the environment variable it is read from.
 - `class` and `style` go to the box (give it a width with `class="w-72"`); every other
-  attribute (`name`, `id`) goes to the `<input>`.
+  attribute (`name`, `id, `aria-invalid`) and every listener goes to the `<input>`, as on
+  `RSelect` and `RMultiSelect`.
 - `label` is read by a screen reader; it is not drawn.
 
 ## API
@@ -91,7 +92,7 @@ function save(): void {
 | `stored` | `boolean` |  | A secret is kept already. The page does not hold it: this only says so. |
 | `revealLabel` | `string` |  | Names the button that shows what is being typed; without it there is none. |
 | `clearLabel` | `string` |  | Names the button that removes the kept secret; without it there is none. |
-| `size` | `"sm" \| "md"` | `"md"` | `sm` fits a toolbar or the heading row of a card. |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. |
 | `disabled` | `boolean` |  | Nothing can be entered now. |
 | `v-model` (required) | `string` |  | The secret being entered. Empty means the kept one stays as it is. |
 
