@@ -32,12 +32,13 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
+| `--ground` | `var(--surface)` |  | What the place stands on: the page, the sidebar, a .panel, a .dialog. For the background of a part that stays in view while others scroll under it. |
 | `--fill` | `var(--surface-2)` | `#e6e6ea` | A control at rest: secondary button, field, the well of a segmented, a tag. |
 | `--fill-hover` | `var(--surface-3)` | `#dcdce1` | One step up: a filled control under the pointer, and the hover of a quiet one (ghost button, icon button, row). |
 | `--fill-active` | `var(--surface-4)` | `#d0d0d6` | Two steps up: pressed, chosen, selected. Also what sits on top of a fill. |
 | `--groove` | `var(--surface-4)` | `#dcdce1` | The empty part of a switch, a slider or a progress bar. |
 | `--placeholder` | `var(--surface-2)` | `#ececf0` | Where content is still to come: skeletons. |
-| `--raised-fill` | `var(--surface-4)` | `#e6e6ea` | The same ladder on a raised box (.panel, .dialog, .command, .popover). |
+| `--raised-fill` | `var(--surface-4)` | `#e6e6ea` | The same ladder on a raised box (.panel, .dialog, .popover). |
 | `--raised-fill-hover` | `var(--line-2)` | `#dcdce1` | --fill-hover on a raised box. |
 | `--raised-fill-active` | `var(--line-3)` | `#d0d0d6` | --fill-active on a raised box. |
 

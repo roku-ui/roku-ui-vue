@@ -1,7 +1,7 @@
 // The search of the site, apart from its dialog: what can be found, and in what
 // order. The matching is the library's own (matchScore). The entries come from the manifest and the
 // Markdown at build time (markdown.ts, `virtual:search`).
-import { matchScore } from '@roku-ui/vue'
+import { matchParts, matchScore } from '@roku-ui/vue'
 import { aliases } from './aliases'
 
 export type SearchKind = 'guide' | 'component' | 'prop' | 'class' | 'token' | 'composable' | 'text'
@@ -41,22 +41,16 @@ export const filters: ReadonlyArray<{ value: SearchFilter, label: string, kinds?
 /** Between two that match as well, the one more likely meant. */
 const weight: Record<SearchKind, number> = { component: 9, guide: 8, composable: 7, class: 5, token: 4, prop: 2, text: 0 }
 
-/** The words of a query, as they are compared. */
-function split(query: string): string[] {
-  return query.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean)
+/** Where a word of the query is first found in a text, or -1. */
+function hitAt(text: string, query: string): number {
+  const parts = matchParts(text, query)
+  const first = parts.findIndex(part => part.hit)
+  return first === 1 ? parts[0]!.text.length : first
 }
 
-/** Whether one of the terms is written in a text. */
-function mentions(text: string, terms: string[]): boolean {
-  const lower = text.toLowerCase()
-  return terms.some(term => lower.includes(term))
-}
-
-/** The piece of a text around the first term found in it. */
-function excerpt(text: string, terms: string[]): string {
-  const lower = text.toLowerCase()
-  const at = Math.min(...terms.map(term => lower.indexOf(term)).filter(index => index !== -1))
-  if (!Number.isFinite(at) || at < 40) {
+/** The piece of a text around the place `at`. */
+function excerpt(text: string, at: number): string {
+  if (at < 40) {
     return text.slice(0, 160)
   }
   const from = text.indexOf(' ', at - 40) + 1
@@ -81,9 +75,8 @@ export function createSearch(entries: readonly SearchEntry[]) {
    * with a dot looks among the classes only, one that starts with `--` among
    * the tokens.
    */
-  return function search(query: string, filter: SearchFilter = 'all', limit = 40): SearchResult[] {
-    const terms = split(query)
-    const first = terms[0] ?? ''
+  return function search(query: string, filter: SearchFilter = 'all'): SearchResult[] {
+    const first = query.trimStart()
     const written = first.startsWith('--') ? 'token' : (first.startsWith('.') ? 'class' : undefined)
     const kinds = filters.find(entry => entry.value === filter)?.kinds
     const results: SearchResult[] = []
@@ -96,13 +89,14 @@ export function createSearch(entries: readonly SearchEntry[]) {
       if (score === 0) {
         continue
       }
+      const at = text && hitAt(note, query) === -1 ? hitAt(text, query) : -1
       results.push({
         ...entry,
         score: score + weight[kind],
-        line: text && !mentions(note, terms) && (!note || mentions(text, terms)) ? excerpt(text, terms) : note,
+        line: text && (at !== -1 || !note) ? excerpt(text, at) : note,
       })
     }
     // As good as each other: the shorter name is the plainer one.
-    return results.sort((a, b) => b.score - a.score || a.name.length - b.name.length).slice(0, limit)
+    return results.sort((a, b) => b.score - a.score || a.name.length - b.name.length).slice(0, 40)
   }
 }

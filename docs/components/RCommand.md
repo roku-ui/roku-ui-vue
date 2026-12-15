@@ -92,6 +92,7 @@ field, and holds `empty-label` back until the answer is there:
   the group with the best match comes first.
 - Give an item that is a page its `href`: Ctrl and a press opens it in a new tab. A plain
   press still only emits `select`, so a router can take it.
+- `code` on an item sets its label in the monospace font: a class, a command.
 - What was typed stays, selected, for the next time. Bind `v-model:query` and empty it to
   start fresh.
 

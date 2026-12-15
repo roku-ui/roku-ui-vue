@@ -16,7 +16,7 @@ export default defineConfig(async () => ({
   root: fileURLToPath(new URL('.', import.meta.url)),
   base: process.env.SITE_BASE ?? '/',
   plugins: [
-    await markdown({ root, routes: pages.map(page => page.to), pages }),
+    await markdown({ root, pages }),
     vue(),
     UnoCSS({
       configFile: false,

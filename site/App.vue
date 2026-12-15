@@ -42,12 +42,7 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-onMounted(async () => {
-  document.addEventListener('keydown', onKeydown)
-  await router.isReady()
-  await nextTick()
-  showPlace()
-})
+onMounted(() => document.addEventListener('keydown', onKeydown))
 onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
 </script>
 

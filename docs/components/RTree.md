@@ -44,26 +44,24 @@ type Column = 'name' | 'size'
 const sort = ref<{ by: Column, dir: 'ascending' | 'descending' } | null>(null)
 function sortBy(by: Column): void {
   // Names start A to Z, sizes largest first; a second click turns it round, a third goes back to the order given.
-  const first = by === 'name' ? 'ascending' : 'descending'
-  const now = sort.value
-  if (now?.by !== by) {
-    sort.value = { by, dir: first }
-    return
+  const [first, second] = by === 'name' ? ['ascending', 'descending'] as const : ['descending', 'ascending'] as const
+  if (sort.value?.by === by) {
+    sort.value = sort.value.dir === first ? { by, dir: second } : null
   }
-  sort.value = now.dir === first ? { by, dir: first === 'ascending' ? 'descending' : 'ascending' } : null
+  else {
+    sort.value = { by, dir: first }
+  }
+}
+function compare(a: TreeNode, b: TreeNode): number {
+  if (!sort.value) {
+    return 0
+  }
+  const order = sort.value.by === 'size' ? (sizes[a.key] ?? 0) - (sizes[b.key] ?? 0) : a.label.localeCompare(b.label)
+  return sort.value.dir === 'ascending' ? order : -order
 }
 function ordered(list: readonly TreeNode[]): TreeNode[] {
-  const order = sort.value
-  const value = (node: TreeNode): string | number => order?.by === 'size' ? sizes[node.key] ?? 0 : node.label
-  const sorted = order === null
-    ? [...list]
-    : [...list].sort((a, b) => {
-        const [x, y] = [value(a), value(b)]
-        const compared = x < y ? -1 : x > y ? 1 : 0
-        return order.dir === 'ascending' ? compared : -compared
-      })
-  return sorted
-    .sort((a, b) => Number(Boolean(b.children)) - Number(Boolean(a.children)))
+  return [...list]
+    .sort((a, b) => Number(!!b.children) - Number(!!a.children) || compare(a, b))
     .map(node => node.children ? { ...node, children: ordered(node.children) } : node)
 }
 const nodes = computed(() => ordered(files))

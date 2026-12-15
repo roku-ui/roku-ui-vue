@@ -84,7 +84,7 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', readPlace))
             aria-hidden="true"
           />
           <span class="max-md:sr-only">Search</span>
-          <span class="site-key" aria-hidden="true">{{ searchKey }}</span>
+          <span class="text-text-3 text-xs max-md:hidden" aria-hidden="true">{{ searchKey }}</span>
         </button>
         <slot name="actions" />
         <a

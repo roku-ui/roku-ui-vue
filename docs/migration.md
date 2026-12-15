@@ -110,5 +110,9 @@ What an app already on an earlier `1.0.0-alpha` has to look at.
   show once the page had scrolled, and the header keeps its full height over a
   `.page-toolbar`. Remove a border of your own there.
 - `<mark>` is drawn by the library: a soft tint of `--info` behind the text.
+- A part of your own that covers what scrolls under it can read its background from
+  `--ground`, the colour of the surface it stands on.
+- `RComposer` gives its text area every attribute but `class` and `style`, which stay on
+  the box. Shift+Esc no longer stops an answer.
 - `RSidebar` takes a `header` and a `footer`, which stay while the rest scrolls. Without
   them nothing changes.

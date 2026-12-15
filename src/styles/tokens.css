@@ -107,11 +107,13 @@
      Three kinds of surface, and what a control on each reads:
      - The page panel and the app base under it (--surface, --bg: the sidebar)
        share the ladder declared here.
-     - A raised box (.panel, .dialog, .command, .popover) starts two steps
-       higher: see the rule at the end of this file.
+     - A raised box (.panel, .dialog, .popover) starts two steps higher: see
+       the rule at the end of this file.
      - A --pop sheet that holds the page's own controls rather than being a
        .popover box (a drawer, a phone's tab sheet) is left on this ladder;
        what it marks itself takes the ladder's top steps. */
+  /* What the place stands on: the page, the sidebar, a .panel, a .dialog. For the background of a part that stays in view while others scroll under it. */
+  --ground: var(--surface);
   /* A control at rest: secondary button, field, the well of a segmented, a tag. */
   --fill: var(--surface-2);
   /* One step up: a filled control under the pointer, and the hover of a quiet
@@ -123,7 +125,7 @@
   --groove: var(--surface-4);
   /* Where content is still to come: skeletons. */
   --placeholder: var(--surface-2);
-  /* The same ladder on a raised box (.panel, .dialog, .command, .popover). */
+  /* The same ladder on a raised box (.panel, .dialog, .popover). */
   --raised-fill: var(--surface-4);
   /* --fill-hover on a raised box. */
   --raised-fill-hover: var(--line-2);
@@ -359,11 +361,30 @@
    themselves never ask where they are. */
 .panel,
 .dialog,
-.command,
 .popover,
 .composer {
   --fill: var(--raised-fill);
   --fill-hover: var(--raised-fill-hover);
   --fill-active: var(--raised-fill-active);
   --placeholder: var(--raised-fill);
+}
+
+/* The colour of each surface, for what has to cover it. A box of the app's own
+   with another background sets --ground to it. */
+.shell__side {
+  --ground: var(--bg);
+}
+
+.shell__panel {
+  --ground: var(--surface);
+}
+
+.panel,
+.composer {
+  --ground: var(--surface-2);
+}
+
+.dialog,
+.popover {
+  --ground: var(--pop);
 }

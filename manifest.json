@@ -64,6 +64,12 @@
       "light": "rgba(0, 0, 0, 0.32)"
     },
     {
+      "name": "--ground",
+      "group": "Roles",
+      "description": "What the place stands on: the page, the sidebar, a .panel, a .dialog. For the background of a part that stays in view while others scroll under it.",
+      "dark": "var(--surface)"
+    },
+    {
       "name": "--fill",
       "group": "Roles",
       "description": "A control at rest: secondary button, field, the well of a segmented, a tag.",
@@ -101,7 +107,7 @@
     {
       "name": "--raised-fill",
       "group": "Roles",
-      "description": "The same ladder on a raised box (.panel, .dialog, .command, .popover).",
+      "description": "The same ladder on a raised box (.panel, .dialog, .popover).",
       "dark": "var(--surface-4)",
       "light": "#e6e6ea"
     },
@@ -1555,27 +1561,6 @@
       "example": "<div class=\"tree-head\" style=\"width: 20rem\">\n  <span class=\"tree-head__name\" role=\"columnheader\" aria-sort=\"none\"><button class=\"table__sort\">Name</button></span>\n  <span class=\"tree-head__meta\"><span role=\"columnheader\" aria-sort=\"descending\" class=\"w-12 text-right\"><button class=\"table__sort\">Size</button></span></span>\n</div>"
     },
     {
-      "name": "panel",
-      "kind": "block",
-      "block": "panel",
-      "section": "Lists and cards",
-      "description": "A filled box for the few things that need one. A raised surface: what lies on it reads the stepped-up roles (see tokens.css)."
-    },
-    {
-      "name": "dialog",
-      "kind": "block",
-      "block": "dialog",
-      "section": "Floating layers",
-      "description": "A modal box. <RDialog> renders it, with its parts; write these classes by hand only for a layer <RDialog> cannot be."
-    },
-    {
-      "name": "popover",
-      "kind": "block",
-      "block": "popover",
-      "section": "Floating layers",
-      "description": "A floating surface, drawn over the page: menus, select lists, popovers."
-    },
-    {
       "name": "tree-head__name",
       "kind": "part",
       "block": "tree-head",
@@ -1609,7 +1594,7 @@
       "kind": "variant",
       "block": "table",
       "section": "Lists and cards",
-      "description": "The head stays in view while the rows scroll under it: for a table in a box that scrolls. It takes the colour of what it stands on: the page, a .panel, a dialog."
+      "description": "The head stays in view while the rows scroll under it: for a table in a box that scrolls."
     },
     {
       "name": "table__sort",
@@ -1624,6 +1609,13 @@
       "block": "table",
       "section": "Lists and cards",
       "description": "A column of figures: right-aligned, digits of one width. On the <th> and the <td>."
+    },
+    {
+      "name": "panel",
+      "kind": "block",
+      "block": "panel",
+      "section": "Lists and cards",
+      "description": "A filled box for the few things that need one. A raised surface: what lies on it reads the stepped-up roles (see tokens.css)."
     },
     {
       "name": "stat",
@@ -1956,6 +1948,13 @@
       "description": "Modal scrim. Use with <Transition name=\"overlay\">."
     },
     {
+      "name": "dialog",
+      "kind": "block",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A modal box. <RDialog> renders it, with its parts; write these classes by hand only for a layer <RDialog> cannot be."
+    },
+    {
       "name": "dialog--sm",
       "kind": "variant",
       "block": "dialog",
@@ -2066,6 +2065,13 @@
       "block": "dialog",
       "section": "Floating layers",
       "description": "The actions, right-aligned, the main one last."
+    },
+    {
+      "name": "popover",
+      "kind": "block",
+      "block": "popover",
+      "section": "Floating layers",
+      "description": "A floating surface, drawn over the page: menus, select lists, popovers."
     },
     {
       "name": "drag-select",
@@ -2302,7 +2308,7 @@
       "kind": "block",
       "block": "command",
       "section": "Floating layers",
-      "description": "A search over the page: a field, and under it what it finds. <RCommand> renders it."
+      "description": "A search over the page: a field, and under it what it finds. It is a .dialog, on .overlay-backdrop--top. <RCommand> renders it."
     },
     {
       "name": "command__field",
@@ -2310,6 +2316,13 @@
       "block": "command",
       "section": "Floating layers",
       "description": "The row of the field, with a line under it in place of a box around it."
+    },
+    {
+      "name": "command__list",
+      "kind": "part",
+      "block": "command",
+      "section": "Floating layers",
+      "description": "What is found. It scrolls."
     },
     {
       "name": "command__input",
@@ -2324,13 +2337,6 @@
       "block": "command",
       "section": "Floating layers",
       "description": "Chips between the field and the list, which narrow the search."
-    },
-    {
-      "name": "command__list",
-      "kind": "part",
-      "block": "command",
-      "section": "Floating layers",
-      "description": "What is found. It scrolls."
     },
     {
       "name": "command__group",
@@ -2366,6 +2372,13 @@
       "block": "command",
       "section": "Floating layers",
       "description": "The name, on one line."
+    },
+    {
+      "name": "command__name--code",
+      "kind": "variant",
+      "block": "command",
+      "section": "Floating layers",
+      "description": "A name written in code: a class, a command."
     },
     {
       "name": "command__note",
@@ -3179,7 +3192,7 @@
       "name": "RCommand",
       "source": "src/components/RCommand.vue",
       "doc": "docs/components/RCommand.md",
-      "description": "A search over the page, opened by a key: pages to go to, things to open,\nactions to run. A field, and under it the list of what it finds. To choose\nthe value of a field use <RSelect> or <RCombobox>. Renders .command on an\n.overlay-backdrop (components.css).\n\nIt finds among the `items` it is given (matchScore: names, abbreviations,\n`keywords`, one wrong letter). For a search on a server, or an order of your\nown, turn `filter` off, bind `v-model:query` and pass the items to show.\n\nKeyboard follows the ARIA combobox: focus stays in the field, the arrow keys\nmove through the list, Enter chooses, Esc closes. What was typed is kept,\nand selected when it opens again.",
+      "description": "A search over the page, opened by a key: pages to go to, things to open,\nactions to run. A field, and under it the list of what it finds. To choose\nthe value of a field use <RSelect> or <RCombobox>. Renders a\n.dialog.command on an .overlay-backdrop (components.css).\n\nIt finds among the `items` it is given (matchScore: names, abbreviations,\n`keywords`, one wrong letter). For a search on a server, or an order of your\nown, turn `filter` off, bind `v-model:query` and pass the items to show.\n\nKeyboard follows the ARIA combobox: focus stays in the field, the arrow keys\nmove through the list, Enter chooses, Esc closes. What was typed is kept,\nand selected when it opens again.",
       "props": [
         {
           "name": "items",

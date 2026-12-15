@@ -1,4 +1,4 @@
-import manifest from '../manifest.json'
+// By name, so that the rest of the manifest stays out of the first load.
 
 export interface NavItem {
   /** The route. */
@@ -23,11 +23,6 @@ const componentGroups: Array<{ label: string, names: string[] }> = [
   { label: 'Structure', names: ['RSidebar', 'RResizeHandle', 'RTabs', 'RTree'] },
   { label: 'Conversation', names: ['RComposer', 'RActivity'] },
 ]
-
-/** Components in no group, which the sidebar would not show. */
-export const ungrouped: string[] = manifest.components
-  .map(component => component.name)
-  .filter(name => !componentGroups.some(group => group.names.includes(name)))
 
 export const nav: NavGroup[] = [
   {
@@ -58,4 +53,9 @@ export const nav: NavGroup[] = [
 
 export const pages: NavItem[] = nav.flatMap(group => group.items)
 
-export const version: string = manifest.version
+/** The id a group of tokens has on its page. */
+export function tokenGroupId(group: string): string {
+  return group.toLowerCase().replaceAll(' ', '-')
+}
+
+export { version } from '../manifest.json'

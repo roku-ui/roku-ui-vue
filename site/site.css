@@ -75,23 +75,6 @@
   border-top: 1px solid var(--line);
 }
 
-.site-key {
-  font-size: 0.75rem;
-  color: var(--text-3);
-}
-
-@media (max-width: 767.98px) {
-  .site-key {
-    display: none;
-  }
-}
-
-/* Names in the search are code. */
-.site-found--code {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-}
-
 /* ---- A live example: on the app base, so it reads as a piece of an app ---- */
 
 .demo {
@@ -102,6 +85,7 @@
   padding: 1.25rem;
   border-radius: var(--radius-lg);
   background: var(--bg);
+  --ground: var(--bg);
 }
 
 /* What fills a row in an app fills the frame. */

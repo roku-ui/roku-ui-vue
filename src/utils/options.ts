@@ -18,6 +18,18 @@ export function groupStarts(options: readonly { group?: string }[]): number[] {
   return starts
 }
 
+/** The next option that can be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
+export function nextEnabled(options: readonly { disabled?: boolean }[], from: number, step: 1 | -1): number {
+  const count = options.length
+  for (let tries = 0, index = from; tries < count; tries++) {
+    index = (index + step + count) % count
+    if (!options[index]?.disabled) {
+      return index
+    }
+  }
+  return -1
+}
+
 /** Scroll the option with this id into view, and the heading of its group with it when it is the first under one. */
 export function revealOption(id: string): void {
   const option = document.querySelector(`#${CSS.escape(id)}`)

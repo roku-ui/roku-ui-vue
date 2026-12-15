@@ -15,7 +15,7 @@ import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { useControlAttrs } from '../utils/attrs'
 import { createCompositionGuard } from '../utils/ime'
-import { controlFont, groupStarts, revealOption } from '../utils/options'
+import { controlFont, groupStarts, nextEnabled, revealOption } from '../utils/options'
 
 export interface ComboboxOption {
   /** What is put in the field when it is chosen. */
@@ -121,14 +121,10 @@ function choose(option: ComboboxOption): void {
 
 /** Move the highlight by `step`, skipping options that cannot be chosen. */
 function move(from: number, step: 1 | -1): void {
-  const count = shown.value.length
-  for (let tries = 0, index = from; tries < count; tries++) {
-    index = (index + step + count) % count
-    if (!shown.value[index]?.disabled) {
-      active.value = index
-      reveal()
-      return
-    }
+  const index = nextEnabled(shown.value, from, step)
+  if (index !== -1) {
+    active.value = index
+    reveal()
   }
 }
 

@@ -147,9 +147,22 @@ function onClick(event: MouseEvent): void {
         name="header"
         :close="close"
       />
+      <button
+        v-if="drawer && closeLabel"
+        v-tooltip="closeLabel"
+        type="button"
+        class="icon-btn shell__close"
+        :aria-label="closeLabel"
+        @click="close"
+      >
+        <span
+          class="ri ri-x"
+          aria-hidden="true"
+        />
+      </button>
     </div>
     <button
-      v-if="drawer && closeLabel"
+      v-else-if="drawer && closeLabel"
       v-tooltip="closeLabel"
       type="button"
       class="icon-btn shell__close"
