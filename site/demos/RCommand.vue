@@ -7,7 +7,7 @@ const open = ref(false)
 const toast = useToast()
 
 const items: CommandItem[] = [
-  { value: 'tracks', label: 'Tracks', icon: 'i-jannchie-music', group: 'Go to', keywords: ['songs', '曲目'] },
+  { value: 'tracks', label: 'Tracks', icon: 'i-jannchie-music', group: 'Go to', keywords: ['songs'] },
   { value: 'playlists', label: 'Playlists', icon: 'i-jannchie-list', group: 'Go to' },
   { value: 'settings', label: 'Settings', icon: 'i-jannchie-settings', group: 'Go to', keywords: ['preferences'] },
   { value: 'new', label: 'New playlist', note: 'Empty, to fill from the library', icon: 'i-jannchie-plus', group: 'Do', hint: 'N' },

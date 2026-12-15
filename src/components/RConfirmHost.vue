@@ -8,9 +8,9 @@ import { useConfirm } from '../composables/confirm'
 import RDialog from './RDialog.vue'
 
 defineProps<{
-  /** Default label of the button that goes ahead: "Confirm", "确定". */
+  /** Default label of the button that goes ahead: "Confirm". */
   confirmLabel: string
-  /** Default label of the button that backs out: "Cancel", "取消". */
+  /** Default label of the button that backs out: "Cancel". */
   cancelLabel: string
 }>()
 
