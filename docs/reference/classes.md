@@ -124,7 +124,7 @@ Structure only: between groups, never around a control.
 
 ### `.btn`
 
-No variant = secondary: a quiet filled button.
+A button with text. `<RButton>` renders this; write the class yourself on a link that looks like a button. No variant = secondary: a quiet filled button.
 
 ```html
 <button class="btn btn--primary">Save</button>
@@ -142,11 +142,12 @@ No variant = secondary: a quiet filled button.
 | `.btn--ghost` | variant | No fill until hovered: a quiet action beside others, an item of a sidebar. |
 | `.btn--danger` | variant | An action that destroys something. |
 | `.btn--sm` | variant | Beside small controls: inside a row, in the head of a card. |
+| `.btn--lg` | variant | A main control, beside large icon buttons. |
 | `.btn--wide` | variant | Fills the row. |
 
 ### `.icon-btn`
 
-Square button holding one icon. `<RIconButton>` renders this.
+Square button holding one icon. `<RButton>` renders this when it has no text.
 
 ```html
 <button class="icon-btn" aria-label="Refresh"><span class="i-jannchie-refresh" aria-hidden="true"></span></button>
@@ -160,6 +161,7 @@ Square button holding one icon. `<RIconButton>` renders this.
 | `.icon-btn--lg` | variant | A main control: the transport keys of a player. |
 | `.icon-btn--filled` | variant | Filled like a secondary button, for an icon button that stands alone. |
 | `.icon-btn--primary` | variant | The one light key of a view: play, send. |
+| `.icon-btn--danger` | variant | An icon that destroys something, standing alone. |
 | `.icon-btn--round` | variant | The play key. |
 
 ## Glyphs
@@ -203,6 +205,87 @@ Stop what is running.
 ### `.ri-copy`
 
 Copy to the clipboard.
+
+## States
+
+### `.spinner`
+
+Work in progress with no known end: in a button, a menu, beside a title.
+
+```html
+<button class="btn" disabled><span class="spinner" aria-hidden="true"></span> Saving</button>
+```
+
+### `.callout`
+
+Something the reader has to know, said in place: a turn that failed, a limit reached, a change that cannot be undone. Not for praise or decoration.
+
+```html
+<div class="callout callout--danger">
+  <span class="i-jannchie-alert-circle" aria-hidden="true"></span>
+  <div>The provider closed the connection. Nothing was changed.</div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.callout--danger` | variant | It failed. |
+| `.callout--warning` | variant | It may go wrong, or it stopped halfway. |
+
+### `.sr-only`
+
+For a screen reader only.
+
+### `.skeleton`
+
+A grey block where content is still loading. Give it a width and a height.
+
+```html
+<span class="skeleton" style="width: 10rem; height: 0.75rem"></span>
+```
+
+### `.progress`
+
+How far a piece of work has got: an upload, an import. As wide as its parent. With .progress--unknown the amount is not known yet and a part of the track slides across it.
+
+```html
+<span class="progress" role="progressbar" aria-label="Uploading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><span class="progress__fill" style="width: 40%"></span></span>
+<span class="progress progress--unknown" role="progressbar" aria-label="Importing"><span class="progress__fill"></span></span>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.progress__fill` | part | The part that is done: set its width. |
+| `.progress--unknown` | variant | The amount of work is not known. |
+
+### `.empty-state`
+
+Nothing here yet, or nothing found.
+
+```html
+<div class="empty-state">
+  <span class="empty-icon"><span class="i-jannchie-music" aria-hidden="true"></span></span>
+  <p class="empty-title">…</p>
+  <p class="empty-text">…</p>
+  <button class="btn">…</button>
+</div>
+```
+
+### `.empty-icon`
+
+The tile holding the icon of an empty state.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.empty-icon--danger` | variant | A failed load: the same tile in the danger tone. |
+
+### `.empty-title`
+
+What is missing, in a few words.
+
+### `.empty-text`
+
+One sentence on what will appear here, or what to do.
 
 ## Fields
 
@@ -712,84 +795,3 @@ A short message that leaves by itself. useToast() shows it.
 | `.toast--danger` | variant | Something failed: the icon turns red. |
 | `.toast__message` | part | The text. One line, cut with an ellipsis. |
 | `.toast__action` | part | What follows the message: undo, open. |
-
-## States
-
-### `.callout`
-
-Something the reader has to know, said in place: a turn that failed, a limit reached, a change that cannot be undone. Not for praise or decoration.
-
-```html
-<div class="callout callout--danger">
-  <span class="i-jannchie-alert-circle" aria-hidden="true"></span>
-  <div>The provider closed the connection. Nothing was changed.</div>
-</div>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.callout--danger` | variant | It failed. |
-| `.callout--warning` | variant | It may go wrong, or it stopped halfway. |
-
-### `.spinner`
-
-Work in progress with no known end: in a button, a menu, beside a title.
-
-```html
-<button class="btn" disabled><span class="spinner" aria-hidden="true"></span> Saving</button>
-```
-
-### `.sr-only`
-
-For a screen reader only.
-
-### `.skeleton`
-
-A grey block where content is still loading. Give it a width and a height.
-
-```html
-<span class="skeleton" style="width: 10rem; height: 0.75rem"></span>
-```
-
-### `.progress`
-
-How far a piece of work has got: an upload, an import. As wide as its parent. With .progress--unknown the amount is not known yet and a part of the track slides across it.
-
-```html
-<span class="progress" role="progressbar" aria-label="Uploading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><span class="progress__fill" style="width: 40%"></span></span>
-<span class="progress progress--unknown" role="progressbar" aria-label="Importing"><span class="progress__fill"></span></span>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.progress__fill` | part | The part that is done: set its width. |
-| `.progress--unknown` | variant | The amount of work is not known. |
-
-### `.empty-state`
-
-Nothing here yet, or nothing found.
-
-```html
-<div class="empty-state">
-  <span class="empty-icon"><span class="i-jannchie-music" aria-hidden="true"></span></span>
-  <p class="empty-title">…</p>
-  <p class="empty-text">…</p>
-  <button class="btn">…</button>
-</div>
-```
-
-### `.empty-icon`
-
-The tile holding the icon of an empty state.
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.empty-icon--danger` | variant | A failed load: the same tile in the danger tone. |
-
-### `.empty-title`
-
-What is missing, in a few words.
-
-### `.empty-text`
-
-One sentence on what will appear here, or what to do.

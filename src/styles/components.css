@@ -404,7 +404,8 @@
    Buttons
    ========================================================================== */
 
-/* No variant = secondary: a quiet filled button.
+/* A button with text. <RButton> renders this; write the class yourself on a
+   link that looks like a button. No variant = secondary: a quiet filled button.
    <button class="btn btn--primary">Save</button>
    <button class="btn">Import</button>
    <button class="btn btn--ghost">Cancel</button>
@@ -506,12 +507,25 @@
   font-size: 0.8125rem;
 }
 
+/* A main control, beside large icon buttons. */
+.btn--lg {
+  height: 2.5rem;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+}
+
+/* The spinner of a button at work takes the colour of its text. */
+:is(.btn, .icon-btn) > .spinner {
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+}
+
 /* Fills the row. */
 .btn--wide {
   width: 100%;
 }
 
-/* Square button holding one icon. <RIconButton> renders this.
+/* Square button holding one icon. <RButton> renders this when it has no text.
    <button class="icon-btn" aria-label="Refresh"><span class="i-jannchie-refresh" aria-hidden="true"></span></button>
    <button class="icon-btn icon-btn--filled" aria-label="Rename"><span class="i-jannchie-edit" aria-hidden="true"></span></button>
    <button class="icon-btn icon-btn--primary icon-btn--round" aria-label="Play"><span class="i-jannchie-fill-play" aria-hidden="true"></span></button> */
@@ -596,6 +610,18 @@
   color: var(--text-3);
 }
 
+/* An icon that destroys something, standing alone. */
+.icon-btn--danger,
+.icon-btn--danger:active {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.icon-btn--danger:hover {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: var(--danger);
+}
+
 /* The play key. */
 .icon-btn--round {
   border-radius: 50%;
@@ -606,6 +632,10 @@
   .btn {
     height: 2.5rem;
     padding: 0 0.875rem;
+  }
+
+  .btn--lg {
+    height: 2.75rem;
   }
 
   .btn--sm {

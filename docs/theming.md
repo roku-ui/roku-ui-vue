@@ -67,7 +67,7 @@ that attribute from the user's choice (kept in `localStorage`) and from the devi
 
 ```vue
 <script setup lang="ts">
-import { RIconButton, useScheme } from '@roku-ui/vue'
+import { RButton, useScheme } from '@roku-ui/vue'
 
 const { mode, scheme, cycle } = useScheme()
 // mode:   'system' | 'light' | 'dark', what the user chose; assign to change it
@@ -76,7 +76,7 @@ const { mode, scheme, cycle } = useScheme()
 </script>
 
 <template>
-  <RIconButton icon="i-jannchie-sun" label="Change scheme" @click="cycle" />
+  <RButton icon="i-jannchie-sun" label="Change scheme" @click="cycle" />
 </template>
 ```
 

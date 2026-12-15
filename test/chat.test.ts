@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, effectScope, h, nextTick, ref } from 'vue'
-import { RActivity, RComposer, RCopyButton, useStickToBottom } from '../src'
+import { RActivity, RButton, RComposer, useStickToBottom } from '../src'
 
 function mountComposer(props: Record<string, unknown> = {}, initial = '') {
   const text = ref(initial)
@@ -153,9 +153,9 @@ describe('copy button', () => {
     vi.useFakeTimers()
     const writeText = vi.fn<(text: string) => Promise<void>>().mockResolvedValue()
     vi.stubGlobal('navigator', { clipboard: { writeText } })
-    const wrapper = mount(RCopyButton, { props: { text: () => 'pnpm build', label: 'Copy', copiedLabel: 'Copied' } })
+    const wrapper = mount(RButton, { props: { copy: () => 'pnpm build', label: 'Copy', copiedLabel: 'Copied' } })
     await wrapper.trigger('click')
-    await vi.waitFor(() => expect(wrapper.emitted('copy')).toEqual([[true]]))
+    await vi.waitFor(() => expect(wrapper.emitted('copied')).toEqual([[true]]))
     expect(writeText).toHaveBeenCalledWith('pnpm build')
     expect(wrapper.find('.ri-check').exists()).toBe(true)
     expect(wrapper.attributes('aria-label')).toBe('Copied')
@@ -166,7 +166,7 @@ describe('copy button', () => {
 
     writeText.mockRejectedValueOnce(new Error('denied'))
     await wrapper.trigger('click')
-    await vi.waitFor(() => expect(wrapper.emitted('copy')).toEqual([[true], [false]]))
+    await vi.waitFor(() => expect(wrapper.emitted('copied')).toEqual([[true], [false]]))
     expect(wrapper.find('.ri-copy').exists()).toBe(true)
   })
 })

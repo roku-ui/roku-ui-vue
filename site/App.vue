@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RConfirmHost, RIconButton, RMenuHost, RResizeHandle, RToastHost, useScheme } from '@roku-ui/vue'
+import { RButton, RConfirmHost, RMenuHost, RResizeHandle, RToastHost, useScheme } from '@roku-ui/vue'
 import { computed, ref } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { nav, version } from './nav'
@@ -68,7 +68,7 @@ useRouter().afterEach((to, from) => {
           />
           GitHub
         </a>
-        <RIconButton
+        <RButton
           :icon="schemeIcon"
           :label="`Scheme: ${mode}`"
           size="sm"

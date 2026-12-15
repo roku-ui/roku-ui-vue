@@ -2,9 +2,9 @@
 import type { MenuItem, SegmentedOption, SelectOption } from '../src'
 import { ref } from 'vue'
 import {
+  RButton,
   RConfirmHost,
   RDialog,
-  RIconButton,
   RMenuHost,
   RPopover,
   RResizeHandle,
@@ -143,14 +143,14 @@ function save(): void {
       <div class="mt-auto flex items-center justify-between px-2">
         <span class="text-text-3 text-xs">Scheme: {{ mode }}</span>
         <span class="flex items-center gap-1">
-          <RIconButton
+          <RButton
             icon="i-jannchie-sidebar"
             label="Flush frame"
             size="sm"
             :pressed="flush"
             @click="flush = !flush"
           />
-          <RIconButton
+          <RButton
             icon="i-jannchie-sun"
             label="Change scheme"
             size="sm"
@@ -177,7 +177,7 @@ function save(): void {
             <span class="page-header__meta">1,284 tracks</span>
           </div>
           <div class="page-header__actions">
-            <RIconButton
+            <RButton
               icon="i-jannchie-refresh"
               label="Refresh"
             />
@@ -331,33 +331,33 @@ function save(): void {
                 Saving
               </button>
               <span class="divider h-5 w-px" />
-              <RIconButton
+              <RButton
                 icon="i-jannchie-heart"
                 label="Like"
               />
-              <RIconButton
+              <RButton
                 icon="i-jannchie-heart"
                 label="Like"
-                tone="filled"
+                variant="secondary"
               />
-              <RIconButton
+              <RButton
                 icon="i-jannchie-fill-play"
                 label="Play"
-                tone="primary"
+                variant="primary"
                 round
               />
-              <RIconButton
+              <RButton
                 icon="i-jannchie-shuffle"
                 label="Shuffle"
                 :pressed="autoplay"
                 @click="autoplay = !autoplay"
               />
-              <RIconButton
+              <RButton
                 icon="i-jannchie-heart"
                 label="Like"
                 size="sm"
               />
-              <RIconButton
+              <RButton
                 icon="i-jannchie-heart"
                 label="Like"
                 size="lg"
@@ -433,7 +433,7 @@ function save(): void {
                   </p>
                 </div>
                 <div class="list-row__actions">
-                  <RIconButton
+                  <RButton
                     icon="i-jannchie-dots"
                     label="More"
                     size="sm"

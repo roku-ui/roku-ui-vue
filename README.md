@@ -54,10 +54,10 @@ No provider, no plugin, no required build step. UnoCSS and Tailwind are optional
   variables for controls, status colours, radii, motion. Dark by default, light under
   `<html data-scheme="light">`. An app themes itself by redefining tokens.
 - **Classes** ([reference](docs/reference/classes.md)): the app shell, page layout,
-  buttons, fields, checkboxes, sliders, chips, lists, tables, panels, empty states. A button is `<button class="btn">`.
-- **Components**, only where there is behaviour: `RDialog`, `RPopover`, `RSelect`,
-  `RMultiSelect`, `RCombobox`, `RSegmented`, `RSwitch`, `RIconButton`, `RResizeHandle`, the parts of a conversation
-  (`RComposer`, `RActivity`, `RCopyButton`), and the hosts for `useConfirm`, `useToast`
+  buttons, fields, checkboxes, sliders, chips, lists, tables, panels, empty states. A link that looks like a button is `<a class="btn">`.
+- **Components**, only where there is behaviour: `RButton`, `RDialog`, `RPopover`, `RSelect`,
+  `RMultiSelect`, `RCombobox`, `RSegmented`, `RSwitch`, `RResizeHandle`, the parts of a conversation
+  (`RComposer`, `RActivity`), and the hosts for `useConfirm`, `useToast`
   and `useMenu`. Keyboard and screen reader behaviour is built in.
 
 ## The look

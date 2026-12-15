@@ -63,15 +63,17 @@ What this design does and what it never does. Read before writing interface code
 
 - One icon set, drawn at `1em`-relative sizes the classes already set; an icon inside a
   `.btn` or `.menu__item` needs no size of its own.
-- Decorative icons carry `aria-hidden="true"`. A button with only an icon is
-  `RIconButton`, whose `label` is required.
+- Decorative icons carry `aria-hidden="true"`. A button with only an icon is an
+  `RButton` without text, which needs a `label`.
 
 ## Choosing a control
 
 | To | Use |
 | --- | --- |
-| Trigger an action | `<button class="btn">`; the main one `btn--primary`, a destructive one `btn--danger` |
-| An action with only an icon | `RIconButton` |
+| Trigger an action | `RButton`; the main one `variant="primary"`, a destructive one `variant="danger"` |
+| An action with only an icon | `RButton` with an `icon`, a `label` and no text |
+| Copy a text | `RButton` with `copy` |
+| A link that looks like a button | `<a class="btn">` |
 | One of 2 to 4 options, or tabs | `RSegmented` |
 | One of many options | `RSelect` (never a native `<select>`) |
 | Several of many options, as a filter | `RMultiSelect` |
@@ -81,7 +83,7 @@ What this design does and what it never does. Read before writing interface code
 | An amount on a scale | `<input class="slider" type="range">` |
 | A setting that applies at once | `RSwitch` |
 | Filter by a set of tags | `<button class="chip">` with `aria-pressed` |
-| A list of actions on a thing | `useMenu` (and a "more" `RIconButton` that opens it) |
+| A list of actions on a thing | `useMenu` (and a "more" `RButton` that opens it) |
 | A few controls against a button | `RPopover` |
 | A task that needs focus | `RDialog` |
 | A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |

@@ -2,7 +2,7 @@ import type { SegmentedOption } from '../src'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { RIconButton, RResizeHandle, RSegmented, RSwitch, schemeScript, useScheme } from '../src'
+import { RButton, RResizeHandle, RSegmented, RSwitch, schemeScript, useScheme } from '../src'
 
 type View = 'list' | 'grid' | 'table'
 
@@ -70,18 +70,43 @@ describe('switch', () => {
   })
 })
 
-describe('icon button', () => {
-  it('takes its name and tooltip from the label', () => {
-    const wrapper = mount(RIconButton, { props: { icon: 'i-refresh', label: 'Refresh' } })
+describe('button', () => {
+  it('is a .btn around its text, secondary unless told otherwise', () => {
+    const wrapper = mount(RButton, { slots: { default: 'Save' } })
     expect(wrapper.element.tagName).toBe('BUTTON')
     expect(wrapper.attributes('type')).toBe('button')
+    expect(wrapper.classes()).toEqual(['btn'])
+    expect(wrapper.text()).toBe('Save')
+    expect(wrapper.attributes('aria-label')).toBeUndefined()
+  })
+
+  it('maps variant, size and wide to classes, with the icon before the text', () => {
+    const wrapper = mount(RButton, {
+      props: { variant: 'danger', size: 'sm', wide: true, icon: 'i-trash', type: 'submit' },
+      slots: { default: 'Delete' },
+    })
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['btn', 'btn--danger', 'btn--sm', 'btn--wide']))
+    expect(wrapper.attributes('type')).toBe('submit')
+    expect(wrapper.find('.i-trash').attributes('aria-hidden')).toBe('true')
+    expect(wrapper.element.firstElementChild).toBe(wrapper.find('.i-trash').element)
+  })
+
+  it('without text is a square icon button named by its label', () => {
+    const wrapper = mount(RButton, { props: { icon: 'i-refresh', label: 'Refresh' } })
+    expect(wrapper.classes()).toEqual(['icon-btn'])
     expect(wrapper.attributes('aria-label')).toBe('Refresh')
     expect(wrapper.attributes('title')).toBe('Refresh')
     expect(wrapper.find('.i-refresh').attributes('aria-hidden')).toBe('true')
   })
 
+  it('maps the variants of an icon alone to its classes', () => {
+    const wrapper = mount(RButton, { props: { icon: 'i-play', label: 'Play', variant: 'primary', size: 'lg', round: true } })
+    expect(wrapper.classes()).toEqual(expect.arrayContaining(['icon-btn', 'icon-btn--primary', 'icon-btn--lg', 'icon-btn--round']))
+    expect(mount(RButton, { props: { icon: 'i-edit', label: 'Rename', variant: 'secondary' } }).classes()).toContain('icon-btn--filled')
+  })
+
   it('is a toggle only when pressed is given', async () => {
-    const wrapper = mount(RIconButton, { props: { icon: 'i-shuffle', label: 'Shuffle' } })
+    const wrapper = mount(RButton, { props: { icon: 'i-shuffle', label: 'Shuffle' } })
     expect(wrapper.attributes('aria-pressed')).toBeUndefined()
     await wrapper.setProps({ pressed: false })
     expect(wrapper.attributes('aria-pressed')).toBe('false')
@@ -89,9 +114,16 @@ describe('icon button', () => {
     expect(wrapper.attributes('aria-pressed')).toBe('true')
   })
 
-  it('maps tone, size and round to classes', () => {
-    const wrapper = mount(RIconButton, { props: { icon: 'i-play', label: 'Play', tone: 'primary', size: 'lg', round: true } })
-    expect(wrapper.classes()).toEqual(expect.arrayContaining(['icon-btn', 'icon-btn--primary', 'icon-btn--lg', 'icon-btn--round']))
+  it('shows a spinner in place of the icon and cannot be pressed while loading', async () => {
+    const wrapper = mount(RButton, { props: { icon: 'i-save', loading: true }, slots: { default: 'Save' } })
+    expect(wrapper.find('.spinner').exists()).toBe(true)
+    expect(wrapper.find('.i-save').exists()).toBe(false)
+    expect(wrapper.attributes('aria-busy')).toBe('true')
+    expect(wrapper.attributes('disabled')).toBeDefined()
+    await wrapper.setProps({ loading: false })
+    expect(wrapper.find('.spinner').exists()).toBe(false)
+    expect(wrapper.attributes('aria-busy')).toBeUndefined()
+    expect(wrapper.attributes('disabled')).toBeUndefined()
   })
 })
 

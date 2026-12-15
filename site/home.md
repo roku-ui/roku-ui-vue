@@ -25,11 +25,11 @@ optional; [setup](setup.md) has the load order with them.
   its look by redefining tokens. See the [tokens](reference/tokens.md) and
   [theming](theming.md).
 - **Classes**: the app shell, page layout, buttons, fields, chips, lists, panels, empty
-  states. A button is `<button class="btn">`. See the [classes](reference/classes.md).
-- **Components**, only where there is behaviour: [RDialog](components/RDialog.md),
+  states. A link that looks like a button is `<a class="btn">`. See the [classes](reference/classes.md).
+- **Components**, only where there is behaviour: [RButton](components/RButton.md), [RDialog](components/RDialog.md),
   [RPopover](components/RPopover.md), [RSelect](components/RSelect.md),
   [RSegmented](components/RSegmented.md), [RSwitch](components/RSwitch.md),
-  [RIconButton](components/RIconButton.md), [RResizeHandle](components/RResizeHandle.md),
+  [RResizeHandle](components/RResizeHandle.md),
   and the hosts for [confirm](components/RConfirmHost.md),
   [toasts](components/RToastHost.md) and [menus](components/RMenuHost.md).
   Keyboard and screen reader behaviour is built in.

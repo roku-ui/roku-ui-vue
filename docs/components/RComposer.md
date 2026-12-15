@@ -11,7 +11,7 @@ while the answer arrives.
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RActivity, RComposer, RCopyButton, RIconButton, useStickToBottom } from '@roku-ui/vue'
+import { RActivity, RButton, RComposer, useStickToBottom } from '@roku-ui/vue'
 import { onBeforeUnmount, ref, useTemplateRef } from 'vue'
 
 interface Step {
@@ -108,7 +108,7 @@ onBeforeUnmount(stop)
               </p>
             </div>
             <div class="message__actions">
-              <RCopyButton :text="turn.answer" label="Copy" copied-label="Copied" />
+              <RButton size="sm" :copy="turn.answer" label="Copy" copied-label="Copied" />
             </div>
           </div>
         </template>
@@ -132,7 +132,7 @@ onBeforeUnmount(stop)
           @stop="stop"
         >
           <template #tools>
-            <RIconButton icon="i-jannchie-paperclip" label="Attach a file" size="sm" />
+            <RButton icon="i-jannchie-paperclip" label="Attach a file" size="sm" />
           </template>
         </RComposer>
       </div>

@@ -62,7 +62,7 @@ const sidebar = ref(232)
           <span class="page-header__meta num">{{ tracks.length }}</span>
         </div>
         <div class="page-header__actions">
-          <RIconButton icon="i-jannchie-refresh" label="Refresh" @click="reload" />
+          <RButton icon="i-jannchie-refresh" label="Refresh" @click="reload" />
           <button type="button" class="btn btn--primary" @click="creating = true">
             <span class="i-jannchie-plus" aria-hidden="true" />
             New playlist
@@ -94,7 +94,7 @@ const sidebar = ref(232)
             <p class="list-row__sub">{{ track.artist }}</p>
           </div>
           <div class="list-row__actions">
-            <RIconButton
+            <RButton
               icon="i-jannchie-dots"
               label="More"
               size="sm"
@@ -300,7 +300,7 @@ const { following, toBottom } = useStickToBottom(scroller)
   wide as the column (`.message` holding a `.prose`).
 - **Answers are Markdown.** The library has no renderer: use the one the app has and put
   its HTML in a `.prose`, which styles plain elements. A code block is a
-  [`.code`](reference/classes.md#code) with an [`RCopyButton`](components/RCopyButton.md).
+  [`.code`](reference/classes.md#code) with an [`RButton copy`](components/RButton.md).
 - **What the agent does** between the question and the answer (thinking, tool calls) is
   a stack of [`RActivity`](components/RActivity.md) rows, each opening to its detail.
 - **Following the end** is [`useStickToBottom`](composables.md#usesticktobottom): call

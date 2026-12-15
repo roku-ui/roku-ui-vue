@@ -23,7 +23,7 @@ most mistakes with this library are a class or token that sounds right and does 
 - What a thing looks like is a class of the library (`btn btn--primary`, `list-row`,
   `field`). Utilities are for layout only (`flex`, `gap-2`, `min-w-0`).
 - Behaviour comes from the components: `RDialog`, `RPopover`, `RSelect`, `RMultiSelect`, `RCombobox`,
-  `RSegmented`, `RSwitch`, `RIconButton`, and `useConfirm` / `useToast` / `useMenu` for things asked
+  `RSegmented`, `RSwitch`, `RButton`, and `useConfirm` / `useToast` / `useMenu` for things asked
   for from anywhere. Never `window.confirm`, `alert`, a native `<select>` or
   `<datalist>`, or a hand-built modal.
 - Colours, radii, durations and z-indexes are tokens: `var(--text-2)`, `var(--radius-md)`.

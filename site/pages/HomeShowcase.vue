@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SegmentedOption, SelectOption } from '@roku-ui/vue'
-import { RDialog, RIconButton, RSegmented, RSelect, RSwitch, useToast } from '@roku-ui/vue'
+import { RButton, RDialog, RSegmented, RSelect, RSwitch, useToast } from '@roku-ui/vue'
 import { ref } from 'vue'
 
 type View = 'list' | 'grid'
@@ -50,7 +50,7 @@ function create(): void {
     :options="sorts"
     label="Sort by"
   />
-  <RIconButton
+  <RButton
     icon="i-jannchie-refresh"
     label="Refresh"
     @click="toast.show('Up to date')"

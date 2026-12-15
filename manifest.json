@@ -686,7 +686,7 @@
       "kind": "block",
       "block": "btn",
       "section": "Buttons",
-      "description": "No variant = secondary: a quiet filled button.",
+      "description": "A button with text. <RButton> renders this; write the class yourself on a link that looks like a button. No variant = secondary: a quiet filled button.",
       "example": "<button class=\"btn btn--primary\">Save</button>\n<button class=\"btn\">Import</button>\n<button class=\"btn btn--ghost\">Cancel</button>\n<button class=\"btn btn--danger\">Delete</button>\n<button class=\"btn btn--sm\">Small</button>\n<button class=\"btn\" disabled>Disabled</button>"
     },
     {
@@ -733,19 +733,34 @@
       "description": "Beside small controls: inside a row, in the head of a card."
     },
     {
-      "name": "btn--wide",
+      "name": "btn--lg",
       "kind": "variant",
       "block": "btn",
       "section": "Buttons",
-      "description": "Fills the row."
+      "description": "A main control, beside large icon buttons."
     },
     {
       "name": "icon-btn",
       "kind": "block",
       "block": "icon-btn",
       "section": "Buttons",
-      "description": "Square button holding one icon. <RIconButton> renders this.",
+      "description": "Square button holding one icon. <RButton> renders this when it has no text.",
       "example": "<button class=\"icon-btn\" aria-label=\"Refresh\"><span class=\"i-jannchie-refresh\" aria-hidden=\"true\"></span></button>\n<button class=\"icon-btn icon-btn--filled\" aria-label=\"Rename\"><span class=\"i-jannchie-edit\" aria-hidden=\"true\"></span></button>\n<button class=\"icon-btn icon-btn--primary icon-btn--round\" aria-label=\"Play\"><span class=\"i-jannchie-fill-play\" aria-hidden=\"true\"></span></button>"
+    },
+    {
+      "name": "spinner",
+      "kind": "block",
+      "block": "spinner",
+      "section": "States",
+      "description": "Work in progress with no known end: in a button, a menu, beside a title.",
+      "example": "<button class=\"btn\" disabled><span class=\"spinner\" aria-hidden=\"true\"></span> Saving</button>"
+    },
+    {
+      "name": "btn--wide",
+      "kind": "variant",
+      "block": "btn",
+      "section": "Buttons",
+      "description": "Fills the row."
     },
     {
       "name": "icon-btn--sm",
@@ -774,6 +789,13 @@
       "block": "icon-btn",
       "section": "Buttons",
       "description": "The one light key of a view: play, send."
+    },
+    {
+      "name": "icon-btn--danger",
+      "kind": "variant",
+      "block": "icon-btn",
+      "section": "Buttons",
+      "description": "An icon that destroys something, standing alone."
     },
     {
       "name": "icon-btn--round",
@@ -1765,14 +1787,6 @@
       "example": "<div class=\"callout callout--danger\">\n  <span class=\"i-jannchie-alert-circle\" aria-hidden=\"true\"></span>\n  <div>The provider closed the connection. Nothing was changed.</div>\n</div>"
     },
     {
-      "name": "spinner",
-      "kind": "block",
-      "block": "spinner",
-      "section": "States",
-      "description": "Work in progress with no known end: in a button, a menu, beside a title.",
-      "example": "<button class=\"btn\" disabled><span class=\"spinner\" aria-hidden=\"true\"></span> Saving</button>"
-    },
-    {
       "name": "callout--danger",
       "kind": "variant",
       "block": "callout",
@@ -1934,6 +1948,108 @@
           "name": "default",
           "type": "",
           "description": "What the row opens to show. Without it the row is a plain line and cannot be pressed."
+        }
+      ]
+    },
+    {
+      "name": "RButton",
+      "source": "src/components/RButton.vue",
+      "doc": "docs/components/RButton.md",
+      "description": "The button: text, an icon and text, or an icon alone. One component for all\nthree, so they share their variants, sizes and states.\n\nWithout text it is a square holding the icon, and `label` is what names it:\nfor a screen reader, and as its tooltip. Give `copy` and the press copies\nthat text and shows a tick for a moment. `loading` puts a spinner in place\nof the icon and stops the press.\nRenders .btn, or .icon-btn when there is no text (components.css). A link\nthat looks like a button is not this: write `<a class=\"btn\">`.",
+      "props": [
+        {
+          "name": "variant",
+          "type": "\"secondary\" | \"primary\" | \"ghost\" | \"danger\"",
+          "required": false,
+          "default": "undefined",
+          "description": "`primary` is the main action of a view, one per view. `secondary` is a quiet filled button, `ghost` has no fill until hovered, `danger` destroys something. Left out: `secondary` with text, `ghost` for an icon alone."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` inside a row or beside small text, `lg` for a main control."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "Icon class, e.g. `i-jannchie-play`. Before the text; without text it is the whole button."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "What the button does, in the user's language: its accessible name and tooltip. Required when there is no text."
+        },
+        {
+          "name": "copy",
+          "type": "string | (() => string)",
+          "required": false,
+          "default": "undefined",
+          "description": "The press copies this text, and the icon turns to a tick for a moment. A function is called at the press, for text that is costly to build."
+        },
+        {
+          "name": "copiedLabel",
+          "type": "string",
+          "required": false,
+          "default": "undefined",
+          "description": "Said in place of `label` for a moment after copying: \"Copied\"."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "Work started by the press is under way: a spinner takes the place of the icon and it cannot be pressed."
+        },
+        {
+          "name": "pressed",
+          "type": "boolean",
+          "required": false,
+          "default": "undefined",
+          "description": "Makes it a toggle: pass its on/off state. Leave out for a plain button."
+        },
+        {
+          "name": "round",
+          "type": "boolean",
+          "required": false,
+          "description": "A circle instead of a rounded square, for an icon alone."
+        },
+        {
+          "name": "wide",
+          "type": "boolean",
+          "required": false,
+          "description": "Fills the row, for a button with text."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It cannot be pressed now."
+        },
+        {
+          "name": "type",
+          "type": "\"button\" | \"submit\" | \"reset\"",
+          "required": false,
+          "default": "\"button\"",
+          "description": "`submit` sends the form it is in."
+        }
+      ],
+      "events": [
+        {
+          "name": "copied",
+          "type": "[ok: boolean]",
+          "description": "After a press that copies: whether the text reached the clipboard."
+        }
+      ],
+      "slots": [
+        {
+          "name": "default",
+          "type": "",
+          "description": "The text. Left out, the button is the icon alone and needs a `label`."
         }
       ]
     },
@@ -2114,48 +2230,6 @@
       "slots": []
     },
     {
-      "name": "RCopyButton",
-      "source": "src/components/RCopyButton.vue",
-      "doc": "docs/components/RCopyButton.md",
-      "description": "A button that copies a text and shows a tick for a moment: on a block of\ncode, under a message. Renders .icon-btn (components.css).",
-      "props": [
-        {
-          "name": "text",
-          "type": "string | (() => string)",
-          "required": true,
-          "description": "What is copied. A function is called at the press, for text that is costly to build."
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "required": true,
-          "description": "What the button does, in the user's language: the accessible name and the tooltip."
-        },
-        {
-          "name": "copiedLabel",
-          "type": "string",
-          "required": false,
-          "default": "undefined",
-          "description": "Said in its place for a moment after copying: \"Copied\"."
-        },
-        {
-          "name": "size",
-          "type": "\"sm\" | \"md\"",
-          "required": false,
-          "default": "\"sm\"",
-          "description": "`sm` inside a row or under a message."
-        }
-      ],
-      "events": [
-        {
-          "name": "copy",
-          "type": "[ok: boolean]",
-          "description": "After the press: whether the text reached the clipboard."
-        }
-      ],
-      "slots": []
-    },
-    {
       "name": "RDialog",
       "source": "src/components/RDialog.vue",
       "doc": "docs/components/RDialog.md",
@@ -2221,61 +2295,6 @@
           "description": "The actions, right-aligned: the main one last."
         }
       ]
-    },
-    {
-      "name": "RIconButton",
-      "source": "src/components/RIconButton.vue",
-      "doc": "docs/components/RIconButton.md",
-      "description": "A square button holding one icon. It has no visible text, so `label` is\nrequired: it names the button for a screen reader and shows as a tooltip.\nRenders .icon-btn (components.css).",
-      "props": [
-        {
-          "name": "icon",
-          "type": "string",
-          "required": true,
-          "description": "Icon class, e.g. `i-jannchie-play`."
-        },
-        {
-          "name": "label",
-          "type": "string",
-          "required": true,
-          "description": "What the button does, in the user's language: the accessible name and the tooltip."
-        },
-        {
-          "name": "tone",
-          "type": "\"ghost\" | \"filled\" | \"primary\"",
-          "required": false,
-          "default": "\"ghost\"",
-          "description": "`ghost` has no fill until hovered, `filled` is a quiet filled key, `primary` the one light key of a view."
-        },
-        {
-          "name": "size",
-          "type": "\"sm\" | \"md\" | \"lg\"",
-          "required": false,
-          "default": "\"md\"",
-          "description": "`sm` inside a row or beside small text, `lg` for a main control."
-        },
-        {
-          "name": "round",
-          "type": "boolean",
-          "required": false,
-          "description": "A circle instead of a rounded square."
-        },
-        {
-          "name": "pressed",
-          "type": "boolean",
-          "required": false,
-          "default": "undefined",
-          "description": "Makes it a toggle: pass its on/off state. Leave out for a plain button."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "required": false,
-          "description": "It cannot be pressed now."
-        }
-      ],
-      "events": [],
-      "slots": []
     },
     {
       "name": "RMenuHost",
@@ -2704,7 +2723,7 @@
       "name": "useCopy",
       "source": "src/composables/copy.ts",
       "signature": "useCopy(options: CopyOptions = {})",
-      "description": "Copies text to the clipboard and says so for a moment, so a button can show\na tick. <RCopyButton> is this with a button around it; use the composable\nfor a row or a menu item that copies.",
+      "description": "Copies text to the clipboard and says so for a moment, so a button can show\na tick. `<RButton copy>` is this with a button around it; use the composable\nfor a row or a menu item that copies.",
       "returns": [
         {
           "name": "copied",

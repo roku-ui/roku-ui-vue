@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { MenuItem } from '@roku-ui/vue'
-import { RIconButton, useMenu, useToast } from '@roku-ui/vue'
+import { RButton, useMenu, useToast } from '@roku-ui/vue'
 
 interface Track {
   id: number
@@ -59,7 +59,7 @@ function actions(track: Track): MenuItem[] {
       </div>
       <!-- Whatever the context menu offers is also reachable without a right click. -->
       <div class="list-row__actions">
-        <RIconButton
+        <RButton
           icon="i-jannchie-dots"
           label="More"
           size="sm"

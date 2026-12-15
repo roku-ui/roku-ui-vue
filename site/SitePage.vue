@@ -3,7 +3,7 @@
 // below 768px (where the sidebar is gone) the button that lists the pages.
 import type { MenuItem } from '@roku-ui/vue'
 import type { DocHeading } from './markdown'
-import { RIconButton, useMenu } from '@roku-ui/vue'
+import { RButton, useMenu } from '@roku-ui/vue'
 import { useRouter } from 'vue-router'
 import { nav } from './nav'
 
@@ -32,7 +32,7 @@ function openPages(event: MouseEvent): void {
   <div class="page">
     <header class="page-header">
       <div class="page-header__title items-center!">
-        <RIconButton
+        <RButton
           class="md:hidden"
           icon="i-jannchie-menu"
           label="Pages"

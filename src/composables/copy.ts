@@ -7,7 +7,7 @@ export interface CopyOptions {
 
 /**
  * Copies text to the clipboard and says so for a moment, so a button can show
- * a tick. <RCopyButton> is this with a button around it; use the composable
+ * a tick. `<RButton copy>` is this with a button around it; use the composable
  * for a row or a menu item that copies.
  */
 export function useCopy(options: CopyOptions = {}) {

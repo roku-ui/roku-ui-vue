@@ -2,13 +2,12 @@
 // used, and nothing else is. Styles are separate entries (see package.json).
 
 export { default as RActivity } from './components/RActivity.vue'
+export { default as RButton } from './components/RButton.vue'
 export { default as RCombobox } from './components/RCombobox.vue'
 export type { ComboboxOption } from './components/RCombobox.vue'
 export { default as RComposer } from './components/RComposer.vue'
 export { default as RConfirmHost } from './components/RConfirmHost.vue'
-export { default as RCopyButton } from './components/RCopyButton.vue'
 export { default as RDialog } from './components/RDialog.vue'
-export { default as RIconButton } from './components/RIconButton.vue'
 export { default as RMenuHost } from './components/RMenuHost.vue'
 export { default as RMultiSelect } from './components/RMultiSelect.vue'
 export { default as RPopover } from './components/RPopover.vue'
