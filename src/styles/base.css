@@ -1,7 +1,9 @@
 /*
  * Element defaults: focus, body type, headings, scrollbars, touch and
  * reduced-motion behaviour. Ships in tokens.css and style.css, after the
- * tokens it reads.
+ * tokens it reads, in the layer roku with the classes. The !important rules
+ * below win from inside the layer too: an important declaration in a layer
+ * beats every normal one and an important one outside any layer.
  */
 
 :focus {

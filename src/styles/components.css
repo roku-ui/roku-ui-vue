@@ -5,9 +5,11 @@
  * add behaviour and render these classes, so anything a component draws can
  * also be written by hand.
  *
- * With UnoCSS or Tailwind, load this file before the utilities: a utility on
- * the same element then wins, so `class="btn w-full"` or
- * `class="page-title mt-6"` behave as expected.
+ * The package ships this file in the cascade layer `roku`, so a rule the app
+ * writes outside a layer (its own CSS, a UnoCSS utility) wins over a class
+ * whatever the selector: `class="btn w-full"`, `class="page-title mt-6"` and
+ * `<textarea class="input resize-none">` behave as expected. With Tailwind,
+ * `roku` is declared before its `utilities` layer (see docs/setup.md).
  *
  * Naming: a block (`.btn`), its parts (`.dialog__title`), its variants
  * (`.btn--primary`). State is `.is-active`, `.is-selected`, `.is-current`,

@@ -582,7 +582,7 @@ function llms(manifest) {
     '',
     '## Guides',
     '',
-    '- [Setup](docs/setup.md): install, the two ways to load the styles, the hosts to mount',
+    '- [Setup](docs/setup.md): install, loading the styles (and their cascade layer, `roku`), the hosts to mount',
     '- [Rules](docs/rules.md): what the design does and never does; read this first',
     '- [Recipes](docs/recipes.md): markup for a page, a form, a list, an empty state',
     '- [Theming](docs/theming.md): changing accent, radius, density per app; light and dark',

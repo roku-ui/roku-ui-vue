@@ -34,6 +34,7 @@
       "import": "./dist/uno.js"
     },
     "./style.css": "./dist/style.css",
+    "./reset.css": "./dist/reset.css",
     "./components.css": "./dist/components.css",
     "./tokens.css": "./dist/tokens.css",
     "./manifest.json": "./manifest.json",

@@ -152,4 +152,21 @@ describe('uno preset', () => {
     const { matched } = await uno.generate('i-jannchie-plus i-jannchie-fill-play', { preflights: false })
     expect([...matched].sort()).toEqual(['i-jannchie-fill-play', 'i-jannchie-plus'])
   })
+
+  it('puts the reset below the classes and leaves the utilities outside any layer', async () => {
+    const uno = await createGenerator({ presets: [presetRoku({ icons: false }), presetWind4()] })
+    const { css } = await uno.generate('resize-none rounded-md', { preflights: true })
+    const reset = css.match(/@layer roku\.reset\s*\{([\s\S]*?)\n\}/)
+    expect(reset?.[1]).toMatch(/box-sizing:\s*border-box/)
+    const outside = css.replaceAll(/@layer [\w.]+\s*\{[\s\S]*?\n\}/g, '')
+    expect(outside).toMatch(/\.resize-none\s*\{/)
+    expect(outside).toContain('--radius-md:')
+    expect(css).not.toMatch(/@layer (?!roku\.reset)[\w.]+\s*\{/)
+  })
+
+  it('leaves the cascade layers to an app that sets them', async () => {
+    const uno = await createGenerator({ presets: [presetRoku({ icons: false }), presetWind4()], outputToCssLayers: false })
+    const { css } = await uno.generate('resize-none', { preflights: true })
+    expect(css).not.toContain('@layer')
+  })
 })

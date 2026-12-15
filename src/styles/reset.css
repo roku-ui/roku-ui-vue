@@ -1,7 +1,7 @@
 /*
- * A small reset, for apps that bring none of their own. It is part of
- * style.css only: an app with UnoCSS or Tailwind already has one and loads
- * components.css and tokens.css around its utilities instead.
+ * A small reset, and what the classes count on from one (a pointer over a
+ * button). Ships in reset.css and style.css, in the layer roku.reset, below
+ * the classes.
  */
 
 *,

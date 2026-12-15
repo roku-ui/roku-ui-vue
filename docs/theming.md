@@ -4,6 +4,10 @@ An app changes how it looks by redefining tokens in its own stylesheet, loaded a
 `tokens.css` (or `style.css`). It never restyles a class. Every token is listed in
 [reference/tokens.md](reference/tokens.md).
 
+The tokens are outside any cascade layer (the classes are in `roku`, see
+[setup](setup.md#the-cascade-layer)), so between the library's value and the app's the
+later one wins: keep the app's rules outside a layer and after `tokens.css`.
+
 ## An accent colour
 
 The accent is neutral by default. A coloured one is three tokens per scheme:

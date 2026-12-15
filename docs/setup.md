@@ -18,16 +18,29 @@ import '@roku-ui/vue/style.css'
 
 One file: a small reset, the classes, the tokens.
 
-### With UnoCSS (or Tailwind)
+### The cascade layer
+
+The library's rules are in the CSS cascade layer `roku`: the classes and the element
+defaults in `roku`, the reset in `roku.reset` below them. The tokens are outside any
+layer. A rule outside a layer beats a rule in one whatever their selectors, so the
+app's own CSS, and utilities written on an element, win over a class:
+`<textarea class="input resize-none">` does not resize, although the library's rule is
+`textarea.input { resize: vertical }`.
+
+An `!important` declaration in a layer beats one outside any layer. The library uses
+`!important` only where it must always win: no transitions while the scheme switches,
+reduced motion, and the 16px floor of a field on a touch screen.
+
+### With UnoCSS
 
 The order matters, and it is the whole integration:
 
 ```ts
 // main.ts
-import '@unocss/reset/tailwind.css' // 1. a reset
-import '@roku-ui/vue/components.css' // 2. the classes
-import 'virtual:uno.css' // 3. utilities: written on an element, they win over a class
-import '@roku-ui/vue/tokens.css' // 4. the tokens: they replace the preset's fonts and radii
+import '@roku-ui/vue/reset.css' // 1. the reset, in roku.reset
+import '@roku-ui/vue/components.css' // 2. the classes, in roku
+import 'virtual:uno.css' // 3. utilities, outside any layer: they win over a class
+import '@roku-ui/vue/tokens.css' // 4. the tokens, after the utilities: they replace the preset's fonts and radii
 ```
 
 ```ts
@@ -40,6 +53,18 @@ export default defineConfig({
 })
 ```
 
+The tokens are outside the layer and after the utilities because the preset defines
+theme variables of the same names (`--font-sans`, `--font-mono`, `--radius-*`) outside
+any layer: of two such rules, the later one wins.
+
+`presetWind4()` writes a reset of its own into `virtual:uno.css`. Outside a layer it
+would win over every class, so `presetRoku()` puts it in `roku.reset` (it sets UnoCSS's
+`outputToCssLayers`). An app that sets `outputToCssLayers` itself keeps its setting and
+has to put the reset (UnoCSS's `base` layer) in `roku.reset` or below `roku`.
+Do not import another reset such as `@unocss/reset/tailwind.css` from JavaScript: it
+lands outside any layer. A reset of the app's own goes in a stylesheet, into the layer:
+`@import '@unocss/reset/tailwind.css' layer(roku.reset);`.
+
 `presetRoku()` adds colour utilities named after the tokens (`bg-surface-2`,
 `bg-fill-hover`, `text-text-2`, `border-line`, `text-danger`) and the Jannchie icon set
 as `i-jannchie-<name>` / `i-jannchie-fill-<name>`. The icons need
@@ -47,6 +72,25 @@ as `i-jannchie-<name>` / `i-jannchie-fill-<name>`. The icons need
 
 Utilities are for layout (`flex`, `gap-2`, `min-w-0`, `mt-auto`). What a thing looks like
 comes from a class of this library.
+
+### With Tailwind v4
+
+Tailwind puts its reset in the layer `base` and its utilities in `utilities`. Declare
+`roku` between them before importing anything, so the utilities win over a class and
+the classes over the reset:
+
+```css
+/* app.css */
+@layer theme, base, roku, components, utilities;
+
+@import 'tailwindcss';
+@import '@roku-ui/vue/reset.css';
+@import '@roku-ui/vue/components.css';
+@import '@roku-ui/vue/tokens.css';
+```
+
+The tokens are outside any layer, so they win over Tailwind's theme variables in
+`theme` wherever they are imported.
 
 ## Fonts
 

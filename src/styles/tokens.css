@@ -33,7 +33,9 @@
  *
  * With UnoCSS, load this file after the utilities: the tokens then override
  * the preset theme variables of the same name (--font-sans, --font-mono,
- * --radius-*), so `font-mono` or `rounded-md` follow the design.
+ * --radius-*), so `font-mono` or `rounded-md` follow the design. That is why
+ * the tokens are outside the cascade layer `roku` the classes are in: the
+ * preset's theme variables are outside any layer, and would win over a layer.
  */
 
 @font-face {

@@ -1,0 +1,7 @@
+/*
+ * The library's reset and classes from source, in the layers the package puts
+ * them in (scripts/build-css.mjs): what `@roku-ui/vue/reset.css` and
+ * `@roku-ui/vue/components.css` are to an app.
+ */
+@import '../src/styles/reset.css' layer(roku.reset);
+@import '../src/styles/components.css' layer(roku);

@@ -21,7 +21,9 @@ most mistakes with this library are a class or token that sounds right and does 
 ## While writing
 
 - What a thing looks like is a class of the library (`btn btn--primary`, `list-row`,
-  `field`). Utilities are for layout only (`flex`, `gap-2`, `min-w-0`).
+  `field`). Utilities are for layout only (`flex`, `gap-2`, `min-w-0`). A utility wins
+  over a class without `!`: the classes are in the cascade layer `roku`. If one does
+  not, the styles are loaded in the wrong way (`docs/setup.md`); do not write `!`.
 - Behaviour comes from the components: `RDialog`, `RPopover`, `RSelect`, `RMultiSelect`, `RCombobox`,
   `RSecretField`, `RSegmented`, `RTabs`, `RSwitch`, `RButton`, and `useConfirm` / `useToast` / `useMenu` for things asked
   for from anywhere. Never `window.confirm`, `alert`, a native `<select>` or

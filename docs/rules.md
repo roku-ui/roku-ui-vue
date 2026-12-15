@@ -136,3 +136,7 @@ What this design does and what it never does. Read before writing interface code
   is. `roku check` reports it.
 - Do not restyle a class of this library from the app. To change how the whole app
   looks, redefine tokens ([theming](theming.md)).
+- A utility written on an element (`resize-none`, `w-full`, `mt-6`) wins over a class
+  without `!`: the classes are in the cascade layer `roku`, the utilities outside it
+  ([setup](setup.md#the-cascade-layer)). If a utility loses to a class, the styles are
+  loaded in the wrong way; fix that instead of writing `!` or `!important`.

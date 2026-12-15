@@ -7,7 +7,10 @@ and check matters as much as the code.
 ## Layout
 
 - `src/styles/tokens.css`: the tokens (dark, then light). `base.css`: element defaults.
-  `components.css`: every class. `reset.css`: only part of `style.css`.
+  `components.css`: every class. `reset.css`: the reset. `scripts/build-css.mjs` ships
+  them in the cascade layer `roku` (the reset in `roku.reset`), the tokens outside any
+  layer; the sources have no `@layer` of their own (`site/roku*.css` and
+  `playground/roku*.css` add it with `@import … layer()`).
 - `src/components/R*.vue`: components. They have no `<style>`: all rules are in
   `components.css`, so the classes work without the components.
 - `src/composables/`: behaviour shared by components and apps.

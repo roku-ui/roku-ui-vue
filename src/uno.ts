@@ -11,6 +11,12 @@
 // Radii and fonts need no mapping: load tokens.css after the utilities and its
 // --radius-* / --font-* replace the preset's, so `rounded-md` and `font-mono`
 // already follow the design.
+//
+// It also puts the reset of presetWind4 (the `base` layer of UnoCSS) in the
+// cascade layer `roku.reset`, below the classes, which are in `roku`. Left
+// outside a layer, the reset would win over every class. The utilities and
+// the theme variables stay outside any layer, so they win over a class. An app
+// that sets `outputToCssLayers` itself keeps its own setting.
 import type { Preset } from 'unocss'
 import { presetIcons } from 'unocss'
 
@@ -91,6 +97,9 @@ export function presetRoku(options: PresetRokuOptions = {}): Preset {
     name: '@roku-ui/vue',
     presets,
     theme: { colors },
+    configResolved(config) {
+      config.outputToCssLayers ??= { cssLayerName: layer => (layer === 'base' ? 'roku.reset' : null) }
+    },
   }
 }
 
