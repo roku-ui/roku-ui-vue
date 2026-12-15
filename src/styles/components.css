@@ -2438,10 +2438,11 @@ button.menu__item:hover {
   color: var(--text);
 }
 
+/* The chosen one reads in the body colour. Its weight stays: a tick or a box
+   marks it, and a heavier label would shift as options are turned on and off. */
 .menu__item.is-selected,
 .menu__item[aria-selected='true'],
 .menu__item[aria-checked='true'] {
-  font-weight: 500;
   color: var(--text);
 }
 
