@@ -114,5 +114,7 @@ What an app already on an earlier `1.0.0-alpha` has to look at.
   `--ground`, the colour of the surface it stands on.
 - `RComposer` gives its text area every attribute but `class` and `style`, which stay on
   the box. Shift+Esc no longer stops an answer.
+- Columns that are compared or ordered belong in the new `RTable`, whose rows open like
+  those of `RTree`. `RTree` itself is unchanged.
 - `RSidebar` takes a `header` and a `footer`, which stay while the rest scrolls. Without
   them nothing changes.

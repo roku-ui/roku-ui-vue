@@ -2380,11 +2380,15 @@ a.chip:hover {
   min-height: 2rem;
   padding: 0 0.5rem;
   border-radius: var(--radius-sm);
-  outline-offset: -2px;
   color: var(--text-2);
   cursor: default;
   user-select: none;
   transition: background-color var(--duration-fast) var(--ease);
+}
+
+/* The ring goes inside: the next row starts 1px away. */
+:is(.tree__row, .table__row, .table__cell):focus-visible {
+  outline-offset: -2px;
 }
 
 .tree__row:hover {
@@ -2394,6 +2398,11 @@ a.chip:hover {
 .tree__row.is-current {
   background: var(--fill-active);
   color: var(--text);
+}
+
+/* An empty box would sink into the fill: here it starts a step higher. */
+:is(.tree__row, .table__row).is-current {
+  --groove: var(--line-3);
 }
 
 /* Something that ended, kept for the record. */
@@ -2425,7 +2434,7 @@ a.chip:hover {
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--tree-step);
+  width: var(--tree-step, 1.25rem);
   height: 1.25rem;
   margin-right: -0.25rem;
   border-radius: var(--radius-sm);
@@ -2436,7 +2445,7 @@ a.chip:hover {
   transition: transform var(--duration-fast) var(--ease);
 }
 
-.tree__row[aria-expanded='true'] > .tree__toggle .ri {
+:is(.tree__row, .table__row)[aria-expanded='true'] .tree__toggle .ri {
   transform: rotate(90deg);
 }
 
@@ -2449,13 +2458,9 @@ a.chip:hover {
   margin: 0 0.125rem;
 }
 
-.tree:not(:has(.tree__check:is(:checked, :indeterminate))) .tree__row:not(:hover, .is-current) .tree__check {
-  opacity: 0;
-}
-
-@media (hover: none) {
-  .tree .tree__row .tree__check {
-    opacity: 1;
+@media (hover: hover) {
+  :is(.tree, .table):not(:has(.tree__check:is(:checked, :indeterminate))) :is(.tree__row, .table__row):not(:hover, .is-current) .tree__check {
+    opacity: 0;
   }
 }
 
@@ -2521,45 +2526,6 @@ a.chip:hover {
 
 .tree__actions + .tree__meta {
   margin-left: 0;
-}
-
-/* The names of a tree's columns, over the tree: what its rows' .tree__meta
-   columns hold. Put it right before the .tree; it lines up with the rows and
-   stays in view while they scroll under it. A name the rows can be ordered by
-   is a .table__sort button in a role="columnheader" that carries aria-sort; the
-   app orders the nodes (siblings among siblings) and keeps branches whole.
-   <div class="tree-head" style="width: 20rem">
-     <span class="tree-head__name" role="columnheader" aria-sort="none"><button class="table__sort">Name</button></span>
-     <span class="tree-head__meta"><span role="columnheader" aria-sort="descending" class="w-12 text-right"><button class="table__sort">Size</button></span></span>
-   </div> */
-.tree-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: 2rem;
-  margin: 0 -0.5rem 0.25rem;
-  padding: 0 0.5rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--ground);
-  font-size: 0.75rem;
-  color: var(--text-3);
-}
-
-/* The name column: over the labels, taking the width that is left. */
-.tree-head__name {
-  flex: 1;
-  min-width: 0;
-}
-
-/* The names of the .tree__meta columns, in the same widths and gaps. */
-.tree-head__meta {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 0.75rem;
 }
 
 /* A row of the app's own between rows: the field a new child is typed into. */
@@ -2630,7 +2596,8 @@ a.chip:hover {
 }
 
 .table tbody tr.is-selected > td,
-.table tbody tr[aria-selected='true'] > td {
+.table tbody tr[aria-selected='true']:not(.table__row) > td,
+.table tbody tr.is-current > td {
   /* The row that is chosen, or whose detail is open beside the table, stays filled. */
   background: var(--fill-active);
 }
@@ -2646,8 +2613,7 @@ a.chip:hover {
 
 /* The heading of a column the rows can be ordered by: a button in the <th>,
    which carries aria-sort ("ascending", "descending", or "none"). The arrow
-   follows it. Outside a table (the .tree-head over a tree) the button sits in
-   an element with role="columnheader" that carries aria-sort. */
+   follows it. */
 .table__sort {
   display: inline-flex;
   align-items: center;
@@ -2659,6 +2625,8 @@ a.chip:hover {
   font: inherit;
   letter-spacing: inherit;
   color: inherit;
+  /* With the arrow first, its baseline is the arrow's. */
+  vertical-align: top;
   cursor: pointer;
   transition: color var(--duration-fast) var(--ease);
 }
@@ -2701,6 +2669,112 @@ a.chip:hover {
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
+}
+
+/* Around the table <RTable> renders: the width its columns go by when they are
+   left out. */
+.table-box {
+  width: 100%;
+  container: table / inline-size;
+}
+
+/* A row <RTable> renders. The current one stays filled; a tick alone does not
+   fill it. */
+.table__row {
+  cursor: default;
+}
+
+/* Something that ended, kept for the record. */
+.table__row--muted {
+  opacity: 0.55;
+}
+
+.table__row--muted .tree__label {
+  text-decoration: line-through;
+}
+
+/* The first column, which takes the width that is left. */
+.table__name {
+  width: 100%;
+  min-width: 10rem;
+  max-width: 0;
+}
+
+/* The inset of the row is the indent's, so the guide lines of its levels touch
+   those of the rows above and below. */
+td.table__name {
+  padding-block: 0;
+}
+
+/* Any other column: one line, cut with an ellipsis. */
+.table__cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The inside of the first column: the levels above, the arrow, the box, the
+   icon and the label, as in a .tree__row, whose parts they are. */
+.table__lead {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+}
+
+/* Buttons for the row, at the end of its first column, shown when it is hovered
+   or current. The hidden ones cannot be focused either: Tab leaves the table. */
+.table__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.125rem;
+  margin-left: auto;
+  visibility: hidden;
+}
+
+.table__row:is(:hover, .is-current, :focus-within) .table__actions {
+  visibility: visible;
+}
+
+@media (hover: none) {
+  .table__actions {
+    visibility: visible;
+  }
+}
+
+/* A row of the app's own between rows: the field a new one is typed into. */
+.table__insert {
+  cursor: default;
+}
+
+.table tbody .table__insert:hover > td {
+  background: none;
+}
+
+.table__insert > td {
+  padding-block: 0.125rem;
+}
+
+@container table (width < 30rem) {
+  /* A column left out where the table is narrower than 30rem. */
+  .table__cell--sm {
+    display: none;
+  }
+}
+
+@container table (width < 40rem) {
+  /* A column left out where the table is narrower than 40rem. */
+  .table__cell--md {
+    display: none;
+  }
+}
+
+@container table (width < 56rem) {
+  /* A column left out where the table is narrower than 56rem. */
+  .table__cell--lg {
+    display: none;
+  }
 }
 
 /* A filled box for the few things that need one. A raised surface: what lies

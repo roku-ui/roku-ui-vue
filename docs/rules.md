@@ -109,7 +109,7 @@ What this design does and what it never does. Read before writing interface code
 | A rating | `RRating` |
 | Name a control under the pointer | `v-tooltip` (never a `title`); `RButton` does it from its `label` |
 | Who a row is about | `.avatar` |
-| Order a table by a column | `<button class="table__sort">` in a `<th aria-sort>` |
+| Order a hand-written table by a column | `<button class="table__sort">` in a `<th aria-sort>` |
 | A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |
 | Say that something happened | `useToast` (never `alert`) |
 | A part shown when asked for | `<details class="disclosure">` |
@@ -121,7 +121,7 @@ What this design does and what it never does. Read before writing interface code
 | Where one is in a task of several steps | `.steps` |
 | A state at a glance, beside its word | `.dot` |
 | How many are waiting | `.badge`; on the corner of a button, in an `.indicator` |
-| Figures compared down columns | `.table` |
+| Figures compared down columns | `.table`; with a current row, ticks or rows that open, `RTable` |
 
 ## Conversations
 

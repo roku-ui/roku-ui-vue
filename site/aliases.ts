@@ -33,6 +33,7 @@ export const aliases: Record<string, string[]> = {
   'RSelect': ['dropdown', 'picker', '下拉', '选择器'],
   'RSidebar': ['appshell', 'navigation', 'navbar', '侧边栏', '侧栏', '导航'],
   'RSwitch': ['toggle', '开关'],
+  'RTable': ['datagrid', 'treegrid', 'grid', '表格', '数据表格', '树形表格'],
   'RTabs': ['tabitem', '标签页', '选项卡'],
   'RToastHost': ['snackbar', 'notification', 'notificationsystem', '通知', '提示'],
   'RTree': ['treelist', 'nested', '树', '树形'],

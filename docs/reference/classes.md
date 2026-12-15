@@ -825,22 +825,6 @@ Things nested in things, opened a level at a time: folders and files, paths and 
 | `.tree__meta` | part | Columns at the end of the row: a date, a count. Give each a fixed width so they line up down the tree. |
 | `.tree__insert` | part | A row of the app's own between rows: the field a new child is typed into. |
 
-### `.tree-head`
-
-The names of a tree's columns, over the tree: what its rows' .tree__meta columns hold. Put it right before the .tree; it lines up with the rows and stays in view while they scroll under it. A name the rows can be ordered by is a .table__sort button in a role="columnheader" that carries aria-sort; the app orders the nodes (siblings among siblings) and keeps branches whole.
-
-```html
-<div class="tree-head" style="width: 20rem">
-  <span class="tree-head__name" role="columnheader" aria-sort="none"><button class="table__sort">Name</button></span>
-  <span class="tree-head__meta"><span role="columnheader" aria-sort="descending" class="w-12 text-right"><button class="table__sort">Size</button></span></span>
-</div>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.tree-head__name` | part | The name column: over the labels, taking the width that is left. |
-| `.tree-head__meta` | part | The names of the .tree__meta columns, in the same widths and gaps. |
-
 ### `.table`
 
 Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row; the row that is chosen, or whose detail is open beside the table, carries is-selected and stays filled. For things that are opened or acted on and have no columns to compare, a .list reads better.
@@ -859,9 +843,23 @@ Rows of figures compared down their columns: a ranking, a list of runs. Hovering
 
 | Class | Kind | Use |
 | --- | --- | --- |
+| `.table__row` | part | A row `<RTable>` renders. The current one stays filled; a tick alone does not fill it. |
+| `.table__cell` | part | Any other column: one line, cut with an ellipsis. |
 | `.table--sticky` | variant | The head stays in view while the rows scroll under it: for a table in a box that scrolls. |
-| `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. Outside a table (the .tree-head over a tree) the button sits in an element with role="columnheader" that carries aria-sort. |
+| `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. |
 | `.table__num` | part | A column of figures: right-aligned, digits of one width. On the `<th>` and the `<td>`. |
+| `.table__row--muted` | variant | Something that ended, kept for the record. |
+| `.table__name` | part | The first column, which takes the width that is left. |
+| `.table__lead` | part | The inside of the first column: the levels above, the arrow, the box, the icon and the label, as in a .tree__row, whose parts they are. |
+| `.table__actions` | part | Buttons for the row, at the end of its first column, shown when it is hovered or current. The hidden ones cannot be focused either: Tab leaves the table. |
+| `.table__insert` | part | A row of the app's own between rows: the field a new one is typed into. |
+| `.table__cell--sm` | variant | A column left out where the table is narrower than 30rem. |
+| `.table__cell--md` | variant | A column left out where the table is narrower than 40rem. |
+| `.table__cell--lg` | variant | A column left out where the table is narrower than 56rem. |
+
+### `.table-box`
+
+Around the table `<RTable>` renders: the width its columns go by when they are left out.
 
 ### `.panel`
 
