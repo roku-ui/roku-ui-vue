@@ -76,7 +76,7 @@ const open = ref(false)
 </script>
 
 <template>
-  <div class="shell h-64 w-full overflow-hidden rounded-lg">
+  <div class="shell relative h-64 w-full overflow-hidden rounded-lg">
     <RSidebar v-slot="{ close }" v-model:open="open" label="Navigation" close-label="Close">
       <p class="group-label px-2 pb-1 pt-1.5">
         Library

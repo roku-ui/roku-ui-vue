@@ -614,7 +614,7 @@
       "kind": "block",
       "block": "shell",
       "section": "App shell",
-      "description": "The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an <RResizeHandle> between the two to let the user drag it. Write the sidebar as <RSidebar>, which makes it a drawer below 768px.",
+      "description": "The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an <RResizeHandle> between the two to let the user drag it. Write the sidebar as <RSidebar>, which makes it a drawer below 768px. A bar across the bottom of the window is a .shell__bottom, the last child. It is fixed to the edges of the window, clear of a phone's status bar. For one inside a box of a page, give it position: relative and a height.",
       "example": "<div class=\"shell\">\n  <aside class=\"shell__side\">…navigation…</aside>\n  <main class=\"shell__panel\">…a .page…</main>\n</div>"
     },
     {
@@ -697,12 +697,27 @@
       "description": "The panel the page lives in. It is what scrolls. Edge to edge below 768px."
     },
     {
+      "name": "shell__bottom",
+      "kind": "part",
+      "block": "shell",
+      "section": "App shell",
+      "description": "A bar across the bottom of the window, under the sidebar and the panel: the player of a music app, the tabs of a phone app. The last child of .shell. What is in it is the app's, and so is hiding it at a width that has no use for it. It keeps its content clear of the home indicator."
+    },
+    {
       "name": "resize-handle",
       "kind": "block",
       "block": "resize-handle",
       "section": "App shell",
       "description": "A bar on the boundary between two columns, dragged to resize one of them.",
       "example": "<RResizeHandle> renders it. It takes no room: a quiet line shows on hover\nand while dragging, the focus colour only on keyboard focus."
+    },
+    {
+      "name": "side-pane",
+      "kind": "block",
+      "block": "side-pane",
+      "section": "Lists and cards",
+      "description": "The detail of the chosen row, beside the list and not over it: the list stays in use while it is open. Put it after the list in a row and give it a width. Where the list should wait until the detail is closed, or on a phone, where nothing fits beside, use <RDialog placement=\"right\"> or \"bottom\".",
+      "example": "<aside class=\"side-pane\" style=\"width: 16rem; height: 9rem\" aria-label=\"Low tide\">\n  <header class=\"side-pane__head\">\n    <h2 class=\"side-pane__title\">Low tide</h2>\n    <button type=\"button\" class=\"icon-btn icon-btn--sm\" aria-label=\"Close\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button>\n  </header>\n  <div class=\"side-pane__body\">Marrow & Kin, 3:42</div>\n</aside>"
     },
     {
       "name": "page-header__title",
@@ -1707,14 +1722,6 @@
       "block": "stat",
       "section": "Lists and cards",
       "description": "A line under the figure: how it compares, what it covers."
-    },
-    {
-      "name": "side-pane",
-      "kind": "block",
-      "block": "side-pane",
-      "section": "Lists and cards",
-      "description": "The detail of the chosen row, beside the list and not over it: the list stays in use while it is open. Put it after the list in a row and give it a width. Where the list should wait until the detail is closed, or on a phone, where nothing fits beside, use <RDialog placement=\"right\"> or \"bottom\".",
-      "example": "<aside class=\"side-pane\" style=\"width: 16rem; height: 9rem\" aria-label=\"Low tide\">\n  <header class=\"side-pane__head\">\n    <h2 class=\"side-pane__title\">Low tide</h2>\n    <button type=\"button\" class=\"icon-btn icon-btn--sm\" aria-label=\"Close\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button>\n  </header>\n  <div class=\"side-pane__body\">Marrow & Kin, 3:42</div>\n</aside>"
     },
     {
       "name": "side-pane__head",
