@@ -456,6 +456,56 @@ describe('select', () => {
   })
 })
 
+const grouped: SelectOption[] = [
+  { value: 'auto', label: 'Automatic' },
+  { value: 'opus', label: 'Opus', group: 'Anthropic' },
+  { value: 'haiku', label: 'Haiku', group: 'Anthropic' },
+  { value: 'small', label: 'small', group: 'Local' },
+]
+
+describe('option groups', () => {
+  it('puts one heading over each run of options naming the same group', async () => {
+    const wrapper = track(mount(RSelect, { attachTo: document.body, props: { options: grouped, label: 'Model', modelValue: 'auto' } }))
+    await wrapper.get('button').trigger('click')
+    const headings = queryAll('.menu__group')
+    expect(headings.map(heading => heading.textContent!.trim())).toEqual(['Anthropic', 'Local'])
+    expect(headings.every(heading => heading.getAttribute('role') === 'presentation')).toBe(true)
+    const options = queryAll('[role=option]')
+    expect(options.map(option => option.getAttribute('aria-describedby'))).toEqual([null, headings[0]!.id, headings[0]!.id, headings[1]!.id])
+    expect(headings[0]!.nextElementSibling).toBe(options[1])
+  })
+
+  it('moves over the headings with the keyboard', async () => {
+    const wrapper = track(mount(RSelect, { attachTo: document.body, props: { options: grouped, label: 'Model', modelValue: 'auto' } }))
+    const trigger = wrapper.get('button')
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    expect(trigger.attributes('aria-activedescendant')).toBe(queryAll('[role=option]')[1]!.id)
+    await trigger.trigger('keydown', { key: 'End' })
+    await trigger.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.emitted('update:modelValue')).toEqual([['small']])
+  })
+
+  it('finds a group by its name in a combobox, heading and all', async () => {
+    const { input } = mountCombobox('', { options: grouped.map(({ value, group }) => ({ value, group })) })
+    await input.setValue('anthro')
+    expect(optionTexts()).toEqual(['opus', 'haiku'])
+    expect(queryAll('.menu__group').map(heading => heading.textContent!.trim())).toEqual(['Anthropic'])
+  })
+
+  it('finds a group by its name in a multi-select', async () => {
+    const wrapper = track(mount(RMultiSelect, { attachTo: document.body, props: { options: grouped, label: 'Models', modelValue: [], searchLabel: 'Filter' } }))
+    await wrapper.get('button').trigger('click')
+    expect(queryAll('.menu__group')).toHaveLength(2)
+    const field = query<HTMLInputElement>('.multi-select input')!
+    field.value = 'local'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    expect(queryAll('[role=option]').map(option => option.querySelector('.menu__label')!.textContent)).toEqual(['small'])
+    expect(queryAll('.menu__group').map(heading => heading.textContent!.trim())).toEqual(['Local'])
+  })
+})
+
 describe('dialog', () => {
   it('renders nothing while closed', () => {
     mountDialog()

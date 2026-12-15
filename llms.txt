@@ -34,6 +34,7 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [RMultiSelect](docs/components/RMultiSelect.md): Choose several values from a list.
 - [RPopover](docs/components/RPopover.md): A box that opens against a button and holds anything.
 - [RResizeHandle](docs/components/RResizeHandle.md): A bar on the boundary between two columns, dragged to resize one of them.
+- [RSecretField](docs/components/RSecretField.md): A field for a secret the page writes and never reads.
 - [RSegmented](docs/components/RSegmented.md): A few exclusive options, one chosen at a time.
 - [RSelect](docs/components/RSelect.md): Choose one value from a list.
 - [RSwitch](docs/components/RSwitch.md): On or off, taking effect at once (a setting).

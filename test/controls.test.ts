@@ -2,7 +2,7 @@ import type { SegmentedOption } from '../src'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref, withDirectives } from 'vue'
-import { RButton, RDropzone, RResizeHandle, RSegmented, RSwitch, RTabs, schemeScript, useAutosize, useScheme, vTooltip } from '../src'
+import { RButton, RDropzone, RResizeHandle, RSecretField, RSegmented, RSwitch, RTabs, schemeScript, useAutosize, useScheme, vTooltip } from '../src'
 
 type View = 'list' | 'grid' | 'table'
 
@@ -518,5 +518,70 @@ describe('resize handle', () => {
     expect(second.width.value).toBe(400)
     second.unmount()
     localStorage.removeItem('test:sidebar')
+  })
+})
+
+/** A secret field whose v-model is kept by a host, as it is in an app. */
+function mountSecret(props: Record<string, unknown> = {}) {
+  const text = ref('')
+  function render() {
+    return h(RSecretField, {
+      'label': 'API key',
+      'modelValue': text.value,
+      'onUpdate:modelValue': (value: string) => (text.value = value),
+      ...props,
+    })
+  }
+  const wrapper = mount(defineComponent({ setup: () => render }))
+  return { wrapper, text, input: wrapper.get('input') }
+}
+
+describe('secret field', () => {
+  it('is a hidden field no password manager is asked to fill', () => {
+    const { wrapper, input } = mountSecret({ class: 'w-72', name: 'key' })
+    expect(wrapper.classes()).toEqual(['secret-field', 'w-72'])
+    expect(input.attributes('type')).toBe('password')
+    expect(input.attributes('aria-label')).toBe('API key')
+    expect(input.attributes('autocomplete')).toBe('off')
+    expect(input.attributes('data-1p-ignore')).toBeDefined()
+    expect(input.attributes('name')).toBe('key')
+    expect(input.attributes('placeholder')).toBeUndefined()
+    expect(wrapper.find('button').exists()).toBe(false)
+  })
+
+  it('says a secret is kept without holding it', () => {
+    const { input } = mountSecret({ stored: true })
+    expect((input.element as HTMLInputElement).value).toBe('')
+    expect(input.attributes('placeholder')).toMatch(/^•+$/)
+    expect(mountSecret({ stored: true, placeholder: '…a1b2' }).input.attributes('placeholder')).toBe('…a1b2')
+  })
+
+  it('shows what is being typed on request, and hides the next one again', async () => {
+    const { wrapper, input, text } = mountSecret({ revealLabel: 'Show the key' })
+    expect(wrapper.find('button').exists()).toBe(false)
+    await input.setValue('sk-123')
+    expect(text.value).toBe('sk-123')
+    const reveal = wrapper.get('button')
+    expect(reveal.attributes('aria-label')).toBe('Show the key')
+    expect(reveal.attributes('aria-pressed')).toBe('false')
+    await reveal.trigger('click')
+    expect(input.attributes('type')).toBe('text')
+    expect(wrapper.get('button').attributes('aria-pressed')).toBe('true')
+    text.value = ''
+    await nextTick()
+    await input.setValue('sk-456')
+    expect(input.attributes('type')).toBe('password')
+  })
+
+  it('offers to remove the kept secret only while nothing is typed', async () => {
+    const { wrapper, input } = mountSecret({ stored: true, clearLabel: 'Remove the key', revealLabel: 'Show the key' })
+    const child = wrapper.getComponent(RSecretField)
+    const clear = wrapper.get('button')
+    expect(clear.attributes('aria-label')).toBe('Remove the key')
+    await clear.trigger('click')
+    expect(child.emitted('clear')).toHaveLength(1)
+    await input.setValue('sk-123')
+    expect(wrapper.get('button').attributes('aria-label')).toBe('Show the key')
+    expect(mountSecret({ clearLabel: 'Remove the key' }).wrapper.find('button').exists()).toBe(false)
   })
 })

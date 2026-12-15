@@ -11,12 +11,15 @@
 import { computed, nextTick, ref, useId } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
+import { groupStarts, revealOption } from '../utils/options'
 
 export interface SelectOption<V extends string = string> {
   value: V
   label: string
   /** A quiet note after the label. */
   note?: string
+  /** The heading it stands under: neighbours naming the same group share one. */
+  group?: string
   disabled?: boolean
 }
 
@@ -54,6 +57,7 @@ const open = ref(false)
 const active = ref(0)
 
 const current = computed(() => props.options.find(option => option.value === model.value))
+const starts = computed(() => groupStarts(props.options))
 
 const { style } = useAnchored(open, root, list, { align: () => props.align })
 useLayer(open)
@@ -63,8 +67,12 @@ function optionId(index: number): string {
   return `${id}-${index}`
 }
 
+function groupId(index: number): string {
+  return `${id}-group-${index}`
+}
+
 function reveal(): void {
-  void nextTick(() => list.value?.children[active.value]?.scrollIntoView?.({ block: 'nearest' }))
+  void nextTick(() => revealOption(optionId(active.value)))
 }
 
 function show(): void {
@@ -224,29 +232,41 @@ function onFocusout(event: FocusEvent): void {
           :aria-label="label"
           @mousedown.prevent
         >
-          <li
+          <template
             v-for="(option, index) in options"
-            :id="optionId(index)"
             :key="option.value"
-            role="option"
-            class="menu__item"
-            :class="{ 'is-active': index === active }"
-            :aria-selected="option.value === model"
-            :aria-disabled="option.disabled || undefined"
-            @pointermove="active = index"
-            @click="choose(option)"
           >
-            <span class="menu__label">{{ option.label }}</span>
-            <span
-              v-if="option.note"
-              class="menu__note"
-            >{{ option.note }}</span>
-            <span
-              v-if="option.value === model"
-              class="menu__check ri ri-check"
-              aria-hidden="true"
-            />
-          </li>
+            <li
+              v-if="starts[index] === index"
+              :id="groupId(index)"
+              role="presentation"
+              class="menu__group"
+            >
+              {{ option.group }}
+            </li>
+            <li
+              :id="optionId(index)"
+              role="option"
+              class="menu__item"
+              :class="{ 'is-active': index === active }"
+              :aria-selected="option.value === model"
+              :aria-disabled="option.disabled || undefined"
+              :aria-describedby="starts[index] === -1 ? undefined : groupId(starts[index]!)"
+              @pointermove="active = index"
+              @click="choose(option)"
+            >
+              <span class="menu__label">{{ option.label }}</span>
+              <span
+                v-if="option.note"
+                class="menu__note"
+              >{{ option.note }}</span>
+              <span
+                v-if="option.value === model"
+                class="menu__check ri ri-check"
+                aria-hidden="true"
+              />
+            </li>
+          </template>
         </ul>
       </Transition>
     </Teleport>

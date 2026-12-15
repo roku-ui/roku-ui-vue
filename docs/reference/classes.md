@@ -235,6 +235,14 @@ On to the latest.
 
 Stop what is running.
 
+### `.ri-eye`
+
+Show what is hidden: a secret being typed.
+
+### `.ri-eye-off`
+
+Hide it again.
+
 ### `.ri-copy`
 
 Copy to the clipboard.
@@ -790,6 +798,23 @@ A button that opens a menu: the current value, then a chevron.
 | `.select-trigger__value` | part | The current value. Cut with an ellipsis. |
 | `.select-trigger__chevron` | part | The arrow; it turns over while the list is open. |
 
+### `.secret-field`
+
+A field for a secret the page writes and never reads: an API key, a token.
+
+```html
+<RSecretField> renders it. As wide as its parent, like an .input; give it a
+width to keep it short.
+<div class="secret-field" style="width: 16rem">
+  <input class="input" type="password" aria-label="API key" placeholder="••••••••••••">
+  <button type="button" class="secret-field__action" aria-label="Remove the key"><span class="ri ri-x" aria-hidden="true"></span></button>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.secret-field__action` | part | The button at the end of the field: show what is typed, or remove the kept secret. |
+
 ### `.combobox`
 
 A text field that offers values: what is typed is the value, the list under it only suggests. `<RCombobox>` renders it and its list. As wide as its parent, like an .input; give it a width to keep it short.
@@ -839,6 +864,7 @@ The list inside a .popover. useMenu() and `<RSelect>` render it.
 | `.menu__note` | part | A quiet note after the label. |
 | `.menu__shortcut` | part | Trailing facts pushed to the far edge: a keyboard shortcut, the arrow of a submenu. |
 | `.menu__caret` | part | The arrow of an item that opens a submenu. |
+| `.menu__group` | part | The heading over a group of options: `<RSelect>`, `<RCombobox>` and |
 | `.menu__divider` | part | Between groups of items. |
 | `.menu--floating` | variant | A menu placed in the window by its top-left corner. |
 | `.menu__check` | part | The tick of the chosen item, pushed to the far edge. |

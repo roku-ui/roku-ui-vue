@@ -44,8 +44,9 @@ const folder = ref('')
 
 - `v-model` is the text in the field, whether it was typed or picked. The options are
   suggestions; nothing checks the text against them.
-- Options are plain strings, or `{ value, note, disabled }` to add a quiet note or to show
-  one that cannot be picked now.
+- Options are plain strings, or `{ value, note, group, disabled }` to add a quiet note, to
+  put it under the heading of a group, or to show one that cannot be picked now. Typing the
+  name of a group finds everything under it.
 - Nothing is highlighted until an arrow key is pressed, so Enter on typed text keeps the
   text and still sends the form the field is in.
 - The list narrows to the options containing what was typed. With `:filter="false"` it

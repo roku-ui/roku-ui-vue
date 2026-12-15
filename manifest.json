@@ -1673,6 +1673,21 @@
       "description": "The arrow; it turns over while the list is open."
     },
     {
+      "name": "secret-field",
+      "kind": "block",
+      "block": "secret-field",
+      "section": "Floating layers",
+      "description": "A field for a secret the page writes and never reads: an API key, a token.",
+      "example": "<RSecretField> renders it. As wide as its parent, like an .input; give it a\nwidth to keep it short.\n<div class=\"secret-field\" style=\"width: 16rem\">\n  <input class=\"input\" type=\"password\" aria-label=\"API key\" placeholder=\"••••••••••••\">\n  <button type=\"button\" class=\"secret-field__action\" aria-label=\"Remove the key\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button>\n</div>"
+    },
+    {
+      "name": "secret-field__action",
+      "kind": "part",
+      "block": "secret-field",
+      "section": "Floating layers",
+      "description": "The button at the end of the field: show what is typed, or remove the kept secret."
+    },
+    {
       "name": "combobox",
       "kind": "block",
       "block": "combobox",
@@ -1764,6 +1779,14 @@
       "block": "menu",
       "section": "Floating layers",
       "description": "The arrow of an item that opens a submenu."
+    },
+    {
+      "name": "menu__group",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The heading over a group of options: <RSelect>, <RCombobox> and",
+      "example": "<RMultiSelect> render it from the `group` of an option."
     },
     {
       "name": "menu__divider",
@@ -1934,6 +1957,20 @@
       "block": "ri-stop",
       "section": "Glyphs",
       "description": "Stop what is running."
+    },
+    {
+      "name": "ri-eye",
+      "kind": "block",
+      "block": "ri-eye",
+      "section": "Glyphs",
+      "description": "Show what is hidden: a secret being typed."
+    },
+    {
+      "name": "ri-eye-off",
+      "kind": "block",
+      "block": "ri-eye-off",
+      "section": "Glyphs",
+      "description": "Hide it again."
     },
     {
       "name": "ri-copy",
@@ -2731,6 +2768,72 @@
         }
       ],
       "events": [],
+      "slots": []
+    },
+    {
+      "name": "RSecretField",
+      "source": "src/components/RSecretField.vue",
+      "doc": "docs/components/RSecretField.md",
+      "description": "A field for a secret the page writes and never reads: an API key, a token,\nthe password of a service. What is typed is hidden, and what is already kept\nnever comes back to the page: the field only says that there is one. Use it\ninstead of an <input type=\"password\">, which a password manager fills with\nthe password of the site.\nRenders .secret-field (components.css).\n\nNo text of its own: the button that shows what is being typed appears with\n`revealLabel`, the one that removes the kept secret with `clearLabel`.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the secret is, for a screen reader: \"API key\"."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown while the field is empty. With `stored` and none given, a row of dots."
+        },
+        {
+          "name": "stored",
+          "type": "boolean",
+          "required": false,
+          "description": "A secret is kept already. The page does not hold it: this only says so."
+        },
+        {
+          "name": "revealLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the button that shows what is being typed; without it there is none."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the button that removes the kept secret; without it there is none."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a toolbar or the heading row of a card."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be entered now."
+        },
+        {
+          "name": "modelValue",
+          "type": "string",
+          "required": true,
+          "model": "v-model",
+          "description": "The secret being entered. Empty means the kept one stays as it is."
+        }
+      ],
+      "events": [
+        {
+          "name": "clear",
+          "type": "[]",
+          "description": "The button that removes the kept secret was pressed."
+        }
+      ],
       "slots": []
     },
     {

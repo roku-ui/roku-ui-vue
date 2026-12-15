@@ -389,6 +389,158 @@ A turn that failed says so in place, with what the provider answered:
 </div>
 ```
 
+## The providers of a model
+
+Where an app calls a language model, the person sets up who serves it: a provider, its
+key, the model. Two screens in one place: the list, and one provider's settings in its
+place. Not an accordion (the form pushes the rest of the list off the screen) and not a
+dialog over the settings.
+
+The list answers "which of these can I use?": grouped by whether a key is in hand, each
+row saying where its key comes from.
+
+```vue
+<script setup lang="ts">
+import { RButton, RCombobox, RSecretField } from '@roku-ui/vue'
+import { computed, ref } from 'vue'
+
+// What the server tells the page. The key is not in it: only where it comes from.
+interface Provider {
+  id: string
+  name: string
+  keySource: 'stored' | 'env' | 'none'
+  baseUrl: string
+  model: string
+}
+
+const providers = ref<Provider[]>([])
+const defaultId = ref<string>()
+const openId = ref<string>()
+const open = computed(() => providers.value.find(provider => provider.id === openId.value))
+
+const groups = computed(() => [
+  { title: 'Ready', rows: providers.value.filter(provider => provider.keySource !== 'none') },
+  { title: 'Need a key', rows: providers.value.filter(provider => provider.keySource === 'none') },
+].filter(group => group.rows.length > 0))
+
+const keyLine = { stored: 'Key kept on this machine', env: 'Key read from the environment', none: 'No key yet' }
+
+const newKey = ref('')
+const models = ref<string[]>([])
+const loadingModels = ref(false)
+const testing = ref(false)
+const tested = ref<{ ok: boolean, text: string }>()
+
+// removeKey, loadModels and test call the server: they are the app's.
+</script>
+
+<template>
+  <template v-if="!open">
+    <section v-for="group in groups" :key="group.title" class="section">
+      <div class="section-head">
+        <h2 class="section-title">{{ group.title }}</h2>
+      </div>
+      <div class="panel">
+        <div class="list">
+          <button v-for="provider in group.rows" :key="provider.id" type="button" class="list-row" @click="openId = provider.id">
+            <span class="avatar avatar--sm">{{ provider.name[0] }}</span>
+            <span class="list-row__main">
+              <span class="list-row__title">{{ provider.name }}</span>
+              <span class="list-row__sub">{{ keyLine[provider.keySource] }}</span>
+            </span>
+            <span v-if="provider.id === defaultId" class="chip chip--sm">Default</span>
+            <span class="ri ri-chevron-right text-text-3" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </section>
+  </template>
+
+  <template v-else>
+    <div class="section-head">
+      <div class="flex items-center gap-2">
+        <RButton icon="i-jannchie-chevron-left" label="All providers" @click="openId = undefined" />
+        <h2 class="section-title">{{ open.name }}</h2>
+      </div>
+      <span v-if="open.id === defaultId" class="chip chip--sm">Default</span>
+      <RButton v-else :disabled="open.keySource === 'none'" @click="defaultId = open.id">Make default</RButton>
+    </div>
+    <div class="panel px-4 py-1">
+      <div class="form-row">
+        <div class="form-row__text">
+          <p class="form-row__label">API key</p>
+          <p class="form-row__hint">{{ keyLine[open.keySource] }}</p>
+        </div>
+        <div class="form-row__control">
+          <RSecretField
+            v-model="newKey"
+            label="API key"
+            :stored="open.keySource === 'stored'"
+            reveal-label="Show the key"
+            clear-label="Remove the key"
+            class="w-72"
+            @clear="removeKey(open)"
+          />
+        </div>
+      </div>
+      <div class="form-row">
+        <p class="form-row__label">Base URL</p>
+        <div class="form-row__control">
+          <input v-model.trim="open.baseUrl" class="input w-72 font-mono" spellcheck="false" placeholder="Default">
+        </div>
+      </div>
+      <div class="form-row">
+        <p class="form-row__label">Model</p>
+        <div class="form-row__control">
+          <RCombobox v-model="open.model" :options="models" label="Model" class="w-72 font-mono" spellcheck="false" />
+          <RButton icon="i-jannchie-refresh" label="Ask the provider for its models" :loading="loadingModels" @click="loadModels(open)" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-row__text">
+          <p class="form-row__label">Connection</p>
+          <p v-if="tested" class="form-row__hint" :class="tested.ok ? 'text-success' : 'text-danger'">{{ tested.text }}</p>
+        </div>
+        <div class="form-row__control">
+          <RButton :loading="testing" @click="test(open)">Test</RButton>
+        </div>
+      </div>
+    </div>
+  </template>
+</template>
+```
+
+- **The key is written, never read.** [`RSecretField`](components/RSecretField.md) holds
+  only what is being typed. The server answers with where the key comes from, and the
+  page says that in the hint: kept here, read from an environment variable (name it),
+  or none. A page that held the key could leak it into a screenshot or a bug report.
+- **The model is typed or picked.** An id the provider's list does not have is still a
+  valid answer, so it is an [`RCombobox`](components/RCombobox.md), in the monospace
+  font, with a button beside it that asks the provider for its list.
+- **A test answers in place**: the button shows it is running (`loading`), and the hint
+  of the row says what came back, in `text-success` or `text-danger`. Not a toast: the
+  answer belongs to the row.
+- **One provider is the default**, marked with a `.chip` on its row and in its settings.
+  Making another the default is the button in that place, off while it has no key.
+- **Fetching, saving and the shape of a provider are the app's.** The library draws the
+  screen; it knows no provider.
+
+Where the model is switched in a conversation, it is an [`RSelect`](components/RSelect.md)
+under the composer whose options carry their provider as `group`, the providers without
+a key last:
+
+```vue
+<RSelect v-model="model" :options="models" label="Model" size="sm" />
+```
+
+```ts
+const models = [
+  { value: 'anthropic/claude-opus-5-5', label: 'Claude Opus 5.5', group: 'Anthropic' },
+  { value: 'anthropic/claude-haiku-5-5', label: 'Claude Haiku 5.5', group: 'Anthropic' },
+  { value: 'local/small', label: 'small', group: 'On this machine' },
+]
+```
+
 ## Something the library does not have
 
 Write it in the app from tokens, in the same vocabulary. A progress bar:

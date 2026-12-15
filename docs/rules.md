@@ -76,7 +76,7 @@ What this design does and what it never does. Read before writing interface code
 | A link that looks like a button | `<a class="btn">` |
 | One of 2 to 4 options in a toolbar | `RSegmented` |
 | Parts of a view, one shown at a time | `RTabs` |
-| One of many options | `RSelect` (never a native `<select>`) |
+| One of many options | `RSelect` (never a native `<select>`); `group` on the options puts them under headings |
 | Several of many options, as a filter | `RMultiSelect` |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
 | Several things that can each be on, sent together | `<input class="checkbox" type="checkbox">` in a `.choice` label |
@@ -90,6 +90,7 @@ What this design does and what it never does. Read before writing interface code
 | The detail of a thing, beside the list | `RDialog` with `placement="right"` |
 | A popover or a menu, on a phone | `RDialog` with `placement="bottom"` |
 | Take files from the desktop | `RDropzone` |
+| An API key, a token, a password of a service | `RSecretField` (never an `<input type="password">`) |
 | Name a control under the pointer | `v-tooltip` (never a `title`); `RButton` does it from its `label` |
 | Who a row is about | `.avatar` |
 | Order a table by a column | `<button class="table__sort">` in a `<th aria-sort>` |

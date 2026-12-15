@@ -14,12 +14,15 @@ import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { createCompositionGuard } from '../utils/ime'
+import { groupStarts, revealOption } from '../utils/options'
 
 export interface ComboboxOption {
   /** What is put in the field when it is chosen. */
   value: string
   /** A quiet note after the value. */
   note?: string
+  /** The heading it stands under: neighbours naming the same group share one. */
+  group?: string
   disabled?: boolean
 }
 
@@ -70,8 +73,10 @@ const shown = computed<ComboboxOption[]>(() => {
   if (!props.filter || !typed.value || !text) {
     return all
   }
-  return all.filter(option => option.value.toLowerCase().includes(text))
+  // The name of a group finds everything under it.
+  return all.filter(option => `${option.value} ${option.group ?? ''}`.toLowerCase().includes(text))
 })
+const starts = computed(() => groupStarts(shown.value))
 
 // With nothing to offer there is no list: the field is a plain text field.
 const open = computed(() => wanted.value && shown.value.length > 0)
@@ -87,8 +92,12 @@ function optionId(index: number): string {
   return `${id}-${index}`
 }
 
+function groupId(index: number): string {
+  return `${id}-group-${index}`
+}
+
 function reveal(): void {
-  void nextTick(() => list.value?.children[active.value]?.scrollIntoView?.({ block: 'nearest' }))
+  void nextTick(() => revealOption(optionId(active.value)))
 }
 
 function show(): void {
@@ -238,29 +247,41 @@ function onFocusout(event: FocusEvent): void {
           :aria-label="label"
           @mousedown.prevent
         >
-          <li
+          <template
             v-for="(option, index) in shown"
-            :id="optionId(index)"
             :key="option.value"
-            role="option"
-            class="menu__item"
-            :class="{ 'is-active': index === active }"
-            :aria-selected="option.value === model"
-            :aria-disabled="option.disabled || undefined"
-            @pointermove="active = index"
-            @click="choose(option)"
           >
-            <span class="menu__label">{{ option.value }}</span>
-            <span
-              v-if="option.note"
-              class="menu__note"
-            >{{ option.note }}</span>
-            <span
-              v-if="option.value === model"
-              class="menu__check ri ri-check"
-              aria-hidden="true"
-            />
-          </li>
+            <li
+              v-if="starts[index] === index"
+              :id="groupId(index)"
+              role="presentation"
+              class="menu__group"
+            >
+              {{ option.group }}
+            </li>
+            <li
+              :id="optionId(index)"
+              role="option"
+              class="menu__item"
+              :class="{ 'is-active': index === active }"
+              :aria-selected="option.value === model"
+              :aria-disabled="option.disabled || undefined"
+              :aria-describedby="starts[index] === -1 ? undefined : groupId(starts[index]!)"
+              @pointermove="active = index"
+              @click="choose(option)"
+            >
+              <span class="menu__label">{{ option.value }}</span>
+              <span
+                v-if="option.note"
+                class="menu__note"
+              >{{ option.note }}</span>
+              <span
+                v-if="option.value === model"
+                class="menu__check ri ri-check"
+                aria-hidden="true"
+              />
+            </li>
+          </template>
         </ul>
       </Transition>
     </Teleport>

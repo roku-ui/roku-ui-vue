@@ -1586,6 +1586,18 @@ a.chip:hover {
   transition: background-color var(--duration-fast) var(--ease);
 }
 
+:where(a, button).list-row {
+  /* A row that opens something keeps the look of a row, not of a link or a button. */
+  width: 100%;
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
 .list-row:hover {
   background: var(--fill-hover);
 }
@@ -1628,6 +1640,7 @@ a.chip:hover {
 
 /* The first line. One line, cut with an ellipsis. */
 .list-row__title {
+  display: block;
   margin: 0;
   overflow: hidden;
   font-size: 0.875rem;
@@ -1640,6 +1653,7 @@ a.chip:hover {
 
 /* The second line, quieter. */
 .list-row__sub {
+  display: block;
   margin: 0;
   overflow: hidden;
   font-size: 0.8125rem;
@@ -2716,6 +2730,68 @@ button.activity[aria-expanded='true'] {
   transform: rotate(180deg);
 }
 
+/* A field for a secret the page writes and never reads: an API key, a token.
+   <RSecretField> renders it. As wide as its parent, like an .input; give it a
+   width to keep it short.
+   <div class="secret-field" style="width: 16rem">
+     <input class="input" type="password" aria-label="API key" placeholder="••••••••••••">
+     <button type="button" class="secret-field__action" aria-label="Remove the key"><span class="ri ri-x" aria-hidden="true"></span></button>
+   </div> */
+.secret-field {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+/* A key is read character by character; the placeholder is running text. */
+.secret-field > .input {
+  font-family: var(--font-mono);
+}
+
+.secret-field > .input::placeholder {
+  font-family: var(--font-sans);
+}
+
+/* A button stands at the end of the field: the text stops before it. */
+.secret-field:has(> .secret-field__action) > .input {
+  padding-right: 2rem;
+}
+
+/* The button at the end of the field: show what is typed, or remove the kept secret. */
+.secret-field__action {
+  position: absolute;
+  top: calc(50% - 0.75rem);
+  right: 0.25rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 0.875rem;
+  color: var(--text-3);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.secret-field__action:hover:where(:enabled) {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.secret-field__action[aria-pressed='true'] {
+  color: var(--text);
+}
+
+.secret-field__action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* A text field that offers values: what is typed is the value, the list under
    it only suggests. <RCombobox> renders it and its list. As wide as its
    parent, like an .input; give it a width to keep it short.
@@ -2896,6 +2972,17 @@ button.menu__item--danger:hover {
 
 .menu__shortcut + .menu__caret {
   margin-left: 0;
+}
+
+/* The heading over a group of options: <RSelect>, <RCombobox> and
+   <RMultiSelect> render it from the `group` of an option. */
+.menu__group {
+  padding: 0.375rem 0.5rem 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-3);
+  cursor: default;
 }
 
 /* Between groups of items. */
@@ -3229,6 +3316,16 @@ button.menu__item--danger:hover {
 /* Stop what is running. */
 .ri-stop {
   --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Crect x='6.5' y='6.5' width='11' height='11' rx='2.5'/%3E%3C/svg%3E");
+}
+
+/* Show what is hidden: a secret being typed. */
+.ri-eye {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 12c2-3.9 5.2-6 9-6s7 2.1 9 6c-2 3.9-5.2 6-9 6s-7-2.1-9-6z'/%3E%3Ccircle cx='12' cy='12' r='2.5' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+/* Hide it again. */
+.ri-eye-off {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 9.5c2 3.3 5.2 5 9 5s7-1.7 9-5M12 14.5v3.25M7 13.4l-1.6 2.7M17 13.4l1.6 2.7'/%3E%3C/svg%3E");
 }
 
 /* Copy to the clipboard. */

@@ -63,6 +63,9 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
 - It draws no text of its own. `searchLabel` puts a field over the list that narrows it
   (give it for a long list), `emptyLabel` is what that field says when nothing matches,
   and `clearLabel` puts an action under the list that chooses nothing again.
+- An option with a `group` stands under a heading of that name; neighbours naming the same
+  group share one. Give the options in the order of their groups. The filter field finds a group by its
+  name, with everything under it.
 - Ctrl/⌘+A turns every option in view on, or off when they all are.
 - `label` is read by a screen reader; it is not drawn.
 

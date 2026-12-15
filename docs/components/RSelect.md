@@ -21,11 +21,24 @@ const options: SelectOption<Sort>[] = [
   { value: 'plays', label: 'Play count', note: 'high to low' },
 ]
 const sort = ref<Sort | null>('recent')
+
+// Options that name a group stand under its heading.
+const models: SelectOption[] = [
+  { value: 'claude-fable-5-2', label: 'Claude Fable 5.2', group: 'Anthropic' },
+  { value: 'claude-opus-5-5', label: 'Claude Opus 5.5', group: 'Anthropic' },
+  { value: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', group: 'Anthropic' },
+  { value: 'local/small', label: 'small', note: '8k', group: 'On this machine' },
+  { value: 'local/large', label: 'large', note: '32k', group: 'On this machine' },
+]
+const model = ref<string | null>('claude-opus-5-5')
 </script>
 
 <template>
   <!-- In a toolbar -->
   <RSelect v-model="sort" :options="options" label="Sort by" icon="i-jannchie-sort-descending" />
+
+  <!-- Under a composer: every model, by who serves it -->
+  <RSelect v-model="model" :options="models" label="Model" size="sm" />
 
   <!-- In a form, as a field -->
   <div class="field w-full">
@@ -41,6 +54,9 @@ const sort = ref<Sort | null>('recent')
 - `label` is read by a screen reader; it is not drawn. A visible label is a
   `.field__label` or `.form-row__label` beside it.
 - The value type follows the options: `SelectOption<Sort>[]` makes `v-model` a `Sort`.
+- An option with a `group` stands under a heading of that name; neighbours naming the same
+  group share one. Give the options in the order of their groups: the models of each provider, the
+  zones of each region.
 - `set` marks a value that is a filter in effect (anything but the default), so a
   toolbar shows which filters are on.
 
