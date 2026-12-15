@@ -972,6 +972,71 @@
       "description": "A label that gives way to its icon on a narrow screen."
     },
     {
+      "name": "tabs",
+      "kind": "block",
+      "block": "tabs",
+      "section": "Choice controls",
+      "description": "Parts of a view, one shown at a time: a row of tabs over the part they show. <RTabs> renders it, with the keys of a tab list.",
+      "example": "<div class=\"tabs\">\n  <div class=\"tabs__list\" role=\"tablist\" aria-label=\"Settings\">\n    <button class=\"tabs__tab\" role=\"tab\" aria-selected=\"true\"><span class=\"tabs__label\">General</span></button>\n    <button class=\"tabs__tab\" role=\"tab\" aria-selected=\"false\"><span class=\"tabs__label\">Providers</span><span class=\"tabs__note\">3</span></button>\n    <button class=\"tabs__tab\" role=\"tab\" aria-selected=\"false\" disabled><span class=\"tabs__label\">Sandbox</span></button>\n  </div>\n  <div class=\"tabs__panel\" role=\"tabpanel\">The part of the chosen tab.</div>\n</div>"
+    },
+    {
+      "name": "tabs__list",
+      "kind": "part",
+      "block": "tabs",
+      "section": "Choice controls",
+      "description": "The tabs. A row scrolls sideways when it does not fit."
+    },
+    {
+      "name": "tabs__tab",
+      "kind": "part",
+      "block": "tabs",
+      "section": "Choice controls",
+      "description": "One tab: the chosen one is filled."
+    },
+    {
+      "name": "tabs__note",
+      "kind": "part",
+      "block": "tabs",
+      "section": "Choice controls",
+      "description": "A count or a state after the label."
+    },
+    {
+      "name": "tabs__panel",
+      "kind": "part",
+      "block": "tabs",
+      "section": "Choice controls",
+      "description": "The part of the chosen tab."
+    },
+    {
+      "name": "tabs__label",
+      "kind": "part",
+      "block": "tabs",
+      "section": "Choice controls",
+      "description": "The name of a tab."
+    },
+    {
+      "name": "tabs--vertical",
+      "kind": "variant",
+      "block": "tabs",
+      "section": "Choice controls",
+      "description": "The tabs as a rail down the side of the part: a settings page. On a narrow screen it is a row again."
+    },
+    {
+      "name": "disclosure",
+      "kind": "block",
+      "block": "disclosure",
+      "section": "Choice controls",
+      "description": "A part that is shown when asked for: advanced settings, the detail of a row. A native <details>, which opens and closes by itself.",
+      "example": "<details class=\"disclosure\" style=\"width: 18rem\">\n  <summary>Advanced</summary>\n  <div class=\"disclosure__body\">Shown once it is opened.</div>\n</details>"
+    },
+    {
+      "name": "disclosure__body",
+      "kind": "part",
+      "block": "disclosure",
+      "section": "Choice controls",
+      "description": "What it opens to show, under the label and in line with it."
+    },
+    {
       "name": "chip",
       "kind": "block",
       "block": "chip",
@@ -2497,7 +2562,7 @@
       "name": "RSegmented",
       "source": "src/components/RSegmented.vue",
       "doc": "docs/components/RSegmented.md",
-      "description": "A few exclusive options, one chosen at a time: a view switch, a metric, a\ntime preset. Also what this design uses for tabs. Renders .segmented\n(components.css).\n\nKeyboard follows the WAI-ARIA radio group: the group is one Tab stop (the\nchosen option, or the first), the arrow keys move and choose, Home / End go\nto the ends.",
+      "description": "A few exclusive options, one chosen at a time: a view switch, a metric, a\ntime preset. Renders .segmented (components.css). For parts of a view shown\none at a time, use <RTabs>.\n\nKeyboard follows the WAI-ARIA radio group: the group is one Tab stop (the\nchosen option, or the first), the arrow keys move and choose, Home / End go\nto the ends.",
       "props": [
         {
           "name": "options",
@@ -2644,6 +2709,47 @@
       "slots": []
     },
     {
+      "name": "RTabs",
+      "source": "src/components/RTabs.vue",
+      "doc": "docs/components/RTabs.md",
+      "description": "Parts of a view, one shown at a time: the sections of a settings dialog, the\neditors of a record. A row of tabs over the part they show, or with\n`vertical` a rail down its side (it turns into a row on a narrow screen).\nRenders .tabs (components.css).\n\nThe part is a slot named after the tab's value; or one default slot that is\ntold the value. For a few exclusive values in a toolbar (a view switch, a\ntime range), with nothing of its own to show, use <RSegmented>.\n\nKeyboard follows the WAI-ARIA tabs: the list is one Tab stop (the chosen\ntab), the arrow keys move and choose, Home / End go to the ends.",
+      "props": [
+        {
+          "name": "tabs",
+          "type": "readonly TabOption<T>[]",
+          "required": true,
+          "description": "The tabs, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the tabs divide, for a screen reader: \"Settings\", \"Character\"."
+        },
+        {
+          "name": "vertical",
+          "type": "boolean",
+          "required": false,
+          "description": "A rail down the side of the part instead of a row over it: for more than a few tabs, or a settings page."
+        },
+        {
+          "name": "modelValue",
+          "type": "T",
+          "required": true,
+          "model": "v-model",
+          "description": "The value of the chosen tab."
+        }
+      ],
+      "events": [],
+      "slots": [
+        {
+          "name": "default",
+          "type": "{ value: T; }",
+          "description": "The part, when one slot shows them all: it is told the chosen value."
+        }
+      ]
+    },
+    {
       "name": "RToastHost",
       "source": "src/components/RToastHost.vue",
       "doc": "docs/components/RToastHost.md",
@@ -2693,6 +2799,18 @@
         }
       ],
       "types": "interface AnchoredOptions {\n  /** Which edge of the anchor the layer lines up with. Defaults to `start`. */\n  align?: MaybeRefOrGetter<'start' | 'end'>\n  /** Pixels between the anchor and the layer. Defaults to 4. */\n  gap?: number\n}"
+    },
+    {
+      "name": "useAutosize",
+      "source": "src/composables/autosize.ts",
+      "signature": "useAutosize(\n  element: MaybeRefOrGetter<HTMLTextAreaElement | null | undefined>,\n  text?: WatchSource<unknown>,\n)",
+      "description": "Makes a text area as tall as its text, so it never scrolls inside itself\nuntil a `max-height` of its own stops it: a note, a message being edited.\nGive it the element, and the text as the second argument when the text can\nchange without typing (a `v-model` that is reset after sending). Give the\ntext area `rows=\"1\"` to start at one line. <RComposer> already does this.",
+      "returns": [
+        {
+          "name": "fit",
+          "description": "Measure again: after the width changed, or the text area was shown."
+        }
+      ]
     },
     {
       "name": "useConfirm",

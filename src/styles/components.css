@@ -1033,6 +1033,184 @@ textarea.input {
   }
 }
 
+/* Parts of a view, one shown at a time: a row of tabs over the part they
+   show. <RTabs> renders it, with the keys of a tab list.
+   <div class="tabs">
+     <div class="tabs__list" role="tablist" aria-label="Settings">
+       <button class="tabs__tab" role="tab" aria-selected="true"><span class="tabs__label">General</span></button>
+       <button class="tabs__tab" role="tab" aria-selected="false"><span class="tabs__label">Providers</span><span class="tabs__note">3</span></button>
+       <button class="tabs__tab" role="tab" aria-selected="false" disabled><span class="tabs__label">Sandbox</span></button>
+     </div>
+     <div class="tabs__panel" role="tabpanel">The part of the chosen tab.</div>
+   </div> */
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* The tabs. A row scrolls sideways when it does not fit. */
+.tabs__list {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* One tab: the chosen one is filled. */
+.tabs__tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: inherit;
+  color: var(--text-2);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.tabs__tab > :is(.ri, [class^='i-'], [class*=' i-']) {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.tabs__tab:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.tabs__tab[aria-selected='true'] {
+  background: var(--fill-active);
+  color: var(--text);
+}
+
+.tabs__tab:disabled {
+  background: transparent;
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* A count or a state after the label. */
+.tabs__note {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* The part of the chosen tab. */
+.tabs__panel {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The name of a tab. */
+.tabs__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The tabs as a rail down the side of the part: a settings page. On a narrow
+   screen it is a row again. */
+.tabs--vertical {
+  flex-direction: row;
+  gap: 1.5rem;
+}
+
+.tabs--vertical > .tabs__list {
+  flex-direction: column;
+  width: 11rem;
+  overflow: visible;
+}
+
+.tabs--vertical .tabs__label {
+  flex: 1;
+}
+
+@media (max-width: 767px) {
+  .tabs--vertical {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .tabs--vertical > .tabs__list {
+    flex-direction: row;
+    width: auto;
+    overflow-x: auto;
+  }
+
+  .tabs--vertical .tabs__label {
+    flex: initial;
+  }
+}
+
+/* A part that is shown when asked for: advanced settings, the detail of a
+   row. A native <details>, which opens and closes by itself.
+   <details class="disclosure" style="width: 18rem">
+     <summary>Advanced</summary>
+     <div class="disclosure__body">Shown once it is opened.</div>
+   </details> */
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-md);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure > summary::before {
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--text-3);
+  content: '';
+  transition: transform var(--duration-fast) var(--ease);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M8.7 5.4l6.25 6.25a.5.5 0 010 .7L8.7 18.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.disclosure[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.disclosure > summary:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+/* What it opens to show, under the label and in line with it. */
+.disclosure__body {
+  padding: 0.375rem 0.5rem 0.5rem 1.75rem;
+}
+
 /* Pill. As a button it is a filter: light when on. As a span it is a tag;
    add .chip--success and friends for status.
    <button class="chip" aria-pressed="true">All</button>

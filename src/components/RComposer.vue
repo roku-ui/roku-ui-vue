@@ -3,7 +3,8 @@
 // text, Enter to send, a send key, and a stop key while an answer is on its
 // way. It guards the keys of an input method, so the Enter that picks a word
 // in Chinese or Japanese does not send. Renders .composer (components.css).
-import { nextTick, onMounted, useTemplateRef, watch } from 'vue'
+import { useTemplateRef } from 'vue'
+import { useAutosize } from '../composables/autosize'
 import { createCompositionGuard } from '../utils/ime'
 
 const props = withDefaults(defineProps<{
@@ -53,17 +54,8 @@ const model = defineModel<string>({ required: true })
 const input = useTemplateRef<HTMLTextAreaElement>('input')
 const ime = createCompositionGuard()
 
-function fit(): void {
-  const el = input.value
-  if (el) {
-    // The class caps the height; past it the text area scrolls.
-    el.style.height = 'auto'
-    el.style.height = `${el.scrollHeight}px`
-  }
-}
-
-watch(model, () => void nextTick(fit))
-onMounted(fit)
+// The class caps the height; past it the text area scrolls.
+useAutosize(input, model)
 
 function canSend(): boolean {
   return !props.disabled && model.value.trim() !== ''

@@ -74,7 +74,8 @@ What this design does and what it never does. Read before writing interface code
 | An action with only an icon | `RButton` with an `icon`, a `label` and no text |
 | Copy a text | `RButton` with `copy` |
 | A link that looks like a button | `<a class="btn">` |
-| One of 2 to 4 options, or tabs | `RSegmented` |
+| One of 2 to 4 options in a toolbar | `RSegmented` |
+| Parts of a view, one shown at a time | `RTabs` |
 | One of many options | `RSelect` (never a native `<select>`) |
 | Several of many options, as a filter | `RMultiSelect` |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
@@ -88,6 +89,8 @@ What this design does and what it never does. Read before writing interface code
 | A task that needs focus | `RDialog` |
 | A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |
 | Say that something happened | `useToast` (never `alert`) |
+| A part shown when asked for | `<details class="disclosure">` |
+| A text area that grows with its text | `<textarea class="input" rows="1">` with `useAutosize` |
 | Nothing to show yet | `.empty-state`; while loading, `.skeleton` |
 | How far a piece of work has got | `.progress`; with no known end, `.spinner` |
 | Figures compared down columns | `.table` |

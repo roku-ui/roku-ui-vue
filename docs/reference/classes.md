@@ -383,6 +383,45 @@ Exclusive options, also used as tabs. The chosen one is a filled block.
 | `.segmented__option--icon` | variant | Icon only: a square. |
 | `.segmented__label--wide` | variant | A label that gives way to its icon on a narrow screen. |
 
+### `.tabs`
+
+Parts of a view, one shown at a time: a row of tabs over the part they show. `<RTabs>` renders it, with the keys of a tab list.
+
+```html
+<div class="tabs">
+  <div class="tabs__list" role="tablist" aria-label="Settings">
+    <button class="tabs__tab" role="tab" aria-selected="true"><span class="tabs__label">General</span></button>
+    <button class="tabs__tab" role="tab" aria-selected="false"><span class="tabs__label">Providers</span><span class="tabs__note">3</span></button>
+    <button class="tabs__tab" role="tab" aria-selected="false" disabled><span class="tabs__label">Sandbox</span></button>
+  </div>
+  <div class="tabs__panel" role="tabpanel">The part of the chosen tab.</div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.tabs__list` | part | The tabs. A row scrolls sideways when it does not fit. |
+| `.tabs__tab` | part | One tab: the chosen one is filled. |
+| `.tabs__note` | part | A count or a state after the label. |
+| `.tabs__panel` | part | The part of the chosen tab. |
+| `.tabs__label` | part | The name of a tab. |
+| `.tabs--vertical` | variant | The tabs as a rail down the side of the part: a settings page. On a narrow screen it is a row again. |
+
+### `.disclosure`
+
+A part that is shown when asked for: advanced settings, the detail of a row. A native `<details>`, which opens and closes by itself.
+
+```html
+<details class="disclosure" style="width: 18rem">
+  <summary>Advanced</summary>
+  <div class="disclosure__body">Shown once it is opened.</div>
+</details>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.disclosure__body` | part | What it opens to show, under the label and in line with it. |
+
 ### `.chip`
 
 Pill. As a button it is a filter: light when on. As a span it is a tag; add .chip--success and friends for status.

@@ -2,7 +2,7 @@ import type { SegmentedOption } from '../src'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { RButton, RResizeHandle, RSegmented, RSwitch, schemeScript, useScheme } from '../src'
+import { RButton, RResizeHandle, RSegmented, RSwitch, RTabs, schemeScript, useAutosize, useScheme } from '../src'
 
 type View = 'list' | 'grid' | 'table'
 
@@ -67,6 +67,114 @@ describe('switch', () => {
     const wrapper = mount(RSwitch, { props: { modelValue: false, disabled: true } })
     await wrapper.trigger('click')
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+  })
+})
+
+type Part = 'general' | 'providers' | 'sandbox'
+
+const parts = [
+  { value: 'general', label: 'General' },
+  { value: 'providers', label: 'Providers', note: '3' },
+  { value: 'sandbox', label: 'Sandbox', disabled: true },
+] as const
+
+function generalPart(): string {
+  return 'General part'
+}
+
+function partOf({ value }: { value: Part }): string {
+  return `Part of ${value}`
+}
+
+/** Tabs whose v-model is kept by a host, as it is in an app. */
+function mountTabs(initial: Part = 'general') {
+  const value = ref<Part>(initial)
+  function render() {
+    return h(RTabs<Part>, {
+      'tabs': parts,
+      'label': 'Settings',
+      'modelValue': value.value,
+      'onUpdate:modelValue': (next: Part) => (value.value = next),
+    }, { general: generalPart, default: partOf })
+  }
+  const wrapper = mount(defineComponent({ setup: () => render }), { attachTo: document.body })
+  return { wrapper, value }
+}
+
+describe('tabs', () => {
+  it('is a tab list named by its label, with one tab stop on the chosen tab', () => {
+    const { wrapper } = mountTabs('providers')
+    const list = wrapper.get('[role=tablist]')
+    expect(list.attributes('aria-label')).toBe('Settings')
+    const tabs = wrapper.findAll('[role=tab]')
+    expect(tabs.map(tab => tab.attributes('aria-selected'))).toEqual(['false', 'true', 'false'])
+    expect(tabs.map(tab => tab.attributes('tabindex'))).toEqual(['-1', '0', '-1'])
+    expect(tabs[1]!.text()).toBe('Providers3')
+    wrapper.unmount()
+  })
+
+  it('shows the part of the chosen tab: its own slot, or the default one', async () => {
+    const { wrapper, value } = mountTabs()
+    const panel = wrapper.get('[role=tabpanel]')
+    expect(panel.text()).toBe('General part')
+    expect(panel.attributes('aria-labelledby')).toBe(wrapper.findAll('[role=tab]')[0]!.attributes('id'))
+    expect(wrapper.findAll('[role=tab]')[0]!.attributes('aria-controls')).toBe(panel.attributes('id'))
+    await wrapper.findAll('[role=tab]')[1]!.trigger('click')
+    expect(value.value).toBe('providers')
+    expect(wrapper.get('[role=tabpanel]').text()).toBe('Part of providers')
+    wrapper.unmount()
+  })
+
+  it('moves and chooses with the arrow keys, skipping a tab that cannot be chosen', async () => {
+    const { wrapper, value } = mountTabs()
+    const tabs = wrapper.findAll('[role=tab]')
+    await tabs[0]!.trigger('keydown', { key: 'ArrowRight' })
+    expect(value.value).toBe('providers')
+    expect(document.activeElement).toBe(tabs[1]!.element)
+    await tabs[1]!.trigger('keydown', { key: 'ArrowDown' })
+    expect(value.value).toBe('general')
+    await tabs[0]!.trigger('keydown', { key: 'End' })
+    expect(value.value).toBe('providers')
+    await tabs[1]!.trigger('keydown', { key: 'Home' })
+    expect(value.value).toBe('general')
+    await tabs[2]!.trigger('click')
+    expect(value.value).toBe('general')
+    wrapper.unmount()
+  })
+
+  it('has no panel when it is given no part', () => {
+    const wrapper = mount(RTabs<Part>, { props: { tabs: parts, label: 'Settings', modelValue: 'general', vertical: true } })
+    expect(wrapper.find('[role=tabpanel]').exists()).toBe(false)
+    expect(wrapper.classes()).toContain('tabs--vertical')
+    expect(wrapper.get('[role=tablist]').attributes('aria-orientation')).toBe('vertical')
+    expect(wrapper.findAll('[role=tab]')[0]!.attributes('aria-controls')).toBeUndefined()
+  })
+})
+
+describe('autosize', () => {
+  it('makes a text area as tall as its text, on typing and when the text is set', async () => {
+    const text = ref('one')
+    let height = 20
+    const wrapper = mount(defineComponent({
+      setup() {
+        const area = ref<HTMLTextAreaElement>()
+        useAutosize(area, text)
+        return () => h('textarea', { ref: area, value: text.value })
+      },
+    }), { attachTo: document.body })
+    const area = wrapper.element as HTMLTextAreaElement
+    Object.defineProperty(area, 'scrollHeight', { get: () => height })
+    await wrapper.trigger('input')
+    expect(area.style.height).toBe('20px')
+    height = 60
+    await wrapper.trigger('input')
+    expect(area.style.height).toBe('60px')
+    height = 20
+    text.value = ''
+    await nextTick()
+    await nextTick()
+    expect(area.style.height).toBe('20px')
+    wrapper.unmount()
   })
 })
 
