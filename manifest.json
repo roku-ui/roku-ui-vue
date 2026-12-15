@@ -1317,18 +1317,18 @@
       "description": "Where the person writes: a box holding the text and, under it, a row of controls. <RComposer> renders it, with the keys of a chat."
     },
     {
-      "name": "composer__input",
-      "kind": "part",
-      "block": "composer",
-      "section": "Conversation",
-      "description": "The text area. It grows with the text, up to 15rem."
-    },
-    {
       "name": "composer__top",
       "kind": "part",
       "block": "composer",
       "section": "Conversation",
       "description": "What is added to the message, over the text: attachments."
+    },
+    {
+      "name": "composer__input",
+      "kind": "part",
+      "block": "composer",
+      "section": "Conversation",
+      "description": "The text area. It grows with the text, up to 15rem."
     },
     {
       "name": "composer__bar",

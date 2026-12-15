@@ -2023,12 +2023,9 @@ button.activity[aria-expanded='true'] {
   padding: 0.5rem;
   /* Around controls of --radius-md, half a rem away. */
   border-radius: calc(var(--radius-md) + 0.5rem);
+  /* No ring while it is written in: it is the one field of its view, and the
+     caret already shows where the text goes. */
   background: var(--surface-2);
-  transition: box-shadow var(--duration-fast) var(--ease);
-}
-
-.composer:has(.composer__input:focus-visible) {
-  box-shadow: var(--focus-ring);
 }
 
 /* What is added to the message, over the text: attachments. */

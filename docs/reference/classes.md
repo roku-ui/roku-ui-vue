@@ -543,8 +543,8 @@ Where the person writes: a box holding the text and, under it, a row of controls
 
 | Class | Kind | Use |
 | --- | --- | --- |
-| `.composer__input` | part | The text area. It grows with the text, up to 15rem. |
 | `.composer__top` | part | What is added to the message, over the text: attachments. |
+| `.composer__input` | part | The text area. It grows with the text, up to 15rem. |
 | `.composer__bar` | part | The row of controls: tools on the left, send on the right. |
 | `.composer__tools` | part | The left of the row: attach, the model, a mode. |
 
