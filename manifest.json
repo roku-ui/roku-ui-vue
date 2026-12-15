@@ -1,6 +1,6 @@
 {
   "name": "@roku-ui/vue",
-  "version": "1.0.0-alpha.3",
+  "version": "1.0.0-alpha.4",
   "tokens": [
     {
       "name": "--font-sans",
