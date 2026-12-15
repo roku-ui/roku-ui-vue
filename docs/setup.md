@@ -1,10 +1,11 @@
 # Setup
 
 ```sh
-pnpm add @roku-ui/vue
+pnpm add @roku-ui/vue@alpha
 ```
 
-Vue 3.5 or later. There is no plugin to install and no provider to wrap the app in:
+1.0 is in prerelease: without `@alpha`, npm installs 0.31, the old library. Vue 3.5 or
+later. There is no plugin to install and no provider to wrap the app in:
 load the stylesheet, write the classes, import the components you use.
 
 ## Styles

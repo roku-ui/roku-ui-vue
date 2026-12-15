@@ -5,7 +5,7 @@ easily as by people: plain CSS classes and tokens, a few components for behaviou
 docs that ship inside the package.
 
 ```sh
-pnpm add @roku-ui/vue
+pnpm add @roku-ui/vue@alpha
 ```
 
 ```ts

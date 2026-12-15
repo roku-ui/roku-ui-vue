@@ -5,13 +5,74 @@
  * own.
  */
 
+/* ---- Frame: the name of the site and the title of the page stay at the top.
+   The line under both is one line, crossing the one between the columns. ---- */
+
+.site-side {
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.site-side__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 3.25rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-side__scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-height: 0;
+  padding: 0.75rem 0.5rem 0.5rem;
+  overflow-y: auto;
+}
+
+.site-side__foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.375rem 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+/* As a drawer, the button that closes it stands in the same row. */
+.site-side.is-open {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.site-side > .shell__close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 0.375rem);
+  right: 0.5rem;
+}
+
+.shell__close + .site-side__head {
+  padding-right: 3.5rem;
+}
+
+/* Always there, where the library's own line shows only once the page has scrolled. */
+.site-header {
+  border-bottom: 1px solid var(--line);
+  animation: none;
+}
+
 /* ---- Page: the text column, and the sections of the page beside it ---- */
 
 .site-body {
   display: flex;
   align-items: flex-start;
   gap: 3rem;
-  padding-top: 0.75rem;
+  padding-top: 1.25rem;
 }
 
 .site-content {
@@ -22,12 +83,12 @@
 
 .toc {
   position: sticky;
-  top: 4rem;
+  top: 4.5rem;
   display: none;
   flex: 0 0 11rem;
   flex-direction: column;
   gap: 0.125rem;
-  max-height: calc(100dvh - 5rem);
+  max-height: calc(100dvh - 5.5rem);
   overflow-y: auto;
 }
 
@@ -45,7 +106,8 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.toc__link:hover {
+.toc__link:hover,
+.toc__link[aria-current='location'] {
   color: var(--text);
 }
 
@@ -62,6 +124,107 @@
   .toc {
     display: flex;
   }
+}
+
+/* The pages before and after this one. */
+.site-turn {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 3rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.site-key {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+@media (max-width: 767.98px) {
+  .site-key {
+    display: none;
+  }
+}
+
+/* ---- Search: a field over its results. The list keeps its height, so the
+   dialog does not move while a query is typed. ---- */
+
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: min(32rem, calc(100dvh - 8rem));
+}
+
+.search__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.search__list {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -0.5rem;
+  overflow-y: auto;
+}
+
+.search__item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem;
+  border-radius: var(--radius-md);
+}
+
+.search__item.is-active {
+  background: var(--fill);
+}
+
+.search__main {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.search__name,
+.search__line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search__name {
+  font-size: 0.875rem;
+}
+
+.search__name--code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.search__line,
+.search__kind {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.search__kind {
+  flex-shrink: 0;
+}
+
+.search__item mark {
+  background: none;
+  color: var(--info);
+}
+
+.search__empty {
+  margin: 0;
+  padding: 2rem 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-3);
+  text-align: center;
 }
 
 /* ---- A live example: on the app base, so it reads as a piece of an app ---- */
