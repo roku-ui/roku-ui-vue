@@ -156,6 +156,14 @@ onBeforeUnmount(stop)
   them in the `top` slot as [`.attachment`](../reference/classes.md#attachment) tiles.
 - For a menu over the composer (commands after `/`), listen to `keydown` and call
   `event.preventDefault()` on the keys the menu takes.
+- `class` and `style` go to the box; every other attribute (`name`, `aria-describedby`,
+  the `aria-activedescendant` of that menu, `data-*`) goes to the text area. The text
+  area itself is exposed as `textarea`, for an app that places the caret: a history of
+  sent messages walked with the arrow keys.
+- With files attached, pass `sendable`: the send key works with the text empty and
+  `submit` carries `''`. `send-icon` changes the key's icon when sending means
+  something else while `running`, such as queueing the message.
+- Shift+Esc never stops: a page binds it to come back to the composer.
 - The page around it is the [conversation recipe](../recipes.md#a-conversation).
 
 ## API
@@ -172,6 +180,8 @@ onBeforeUnmount(stop)
 | `running` | `boolean` |  | An answer is on its way: the stop key shows, and Esc presses it. Sending stays possible; what a message sent meanwhile does is the app's choice. |
 | `disabled` | `boolean` |  | Nothing can be sent now. The text can still be written. |
 | `submitKey` | `"enter" \| "mod-enter"` | `"enter"` | Which key sends. `enter`: Enter sends and Shift+Enter breaks the line. `mod-enter`: Ctrl or ⌘ with Enter sends, Enter breaks the line (for long texts). |
+| `sendable` | `boolean` |  | There is something to send besides the text, such as files attached in `top`: the send key works with the text empty, and `submit` carries `''`. |
+| `sendIcon` | `string` | `"ri ri-arrow-up"` | Icon class of the send key, for a send that does something else while `running`: queue the message. |
 | `v-model` (required) | `string` |  | The text being written. |
 
 ### Events

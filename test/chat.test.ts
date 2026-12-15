@@ -95,6 +95,34 @@ describe('composer', () => {
     expect(running.composer.emitted('stop')).toHaveLength(2)
   })
 
+  it('sends with the text empty when something else is to be sent', async () => {
+    const { composer, send } = mountComposer({ sendable: true }, '')
+    expect(send.attributes('aria-disabled')).toBe('false')
+    await send.trigger('click')
+    expect(composer.emitted('submit')).toEqual([['']])
+  })
+
+  it('leaves shift+esc to the page while running', async () => {
+    const { composer, input } = mountComposer({ running: true })
+    await input.trigger('keydown', { key: 'Escape', shiftKey: true })
+    expect(composer.emitted('stop')).toBeUndefined()
+  })
+
+  it('gives its class to the box and every other attribute to the text area', () => {
+    const { wrapper, input } = mountComposer({ 'class': 'w-full', 'name': 'prompt', 'aria-describedby': 'hint', 'data-composer-input': '' })
+    expect(wrapper.find('.composer').classes()).toContain('w-full')
+    expect(input.classes()).not.toContain('w-full')
+    expect(input.attributes('name')).toBe('prompt')
+    expect(input.attributes('aria-describedby')).toBe('hint')
+    expect(input.attributes('data-composer-input')).toBe('')
+  })
+
+  it('draws the send key with the icon it is given and exposes its text area', () => {
+    const { wrapper, composer } = mountComposer({ sendIcon: 'i-queue' })
+    expect(wrapper.find('.icon-btn--primary .i-queue').exists()).toBe(true)
+    expect((composer.vm as unknown as { textarea: HTMLTextAreaElement }).textarea).toBe(wrapper.find('textarea').element)
+  })
+
   it('lets the app take a key first', async () => {
     const { composer, input } = mountComposer({ onKeydown: (event: KeyboardEvent) => event.preventDefault() }, 'hello')
     await input.trigger('keydown', { key: 'Enter' })

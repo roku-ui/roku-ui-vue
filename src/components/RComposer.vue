@@ -6,7 +6,10 @@
 import { useTemplateRef } from 'vue'
 import { useAutosize } from '../composables/autosize'
 import { vTooltip } from '../composables/tooltip'
+import { useControlAttrs } from '../utils/attrs'
 import { createCompositionGuard } from '../utils/ime'
+
+defineOptions({ inheritAttrs: false })
 
 const props = withDefaults(defineProps<{
   /** The accessible name of the text area, in the user's language: "Message". */
@@ -23,10 +26,15 @@ const props = withDefaults(defineProps<{
   disabled?: boolean
   /** Which key sends. `enter`: Enter sends and Shift+Enter breaks the line. `mod-enter`: Ctrl or ⌘ with Enter sends, Enter breaks the line (for long texts). */
   submitKey?: 'enter' | 'mod-enter'
+  /** There is something to send besides the text, such as files attached in `top`: the send key works with the text empty, and `submit` carries `''`. */
+  sendable?: boolean
+  /** Icon class of the send key, for a send that does something else while `running`: queue the message. */
+  sendIcon?: string
 }>(), {
   stopLabel: undefined,
   placeholder: undefined,
   submitKey: 'enter',
+  sendIcon: 'ri ri-arrow-up',
 })
 
 const emit = defineEmits<{
@@ -54,12 +62,14 @@ const model = defineModel<string>({ required: true })
 
 const input = useTemplateRef<HTMLTextAreaElement>('input')
 const ime = createCompositionGuard()
+// `class` and `style` go to the box; everything else (name, aria-*, data-*) to the text area.
+const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
 
 // The class caps the height; past it the text area scrolls.
 useAutosize(input, model)
 
 function canSend(): boolean {
-  return !props.disabled && model.value.trim() !== ''
+  return !props.disabled && (model.value.trim() !== '' || props.sendable)
 }
 
 function send(): void {
@@ -85,7 +95,8 @@ function onKeydown(event: KeyboardEvent): void {
       send()
     }
   }
-  else if (event.key === 'Escape' && props.running) {
+  // Shift+Esc is left alone: a page binds it to come back to the composer.
+  else if (event.key === 'Escape' && !event.shiftKey && props.running) {
     event.preventDefault()
     emit('stop')
   }
@@ -107,11 +118,14 @@ function onDragover(event: DragEvent): void {
 defineExpose({
   /** Puts the caret in the text area. */
   focus: () => input.value?.focus(),
+  /** The text area itself: to place the caret, or scroll it, from the app. */
+  textarea: input,
 })
 </script>
 
 <template>
   <div
+    v-bind="boxAttrs"
     class="composer"
     @dragover="onDragover"
     @drop="take($event.dataTransfer?.files, $event)"
@@ -123,6 +137,7 @@ defineExpose({
       <slot name="top" />
     </div>
     <textarea
+      v-bind="inputAttrs"
       ref="input"
       v-model="model"
       class="composer__input"
@@ -163,7 +178,7 @@ defineExpose({
         @click="send"
       >
         <span
-          class="ri ri-arrow-up"
+          :class="sendIcon"
           aria-hidden="true"
         />
       </button>
