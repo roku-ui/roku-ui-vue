@@ -104,6 +104,12 @@ There is no `secondary` or `tertiary` colour: colour means status here
 
 What an app already on an earlier `1.0.0-alpha` has to look at.
 
+### After alpha.8
+
+- The items of a `submenu` in `useMenu` may have a `submenu` too.
+- The `id` of a menu item is `r-menu-item-<level>-<index>`, where it was
+  `r-menu-item-<index>`, and the items of a submenu have one as well.
+
 ### After alpha.6
 
 - In `.shell--flush`, the line under a `.page-header` is always there, where it used to
