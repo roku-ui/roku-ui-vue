@@ -1,0 +1,2 @@
+# One line ending everywhere: the generated docs are compared byte for byte.
+* text=auto eol=lf

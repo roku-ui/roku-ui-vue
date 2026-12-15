@@ -1,0 +1,133 @@
+/*
+ * What the documentation site adds to the library: the layout of a page with
+ * a table of contents, running text rendered from Markdown, code blocks and
+ * the frame a live example sits in. All of it from tokens, under names of its
+ * own.
+ */
+
+/* ---- Page: the text column, and the sections of the page beside it ---- */
+
+.site-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 3rem;
+  padding-top: 0.75rem;
+}
+
+.site-content {
+  flex: 1;
+  min-width: 0;
+  max-width: 45rem;
+}
+
+.toc {
+  position: sticky;
+  top: 4rem;
+  display: none;
+  flex: 0 0 11rem;
+  flex-direction: column;
+  gap: 0.125rem;
+  max-height: calc(100dvh - 5rem);
+  overflow-y: auto;
+}
+
+.toc > .group-label {
+  padding-bottom: 0.375rem;
+}
+
+.toc__link {
+  overflow: hidden;
+  padding: 0.1875rem 0;
+  font-size: 0.8125rem;
+  color: var(--text-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.toc__link:hover {
+  color: var(--text);
+}
+
+.toc__link--sub {
+  padding-left: 0.75rem;
+}
+
+/* By the room the panel has, not the window: the sidebar's width is the user's. */
+.shell__panel {
+  container-type: inline-size;
+}
+
+@container (min-width: 60rem) {
+  .toc {
+    display: flex;
+  }
+}
+
+/* ---- A live example: on the app base, so it reads as a piece of an app ---- */
+
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+}
+
+/* What fills a row in an app fills the frame. */
+.demo > :is(.list, .form-row, .field, .empty-state, .progress) {
+  flex: 1 1 100%;
+}
+
+/* An example with its markup right under it. */
+.prose .demo--attached {
+  margin-bottom: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.demo--attached + .code {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* ---- Tokens ---- */
+
+.token {
+  width: 100%;
+  text-align: left;
+}
+
+.token__swatch {
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-md);
+}
+
+/* Inside a <button> the two lines are spans: make them lines again. A use is
+   read in full, so it wraps. */
+.token :is(.list-row__title, .list-row__sub) {
+  display: block;
+}
+
+.token .list-row__sub {
+  white-space: normal;
+}
+
+.token__name {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.token__value {
+  max-width: 40%;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

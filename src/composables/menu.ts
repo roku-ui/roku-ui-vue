@@ -1,0 +1,78 @@
+import { ref } from 'vue'
+
+export interface MenuAction {
+  id: string
+  label: string
+  /** Icon class, e.g. `i-jannchie-trash`. */
+  icon?: string
+  disabled?: boolean
+  /** The action destroys something. */
+  danger?: boolean
+  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */
+  shortcut?: string
+  /** Items of a second level, or a function that loads them when the item is reached. */
+  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])
+  /** What the item does. The menu closes first; a returned promise is awaited. */
+  onSelect?: () => unknown
+}
+
+export interface MenuDivider {
+  id: string
+  divider: true
+}
+
+export type MenuItem = MenuAction | MenuDivider
+
+export interface MenuRequest {
+  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */
+  x: number
+  y: number
+  items: MenuItem[]
+}
+
+const request = ref<MenuRequest | null>(null)
+
+function open(input: MenuRequest): void {
+  request.value = input
+}
+
+function close(): void {
+  request.value = null
+}
+
+function openFromEvent(event: MouseEvent | KeyboardEvent, items: MenuItem[]): void {
+  event.preventDefault()
+  event.stopPropagation()
+  // From the keyboard (the Menu key, Shift+F10) there is no pointer: the menu opens under the element that had the key.
+  if (!('clientX' in event)) {
+    openFromAnchor(event.currentTarget as HTMLElement ?? event.target as HTMLElement, items)
+    return
+  }
+  open({ x: event.clientX, y: event.clientY, items })
+}
+
+function openFromAnchor(element: HTMLElement, items: MenuItem[]): void {
+  const rect = element.getBoundingClientRect()
+  open({ x: rect.left, y: rect.bottom + 4, items })
+}
+
+/**
+ * A menu of actions opened at the pointer (`@contextmenu="openFromEvent($event, items)"`)
+ * or under a button (`openFromAnchor(button, items)`). Callable anywhere, not
+ * only in setup. Mount one <RMenuHost /> in the app to render it. For choosing
+ * one value out of several, use <RSelect> instead.
+ */
+export function useMenu() {
+  return {
+    /** Close the menu. It also closes by itself: on a choice, Esc, a press outside, a scroll. */
+    close,
+    /** Open at a point of the window: `open({ x, y, items })`. */
+    open,
+    /** Open under an element, usually the button that was pressed. */
+    openFromAnchor,
+    /** Open at the pointer; also stops the browser's own context menu. Given a keyboard event (the Menu key, Shift+F10), under the element that had the key. */
+    openFromEvent,
+    /** The menu showing now, or null. */
+    request,
+  }
+}

@@ -1,0 +1,103 @@
+/*
+ * Element defaults: focus, body type, headings, scrollbars, touch and
+ * reduced-motion behaviour. Ships in tokens.css and style.css, after the
+ * tokens it reads, in the layer roku with the classes. The !important rules
+ * below win from inside the layer too: an important declaration in a layer
+ * beats every normal one and an important one outside any layer.
+ */
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Inputs show focus through their own ring. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+}
+
+button,
+[role='button'],
+a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+
+html {
+  text-autospace: normal;
+  text-autospace: ideograph-alpha ideograph-numeric punctuation replace;
+}
+
+/* The app shell fills the window and scrolls inside its panel, so the document
+   itself never scrolls. */
+body {
+  margin: 0;
+  background-color: var(--bg);
+  /* Interface text is 14px; secondary 13px, annotations 12px. */
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+::selection {
+  background-color: var(--selection);
+}
+
+/* Prevent iOS Safari from auto-zooming when inputs are focused.
+   Safari zooms when font-size < 16px. Setting the floor to 16px
+   matches what Google, Baidu, etc. do to keep the page stable.
+   !important is needed to override Vue scoped component styles.
+   Only touch devices zoom, so desktop keeps each input's designed size. */
+@media (pointer: coarse) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+/* Light and dark change in one step: no fade between them. useScheme() sets
+   this attribute for the moment of the change. An app that switches the scheme
+   by hand does the same: set it, change data-scheme, read a computed style,
+   remove it. */
+:root[data-scheme-switching],
+:root[data-scheme-switching] *,
+:root[data-scheme-switching] *::before,
+:root[data-scheme-switching] *::after {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

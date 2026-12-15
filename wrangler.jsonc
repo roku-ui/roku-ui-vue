@@ -1,0 +1,18 @@
+// The documentation site on Cloudflare Workers: the files of site/dist, served
+// as they are. Workers Builds runs `pnpm docs:build` first (set in the
+// dashboard: it does not read a build command from this file).
+{
+  "name": "roku-ui",
+  "compatibility_date": "2026-12-14",
+  "assets": {
+    "directory": "./site/dist",
+    // Every page is a file of its own (/components/RDialog is
+    // components/RDialog.html); any other path answers 404 with 404.html.
+    "not_found_handling": "404-page"
+  },
+  // The live site is on the workers.dev address, and every branch gets a
+  // preview of its own.
+  "workers_dev": true,
+  "preview_urls": true,
+  "previews": {}
+}

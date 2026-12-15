@@ -1,0 +1,121 @@
+<script setup lang="ts" generic="T extends string">
+// A value with a few options, one chosen at a time: list or grid, a metric, a
+// time preset. It changes how the same content is drawn or counted, or fills a
+// field of a form. Where each option leads to content of its own, use <RTabs>.
+// Renders .segmented (components.css).
+//
+// Keyboard follows the WAI-ARIA radio group: the group is one Tab stop (the
+// chosen option, or the first), the arrow keys move and choose, Home / End go
+// to the ends.
+import { computed, ref } from 'vue'
+import { vTooltip } from '../composables/tooltip'
+
+export interface SegmentedOption<V extends string = string> {
+  value: V
+  label: string
+  /** Icon class, e.g. `i-jannchie-list`. */
+  icon?: string
+  /** On a narrow screen only the icon shows; the label still names the option. */
+  compact?: boolean
+  /** Only the icon shows at any width; the label names the option and is its tooltip. */
+  iconOnly?: boolean
+}
+
+const props = withDefaults(defineProps<{
+  /** The options, in order. Two to four. */
+  options: readonly SegmentedOption<T>[]
+  /** What the group chooses, for a screen reader: "View", "Metric". */
+  label: string
+  /** `sm` sits beside a label inside a row. */
+  size?: 'sm' | 'md'
+  /** Fills the row, the options sharing its width. */
+  wide?: boolean
+  /** None of the options can be chosen now. */
+  disabled?: boolean
+}>(), {
+  size: 'md',
+})
+
+/** The chosen value. `null` means none is chosen (a custom range that matches no preset). */
+const model = defineModel<T | null>({ required: true })
+
+const buttons = ref<HTMLButtonElement[]>([])
+
+const tabStop = computed(() => Math.max(0, props.options.findIndex(option => option.value === model.value)))
+
+function pick(index: number): void {
+  const option = props.options[index]
+  if (!option) {
+    return
+  }
+  model.value = option.value
+  buttons.value[index]?.focus()
+}
+
+function onKeydown(event: KeyboardEvent, index: number): void {
+  const count = props.options.length
+  let next: number
+  switch (event.key) {
+    case 'ArrowLeft':
+    case 'ArrowUp': {
+      next = (index - 1 + count) % count
+      break
+    }
+    case 'ArrowRight':
+    case 'ArrowDown': {
+      next = (index + 1) % count
+      break
+    }
+    case 'Home': {
+      next = 0
+      break
+    }
+    case 'End': {
+      next = count - 1
+      break
+    }
+    default: {
+      return
+    }
+  }
+  event.preventDefault()
+  pick(next)
+}
+</script>
+
+<template>
+  <div
+    role="radiogroup"
+    :aria-label="label"
+    class="segmented"
+    :class="{ 'segmented--sm': size === 'sm', 'segmented--wide': wide }"
+  >
+    <button
+      v-for="(option, index) in options"
+      :key="option.value"
+      ref="buttons"
+      v-tooltip="option.compact || option.iconOnly ? option.label : undefined"
+      type="button"
+      role="radio"
+      class="segmented__option"
+      :class="{ 'is-active': model === option.value, 'segmented__option--icon': option.iconOnly }"
+      :aria-checked="model === option.value"
+      :aria-label="option.compact || option.iconOnly ? option.label : undefined"
+      :tabindex="index === tabStop ? 0 : -1"
+      :disabled="disabled"
+      @click="pick(index)"
+      @keydown="onKeydown($event, index)"
+    >
+      <span
+        v-if="option.icon"
+        class="segmented__icon"
+        :class="option.icon"
+        aria-hidden="true"
+      />
+      <span
+        v-if="!option.iconOnly"
+        :class="{ 'segmented__label--wide': option.compact }"
+      >{{ option.label }}</span>
+    </button>
+  </div>
+</template>
