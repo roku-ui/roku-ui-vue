@@ -14,7 +14,7 @@ import { computed, nextTick, ref, useAttrs, useId, watch } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { createCompositionGuard } from '../utils/ime'
-import { groupStarts, revealOption } from '../utils/options'
+import { controlFont, groupStarts, revealOption } from '../utils/options'
 
 export interface ComboboxOption {
   /** What is put in the field when it is chosen. */
@@ -53,6 +53,7 @@ const attrs = useAttrs()
 const id = useId()
 const root = ref<HTMLElement>()
 const list = ref<HTMLElement>()
+const font = ref<Record<string, string>>()
 const wanted = ref(false)
 const active = ref(-1)
 // The list is narrowed only by what was typed since it opened: opening it on a
@@ -105,6 +106,7 @@ function show(): void {
     return
   }
   typed.value = false
+  font.value = controlFont(root.value)
   active.value = -1
   wanted.value = true
 }
@@ -242,7 +244,7 @@ function onFocusout(event: FocusEvent): void {
           :id="id"
           ref="list"
           class="popover menu floating"
-          :style="style"
+          :style="[style, font]"
           role="listbox"
           :aria-label="label"
           @mousedown.prevent

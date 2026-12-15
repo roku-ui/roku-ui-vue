@@ -1235,8 +1235,36 @@
       "kind": "block",
       "block": "table",
       "section": "Lists and cards",
-      "description": "Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row. For things that are opened or acted on, a .list reads better.",
-      "example": "<table class=\"table\">\n  <thead>\n    <tr><th aria-sort=\"none\"><button class=\"table__sort\">Command</button></th><th class=\"table__num\" aria-sort=\"descending\"><button class=\"table__sort\">Runs</button></th><th class=\"table__num\">Failed</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>pnpm test</td><td class=\"table__num\">128</td><td class=\"table__num\">2.3%</td></tr>\n    <tr><td>pnpm build</td><td class=\"table__num\">64</td><td class=\"table__num\">0%</td></tr>\n  </tbody>\n</table>"
+      "description": "Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row; the row that is chosen, or whose detail is open beside the table, carries is-selected and stays filled. For things that are opened or acted on and have no columns to compare, a .list reads better.",
+      "example": "<table class=\"table\">\n  <thead>\n    <tr><th aria-sort=\"none\"><button class=\"table__sort\">Command</button></th><th class=\"table__num\" aria-sort=\"descending\"><button class=\"table__sort\">Runs</button></th><th class=\"table__num\">Failed</th></tr>\n  </thead>\n  <tbody>\n    <tr><td>pnpm test</td><td class=\"table__num\">128</td><td class=\"table__num\">2.3%</td></tr>\n    <tr class=\"is-selected\"><td>pnpm build</td><td class=\"table__num\">64</td><td class=\"table__num\">0%</td></tr>\n  </tbody>\n</table>"
+    },
+    {
+      "name": "table--sticky",
+      "kind": "variant",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "The head stays in view while the rows scroll under it: for a table in a box that scrolls. It takes the colour of what it stands on: the page, a .panel, a dialog."
+    },
+    {
+      "name": "panel",
+      "kind": "block",
+      "block": "panel",
+      "section": "Lists and cards",
+      "description": "A filled box for the few things that need one. A raised surface: what lies on it reads the stepped-up roles (see tokens.css)."
+    },
+    {
+      "name": "dialog",
+      "kind": "block",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "A modal box. <RDialog> renders it, with its parts; write these classes by hand only for a layer <RDialog> cannot be."
+    },
+    {
+      "name": "popover",
+      "kind": "block",
+      "block": "popover",
+      "section": "Floating layers",
+      "description": "A floating surface, drawn over the page: menus, select lists, popovers."
     },
     {
       "name": "table__sort",
@@ -1253,11 +1281,69 @@
       "description": "A column of figures: right-aligned, digits of one width. On the <th> and the <td>."
     },
     {
-      "name": "panel",
+      "name": "stat",
       "kind": "block",
-      "block": "panel",
+      "block": "stat",
       "section": "Lists and cards",
-      "description": "A filled box for the few things that need one. A raised surface: what lies on it reads the stepped-up roles (see tokens.css)."
+      "description": "One figure of the app, on a .panel: a count, a total, an average. Several stand side by side in a grid. Not a chart, and not a card to click.",
+      "example": "<div class=\"panel stat\" style=\"width: 11rem\">\n  <div class=\"stat__label\">Listened</div>\n  <div class=\"stat__value\">42<span class=\"stat__unit\">hours</span></div>\n  <div class=\"stat__note\">6 more than last week</div>\n</div>"
+    },
+    {
+      "name": "stat__label",
+      "kind": "part",
+      "block": "stat",
+      "section": "Lists and cards",
+      "description": "What is counted. One line."
+    },
+    {
+      "name": "stat__value",
+      "kind": "part",
+      "block": "stat",
+      "section": "Lists and cards",
+      "description": "The figure, in digits of one width."
+    },
+    {
+      "name": "stat__unit",
+      "kind": "part",
+      "block": "stat",
+      "section": "Lists and cards",
+      "description": "The unit after the figure: \"hours\", \"ms\", \"%\"."
+    },
+    {
+      "name": "stat__note",
+      "kind": "part",
+      "block": "stat",
+      "section": "Lists and cards",
+      "description": "A line under the figure: how it compares, what it covers."
+    },
+    {
+      "name": "side-pane",
+      "kind": "block",
+      "block": "side-pane",
+      "section": "Lists and cards",
+      "description": "The detail of the chosen row, beside the list and not over it: the list stays in use while it is open. Put it after the list in a row and give it a width. Where the list should wait until the detail is closed, or on a phone, where nothing fits beside, use <RDialog placement=\"right\"> or \"bottom\".",
+      "example": "<aside class=\"side-pane\" style=\"width: 16rem; height: 9rem\" aria-label=\"Low tide\">\n  <header class=\"side-pane__head\">\n    <h2 class=\"side-pane__title\">Low tide</h2>\n    <button type=\"button\" class=\"icon-btn icon-btn--sm\" aria-label=\"Close\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button>\n  </header>\n  <div class=\"side-pane__body\">Marrow & Kin, 3:42</div>\n</aside>"
+    },
+    {
+      "name": "side-pane__head",
+      "kind": "part",
+      "block": "side-pane",
+      "section": "Lists and cards",
+      "description": "Its top row: what is open, and the actions on it."
+    },
+    {
+      "name": "side-pane__title",
+      "kind": "part",
+      "block": "side-pane",
+      "section": "Lists and cards",
+      "description": "The name of what is open. One line."
+    },
+    {
+      "name": "side-pane__body",
+      "kind": "part",
+      "block": "side-pane",
+      "section": "Lists and cards",
+      "description": "What it shows; it scrolls on its own."
     },
     {
       "name": "prose",
@@ -1525,13 +1611,6 @@
       "description": "Modal scrim. Use with <Transition name=\"overlay\">."
     },
     {
-      "name": "dialog",
-      "kind": "block",
-      "block": "dialog",
-      "section": "Floating layers",
-      "description": "A modal box. <RDialog> renders it, with its parts; write these classes by hand only for a layer <RDialog> cannot be."
-    },
-    {
       "name": "dialog--sm",
       "kind": "variant",
       "block": "dialog",
@@ -1544,6 +1623,13 @@
       "block": "dialog",
       "section": "Floating layers",
       "description": "A form with several fields, or a table."
+    },
+    {
+      "name": "dialog--xl",
+      "kind": "variant",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "Something read at length: a preview, a wide table, a diff."
     },
     {
       "name": "overlay-backdrop--right",
@@ -1621,13 +1707,6 @@
       "block": "dialog",
       "section": "Floating layers",
       "description": "The actions, right-aligned, the main one last."
-    },
-    {
-      "name": "popover",
-      "kind": "block",
-      "block": "popover",
-      "section": "Floating layers",
-      "description": "A floating surface, drawn over the page: menus, select lists, popovers."
     },
     {
       "name": "select-trigger",
@@ -2462,10 +2541,10 @@
         },
         {
           "name": "size",
-          "type": "\"sm\" | \"md\" | \"lg\"",
+          "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
           "required": false,
           "default": "\"md\"",
-          "description": "`sm` for a short question, `lg` for a form with several fields."
+          "description": "`sm` for a short question, `lg` for a form with several fields, `xl` for something read at length: a preview, a table, a diff."
         },
         {
           "name": "placement",

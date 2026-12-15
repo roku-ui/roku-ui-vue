@@ -27,3 +27,15 @@ export function revealOption(id: string): void {
   }
   option?.scrollIntoView?.({ block: 'nearest' })
 }
+
+/**
+ * The font of the control a list belongs to, as the variable the labels of the
+ * list read in. The list is drawn in the body, where it inherits nothing from
+ * the control: without this a monospace field would offer its values in the
+ * body font.
+ */
+export function controlFont(root: HTMLElement | undefined): Record<string, string> | undefined {
+  const control = root?.querySelector('input, button')
+  const font = control ? getComputedStyle(control).fontFamily : ''
+  return font ? { '--menu-font': font } : undefined
+}

@@ -11,7 +11,7 @@
 import { computed, nextTick, ref, useId } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
-import { groupStarts, revealOption } from '../utils/options'
+import { controlFont, groupStarts, revealOption } from '../utils/options'
 
 export interface SelectOption<V extends string = string> {
   value: V
@@ -53,6 +53,7 @@ const model = defineModel<T | null>({ required: true })
 const id = useId()
 const root = ref<HTMLElement>()
 const list = ref<HTMLElement>()
+const font = ref<Record<string, string>>()
 const open = ref(false)
 const active = ref(0)
 
@@ -79,6 +80,7 @@ function show(): void {
   if (open.value || props.disabled) {
     return
   }
+  font.value = controlFont(root.value)
   active.value = Math.max(0, props.options.findIndex(option => option.value === model.value))
   open.value = true
   reveal()
@@ -227,7 +229,7 @@ function onFocusout(event: FocusEvent): void {
           :id="id"
           ref="list"
           class="popover menu floating"
-          :style="style"
+          :style="[style, font]"
           role="listbox"
           :aria-label="label"
           @mousedown.prevent

@@ -51,6 +51,8 @@ const folder = ref('')
   text and still sends the form the field is in.
 - The list narrows to the options containing what was typed. With `:filter="false"` it
   shows the options as given: narrow them in the app, for a search on the server.
+- The values in the list read in the font of the field: `class="font-mono"` on the
+  component sets both, for ids and paths.
 - `class` and `style` go to the box (give it a width with `class="w-72"`); every other
   attribute (`name`, `id`, `spellcheck`) goes to the `<input>`.
 - `label` is read by a screen reader; it is not drawn. A visible label is a

@@ -506,6 +506,15 @@ describe('option groups', () => {
   })
 })
 
+describe('the font of a list', () => {
+  it('is the font of the control it belongs to', async () => {
+    // The box is given a font; the field inherits it, the list in the body cannot.
+    const { input } = mountCombobox('', { style: 'font-family: Berkeley Mono' })
+    await input.trigger('click')
+    expect(query('[role=listbox]')!.style.getPropertyValue('--menu-font')).toContain('Berkeley Mono')
+  })
+})
+
 describe('dialog', () => {
   it('renders nothing while closed', () => {
     mountDialog()

@@ -97,7 +97,7 @@ function create(): void {
 | Prop | Type | Default | Use |
 | --- | --- | --- | --- |
 | `title` (required) | `string` |  | The dialog's name: its heading, and what a screen reader announces. |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` for a short question, `lg` for a form with several fields. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | `"md"` | `sm` for a short question, `lg` for a form with several fields, `xl` for something read at length: a preview, a table, a diff. |
 | `placement` | `"center" \| "right" \| "left" \| "bottom"` | `"center"` | Where it sits: the middle of the window, a drawer the height of the window at its `right` or `left`, or a sheet at the `bottom`. |
 | `closeLabel` | `string` |  | Name of the close button in the header, in the user's language. Without it there is no close button. |
 | `dismissible` | `boolean` | `true` | Whether Esc and a press on the scrim close it. Turn off while a submission is in flight. |

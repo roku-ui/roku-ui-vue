@@ -19,7 +19,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { createCompositionGuard } from '../utils/ime'
-import { groupStarts, revealOption } from '../utils/options'
+import { controlFont, groupStarts, revealOption } from '../utils/options'
 
 const props = withDefaults(defineProps<{
   /** What can be chosen, in order. */
@@ -56,6 +56,7 @@ const model = defineModel<T[]>({ required: true })
 
 const id = useId()
 const root = ref<HTMLElement>()
+const font = ref<Record<string, string>>()
 const trigger = ref<HTMLButtonElement>()
 const layer = ref<HTMLElement>()
 const list = ref<HTMLElement>()
@@ -118,6 +119,7 @@ function show(): void {
   }
   query.value = ''
   active.value = shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled)
+  font.value = controlFont(root.value)
   open.value = true
   if (active.value === -1) {
     move(-1, 1)
@@ -353,6 +355,7 @@ function onFocusout(event: FocusEvent): void {
             :id="id"
             ref="list"
             class="menu"
+            :style="font"
             role="listbox"
             aria-multiselectable="true"
             :aria-label="label"

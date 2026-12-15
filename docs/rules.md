@@ -87,7 +87,11 @@ What this design does and what it never does. Read before writing interface code
 | A list of actions on a thing | `useMenu` (and a "more" `RButton` that opens it) |
 | A few controls against a button | `RPopover` |
 | A task that needs focus | `RDialog` |
-| The detail of a thing, beside the list | `RDialog` with `placement="right"` |
+| The detail of a row, with the list still in use | `.side-pane` after the list |
+| The detail of a thing, over the page | `RDialog` with `placement="right"` |
+| A count, a total, an average | `.stat` on a `.panel` |
+| The row of a table that is chosen or open | `is-selected` on the `<tr>` |
+| A table in a box that scrolls | `.table.table--sticky` |
 | A popover or a menu, on a phone | `RDialog` with `placement="bottom"` |
 | Take files from the desktop | `RDropzone` |
 | An API key, a token, a password of a service | `RSecretField` (never an `<input type="password">`) |

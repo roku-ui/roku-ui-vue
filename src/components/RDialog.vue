@@ -16,8 +16,8 @@ import { vTooltip } from '../composables/tooltip'
 const props = withDefaults(defineProps<{
   /** The dialog's name: its heading, and what a screen reader announces. */
   title: string
-  /** `sm` for a short question, `lg` for a form with several fields. */
-  size?: 'sm' | 'md' | 'lg'
+  /** `sm` for a short question, `lg` for a form with several fields, `xl` for something read at length: a preview, a table, a diff. */
+  size?: 'sm' | 'md' | 'lg' | 'xl'
   /** Where it sits: the middle of the window, a drawer the height of the window at its `right` or `left`, or a sheet at the `bottom`. */
   placement?: 'center' | 'right' | 'left' | 'bottom'
   /** Name of the close button in the header, in the user's language. Without it there is no close button. */
@@ -100,7 +100,7 @@ function onBackdropPress(event: MouseEvent): void {
         <div
           ref="panel"
           class="dialog"
-          :class="[{ 'dialog--sm': size === 'sm', 'dialog--lg': size === 'lg' }, placement === 'center' ? undefined : `dialog--${placement}`]"
+          :class="[{ 'dialog--sm': size === 'sm', 'dialog--lg': size === 'lg', 'dialog--xl': size === 'xl' }, placement === 'center' ? undefined : `dialog--${placement}`]"
           :role="role"
           aria-modal="true"
           :aria-labelledby="titleId"
