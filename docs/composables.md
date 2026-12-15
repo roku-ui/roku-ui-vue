@@ -214,7 +214,7 @@ Returns:
 - `close`: Close the menu. It also closes by itself: on a choice, Esc, a press outside, a scroll.
 - `open`: Open at a point of the window: `open({ x, y, items })`.
 - `openFromAnchor`: Open under an element, usually the button that was pressed.
-- `openFromEvent`: Open at the pointer; also stops the browser's own context menu.
+- `openFromEvent`: Open at the pointer; also stops the browser's own context menu. Given a keyboard event (the Menu key, Shift+F10), under the element that had the key.
 - `request`: The menu showing now, or null.
 
 ```ts

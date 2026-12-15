@@ -40,9 +40,14 @@ function close(): void {
   request.value = null
 }
 
-function openFromEvent(event: MouseEvent, items: MenuItem[]): void {
+function openFromEvent(event: MouseEvent | KeyboardEvent, items: MenuItem[]): void {
   event.preventDefault()
   event.stopPropagation()
+  // From the keyboard (the Menu key, Shift+F10) there is no pointer: the menu opens under the element that had the key.
+  if (!('clientX' in event)) {
+    openFromAnchor(event.currentTarget as HTMLElement ?? event.target as HTMLElement, items)
+    return
+  }
   open({ x: event.clientX, y: event.clientY, items })
 }
 
@@ -65,7 +70,7 @@ export function useMenu() {
     open,
     /** Open under an element, usually the button that was pressed. */
     openFromAnchor,
-    /** Open at the pointer; also stops the browser's own context menu. */
+    /** Open at the pointer; also stops the browser's own context menu. Given a keyboard event (the Menu key, Shift+F10), under the element that had the key. */
     openFromEvent,
     /** The menu showing now, or null. */
     request,

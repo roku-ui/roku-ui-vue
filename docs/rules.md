@@ -108,6 +108,7 @@ What this design does and what it never does. Read before writing interface code
 | A text area that grows with its text | `<textarea class="input" rows="1">` with `useAutosize` |
 | Nothing to show yet | `.empty-state`; while loading, `.skeleton` |
 | How far a piece of work has got | `.progress`; with no known end, `.spinner` |
+| Things nested in things, opened a level at a time | `RTree` |
 | Figures compared down columns | `.table` |
 
 ## Conversations

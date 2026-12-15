@@ -41,3 +41,4 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [RSwitch](docs/components/RSwitch.md): On or off, taking effect at once (a setting).
 - [RTabs](docs/components/RTabs.md): Parts of a view, one shown at a time.
 - [RToastHost](docs/components/RToastHost.md): Renders the toasts shown through useToast().
+- [RTree](docs/components/RTree.md): Things nested in things, opened a level at a time.

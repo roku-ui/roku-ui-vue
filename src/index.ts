@@ -23,6 +23,8 @@ export { default as RSwitch } from './components/RSwitch.vue'
 export { default as RTabs } from './components/RTabs.vue'
 export type { TabOption } from './components/RTabs.vue'
 export { default as RToastHost } from './components/RToastHost.vue'
+export { default as RTree } from './components/RTree.vue'
+export type { TreeNode } from './components/RTree.vue'
 
 export { useAnchored } from './composables/anchored'
 export type { AnchoredOptions } from './composables/anchored'

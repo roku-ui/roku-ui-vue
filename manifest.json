@@ -1253,6 +1253,91 @@
       "description": "Trailing buttons, shown when the row is hovered or holds focus."
     },
     {
+      "name": "tree",
+      "kind": "block",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "Things nested in things, opened a level at a time: folders and files, paths and the notes at them. <RTree> renders it, with the keys of a tree. Rows are flat; each sets --tree-depth, and its indent draws a guide line for every level above it. Like .list, the fill reaches 8px past the text column.",
+      "example": "<div class=\"tree\" role=\"tree\" aria-label=\"Files\" style=\"width: 20rem\">\n  <div class=\"tree__row\" role=\"treeitem\" aria-level=\"1\" aria-expanded=\"true\" style=\"--tree-depth: 0\"><span class=\"tree__indent\"></span><span class=\"tree__toggle\"><span class=\"ri ri-chevron-right\"></span></span><span class=\"tree__label\">src</span><span class=\"tree__note\">2</span></div>\n  <div class=\"tree__row is-current\" role=\"treeitem\" aria-level=\"2\" style=\"--tree-depth: 1\"><span class=\"tree__indent\"></span><span class=\"tree__toggle\"></span><span class=\"tree__label\">index.ts</span><span class=\"tree__meta\">2 KB</span></div>\n  <div class=\"tree__row\" role=\"treeitem\" aria-level=\"2\" style=\"--tree-depth: 1\"><span class=\"tree__indent\"></span><span class=\"tree__toggle\"></span><span class=\"tree__label\">tree.ts</span><span class=\"tree__meta\">5 KB</span></div>\n  <div class=\"tree__row\" role=\"treeitem\" aria-level=\"1\" aria-expanded=\"false\" style=\"--tree-depth: 0\"><span class=\"tree__indent\"></span><span class=\"tree__toggle\"><span class=\"ri ri-chevron-right\"></span></span><span class=\"tree__label\">test</span><span class=\"tree__note\">4</span></div>\n</div>"
+    },
+    {
+      "name": "tree__row",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "One node. Hover fills it; the current one stays filled."
+    },
+    {
+      "name": "tree__row--muted",
+      "kind": "variant",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "Something that ended, kept for the record."
+    },
+    {
+      "name": "tree__label",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "The name of the node. One line, cut with an ellipsis."
+    },
+    {
+      "name": "tree__indent",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "The room the levels above take, with a guide line down the middle of each."
+    },
+    {
+      "name": "tree__toggle",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "The arrow of a branch; empty on a leaf, so labels line up. It turns down when the branch is open."
+    },
+    {
+      "name": "tree__check",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "The box that ticks a row. Until something is ticked it shows only on the row under the pointer and the current one."
+    },
+    {
+      "name": "tree__icon",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "The icon before the label: a folder, a file type."
+    },
+    {
+      "name": "tree__note",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "After the label, dimmed: a count, a state."
+    },
+    {
+      "name": "tree__actions",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "Buttons for the row, shown when it is hovered or current. They sit after the label, before the columns."
+    },
+    {
+      "name": "tree__meta",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "Columns at the end of the row: a date, a count. Give each a fixed width so they line up down the tree."
+    },
+    {
+      "name": "tree__insert",
+      "kind": "part",
+      "block": "tree",
+      "section": "Lists and cards",
+      "description": "A row of the app's own between rows: the field a new child is typed into."
+    },
+    {
       "name": "table",
       "kind": "block",
       "block": "table",
@@ -2224,6 +2309,7 @@
   ],
   "states": [
     "is-active",
+    "is-current",
     "is-disabled",
     "is-open",
     "is-over",
@@ -3211,6 +3297,101 @@
       ],
       "events": [],
       "slots": []
+    },
+    {
+      "name": "RTree",
+      "source": "src/components/RTree.vue",
+      "doc": "docs/components/RTree.md",
+      "description": "Things nested in things, opened a level at a time: folders and files, paths\nand the notes at them, the sections of a document. Each node is one row; a\nnode with `children` is a branch, which opens to show them one level in,\nunder a guide line. Renders .tree (components.css).\n\nThe keyboard follows the WAI-ARIA tree: the tree is one Tab stop (the\ncurrent row), Up / Down move, Right opens a branch or goes into it, Left\ncloses it or goes out to its parent, Home / End go to the ends, `*` opens\nevery branch beside the current one. Enter opens a branch or activates a\nleaf; with `selectable`, Space ticks the row (a branch ticks every leaf in\nit). There is no type-ahead, so the app can give letters a meaning of its\nown: listen for keydown on the tree and read `v-model:current`.\n\nThe rows are drawn flat, each with its level, so a long tree stays cheap to\nredraw. Slots add to a row: `meta` the columns at its end, `actions` buttons\nshown when it is hovered or current, `label` a label of its own. `insertAt`\nputs the `insert` slot at the head of a branch: the field a new child is\ntyped into.",
+      "props": [
+        {
+          "name": "nodes",
+          "type": "readonly TreeNode[]",
+          "required": true,
+          "description": "The nodes at the top, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the tree holds, for a screen reader: \"Files\", \"Memories\"."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "required": false,
+          "description": "Show a box on every row to tick it; the ticked leaves are `v-model:selected`."
+        },
+        {
+          "name": "expandAll",
+          "type": "boolean",
+          "required": false,
+          "description": "Every branch open, whatever `expanded` says: while a search shows only what matches."
+        },
+        {
+          "name": "insertAt",
+          "type": "string",
+          "required": false,
+          "description": "The key of the branch whose children the `insert` slot leads; `''` for the top of the tree. The branch is shown open."
+        },
+        {
+          "name": "expanded",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "model": "v-model:expanded",
+          "description": "The keys of the open branches."
+        },
+        {
+          "name": "current",
+          "type": "string",
+          "required": false,
+          "model": "v-model:current",
+          "description": "The key of the current row: where the keyboard is, and the row that stays filled."
+        },
+        {
+          "name": "selected",
+          "type": "string[]",
+          "required": false,
+          "default": "[]",
+          "model": "v-model:selected",
+          "description": "The keys of the ticked leaves, with `selectable`."
+        }
+      ],
+      "events": [
+        {
+          "name": "activate",
+          "type": "[node: TreeNode]",
+          "description": "A leaf was clicked, or Enter was pressed on it; a branch was double-clicked."
+        },
+        {
+          "name": "menu",
+          "type": "[event: KeyboardEvent | MouseEvent, node: TreeNode]",
+          "description": "The context menu was asked for on a row: a right click, the Menu key or Shift+F10. Open a `useMenu()` menu at the event."
+        }
+      ],
+      "slots": [
+        {
+          "name": "label",
+          "type": "{ node: TreeNode; depth: number; open: boolean; }",
+          "description": "The label of a row, in place of `node.label`."
+        },
+        {
+          "name": "meta",
+          "type": "{ node: TreeNode; depth: number; }",
+          "description": "Columns at the end of a row: a date, a count. Give them fixed widths so they line up down the tree."
+        },
+        {
+          "name": "actions",
+          "type": "{ node: TreeNode; depth: number; }",
+          "description": "Buttons for a row, shown when it is hovered or current. Use small icon buttons (`RButton size=\"sm\"`)."
+        },
+        {
+          "name": "insert",
+          "type": "{ depth: number; }",
+          "description": "A row of the app's own at the head of the branch `insertAt` names: a field for a new child."
+        }
+      ]
     }
   ],
   "composables": [
@@ -3342,7 +3523,7 @@
         },
         {
           "name": "openFromEvent",
-          "description": "Open at the pointer; also stops the browser's own context menu."
+          "description": "Open at the pointer; also stops the browser's own context menu. Given a keyboard event (the Menu key, Shift+F10), under the element that had the key."
         },
         {
           "name": "request",

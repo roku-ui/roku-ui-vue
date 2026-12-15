@@ -6,7 +6,7 @@ Plain global CSS in `src/styles/components.css`. A block (`.btn`), its parts
 (`.dialog__title`) and its variants (`.btn--primary`). Only the names listed here
 exist: `roku check` reports a variant or part that does not.
 
-State is one of `.is-active`, `.is-disabled`, `.is-open`, `.is-over`, `.is-parent`, `.is-selected`, `.is-set`, or the matching aria attribute
+State is one of `.is-active`, `.is-current`, `.is-disabled`, `.is-open`, `.is-over`, `.is-parent`, `.is-selected`, `.is-set`, or the matching aria attribute
 (`aria-pressed="true"`, `aria-selected="true"`, `aria-current="page"`, `aria-checked="true"`,
 `aria-invalid="true"`, `aria-expanded="true"`, `aria-disabled="true"`): prefer the attribute, it
 tells a screen reader the same thing.
@@ -597,6 +597,33 @@ One row: a `<li>`, `<a>` or `<button>`. Hover fills it; the selected one stays f
 | `.list-row__sub` | part | The second line, quieter. |
 | `.list-row__meta` | part | Trailing facts: duration, date. |
 | `.list-row__actions` | part | Trailing buttons, shown when the row is hovered or holds focus. |
+
+### `.tree`
+
+Things nested in things, opened a level at a time: folders and files, paths and the notes at them. `<RTree>` renders it, with the keys of a tree. Rows are flat; each sets --tree-depth, and its indent draws a guide line for every level above it. Like .list, the fill reaches 8px past the text column.
+
+```html
+<div class="tree" role="tree" aria-label="Files" style="width: 20rem">
+  <div class="tree__row" role="treeitem" aria-level="1" aria-expanded="true" style="--tree-depth: 0"><span class="tree__indent"></span><span class="tree__toggle"><span class="ri ri-chevron-right"></span></span><span class="tree__label">src</span><span class="tree__note">2</span></div>
+  <div class="tree__row is-current" role="treeitem" aria-level="2" style="--tree-depth: 1"><span class="tree__indent"></span><span class="tree__toggle"></span><span class="tree__label">index.ts</span><span class="tree__meta">2 KB</span></div>
+  <div class="tree__row" role="treeitem" aria-level="2" style="--tree-depth: 1"><span class="tree__indent"></span><span class="tree__toggle"></span><span class="tree__label">tree.ts</span><span class="tree__meta">5 KB</span></div>
+  <div class="tree__row" role="treeitem" aria-level="1" aria-expanded="false" style="--tree-depth: 0"><span class="tree__indent"></span><span class="tree__toggle"><span class="ri ri-chevron-right"></span></span><span class="tree__label">test</span><span class="tree__note">4</span></div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.tree__row` | part | One node. Hover fills it; the current one stays filled. |
+| `.tree__row--muted` | variant | Something that ended, kept for the record. |
+| `.tree__label` | part | The name of the node. One line, cut with an ellipsis. |
+| `.tree__indent` | part | The room the levels above take, with a guide line down the middle of each. |
+| `.tree__toggle` | part | The arrow of a branch; empty on a leaf, so labels line up. It turns down when the branch is open. |
+| `.tree__check` | part | The box that ticks a row. Until something is ticked it shows only on the row under the pointer and the current one. |
+| `.tree__icon` | part | The icon before the label: a folder, a file type. |
+| `.tree__note` | part | After the label, dimmed: a count, a state. |
+| `.tree__actions` | part | Buttons for the row, shown when it is hovered or current. They sit after the label, before the columns. |
+| `.tree__meta` | part | Columns at the end of the row: a date, a count. Give each a fixed width so they line up down the tree. |
+| `.tree__insert` | part | A row of the app's own between rows: the field a new child is typed into. |
 
 ### `.table`
 

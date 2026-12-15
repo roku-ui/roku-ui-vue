@@ -1762,6 +1762,187 @@ a.chip:hover {
   }
 }
 
+/* Things nested in things, opened a level at a time: folders and files, paths
+   and the notes at them. <RTree> renders it, with the keys of a tree. Rows are
+   flat; each sets --tree-depth, and its indent draws a guide line for every
+   level above it. Like .list, the fill reaches 8px past the text column.
+   <div class="tree" role="tree" aria-label="Files" style="width: 20rem">
+     <div class="tree__row" role="treeitem" aria-level="1" aria-expanded="true" style="--tree-depth: 0"><span class="tree__indent"></span><span class="tree__toggle"><span class="ri ri-chevron-right"></span></span><span class="tree__label">src</span><span class="tree__note">2</span></div>
+     <div class="tree__row is-current" role="treeitem" aria-level="2" style="--tree-depth: 1"><span class="tree__indent"></span><span class="tree__toggle"></span><span class="tree__label">index.ts</span><span class="tree__meta">2 KB</span></div>
+     <div class="tree__row" role="treeitem" aria-level="2" style="--tree-depth: 1"><span class="tree__indent"></span><span class="tree__toggle"></span><span class="tree__label">tree.ts</span><span class="tree__meta">5 KB</span></div>
+     <div class="tree__row" role="treeitem" aria-level="1" aria-expanded="false" style="--tree-depth: 0"><span class="tree__indent"></span><span class="tree__toggle"><span class="ri ri-chevron-right"></span></span><span class="tree__label">test</span><span class="tree__note">4</span></div>
+   </div> */
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 0 -0.5rem;
+}
+
+/* One node. Hover fills it; the current one stays filled. */
+.tree__row {
+  --tree-step: 1.25rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-sm);
+  outline-offset: -2px;
+  color: var(--text-2);
+  cursor: default;
+  user-select: none;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.tree__row:hover {
+  background: var(--fill-hover);
+}
+
+.tree__row.is-current {
+  background: var(--fill-active);
+  color: var(--text);
+}
+
+/* Something that ended, kept for the record. */
+.tree__row--muted {
+  opacity: 0.55;
+}
+
+.tree__row--muted .tree__label {
+  text-decoration: line-through;
+}
+
+/* The room the levels above take, with a guide line down the middle of each. */
+.tree__indent {
+  flex-shrink: 0;
+  align-self: stretch;
+  width: calc(var(--tree-depth, 0) * var(--tree-step, 1.25rem));
+  margin-right: -0.375rem;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(var(--tree-step, 1.25rem) / 2 - 0.5px),
+    var(--line) calc(var(--tree-step, 1.25rem) / 2 - 0.5px) calc(var(--tree-step, 1.25rem) / 2 + 0.5px),
+    transparent calc(var(--tree-step, 1.25rem) / 2 + 0.5px) var(--tree-step, 1.25rem)
+  );
+}
+
+/* The arrow of a branch; empty on a leaf, so labels line up. It turns down when the branch is open. */
+.tree__toggle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tree-step);
+  height: 1.25rem;
+  margin-right: -0.25rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-3);
+}
+
+.tree__toggle .ri {
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.tree__row[aria-expanded='true'] > .tree__toggle .ri {
+  transform: rotate(90deg);
+}
+
+.tree__toggle:has(.ri):hover {
+  color: var(--text);
+}
+
+/* The box that ticks a row. Until something is ticked it shows only on the row under the pointer and the current one. */
+.tree__check {
+  margin: 0 0.125rem;
+}
+
+.tree:not(:has(.tree__check:is(:checked, :indeterminate))) .tree__row:not(:hover, .is-current) .tree__check {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .tree .tree__row .tree__check {
+    opacity: 1;
+  }
+}
+
+/* The icon before the label: a folder, a file type. */
+.tree__icon {
+  flex-shrink: 0;
+  font-size: 1rem;
+  color: var(--text-3);
+}
+
+/* The name of the node. One line, cut with an ellipsis. */
+.tree__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* After the label, dimmed: a count, a state. */
+.tree__note {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* Buttons for the row, shown when it is hovered or current. They sit after the label, before the columns. */
+.tree__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.125rem;
+  margin-left: auto;
+  opacity: 0;
+}
+
+.tree__row:hover .tree__actions,
+.tree__row.is-current .tree__actions,
+.tree__row:focus-within .tree__actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .tree__actions {
+    opacity: 1;
+  }
+}
+
+/* Columns at the end of the row: a date, a count. Give each a fixed width so they line up down the tree. */
+.tree__meta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+.tree__actions + .tree__meta {
+  margin-left: 0;
+}
+
+/* A row of the app's own between rows: the field a new child is typed into. */
+.tree__insert {
+  --tree-step: 1.25rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.25rem;
+  padding: 0.125rem 0.5rem 0.125rem calc(0.5rem + var(--tree-step) - 0.25rem);
+}
+
 /* Rows of figures compared down their columns: a ranking, a list of runs.
    Hovering fills the row; the row that is chosen, or whose detail is open
    beside the table, carries is-selected and stays filled. For things that are
