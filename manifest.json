@@ -1608,6 +1608,42 @@
       "description": "The tick of the chosen item, pushed to the far edge."
     },
     {
+      "name": "menu__box",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The box of an option where several can be chosen: ticked while the item carries aria-selected=\"true\". An empty <span> before the label."
+    },
+    {
+      "name": "multi-select",
+      "kind": "block",
+      "block": "multi-select",
+      "section": "Floating layers",
+      "description": "The layer of a list where several options are chosen: an optional filter field, the list, an optional action under it. <RMultiSelect> renders it.",
+      "example": "<div class=\"popover multi-select\" style=\"width: 14rem\">\n  <input class=\"input input--sm multi-select__search\" placeholder=\"Search agents\" aria-label=\"Search agents\">\n  <ul class=\"menu\" role=\"listbox\" aria-multiselectable=\"true\" aria-label=\"Agent\">\n    <li class=\"menu__item is-active\" role=\"option\" aria-selected=\"true\"><span class=\"menu__box\"></span><span class=\"menu__label\">Claude Code</span></li>\n    <li class=\"menu__item\" role=\"option\" aria-selected=\"false\"><span class=\"menu__box\"></span><span class=\"menu__label\">Codex</span></li>\n    <li class=\"menu__item\" role=\"option\" aria-selected=\"true\"><span class=\"menu__box\"></span><span class=\"menu__label\">Gemini</span><span class=\"menu__note\">beta</span></li>\n  </ul>\n  <div class=\"multi-select__foot\"><button class=\"menu__item\">Clear</button></div>\n</div>"
+    },
+    {
+      "name": "multi-select__search",
+      "kind": "part",
+      "block": "multi-select",
+      "section": "Floating layers",
+      "description": "The field that narrows the list."
+    },
+    {
+      "name": "multi-select__empty",
+      "kind": "part",
+      "block": "multi-select",
+      "section": "Floating layers",
+      "description": "Said in place of the list when the filter matches nothing."
+    },
+    {
+      "name": "multi-select__foot",
+      "kind": "part",
+      "block": "multi-select",
+      "section": "Floating layers",
+      "description": "Under the list: the action that chooses nothing again."
+    },
+    {
       "name": "toast-host",
       "kind": "block",
       "block": "toast-host",
@@ -2252,6 +2288,97 @@
           "type": "string",
           "required": false,
           "description": "Shown in a submenu that turned out to have no items, in the user's language. Without it the submenu shows nothing."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RMultiSelect",
+      "source": "src/components/RMultiSelect.vue",
+      "doc": "docs/components/RMultiSelect.md",
+      "description": "Choose several values from a list: a button that says what is chosen, which\nopens a list of options with a box each. Choosing does not close the list,\nso eight options are eight presses. Made for the filters of a toolbar\n(\"Agent\", \"Model\"); for one value, use <RSelect>.\nRenders .select-trigger, and a .multi-select placed against it (components.css).\n\nIt draws no text of its own. Give `searchLabel` to put a filter field over a\nlong list, `clearLabel` to offer a way back to nothing chosen.\n\nKeyboard follows the ARIA combobox with a multi-selectable list: the arrow\nkeys move the highlight, Enter turns the highlighted option on or off (Space\ntoo, where there is no field to type in), Ctrl/⌘+A all of them, Esc empties\nthe filter and then closes. With a filter field the focus is in it;\notherwise it stays on the button and a letter jumps to the next option that\nstarts with it.",
+      "props": [
+        {
+          "name": "options",
+          "type": "readonly SelectOption<T>[]",
+          "required": true,
+          "description": "What can be chosen, in order."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What is being chosen, for a screen reader: \"Agent\", \"Model\"."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown on the button while nothing is chosen: the name of the filter, or what none means (\"All agents\")."
+        },
+        {
+          "name": "summary",
+          "type": "((chosen: SelectOption<T>[]) => string)",
+          "required": false,
+          "description": "What the button says for the chosen options. Left out, it is the first label and how many more: \"Claude +2\"."
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "required": false,
+          "description": "Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: \"Search agents\"."
+        },
+        {
+          "name": "clearLabel",
+          "type": "string",
+          "required": false,
+          "description": "Puts an action under the list, while something is chosen, that chooses nothing again. Its text, in the user's language: \"Clear\"."
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Shown in place of the list when the filter matches nothing, in the user's language: \"No match\"."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a narrow place: a sidebar, the heading row of a card."
+        },
+        {
+          "name": "wide",
+          "type": "boolean",
+          "required": false,
+          "description": "Fills the row and reads like an input: for a form field."
+        },
+        {
+          "name": "icon",
+          "type": "string",
+          "required": false,
+          "description": "Icon class shown before the value."
+        },
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "\"start\"",
+          "description": "Which edge of the button the list lines up with."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It cannot be opened now."
+        },
+        {
+          "name": "modelValue",
+          "type": "T[]",
+          "required": true,
+          "model": "v-model",
+          "description": "The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows."
         }
       ],
       "events": [],

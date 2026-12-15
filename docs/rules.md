@@ -74,6 +74,7 @@ What this design does and what it never does. Read before writing interface code
 | An action with only an icon | `RIconButton` |
 | One of 2 to 4 options, or tabs | `RSegmented` |
 | One of many options | `RSelect` (never a native `<select>`) |
+| Several of many options, as a filter | `RMultiSelect` |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
 | Several things that can each be on, sent together | `<input class="checkbox" type="checkbox">` in a `.choice` label |
 | One of several, as a list down a form | `<input class="radio" type="radio">` in a `.choice` label |

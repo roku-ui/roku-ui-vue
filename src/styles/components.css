@@ -2556,6 +2556,79 @@ button.menu__item--danger:hover {
   font-size: 0.875rem;
 }
 
+/* The box of an option where several can be chosen: ticked while the item
+   carries aria-selected="true". An empty <span> before the label. */
+.menu__box {
+  position: relative;
+  flex-shrink: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.1875rem;
+  background: var(--groove);
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.menu__item[aria-selected='true'] > .menu__box {
+  background: var(--accent);
+}
+
+.menu__item[aria-selected='true'] > .menu__box::after {
+  position: absolute;
+  inset: 0.0625rem;
+  background: var(--accent-contrast);
+  content: '';
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4.8 12l4.8 4.8 9.6-9.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+/* The layer of a list where several options are chosen: an optional filter
+   field, the list, an optional action under it. <RMultiSelect> renders it.
+   <div class="popover multi-select" style="width: 14rem">
+     <input class="input input--sm multi-select__search" placeholder="Search agents" aria-label="Search agents">
+     <ul class="menu" role="listbox" aria-multiselectable="true" aria-label="Agent">
+       <li class="menu__item is-active" role="option" aria-selected="true"><span class="menu__box"></span><span class="menu__label">Claude Code</span></li>
+       <li class="menu__item" role="option" aria-selected="false"><span class="menu__box"></span><span class="menu__label">Codex</span></li>
+       <li class="menu__item" role="option" aria-selected="true"><span class="menu__box"></span><span class="menu__label">Gemini</span><span class="menu__note">beta</span></li>
+     </ul>
+     <div class="multi-select__foot"><button class="menu__item">Clear</button></div>
+   </div> */
+.multi-select {
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+}
+
+/* The field that narrows the list. */
+.multi-select__search {
+  flex-shrink: 0;
+  width: auto;
+  margin: 0.25rem 0.25rem 0;
+}
+
+/* Said in place of the list when the filter matches nothing. */
+.multi-select__empty {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-3);
+  text-align: center;
+}
+
+.multi-select > .menu:empty {
+  display: none;
+}
+
+/* Under the list: the action that chooses nothing again. */
+.multi-select__foot {
+  flex-shrink: 0;
+  padding: 0.25rem;
+  border-top: 1px solid var(--line-2);
+}
+
+.multi-select__foot > .menu__item {
+  justify-content: center;
+  color: var(--text-3);
+}
+
 .menu-enter-active,
 .menu-leave-active {
   transition:

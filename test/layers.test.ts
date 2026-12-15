@@ -3,7 +3,7 @@ import type { MenuItem, SelectOption } from '../src'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { RCombobox, RConfirmHost, RDialog, RMenuHost, RPopover, RSelect, RToastHost, useConfirm, useMenu, useToast } from '../src'
+import { RCombobox, RConfirmHost, RDialog, RMenuHost, RMultiSelect, RPopover, RSelect, RToastHost, useConfirm, useMenu, useToast } from '../src'
 
 type Sort = 'recent' | 'title' | 'plays'
 
@@ -61,6 +61,23 @@ function mountCombobox(initial = '', props: Record<string, unknown> = {}) {
 
 function optionTexts(): string[] {
   return queryAll('[role=option] .menu__label').map(option => option.textContent ?? '')
+}
+
+/** A multi-select whose v-model is kept by a host, as it is in an app. */
+function mountMultiSelect(initial: Sort[] = [], props: Record<string, unknown> = {}) {
+  const value = ref<Sort[]>(initial)
+  function render(): VNode {
+    return h(RMultiSelect<Sort>, {
+      'options': sorts,
+      'label': 'Sort by',
+      'placeholder': 'Any order',
+      'modelValue': value.value,
+      'onUpdate:modelValue': (next: Sort[]) => (value.value = next),
+      ...props,
+    })
+  }
+  const wrapper = track(mount(defineComponent({ setup: () => render }), { attachTo: document.body }))
+  return { wrapper, value, trigger: wrapper.get('button') }
 }
 
 function nameField(): VNode[] {
@@ -241,6 +258,139 @@ describe('combobox', () => {
     expect(input.attributes('name')).toBe('model')
     expect(input.attributes('spellcheck')).toBe('false')
     expect(input.classes()).not.toContain('w-72')
+  })
+})
+
+describe('multi-select', () => {
+  it('says what is chosen on the button', async () => {
+    const { trigger, value } = mountMultiSelect()
+    expect(trigger.text()).toBe('Any order')
+    expect(trigger.classes()).not.toContain('is-set')
+    value.value = ['plays']
+    await nextTick()
+    expect(trigger.text()).toBe('Play count')
+    expect(trigger.classes()).toContain('is-set')
+    value.value = ['recent', 'plays']
+    await nextTick()
+    expect(trigger.text()).toBe('Recently added +1')
+  })
+
+  it('says it in the words of the app when given a summary', () => {
+    const { trigger } = mountMultiSelect(['recent', 'plays'], { summary: (chosen: unknown[]) => `${chosen.length} orders` })
+    expect(trigger.text()).toBe('2 orders')
+  })
+
+  it('opens a multi-selectable list in the body and stays open while choosing', async () => {
+    const { wrapper, trigger, value } = mountMultiSelect(['plays'])
+    await trigger.trigger('click')
+    const list = query('[role=listbox]')!
+    expect(wrapper.element.contains(list)).toBe(false)
+    expect(list.getAttribute('aria-multiselectable')).toBe('true')
+    expect(queryAll('[role=option]').map(option => option.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true'])
+    queryAll('[role=option]')[0]!.click()
+    await nextTick()
+    // In the order of the options, not the order they were pressed in.
+    expect(value.value).toEqual(['recent', 'plays'])
+    expect(query('[role=listbox]')).not.toBeNull()
+    queryAll('[role=option]')[2]!.click()
+    await nextTick()
+    expect(value.value).toEqual(['recent'])
+    // A disabled option does nothing.
+    queryAll('[role=option]')[1]!.click()
+    await nextTick()
+    expect(value.value).toEqual(['recent'])
+  })
+
+  it('turns options on and off with the keyboard, the focus staying on the button', async () => {
+    const { trigger, value } = mountMultiSelect()
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    expect(queryAll('[role=option]')[0]!.classList.contains('is-active')).toBe(true)
+    expect(trigger.attributes('aria-activedescendant')).toBe(queryAll('[role=option]')[0]!.id)
+    await trigger.trigger('keydown', { key: 'Enter' })
+    await trigger.trigger('keydown', { key: 'ArrowDown' })
+    // The disabled option is skipped.
+    expect(queryAll('[role=option]')[2]!.classList.contains('is-active')).toBe(true)
+    expect(key(trigger.element, ' ').defaultPrevented).toBe(true)
+    await nextTick()
+    expect(value.value).toEqual(['recent', 'plays'])
+    await trigger.trigger('keydown', { key: 'Enter' })
+    expect(value.value).toEqual(['recent'])
+    expect(query('[role=listbox]')).not.toBeNull()
+  })
+
+  it('turns every option that can be chosen on, then off, with ctrl+a', async () => {
+    const { trigger, value } = mountMultiSelect(['recent'])
+    await trigger.trigger('click')
+    await trigger.trigger('keydown', { key: 'a', ctrlKey: true })
+    expect(value.value).toEqual(['recent', 'plays'])
+    await trigger.trigger('keydown', { key: 'a', ctrlKey: true })
+    expect(value.value).toEqual([])
+  })
+
+  it('closes on esc and on a press outside', async () => {
+    const { trigger } = mountMultiSelect()
+    await trigger.trigger('click')
+    expect(key(trigger.element, 'Escape').defaultPrevented).toBe(true)
+    await nextTick()
+    expect(query('[role=listbox]')).toBeNull()
+    await trigger.trigger('click')
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
+    await nextTick()
+    expect(query('[role=listbox]')).toBeNull()
+  })
+
+  it('has no field or action unless given their words', async () => {
+    const { trigger } = mountMultiSelect(['recent'])
+    await trigger.trigger('click')
+    expect(query('.multi-select input')).toBeNull()
+    expect(query('.multi-select__foot')).toBeNull()
+  })
+
+  it('narrows the list from a field that takes the focus and the keys', async () => {
+    const { trigger, value } = mountMultiSelect([], { searchLabel: 'Search orders', emptyLabel: 'No order matches' })
+    await trigger.trigger('click')
+    await nextTick()
+    const field = query<HTMLInputElement>('.multi-select input')!
+    expect(document.activeElement).toBe(field)
+    expect(field.getAttribute('aria-label')).toBe('Search orders')
+    expect(field.getAttribute('aria-controls')).toBe(query('[role=listbox]')!.id)
+
+    field.value = 'PLAY'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    expect(queryAll('[role=option]').map(option => option.textContent?.trim())).toEqual(['Play counthigh to low'])
+    expect(field.getAttribute('aria-activedescendant')).toBe(queryAll('[role=option]')[0]!.id)
+    key(field, 'Enter')
+    await nextTick()
+    expect(value.value).toEqual(['plays'])
+
+    field.value = 'zzz'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    await nextTick()
+    expect(queryAll('[role=option]')).toHaveLength(0)
+    expect(query('.multi-select__empty')!.textContent?.trim()).toBe('No order matches')
+
+    // Esc empties the field first, then closes and gives the focus back.
+    key(field, 'Escape')
+    await nextTick()
+    expect(field.value).toBe('')
+    expect(query('[role=listbox]')).not.toBeNull()
+    key(field, 'Escape')
+    await nextTick()
+    expect(query('[role=listbox]')).toBeNull()
+    expect(document.activeElement).toBe(trigger.element)
+  })
+
+  it('offers to choose nothing again while something is chosen', async () => {
+    const { trigger, value } = mountMultiSelect(['recent', 'plays'], { clearLabel: 'Clear' })
+    await trigger.trigger('click')
+    const clear = query<HTMLButtonElement>('.multi-select__foot button')!
+    expect(clear.textContent?.trim()).toBe('Clear')
+    clear.click()
+    await nextTick()
+    expect(value.value).toEqual([])
+    expect(query('.multi-select__foot')).toBeNull()
+    expect(query('[role=listbox]')).not.toBeNull()
   })
 })
 

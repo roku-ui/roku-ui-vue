@@ -31,6 +31,7 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [RDialog](docs/components/RDialog.md): A modal dialog.
 - [RIconButton](docs/components/RIconButton.md): A square button holding one icon.
 - [RMenuHost](docs/components/RMenuHost.md): Renders the menu opened through useMenu().
+- [RMultiSelect](docs/components/RMultiSelect.md): Choose several values from a list.
 - [RPopover](docs/components/RPopover.md): A box that opens against a button and holds anything.
 - [RResizeHandle](docs/components/RResizeHandle.md): A bar on the boundary between two columns, dragged to resize one of them.
 - [RSegmented](docs/components/RSegmented.md): A few exclusive options, one chosen at a time.

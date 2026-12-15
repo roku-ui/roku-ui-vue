@@ -661,10 +661,33 @@ The list inside a .popover. useMenu() and `<RSelect>` render it.
 | `.menu__divider` | part | Between groups of items. |
 | `.menu--floating` | variant | A menu placed in the window by its top-left corner. |
 | `.menu__check` | part | The tick of the chosen item, pushed to the far edge. |
+| `.menu__box` | part | The box of an option where several can be chosen: ticked while the item carries aria-selected="true". An empty `<span>` before the label. |
 
 ### `.menu-layer`
 
 Where `<RMenuHost>` puts the menus opened through useMenu(): over the whole window and everything but toasts, letting presses through to the page.
+
+### `.multi-select`
+
+The layer of a list where several options are chosen: an optional filter field, the list, an optional action under it. `<RMultiSelect>` renders it.
+
+```html
+<div class="popover multi-select" style="width: 14rem">
+  <input class="input input--sm multi-select__search" placeholder="Search agents" aria-label="Search agents">
+  <ul class="menu" role="listbox" aria-multiselectable="true" aria-label="Agent">
+    <li class="menu__item is-active" role="option" aria-selected="true"><span class="menu__box"></span><span class="menu__label">Claude Code</span></li>
+    <li class="menu__item" role="option" aria-selected="false"><span class="menu__box"></span><span class="menu__label">Codex</span></li>
+    <li class="menu__item" role="option" aria-selected="true"><span class="menu__box"></span><span class="menu__label">Gemini</span><span class="menu__note">beta</span></li>
+  </ul>
+  <div class="multi-select__foot"><button class="menu__item">Clear</button></div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.multi-select__search` | part | The field that narrows the list. |
+| `.multi-select__empty` | part | Said in place of the list when the filter matches nothing. |
+| `.multi-select__foot` | part | Under the list: the action that chooses nothing again. |
 
 ### `.toast-host`
 

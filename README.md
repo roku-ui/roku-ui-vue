@@ -56,7 +56,7 @@ No provider, no plugin, no required build step. UnoCSS and Tailwind are optional
 - **Classes** ([reference](docs/reference/classes.md)): the app shell, page layout,
   buttons, fields, checkboxes, sliders, chips, lists, tables, panels, empty states. A button is `<button class="btn">`.
 - **Components**, only where there is behaviour: `RDialog`, `RPopover`, `RSelect`,
-  `RCombobox`, `RSegmented`, `RSwitch`, `RIconButton`, `RResizeHandle`, the parts of a conversation
+  `RMultiSelect`, `RCombobox`, `RSegmented`, `RSwitch`, `RIconButton`, `RResizeHandle`, the parts of a conversation
   (`RComposer`, `RActivity`, `RCopyButton`), and the hosts for `useConfirm`, `useToast`
   and `useMenu`. Keyboard and screen reader behaviour is built in.
 
