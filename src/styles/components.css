@@ -3755,6 +3755,52 @@ button.menu__item--danger:hover {
   }
 }
 
+/* One whole split into its parts: what fills a context window, a disk, a
+   budget. Each part is a .stack-bar__part with its width and a --chart-N
+   colour; whatever the parts leave is the groove, the room still free. The
+   parts stand a hairline apart on the surface behind them, so two neighbours
+   that read as one hue are still two parts. A stack bar never stands alone:
+   put a legend beside it (.swatch before each name) with the figures, and
+   give the bar aria-hidden when the legend says the same.
+   <div class="stack-bar" aria-hidden="true"><span class="stack-bar__part" style="width: 18%; background: var(--chart-1)"></span><span class="stack-bar__part" style="width: 30%; background: var(--chart-3)"></span><span class="stack-bar__part" style="width: 12%; background: var(--chart-4)"></span></div> */
+.stack-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+}
+
+/* The room no part takes: drawn by the bar itself, after the last part. */
+.stack-bar::after {
+  content: "";
+  flex: 1 1 0;
+  min-width: 0;
+  border-radius: 2px;
+  background: var(--groove);
+}
+
+/* One part: set its width and its colour. Never narrower than a sliver, so a
+   part worth one percent is still there to be pointed at. */
+.stack-bar__part {
+  flex: none;
+  min-width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  transition: width var(--duration-base) var(--ease);
+}
+
+/* The colour key before a part's name in the legend of a .stack-bar or a
+   chart. Give it the part's colour.
+   <span class="swatch" style="background: var(--chart-1)"></span> */
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 2px;
+}
+
 /* Nothing here yet, or nothing found:
    <div class="empty-state">
      <span class="empty-icon"><span class="i-jannchie-music" aria-hidden="true"></span></span>

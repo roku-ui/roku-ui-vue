@@ -318,6 +318,26 @@ How far a piece of work has got: an upload, an import. As wide as its parent. Wi
 | `.progress__fill` | part | The part that is done: set its width. |
 | `.progress--unknown` | variant | The amount of work is not known. |
 
+### `.stack-bar`
+
+One whole split into its parts: what fills a context window, a disk, a budget. Each part is a .stack-bar__part with its width and a --chart-N colour; whatever the parts leave is the groove, the room still free. The parts stand a hairline apart on the surface behind them, so two neighbours that read as one hue are still two parts. A stack bar never stands alone: put a legend beside it (.swatch before each name) with the figures, and give the bar aria-hidden when the legend says the same.
+
+```html
+<div class="stack-bar" aria-hidden="true"><span class="stack-bar__part" style="width: 18%; background: var(--chart-1)"></span><span class="stack-bar__part" style="width: 30%; background: var(--chart-3)"></span><span class="stack-bar__part" style="width: 12%; background: var(--chart-4)"></span></div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.stack-bar__part` | part | One part: set its width and its colour. Never narrower than a sliver, so a part worth one percent is still there to be pointed at. |
+
+### `.swatch`
+
+The colour key before a part's name in the legend of a .stack-bar or a chart. Give it the part's colour.
+
+```html
+<span class="swatch" style="background: var(--chart-1)"></span>
+```
+
 ### `.empty-state`
 
 Nothing here yet, or nothing found.
