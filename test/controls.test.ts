@@ -425,11 +425,11 @@ describe('scheme', () => {
 })
 
 function mountHandle(props: Record<string, unknown> = {}) {
-  const width = ref(232)
+  const width = ref<number | null>(232)
   function render() {
     return h(RResizeHandle, {
       'modelValue': width.value,
-      'onUpdate:modelValue': (value: number) => (width.value = value),
+      'onUpdate:modelValue': (value: number | null) => (width.value = value),
       'label': 'Sidebar width',
       'min': 180,
       'max': 400,
@@ -518,6 +518,84 @@ describe('resize handle', () => {
     expect(second.width.value).toBe(400)
     second.unmount()
     localStorage.removeItem('test:sidebar')
+  })
+
+  it('takes a longer step with shift, and a limit that is asked for', async () => {
+    let max = 300
+    const { wrapper, width, unmount } = mountHandle({ max: () => max })
+    await wrapper.trigger('keydown', { key: 'ArrowRight', shiftKey: true })
+    expect(width.value).toBe(296)
+    await wrapper.trigger('keydown', { key: 'End' })
+    expect(width.value).toBe(300)
+    max = 350
+    await wrapper.trigger('keydown', { key: 'End' })
+    expect(width.value).toBe(350)
+    unmount()
+  })
+
+  it('grows by the scale of a centred column, and lands on the default width near it', async () => {
+    const { wrapper, width, unmount } = mountHandle({ scale: 2, defaultWidth: 300, snap: 24 })
+    wrapper.element.dispatchEvent(pointer('pointerdown', 0))
+    wrapper.element.dispatchEvent(pointer('pointermove', 10))
+    await nextTick()
+    expect(width.value).toBe(252)
+    expect(wrapper.classes()).not.toContain('is-snapped')
+    wrapper.element.dispatchEvent(pointer('pointermove', 25))
+    await nextTick()
+    expect(width.value).toBe(300)
+    expect(wrapper.classes()).toContain('is-snapped')
+    wrapper.element.dispatchEvent(pointer('pointermove', 60))
+    await nextTick()
+    expect(width.value).toBe(352)
+    wrapper.element.dispatchEvent(pointer('pointerup', 60))
+    // A key leaves the default by a step shorter than the pull.
+    await wrapper.trigger('keydown', { key: 'Enter' })
+    expect(width.value).toBe(300)
+    await wrapper.trigger('keydown', { key: 'ArrowLeft' })
+    expect(width.value).toBe(284)
+    unmount()
+  })
+
+  it('says the width to keep once the edge is let go, not while it moves', async () => {
+    const { wrapper, unmount } = mountHandle()
+    wrapper.element.dispatchEvent(pointer('pointerdown', 232))
+    expect(document.documentElement.classList.contains('is-resizing')).toBe(true)
+    wrapper.element.dispatchEvent(pointer('pointermove', 260))
+    wrapper.element.dispatchEvent(pointer('pointermove', 300))
+    expect(wrapper.emitted('change')).toBeUndefined()
+    wrapper.element.dispatchEvent(pointer('pointerup', 300))
+    expect(wrapper.emitted('change')).toEqual([[300]])
+    expect(document.documentElement.classList.contains('is-resizing')).toBe(false)
+    // A press that moves nothing keeps nothing.
+    wrapper.element.dispatchEvent(pointer('pointerdown', 300))
+    wrapper.element.dispatchEvent(pointer('pointerup', 300))
+    expect(wrapper.emitted('change')).toHaveLength(1)
+    unmount()
+    expect(document.documentElement.classList.contains('is-resizing')).toBe(false)
+  })
+
+  it('measures a column that keeps the width of the styles, and gives it back', async () => {
+    const column = document.createElement('div')
+    column.getBoundingClientRect = () => new DOMRect(0, 0, 240, 0)
+    const { wrapper, width, unmount } = mountHandle({ modelValue: null, defaultWidth: null, column: () => column, storageKey: 'test:pane' })
+    await nextTick()
+    expect(wrapper.attributes('aria-valuenow')).toBe('240')
+    await wrapper.trigger('keydown', { key: 'ArrowRight' })
+    expect(width.value).toBe(256)
+    expect(localStorage.getItem('test:pane')).toBe('256')
+    await wrapper.trigger('dblclick')
+    expect(width.value).toBeNull()
+    expect(localStorage.getItem('test:pane')).toBeNull()
+    unmount()
+  })
+
+  it('is out of the way of the keyboard and a screen reader as a mirror', () => {
+    const { wrapper, unmount } = mountHandle({ mirror: true })
+    expect(wrapper.attributes('aria-hidden')).toBe('true')
+    for (const name of ['role', 'tabindex', 'aria-label', 'aria-valuenow']) {
+      expect(wrapper.attributes(name), name).toBeUndefined()
+    }
+    unmount()
   })
 })
 

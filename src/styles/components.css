@@ -430,6 +430,24 @@
   transition-delay: 0s;
 }
 
+/* The drag has landed on the default width (the `snap` of <RResizeHandle>). */
+.resize-handle.is-snapped::after {
+  background: var(--accent);
+}
+
+/* On <html> while an edge is dragged: the cursor stays wherever the pointer
+   strays, no text is selected on the way, and a frame under the pointer does
+   not take the moves. */
+.is-resizing,
+.is-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+.is-resizing iframe {
+  pointer-events: none;
+}
+
 .resize-handle:focus-visible::after {
   background: var(--focus);
 }
@@ -3783,6 +3801,17 @@ button.activity[aria-expanded='true'] {
   overflow-wrap: anywhere;
 }
 
+/* What stands in the header after the title: tabs, a filter, a count. It fills
+   the row up to the close button. */
+.dialog__tools {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
 /* The content. It scrolls when the dialog is taller than the window. */
 .dialog__body {
   min-height: 0;
@@ -4049,6 +4078,41 @@ button.activity[aria-expanded='true'] {
 
 .menu.floating {
   min-width: 9rem;
+}
+
+/* What <RSelect> opens: the list, with a field over it when there is one.
+   <div class="popover select-list" style="width: 14rem">
+     <input class="input input--sm select-list__search" placeholder="Search models" aria-label="Search models">
+     <ul class="menu" role="listbox" aria-label="Model">
+       <li class="menu__item is-active" role="option" aria-selected="true"><span class="menu__label">Claude Opus 5.5</span><span class="menu__check ri ri-check"></span></li>
+       <li class="menu__item" role="option" aria-selected="false"><span class="menu__label">Claude Haiku 5.5</span></li>
+     </ul>
+   </div> */
+.select-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 9rem;
+}
+
+/* Nothing matches: the words say so, not an empty box. */
+.select-list > .menu:empty {
+  display: none;
+}
+
+/* The field that narrows the list. */
+.select-list__search {
+  flex-shrink: 0;
+  width: auto;
+  margin: 0.25rem 0.25rem 0;
+}
+
+/* Said in place of the list when the filter matches nothing. */
+.select-list__empty {
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-3);
+  text-align: center;
 }
 
 /* The list inside a .popover. useMenu() and <RSelect> render it.

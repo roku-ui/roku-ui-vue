@@ -55,7 +55,7 @@ module registered (`<RBtn>`), each with what to write instead.
 | `Rating` | [`RRating`](components/RRating.md); `count` is `max`, `allowHalf` is `half` |
 | `SchemeSwitch` | `RButton` with [`useScheme`](theming.md#light-and-dark). The change is instant: there is no circle that grows |
 | `ScrollArea` | `overflow: auto`; scrollbars are thin and quiet everywhere |
-| `Select` | [`RSelect`](components/RSelect.md); with a search, [`RCombobox`](components/RCombobox.md) or [`RMultiSelect`](components/RMultiSelect.md) |
+| `Select` | [`RSelect`](components/RSelect.md); with a search, its `search-label` |
 | `SelectArea` | [`useDragSelect`](composables.md#usedragselect) |
 | `Slider` | `<input class="slider" type="range">`; set `step` for fixed stops. The marks under it are gone |
 | `Step` | `.steps` |

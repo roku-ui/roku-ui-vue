@@ -20,7 +20,7 @@ import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { useControlAttrs } from '../utils/attrs'
 import { createCompositionGuard } from '../utils/ime'
-import { controlFont, groupStarts, nextEnabled, revealOption } from '../utils/options'
+import { controlFont, filterOptions, groupStarts, nextEnabled, revealOption } from '../utils/options'
 
 defineOptions({ inheritAttrs: false })
 
@@ -87,11 +87,7 @@ const text = computed(() => {
   return all.length === 1 ? first.label : `${first.label} +${all.length - 1}`
 })
 
-const shown = computed(() => {
-  const words = query.value.trim().toLowerCase()
-  // The name of a group finds everything under it.
-  return words ? props.options.filter(option => `${option.label} ${option.group ?? ''}`.toLowerCase().includes(words)) : props.options
-})
+const shown = computed(() => filterOptions(props.options, query.value))
 const starts = computed(() => groupStarts(shown.value))
 
 const { style, place } = useAnchored(open, root, layer, { align: () => props.align })

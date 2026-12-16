@@ -6,6 +6,9 @@
 // focus back when it closes. Renders .overlay-backdrop and .dialog
 // (components.css).
 //
+// A dialog with parts, or a filter over all of it, puts them in the `header`
+// slot, between the title and the close button.
+//
 // Focus starts on the element marked `data-autofocus`, else on the first
 // field or button of the body, else of the footer.
 import { computed, ref, useId } from 'vue'
@@ -41,6 +44,8 @@ const emit = defineEmits<{
 defineSlots<{
   /** The body. It scrolls when taller than the window. */
   default?: () => unknown
+  /** What stands in the header after the title: the tabs of the dialog, a filter over all of it, a count. It fills the row up to the close button, and wraps where there is no room. */
+  header?: () => unknown
   /** The actions, right-aligned: the main one last. */
   footer?: () => unknown
 }>()
@@ -114,6 +119,12 @@ function onBackdropPress(event: MouseEvent): void {
             >
               {{ title }}
             </h2>
+            <div
+              v-if="$slots.header"
+              class="dialog__tools"
+            >
+              <slot name="header" />
+            </div>
             <button
               v-if="closeLabel"
               v-tooltip="closeLabel"
