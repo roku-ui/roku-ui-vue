@@ -1722,6 +1722,7 @@ textarea.input {
    </div> */
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
   max-width: 100%;
   padding: 2px;
