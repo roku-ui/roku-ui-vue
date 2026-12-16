@@ -24,7 +24,7 @@ const sort = ref<Sort | null>('recent')
 
 // Options that name a group stand under its heading.
 const models: SelectOption[] = [
-  { value: 'claude-fable-5-2', label: 'Claude Fable 5.2', group: 'Anthropic' },
+  { value: 'claude-fable-5-2', label: 'Claude Fable 5.2', group: 'Anthropic', keywords: ['claude-fable-5-2'] },
   { value: 'claude-opus-5-5', label: 'Claude Opus 5.5', group: 'Anthropic' },
   { value: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', group: 'Anthropic' },
   { value: 'local/small', label: 'small', note: '8k', group: 'On this machine' },
@@ -39,6 +39,9 @@ const model = ref<string | null>('claude-opus-5-5')
 
   <!-- Under a composer: every model, by who serves it -->
   <RSelect v-model="model" :options="models" label="Model" size="sm" />
+
+  <!-- A list too long to look through, with a field over it -->
+  <RSelect v-model="model" :options="models" label="Model" search-label="Search models" empty-label="No match" />
 
   <!-- In a form, as a field -->
   <div class="field w-full">
@@ -57,6 +60,9 @@ const model = ref<string | null>('claude-opus-5-5')
 - An option with a `group` stands under a heading of that name; neighbours naming the same
   group share one. Give the options in the order of their groups: the models of each provider, the
   zones of each region.
+- `search-label` puts a field over the list that narrows it to the options containing what is
+  typed, in their label, their `group` or their `keywords` (the id of a model, the code of a
+  currency). Use it where the list is too long to look through. Give `empty-label` with it.
 - `set` marks a value that is a filter in effect (anything but the default), so a
   toolbar shows which filters are on. It is a prop because a select always holds a value
   and only the app knows which one is the default; `RMultiSelect` needs none, since
@@ -76,6 +82,8 @@ const model = ref<string | null>('claude-opus-5-5')
 | `options` (required) | `readonly SelectOption<T>[]` |  | What can be chosen, in order. |
 | `label` (required) | `string` |  | What is being chosen, for a screen reader: "Sort by", "Language". |
 | `placeholder` | `string` |  | Shown on the button when the value matches no option. |
+| `searchLabel` | `string` |  | Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search models". |
+| `emptyLabel` | `string` |  | Shown in place of the list when the filter matches nothing, in the user's language: "No match". |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. |
 | `wide` | `boolean` |  | Fills the row and reads like an input: for a form field. |
 | `icon` | `string` |  | Icon class shown before the value. |

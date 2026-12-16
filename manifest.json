@@ -2115,6 +2115,13 @@
       "description": "The name of the dialog: an <h2>."
     },
     {
+      "name": "dialog__tools",
+      "kind": "part",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "What stands in the header after the title: tabs, a filter, a count. It fills the row up to the close button."
+    },
+    {
       "name": "dialog__text",
       "kind": "part",
       "block": "dialog",
@@ -2250,6 +2257,28 @@
       "section": "Floating layers",
       "description": "The list inside a .popover. useMenu() and <RSelect> render it.",
       "example": "<ul class=\"popover menu\" style=\"width: 14rem\">\n  <li class=\"menu__item is-active\"><span class=\"menu__label\">Rename</span><span class=\"menu__shortcut\">F2</span></li>\n  <li class=\"menu__item\"><span class=\"menu__label\">Move to</span><span class=\"menu__caret ri ri-chevron-right\"></span></li>\n  <li class=\"menu__divider\"></li>\n  <li class=\"menu__item menu__item--danger\"><span class=\"menu__label\">Delete</span></li>\n</ul>"
+    },
+    {
+      "name": "select-list",
+      "kind": "block",
+      "block": "select-list",
+      "section": "Floating layers",
+      "description": "What <RSelect> opens: the list, with a field over it when there is one.",
+      "example": "<div class=\"popover select-list\" style=\"width: 14rem\">\n  <input class=\"input input--sm select-list__search\" placeholder=\"Search models\" aria-label=\"Search models\">\n  <ul class=\"menu\" role=\"listbox\" aria-label=\"Model\">\n    <li class=\"menu__item is-active\" role=\"option\" aria-selected=\"true\"><span class=\"menu__label\">Claude Opus 5.5</span><span class=\"menu__check ri ri-check\"></span></li>\n    <li class=\"menu__item\" role=\"option\" aria-selected=\"false\"><span class=\"menu__label\">Claude Haiku 5.5</span></li>\n  </ul>\n</div>"
+    },
+    {
+      "name": "select-list__search",
+      "kind": "part",
+      "block": "select-list",
+      "section": "Floating layers",
+      "description": "The field that narrows the list."
+    },
+    {
+      "name": "select-list__empty",
+      "kind": "part",
+      "block": "select-list",
+      "section": "Floating layers",
+      "description": "Said in place of the list when the filter matches nothing."
     },
     {
       "name": "menu__item",
@@ -2911,8 +2940,10 @@
     "is-outside",
     "is-over",
     "is-parent",
+    "is-resizing",
     "is-selected",
     "is-set",
+    "is-snapped",
     "is-start"
   ],
   "transitions": [
@@ -3575,7 +3606,7 @@
       "name": "RDialog",
       "source": "src/components/RDialog.vue",
       "doc": "docs/components/RDialog.md",
-      "description": "A modal dialog: a titled box over a scrim, in the middle of the window; or\nwith `placement` a drawer at its side, or a sheet rising from the bottom\n(what a phone uses in place of a popover). It moves focus inside when it\nopens, keeps Tab there, closes on Esc or a press on the scrim, and gives\nfocus back when it closes. Renders .overlay-backdrop and .dialog\n(components.css).\n\nFocus starts on the element marked `data-autofocus`, else on the first\nfield or button of the body, else of the footer.",
+      "description": "A modal dialog: a titled box over a scrim, in the middle of the window; or\nwith `placement` a drawer at its side, or a sheet rising from the bottom\n(what a phone uses in place of a popover). It moves focus inside when it\nopens, keeps Tab there, closes on Esc or a press on the scrim, and gives\nfocus back when it closes. Renders .overlay-backdrop and .dialog\n(components.css).\n\nA dialog with parts, or a filter over all of it, puts them in the `header`\nslot, between the title and the close button.\n\nFocus starts on the element marked `data-autofocus`, else on the first\nfield or button of the body, else of the footer.",
       "props": [
         {
           "name": "title",
@@ -3637,6 +3668,11 @@
           "name": "default",
           "type": "",
           "description": "The body. It scrolls when taller than the window."
+        },
+        {
+          "name": "header",
+          "type": "",
+          "description": "What stands in the header after the title: the tabs of the dialog, a filter over all of it, a count. It fills the row up to the close button, and wraps where there is no room."
         },
         {
           "name": "footer",
@@ -4043,7 +4079,7 @@
       "name": "RResizeHandle",
       "source": "src/components/RResizeHandle.vue",
       "doc": "docs/components/RResizeHandle.md",
-      "description": "A bar on the boundary between two columns, dragged to resize one of them:\nthe sidebar of a .shell, a detail pane. It takes no room of its own. The\nwidth is the model, in pixels; the app applies it (for a shell, as the\n--sidebar-w of the .shell). Renders .resize-handle (components.css).\n\nA double click returns to the width the app started with. From the\nkeyboard: the arrow keys move by 16px, Home and End go to the limits, Enter\nreturns to the starting width.",
+      "description": "A bar on the boundary between two columns, dragged to resize one of them:\nthe sidebar of a .shell, a detail pane. It takes no room of its own. The\nwidth is the model, in pixels; the app applies it (for a shell, as the\n--sidebar-w of the .shell). Renders .resize-handle (components.css).\n\nA double click returns to the default width. From the keyboard: the arrow\nkeys move by 16px (64px with Shift), Home and End go to the limits, Enter\nreturns to the default width.",
       "props": [
         {
           "name": "label",
@@ -4059,9 +4095,9 @@
         },
         {
           "name": "max",
-          "type": "number",
+          "type": "number | (() => number)",
           "required": true,
-          "description": "The widest the column gets, in pixels."
+          "description": "The widest the column gets, in pixels. A function is asked each time it matters, for a limit that depends on the window."
         },
         {
           "name": "side",
@@ -4071,6 +4107,38 @@
           "description": "Which side of the handle the resized column is on: `start` for a sidebar before it, `end` for a pane after it."
         },
         {
+          "name": "defaultWidth",
+          "type": "number | null",
+          "required": false,
+          "default": "undefined",
+          "description": "The width a double click or Enter returns to: `null` gives the column back the width the styles give it. Left out, it is the width the model starts with."
+        },
+        {
+          "name": "snap",
+          "type": "number",
+          "required": false,
+          "description": "How close to the default width, in pixels, a drag has to come to land on it."
+        },
+        {
+          "name": "scale",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "How much wider the column gets for each pixel the edge moves: 2 for a column centred on the page, which grows on both sides at once."
+        },
+        {
+          "name": "mirror",
+          "type": "boolean",
+          "required": false,
+          "description": "A second handle for a column that already has one, at its other edge: for the pointer only, with no tab stop and nothing said to a screen reader."
+        },
+        {
+          "name": "column",
+          "type": "(() => HTMLElement | null | undefined)",
+          "required": false,
+          "description": "The column itself, measured while the model is `null`. Left out, it is the element beside the handle, on its `side`."
+        },
+        {
           "name": "storageKey",
           "type": "string",
           "required": false,
@@ -4078,13 +4146,19 @@
         },
         {
           "name": "modelValue",
-          "type": "number",
+          "type": "number | null",
           "required": true,
           "model": "v-model",
-          "description": "The width of the column, in pixels."
+          "description": "The width of the column, in pixels. `null` means it has the width the styles give it."
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "name": "change",
+          "type": "[width: number | null]",
+          "description": "The edge was let go, or moved by a key: the width to keep. While it is dragged only the model moves."
+        }
+      ],
       "slots": []
     },
     {
@@ -4205,7 +4279,7 @@
       "name": "RSelect",
       "source": "src/components/RSelect.vue",
       "doc": "docs/components/RSelect.md",
-      "description": "Choose one value from a list: a button showing the current value, which\nopens a list with the chosen item ticked. Use it instead of a native\n<select>, whose list is drawn by the system and ignores the design. For a\nhandful of options that fit in a row, use <RSegmented>.\nRenders .select-trigger, and a .menu placed against it (components.css).\n\nKeyboard follows the ARIA combobox: focus stays on the button, the arrow\nkeys move the highlight, Enter / Space choose, Esc closes, a letter jumps to\nthe next option that starts with it.",
+      "description": "Choose one value from a list: a button showing the current value, which\nopens a list with the chosen item ticked. Use it instead of a native\n<select>, whose list is drawn by the system and ignores the design. For a\nhandful of options that fit in a row, use <RSegmented>.\nRenders .select-trigger, and a .select-list placed against it (components.css).\n\nGive `searchLabel` to put a filter field over a list too long to look\nthrough: the models of every provider, the currencies of the world.\n\nKeyboard follows the ARIA combobox: focus stays on the button, the arrow\nkeys move the highlight, Enter / Space choose, Esc closes, a letter jumps to\nthe next option that starts with it. With a filter field the focus is in it:\nletters and Space are typed there, and Esc empties it and then closes.",
       "props": [
         {
           "name": "options",
@@ -4224,6 +4298,18 @@
           "type": "string",
           "required": false,
           "description": "Shown on the button when the value matches no option."
+        },
+        {
+          "name": "searchLabel",
+          "type": "string",
+          "required": false,
+          "description": "Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: \"Search models\"."
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Shown in place of the list when the filter matches nothing, in the user's language: \"No match\"."
         },
         {
           "name": "size",

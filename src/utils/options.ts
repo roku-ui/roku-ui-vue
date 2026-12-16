@@ -18,6 +18,14 @@ export function groupStarts(options: readonly { group?: string }[]): number[] {
   return starts
 }
 
+/** The options a filter field leaves: those whose label, group or keywords contain what is typed. The name of a group finds everything under it. */
+export function filterOptions<O extends { label: string, group?: string, keywords?: readonly string[] }>(options: readonly O[], query: string): readonly O[] {
+  const words = query.trim().toLowerCase()
+  return words
+    ? options.filter(option => [option.label, option.group ?? '', ...option.keywords ?? []].some(text => text.toLowerCase().includes(words)))
+    : options
+}
+
 /** The next option that can be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
 export function nextEnabled(options: readonly { disabled?: boolean }[], from: number, step: 1 | -1): number {
   const count = options.length

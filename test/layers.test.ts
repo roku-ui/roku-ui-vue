@@ -565,6 +565,59 @@ describe('select', () => {
     expect(query('[role=listbox]')).toBeNull()
     expect(wrapper.emitted('update:modelValue')).toBeUndefined()
   })
+
+  it('narrows the list from a field that takes the focus and the keys', async () => {
+    const options: SelectOption[] = [
+      { value: 'usd', label: 'US dollar', keywords: ['USD'] },
+      { value: 'eur', label: 'Euro', keywords: ['EUR'] },
+      { value: 'jpy', label: 'Yen', keywords: ['JPY'], group: 'Asia' },
+    ]
+    const wrapper = track(mount(RSelect, { attachTo: document.body, props: { options, label: 'Currency', modelValue: 'eur', searchLabel: 'Search currencies', emptyLabel: 'No match' } }))
+    const trigger = wrapper.get('button')
+    await trigger.trigger('click')
+    await nextTick()
+    const field = query<HTMLInputElement>('.select-list input')!
+    expect(document.activeElement).toBe(field)
+    expect(field.getAttribute('aria-label')).toBe('Search currencies')
+    expect(field.getAttribute('aria-activedescendant')).toBe(queryAll('[role=option]')[1]!.id)
+
+    async function type(text: string): Promise<void> {
+      field.value = text
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+      await nextTick()
+    }
+    await type('zzz')
+    expect(query('.select-list__empty')!.textContent?.trim()).toBe('No match')
+    expect(field.hasAttribute('aria-activedescendant')).toBe(false)
+    key(field, 'Enter')
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined()
+    await type('asia')
+    expect(optionTexts()).toEqual(['Yen'])
+    await type('us d')
+    expect(optionTexts()).toEqual(['US dollar'])
+    // Space is typed, not a choice.
+    expect(key(field, ' ').defaultPrevented).toBe(false)
+
+    // Esc empties the field first, back on the chosen option.
+    key(field, 'Escape')
+    await nextTick()
+    expect(field.value).toBe('')
+    expect(field.getAttribute('aria-activedescendant')).toBe(queryAll('[role=option]')[1]!.id)
+
+    await type('jpy')
+    key(field, 'Enter')
+    await nextTick()
+    expect(wrapper.emitted('update:modelValue')).toEqual([['jpy']])
+    expect(query('[role=listbox]')).toBeNull()
+    expect(document.activeElement).toBe(trigger.element)
+  })
+
+  it('has no filter field unless given its words', async () => {
+    const wrapper = mountSelect('recent')
+    await wrapper.get('button').trigger('click')
+    expect(query('.select-list input')).toBeNull()
+    expect(document.body.querySelectorAll('[role=option]')).toHaveLength(3)
+  })
 })
 
 const grouped: SelectOption[] = [
@@ -701,6 +754,28 @@ describe('dialog', () => {
     query('.overlay-backdrop')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
     await flushPromises()
     expect(open.value).toBe(true)
+  })
+})
+
+describe('a dialog with a header of its own', () => {
+  it('puts it between the title and the close button, and still starts in the body', async () => {
+    const wrapper = track(mount(RDialog, {
+      attachTo: document.body,
+      props: { open: false, title: 'Store', closeLabel: 'Close' },
+      slots: { header: '<button id="tab">Servers</button>', default: '<input id="name">' },
+    }))
+    await wrapper.setProps({ open: true })
+    await flushPromises()
+    const header = query('.dialog__header')!
+    expect([...header.children].map(child => child.className)).toEqual(['dialog__title', 'dialog__tools', 'icon-btn'])
+    expect(query('.dialog__tools #tab')).not.toBeNull()
+    expect(document.activeElement).toBe(query('#name'))
+  })
+
+  it('has none without the slot', async () => {
+    mountDialog()
+    await openFromButton()
+    expect(query('.dialog__tools')).toBeNull()
   })
 })
 

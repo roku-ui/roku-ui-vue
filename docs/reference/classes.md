@@ -6,7 +6,7 @@ Plain global CSS in `src/styles/components.css`. A block (`.btn`), its parts
 (`.dialog__title`) and its variants (`.btn--primary`). Only the names listed here
 exist: `roku check` reports a variant or part that does not.
 
-State is one of `.is-active`, `.is-between`, `.is-current`, `.is-disabled`, `.is-done`, `.is-empty`, `.is-end`, `.is-failed`, `.is-open`, `.is-outside`, `.is-over`, `.is-parent`, `.is-selected`, `.is-set`, `.is-start`, or the matching aria attribute
+State is one of `.is-active`, `.is-between`, `.is-current`, `.is-disabled`, `.is-done`, `.is-empty`, `.is-end`, `.is-failed`, `.is-open`, `.is-outside`, `.is-over`, `.is-parent`, `.is-resizing`, `.is-selected`, `.is-set`, `.is-snapped`, `.is-start`, or the matching aria attribute
 (`aria-pressed="true"`, `aria-selected="true"`, `aria-current="page"`, `aria-checked="true"`,
 `aria-invalid="true"`, `aria-expanded="true"`, `aria-disabled="true"`): prefer the attribute, it
 tells a screen reader the same thing.
@@ -1080,6 +1080,7 @@ A modal box. `<RDialog>` renders it, with its parts; write these classes by hand
 | `.dialog--bottom` | variant | A sheet rising from the bottom: what a phone shows in place of a popover or a menu. |
 | `.dialog__header` | part | The title, and a close button on the right. |
 | `.dialog__title` | part | The name of the dialog: an `<h2>`. |
+| `.dialog__tools` | part | What stands in the header after the title: tabs, a filter, a count. It fills the row up to the close button. |
 | `.dialog__text` | part | A paragraph of explanation in a dialog. |
 | `.dialog__footer` | part | The actions, right-aligned, the main one last. |
 
@@ -1182,6 +1183,25 @@ The list inside a .popover. useMenu() and `<RSelect>` render it.
 | `.menu--floating` | variant | A menu placed in the window by its top-left corner. |
 | `.menu__check` | part | The tick of the chosen item, pushed to the far edge. |
 | `.menu__box` | part | The box of an option where several can be chosen: ticked while the item carries aria-selected="true". An empty `<span>` before the label. |
+
+### `.select-list`
+
+What `<RSelect>` opens: the list, with a field over it when there is one.
+
+```html
+<div class="popover select-list" style="width: 14rem">
+  <input class="input input--sm select-list__search" placeholder="Search models" aria-label="Search models">
+  <ul class="menu" role="listbox" aria-label="Model">
+    <li class="menu__item is-active" role="option" aria-selected="true"><span class="menu__label">Claude Opus 5.5</span><span class="menu__check ri ri-check"></span></li>
+    <li class="menu__item" role="option" aria-selected="false"><span class="menu__label">Claude Haiku 5.5</span></li>
+  </ul>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.select-list__search` | part | The field that narrows the list. |
+| `.select-list__empty` | part | Said in place of the list when the filter matches nothing. |
 
 ### `.menu-layer`
 

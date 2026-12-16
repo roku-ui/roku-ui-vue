@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { RButton, RDialog } from '@roku-ui/vue'
+import { RButton, RDialog, RSegmented } from '@roku-ui/vue'
 import { ref } from 'vue'
 
 const open = ref(false)
 const drawer = ref(false)
 const sheet = ref(false)
+const report = ref(false)
+const range = ref('session')
+const ranges = [
+  { value: 'session', label: 'This session' },
+  { value: 'month', label: '30 days' },
+]
 const name = ref('')
 
 function create(): void {
@@ -22,6 +28,9 @@ function create(): void {
   <RButton @click="sheet = true">
     Open a sheet
   </RButton>
+  <RButton @click="report = true">
+    Open a report
+  </RButton>
 
   <RDialog v-model:open="open" title="New playlist" close-label="Close">
     <form id="new-playlist" @submit.prevent="create">
@@ -38,6 +47,16 @@ function create(): void {
         Create
       </RButton>
     </template>
+  </RDialog>
+
+  <!-- A choice over the whole dialog stands in its header -->
+  <RDialog v-model:open="report" title="Spend" close-label="Close" size="lg">
+    <template #header>
+      <RSegmented v-model="range" :options="ranges" label="Range" size="sm" />
+    </template>
+    <p class="dialog__text">
+      {{ range === 'session' ? '$0.42 in this session' : '$18.30 in 30 days' }}
+    </p>
   </RDialog>
 
   <!-- A drawer at the side, a sheet at the bottom -->
