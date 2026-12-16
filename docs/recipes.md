@@ -166,6 +166,51 @@ in it. Tabs that take the place of the sidebar below 768px:
 `page-top` makes the header and toolbar stick together; leave it out and only the header
 sticks.
 
+## A page inside a folder
+
+Where the list is of one folder, the title row is the path to it. The first level is the
+page itself and holds the `h1`; the last is the folder that shows, in a `<span>` with
+`aria-current="page"`.
+
+```vue
+<template>
+  <div class="page-header__title">
+    <RButton class="shell__menu" icon="i-jannchie-menu" label="Menu" size="sm" @click="sidebar.show" />
+    <nav class="breadcrumb" aria-label="Folder">
+      <ol>
+        <li>
+          <h1 class="page-title">
+            <button v-if="path.length > 0" type="button" class="breadcrumb__item" @click="open([])">Tracks</button>
+            <span v-else class="breadcrumb__item" aria-current="page">Tracks</span>
+          </h1>
+        </li>
+        <li v-for="(name, index) in path" :key="index">
+          <button
+            v-if="index < path.length - 1"
+            type="button"
+            class="breadcrumb__item"
+            @click="open(path.slice(0, index + 1))"
+          >
+            {{ name }}
+          </button>
+          <span v-else class="breadcrumb__item" aria-current="page">{{ name }}</span>
+        </li>
+      </ol>
+    </nav>
+    <span class="page-header__meta num">{{ tracks.length }}</span>
+  </div>
+</template>
+```
+
+- Folders with an address are links: `<RouterLink class="breadcrumb__item" :to="…">`.
+- The class draws the `/` between the levels, and a screen reader does not read it. Write
+  no separator.
+- A name that is too long is cut with an ellipsis. Where the row is too narrow, the levels
+  in the middle shorten first, down to a letter; each can still be pressed. Give a level a
+  `v-tooltip` with its whole name where that matters.
+- In a pane, `breadcrumb breadcrumb--sm breadcrumb--wrap` goes on to another line instead.
+  There each level can be a button, with no current one.
+
 ## Loading and empty
 
 ```vue

@@ -727,6 +727,118 @@
   margin-bottom: 0.5rem;
 }
 
+/* Where the page is in a tree, each level a way back up: the folders over a
+   list, the path of what a pane shows. The level that shows is a <span> with
+   aria-current="page"; leave it out where every level can be pressed. When
+   room runs out the levels in the middle shorten first. In a .page-header__title
+   the first level holds the .page-title, and the count comes after the <nav>.
+   <nav class="breadcrumb" aria-label="Folder">
+     <ol>
+       <li><button type="button" class="breadcrumb__item">Library</button></li>
+       <li><button type="button" class="breadcrumb__item">Albums</button></li>
+       <li><span class="breadcrumb__item" aria-current="page">Low tide</span></li>
+     </ol>
+   </nav> */
+.breadcrumb {
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* It scrolls when not even the shortened levels fit. The padding is room for
+   the fill and the focus ring of an item, which would be cut off at the edge;
+   the margin takes it back, so the first name is in line with the page. */
+.breadcrumb > ol {
+  display: flex;
+  align-items: baseline;
+  padding: 0.25rem 0.625rem;
+  margin: -0.25rem -0.625rem;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.breadcrumb > ol > li {
+  display: flex;
+  flex-shrink: 1000;
+  align-items: baseline;
+  min-width: 2em;
+  /* Down to a letter and the ellipsis, but a shorter name is not made wider. */
+  min-width: calc-size(max-content, min(size, 3em));
+}
+
+/* Where it starts and where one is say the most. */
+.breadcrumb > ol > li:is(:first-child, :last-child) {
+  flex-shrink: 1;
+}
+
+.breadcrumb > ol > li + li::before {
+  flex-shrink: 0;
+  padding: 0 0.375rem;
+  color: var(--text-3);
+  content: '/';
+  /* Not read out. */
+  content: '/' / '';
+}
+
+/* The title would cut off the fill of the item in it, which shortens by itself. */
+.breadcrumb .page-title {
+  display: flex;
+  min-width: 0;
+  overflow: visible;
+}
+
+/* The name of a level: a <button> or a link, or a <span> for the one that
+   shows. All of them have the same box, so a name stays where it is when the
+   level that shows turns into a way back. */
+.breadcrumb__item {
+  display: block;
+  min-width: 0;
+  max-width: 14rem;
+  padding: 0.125rem 0.375rem;
+  margin: 0 -0.375rem;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--text-2);
+  text-align: left;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.breadcrumb__item:is(a, button) {
+  cursor: pointer;
+}
+
+.breadcrumb__item:is(a, button):hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+.breadcrumb__item[aria-current='page'] {
+  color: var(--text);
+}
+
+/* For a narrow pane, and for secondary text. */
+.breadcrumb--sm {
+  font-size: 0.8125rem;
+}
+
+/* The levels go on to another line instead of shortening: where the whole path
+   has to be read, and there is room under it. */
+.breadcrumb--wrap > ol {
+  flex-wrap: wrap;
+  row-gap: 0.125rem;
+  overflow: visible;
+}
+
 /* Structure only: between groups, never around a control. */
 .divider {
   height: 1px;

@@ -118,6 +118,7 @@ What this design does and what it never does. Read before writing interface code
 | Nothing to show yet | `.empty-state`; while loading, `.skeleton` |
 | How far a piece of work has got | `.progress`; with no known end, `.spinner` |
 | Things nested in things, opened a level at a time | `RTree` |
+| Where one is in a tree of folders, and the way back up | `.breadcrumb` |
 | Where one is in a task of several steps | `.steps` |
 | A state at a glance, beside its word | `.dot` |
 | How many are waiting | `.badge`; on the corner of a button, in an `.indicator` |

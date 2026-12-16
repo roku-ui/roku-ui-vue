@@ -306,6 +306,26 @@ A block of a page: a small heading row, then content.
 
 The heading row of a section: its title on the left, a link or a control on the right.
 
+### `.breadcrumb`
+
+Where the page is in a tree, each level a way back up: the folders over a list, the path of what a pane shows. The level that shows is a `<span>` with aria-current="page"; leave it out where every level can be pressed. When room runs out the levels in the middle shorten first. In a .page-header__title the first level holds the .page-title, and the count comes after the `<nav>`.
+
+```html
+<nav class="breadcrumb" aria-label="Folder">
+  <ol>
+    <li><button type="button" class="breadcrumb__item">Library</button></li>
+    <li><button type="button" class="breadcrumb__item">Albums</button></li>
+    <li><span class="breadcrumb__item" aria-current="page">Low tide</span></li>
+  </ol>
+</nav>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.breadcrumb__item` | part | The name of a level: a `<button>` or a link, or a `<span>` for the one that shows. All of them have the same box, so a name stays where it is when the level that shows turns into a way back. |
+| `.breadcrumb--sm` | variant | For a narrow pane, and for secondary text. |
+| `.breadcrumb--wrap` | variant | The levels go on to another line instead of shortening: where the whole path has to be read, and there is room under it. |
+
 ### `.divider`
 
 Structure only: between groups, never around a control.
