@@ -39,13 +39,16 @@ const tracks: Track[] = [
 const menu = useMenu()
 const toast = useToast()
 
+function playlist(track: Track, name: string): MenuItem {
+  return { id: name, label: name, onSelect: () => toast.show(`Added "${track.title}" to ${name}`) }
+}
+
 async function loadPlaylists(track: Track): Promise<MenuItem[]> {
   await new Promise(resolve => setTimeout(resolve, 400))
-  return ['Evening rotation', 'Long drives'].map(name => ({
-    id: name,
-    label: name,
-    onSelect: () => toast.show(`Added "${track.title}" to ${name}`),
-  }))
+  return [
+    ...['Evening rotation', 'Long drives'].map(name => playlist(track, name)),
+    { id: 'archive', label: 'Archive', submenu: ['Summer 2024', 'Winter 2023'].map(name => playlist(track, name)) },
+  ]
 }
 
 function actions(track: Track): MenuItem[] {
@@ -99,7 +102,13 @@ function actions(track: Track): MenuItem[] {
 - Every action a context menu offers must also be reachable without a right click: give
   the row a "more" button that opens the same items.
 - `submenu` is an array, or a function that loads the items when the item is reached;
-  a spinner shows while it loads. There is one level of submenu.
+  a spinner shows while it loads. Its items may have submenus of their own; keep it
+  to two or three levels, and use a dialog for more.
+- The pointer can go to a submenu in a straight line: the items it crosses on the way do
+  not take the submenu away. An item counts again once the pointer rests on it or turns
+  elsewhere. There is nothing to set.
+- Where neither side has room for a submenu, as on a phone, it opens under its item. A
+  press on the item opens it there, and another one puts it away.
 - Destructive items go last, after a divider, with `danger: true`.
 - For choosing one value out of several, use [`RSelect`](RSelect.md), not a menu.
 

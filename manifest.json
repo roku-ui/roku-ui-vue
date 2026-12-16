@@ -1,6 +1,6 @@
 {
   "name": "@roku-ui/vue",
-  "version": "1.0.0-alpha.7",
+  "version": "1.0.0-alpha.9",
   "tokens": [
     {
       "name": "--font-sans",
@@ -614,7 +614,7 @@
       "kind": "block",
       "block": "shell",
       "section": "App shell",
-      "description": "The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an <RResizeHandle> between the two to let the user drag it. Write the sidebar as <RSidebar>, which makes it a drawer below 768px.",
+      "description": "The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an <RResizeHandle> between the two to let the user drag it. Write the sidebar as <RSidebar>, which makes it a drawer below 768px. A bar across the bottom of the window is a .shell__bottom, the last child. It is fixed to the edges of the window, clear of a phone's status bar. For one inside a box of a page, give it position: relative and a height.",
       "example": "<div class=\"shell\">\n  <aside class=\"shell__side\">…navigation…</aside>\n  <main class=\"shell__panel\">…a .page…</main>\n</div>"
     },
     {
@@ -697,12 +697,27 @@
       "description": "The panel the page lives in. It is what scrolls. Edge to edge below 768px."
     },
     {
+      "name": "shell__bottom",
+      "kind": "part",
+      "block": "shell",
+      "section": "App shell",
+      "description": "A bar across the bottom of the window, under the sidebar and the panel: the player of a music app, the tabs of a phone app. The last child of .shell. What is in it is the app's, and so is hiding it at a width that has no use for it. It keeps its content clear of the home indicator."
+    },
+    {
       "name": "resize-handle",
       "kind": "block",
       "block": "resize-handle",
       "section": "App shell",
       "description": "A bar on the boundary between two columns, dragged to resize one of them.",
       "example": "<RResizeHandle> renders it. It takes no room: a quiet line shows on hover\nand while dragging, the focus colour only on keyboard focus."
+    },
+    {
+      "name": "side-pane",
+      "kind": "block",
+      "block": "side-pane",
+      "section": "Lists and cards",
+      "description": "The detail of the chosen row, beside the list and not over it: the list stays in use while it is open. Put it after the list in a row and give it a width. Where the list should wait until the detail is closed, or on a phone, where nothing fits beside, use <RDialog placement=\"right\"> or \"bottom\".",
+      "example": "<aside class=\"side-pane\" style=\"width: 16rem; height: 9rem\" aria-label=\"Low tide\">\n  <header class=\"side-pane__head\">\n    <h2 class=\"side-pane__title\">Low tide</h2>\n    <button type=\"button\" class=\"icon-btn icon-btn--sm\" aria-label=\"Close\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button>\n  </header>\n  <div class=\"side-pane__body\">Marrow & Kin, 3:42</div>\n</aside>"
     },
     {
       "name": "page-header__title",
@@ -1707,14 +1722,6 @@
       "block": "stat",
       "section": "Lists and cards",
       "description": "A line under the figure: how it compares, what it covers."
-    },
-    {
-      "name": "side-pane",
-      "kind": "block",
-      "block": "side-pane",
-      "section": "Lists and cards",
-      "description": "The detail of the chosen row, beside the list and not over it: the list stays in use while it is open. Put it after the list in a row and give it a width. Where the list should wait until the detail is closed, or on a phone, where nothing fits beside, use <RDialog placement=\"right\"> or \"bottom\".",
-      "example": "<aside class=\"side-pane\" style=\"width: 16rem; height: 9rem\" aria-label=\"Low tide\">\n  <header class=\"side-pane__head\">\n    <h2 class=\"side-pane__title\">Low tide</h2>\n    <button type=\"button\" class=\"icon-btn icon-btn--sm\" aria-label=\"Close\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button>\n  </header>\n  <div class=\"side-pane__body\">Marrow & Kin, 3:42</div>\n</aside>"
     },
     {
       "name": "side-pane__head",
@@ -3693,7 +3700,7 @@
       "name": "RMenuHost",
       "source": "src/components/RMenuHost.vue",
       "doc": "docs/components/RMenuHost.md",
-      "description": "Renders the menu opened through useMenu(). Mount it once, near the root of\nthe app. Renders .menu--floating inside .menu-layer (components.css).\n\nKeyboard: the arrow keys move, Enter / Space run the item, ArrowRight opens\na submenu and ArrowLeft leaves it, Home / End go to the ends, Esc closes one\nlevel. The menu closes when the page is pressed, scrolled or resized, and\nfocus returns to where it was.",
+      "description": "Renders the menu opened through useMenu(). Mount it once, near the root of\nthe app. Renders .menu--floating inside .menu-layer (components.css).\n\nA submenu opens beside its item, to any depth. On its way there the pointer\nmay cross other items: they do not take the submenu away while it keeps\nheading for it.\n\nKeyboard: the arrow keys move, Enter / Space run the item, ArrowRight opens\na submenu and ArrowLeft leaves it, Home / End go to the ends, Esc closes one\nlevel. The menu closes when the page is pressed, scrolled or resized, and\nfocus returns to where it was.",
       "props": [
         {
           "name": "emptyLabel",
@@ -4769,7 +4776,7 @@
           "description": "The menu showing now, or null."
         }
       ],
-      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** Icon class, e.g. `i-jannchie-trash`. */\n  icon?: string\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Items of a second level, or a function that loads them when the item is reached. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ntype MenuItem = MenuAction | MenuDivider\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
+      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** Icon class, e.g. `i-jannchie-trash`. */\n  icon?: string\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ntype MenuItem = MenuAction | MenuDivider\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
     },
     {
       "name": "useOutsidePress",

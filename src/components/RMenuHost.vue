@@ -2,38 +2,61 @@
 // Renders the menu opened through useMenu(). Mount it once, near the root of
 // the app. Renders .menu--floating inside .menu-layer (components.css).
 //
+// A submenu opens beside its item, to any depth. On its way there the pointer
+// may cross other items: they do not take the submenu away while it keeps
+// heading for it.
+//
 // Keyboard: the arrow keys move, Enter / Space run the item, ArrowRight opens
 // a submenu and ArrowLeft leaves it, Home / End go to the ends, Esc closes one
 // level. The menu closes when the page is pressed, scrolled or resized, and
 // focus returns to where it was.
 import type { MenuAction, MenuItem } from '../composables/menu'
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import type { Point } from '../utils/safe-triangle'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { useMenu } from '../composables/menu'
+import { isHeadingFor } from '../utils/safe-triangle'
 
 defineProps<{
   /** Shown in a submenu that turned out to have no items, in the user's language. Without it the submenu shows nothing. */
   emptyLabel?: string
 }>()
 
+interface Level {
+  /** The item this submenu belongs to; null for the menu itself. */
+  parent: MenuAction | null
+  /** Null while they are loading. */
+  items: MenuItem[] | null
+}
+
+/** Between a menu and the edge of the window. */
 const edge = 8
+/** Between an item and its submenu. */
+const gap = 2
+/** How long the pointer may go without coming closer to the submenu before the item under it counts, in ms. */
+const patience = 200
 
 const { close, request } = useMenu()
 
-const rootRef = ref<HTMLElement | null>(null)
-const submenuRef = ref<HTMLElement | null>(null)
-const position = ref({ left: 0, top: 0 })
-const submenuPosition = ref({ left: 0, top: 0 })
-/** The highlighted item of the first level. */
-const activeIndex = ref<number | null>(null)
-/** The highlighted item of the submenu; null while the keys are on the first level. */
-const subActiveIndex = ref<number | null>(null)
-const loaded = shallowRef(new Map<string, MenuItem[]>())
-const loadingId = ref<string | null>(null)
+/**
+ * The highlighted item of each level, from the menu inwards. The keys are on
+ * the last one; when that item has a submenu, it shows as one more level.
+ */
+const path = ref<number[]>([])
+/** What the loaders returned; null while one is running. */
+const loaded = shallowRef(new Map<MenuAction, MenuItem[] | null>())
+const positions = ref<Array<{ left: number, top: number }>>([])
+const panels: Array<HTMLElement | undefined> = []
+const loading = new WeakMap<MenuAction, Promise<void>>()
 let restoreTarget: HTMLElement | null = null
 
+/** Where the pointer last was on the highlighted item; null when the keys went there. */
+let start: Point | null = null
+/** The item the pointer is crossing on its way to a submenu. */
+let crossing: { level: number, index: number, point: Point, distance: number } | null = null
+let timer: ReturnType<typeof setTimeout> | undefined
+
 const visible = computed(() => request.value !== null)
-const items = computed<MenuItem[]>(() => request.value?.items ?? [])
 
 function isAction(item: MenuItem | undefined): item is MenuAction {
   return item !== undefined && !('divider' in item)
@@ -43,94 +66,213 @@ function isSelectable(item: MenuItem | undefined): item is MenuAction {
   return isAction(item) && !item.disabled
 }
 
-const activeItem = computed(() => {
-  const item = activeIndex.value === null ? undefined : items.value[activeIndex.value]
-  return isAction(item) ? item : null
-})
+/** What a loader returned: null while it runs, nothing when it failed. */
+function itemsOf(item: MenuAction): MenuItem[] | null {
+  const items = loaded.value.get(item)
+  return items === undefined ? [] : items
+}
 
-/** The open submenu's items; null while they are loading or when there is no submenu. */
-const submenuItems = computed<MenuItem[] | null>(() => {
-  const submenu = activeItem.value?.submenu
-  if (!submenu || activeItem.value?.disabled) {
-    return null
+const levels = computed<Level[]>(() => {
+  if (!request.value) {
+    return []
   }
-  return Array.isArray(submenu) ? submenu : (loaded.value.get(activeItem.value!.id) ?? null)
+  let items: MenuItem[] | null = request.value.items
+  const result: Level[] = [{ parent: null, items }]
+  for (const index of path.value) {
+    const parent: MenuItem | undefined = items?.[index]
+    if (!isSelectable(parent) || !parent.submenu) {
+      break
+    }
+    items = Array.isArray(parent.submenu) ? parent.submenu : itemsOf(parent)
+    result.push({ parent, items })
+  }
+  return result
 })
 
-const hasSubmenu = computed(() => Boolean(activeItem.value?.submenu) && !activeItem.value?.disabled)
+/** The level the keys are on. */
+const depth = computed(() => Math.max(0, path.value.length - 1))
 
 useLayer(visible)
-useOutsidePress(visible, () => [rootRef.value, submenuRef.value], close)
+useOutsidePress(visible, () => panels, close)
 
-function clamp(left: number, top: number, rect: DOMRect): { left: number, top: number } {
+function setPanel(level: number, element: unknown): void {
+  panels[level] = element instanceof HTMLElement ? element : undefined
+}
+
+function clamp(left: number, top: number, panel: HTMLElement): { left: number, top: number } {
   return {
-    left: Math.max(edge, Math.min(left, window.innerWidth - rect.width - edge)),
-    top: Math.max(edge, Math.min(top, window.innerHeight - rect.height - edge)),
+    left: Math.max(edge, Math.min(left, window.innerWidth - panel.offsetWidth - edge)),
+    top: Math.max(edge, Math.min(top, window.innerHeight - panel.offsetHeight - edge)),
   }
 }
 
-async function placeRoot(): Promise<void> {
-  await nextTick()
-  const root = rootRef.value
-  if (!root || !request.value) {
+function place(): void {
+  if (!request.value) {
     return
   }
-  position.value = clamp(request.value.x, request.value.y, root.getBoundingClientRect())
-}
-
-async function placeSubmenu(): Promise<void> {
-  await nextTick()
-  const root = rootRef.value
-  const submenu = submenuRef.value
-  if (!root || !submenu || activeIndex.value === null) {
-    return
-  }
-  const parent = root.querySelector<HTMLElement>(`[data-index="${activeIndex.value}"]`)
-  if (!parent) {
-    return
-  }
-  const item = parent.getBoundingClientRect()
-  const rect = submenu.getBoundingClientRect()
-  // Beside the item; on its other side when there is no room.
-  const left = item.right + 2 + rect.width + edge > window.innerWidth
-    ? item.left - rect.width - 2
-    : item.right + 2
-  submenuPosition.value = clamp(left, item.top - 4, rect)
-}
-
-async function load(item: MenuAction): Promise<void> {
-  if (typeof item.submenu !== 'function' || loaded.value.has(item.id)) {
-    return
-  }
-  loadingId.value = item.id
-  try {
-    const result = await item.submenu()
-    loaded.value = new Map(loaded.value).set(item.id, result)
-  }
-  finally {
-    if (loadingId.value === item.id) {
-      loadingId.value = null
+  const next: typeof positions.value = []
+  let toRight = true
+  for (const level of levels.value.keys()) {
+    const panel = panels[level]
+    if (!panel) {
+      break
+    }
+    if (level === 0) {
+      next.push(clamp(request.value.x, request.value.y, panel))
+      continue
+    }
+    const parent = panels[level - 1]!
+    const row = parent.querySelector<HTMLElement>(`[data-index="${path.value[level - 1]}"]`)
+    if (!row) {
+      break
+    }
+    const left = next[level - 1]!.left + parent.clientLeft + row.offsetLeft
+    const top = next[level - 1]!.top + parent.clientTop + row.offsetTop - parent.scrollTop
+    const before = left - gap - panel.offsetWidth
+    const after = left + row.offsetWidth + gap
+    const fitsBefore = before >= edge
+    const fitsAfter = after + panel.offsetWidth + edge <= window.innerWidth
+    // Beside the item, on the side the level before went to; on the other one when there is no room.
+    if (fitsBefore || fitsAfter) {
+      toRight = toRight ? fitsAfter : !fitsBefore
+      next.push(clamp(toRight ? after : before, top - 4, panel))
+    }
+    // On a phone neither side has room: under the item, which stays in sight.
+    else {
+      next.push(clamp(left + edge, top + row.offsetHeight + gap, panel))
     }
   }
+  positions.value = next
 }
 
-function highlight(index: number): void {
-  subActiveIndex.value = null
-  activeIndex.value = index
-  const item = items.value[index]
+/** Run the loader of a submenu, unless its items are here or on their way. */
+function load(item: MenuAction): Promise<void> {
+  const { submenu } = item
+  if (typeof submenu !== 'function' || loaded.value.get(item)) {
+    return Promise.resolve()
+  }
+  if (!loaded.value.has(item)) {
+    loaded.value = new Map(loaded.value).set(item, null)
+  }
+  // Also when the menu was closed and opened again in the meantime.
+  const running = loading.get(item)
+  if (running) {
+    return running
+  }
+  async function fetchItems(): Promise<void> {
+    try {
+      const result = await (submenu as () => Promise<MenuItem[]> | MenuItem[])()
+      loaded.value = new Map(loaded.value).set(item, result)
+    }
+    finally {
+      loading.delete(item)
+      if (!loaded.value.get(item)) {
+        const rest = new Map(loaded.value)
+        rest.delete(item)
+        loaded.value = rest
+      }
+    }
+  }
+  const promise = fetchItems()
+  loading.set(item, promise)
+  return promise
+}
+
+function stopCrossing(): void {
+  clearTimeout(timer)
+  crossing = null
+}
+
+/** Highlight an item; `from` is where the pointer is, when it was the pointer. */
+function highlight(level: number, index: number, from: Point | null = null): void {
+  stopCrossing()
+  start = from
+  path.value = [...path.value.slice(0, level), index]
+  const item = levels.value[level]?.items?.[index]
   if (isSelectable(item) && item.submenu) {
     void load(item)
-    void placeSubmenu()
   }
 }
 
-async function run(item: MenuItem): Promise<void> {
-  if (!isSelectable(item) || item.submenu) {
+/** Back to the item whose submenu the keys are in. False on the first level. */
+function leave(): boolean {
+  if (path.value.length < 2) {
+    return false
+  }
+  stopCrossing()
+  start = null
+  path.value = path.value.slice(0, -1)
+  return true
+}
+
+/** How far the pointer still has to go to the open submenu; null when it is not heading there. */
+function distanceToSubmenu(level: number, point: Point): number | null {
+  const submenu = levels.value.length > path.value.length ? panels[path.value.length] : undefined
+  if (!start || !submenu || level >= path.value.length) {
+    return null
+  }
+  const rect = submenu.getBoundingClientRect()
+  if (!isHeadingFor(rect, start, point)) {
+    return null
+  }
+  return Math.max(rect.left - point.x, point.x - rect.right)
+}
+
+function onPointermove(level: number, event: PointerEvent): void {
+  // A finger does not hover; what it presses is up to onClick.
+  if (event.pointerType === 'touch') {
     return
   }
+  const row = (event.target as Element).closest<HTMLElement>('[data-index]')
+  if (!row) {
+    stopCrossing()
+    return
+  }
+  const index = Number(row.dataset.index)
+  const point = { x: event.clientX, y: event.clientY }
+  if (level === path.value.length - 1 && path.value[level] === index) {
+    stopCrossing()
+    start = point
+    return
+  }
+  const distance = distanceToSubmenu(level, point)
+  if (distance === null) {
+    highlight(level, index, point)
+    return
+  }
+  const closer = !crossing || distance < crossing.distance
+  crossing = { level, index, point, distance: closer ? distance : crossing!.distance }
+  if (closer) {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      if (crossing) {
+        highlight(crossing.level, crossing.index, crossing.point)
+      }
+    }, patience)
+  }
+}
+
+async function run(item: MenuAction): Promise<void> {
   // Close first, so what the action opens (a dialog) is not under a stale menu.
   close()
   await item.onSelect?.()
+}
+
+function onClick(level: number, index: number, item: MenuAction, event: MouseEvent): void {
+  if (item.disabled) {
+    return
+  }
+  if (!item.submenu) {
+    void run(item)
+  }
+  // A finger has not moved over the item before pressing it.
+  else if (path.value[level] !== index) {
+    highlight(level, index)
+  }
+  // Pressed again, it puts away the submenu that covers the items below.
+  else if ((event as PointerEvent).pointerType === 'touch') {
+    path.value = path.value.slice(0, level)
+  }
 }
 
 function step(list: MenuItem[], from: number | null, direction: 1 | -1): number | null {
@@ -144,70 +286,64 @@ function step(list: MenuItem[], from: number | null, direction: 1 | -1): number 
   return null
 }
 
-async function enterSubmenu(): Promise<void> {
-  const item = activeItem.value
-  if (!item?.submenu || item.disabled) {
+/** Move the keys on the level they are on, and keep the item in sight. */
+function move(from: number | null, direction: 1 | -1): void {
+  const level = depth.value
+  const next = step(levels.value[level]?.items ?? [], from, direction)
+  if (next !== null) {
+    highlight(level, next)
+    panels[level]?.querySelector(`[data-index="${next}"]`)?.scrollIntoView({ block: 'nearest' })
+  }
+}
+
+/** Put the keys on the first item of the highlighted item's submenu. */
+async function enter(item: MenuAction): Promise<void> {
+  const from = path.value
+  await load(item)
+  // The highlight went elsewhere, or the menu closed, while the items loaded.
+  if (path.value !== from || !visible.value) {
     return
   }
-  await load(item)
-  subActiveIndex.value = step(submenuItems.value ?? [], null, 1)
+  const first = step(levels.value[from.length]?.items ?? [], null, 1)
+  if (first !== null) {
+    highlight(from.length, first)
+  }
 }
 
 function navigate(event: KeyboardEvent): boolean {
-  const inSubmenu = subActiveIndex.value !== null
-  const subItems = submenuItems.value ?? []
+  const index = path.value.at(-1) ?? null
+  const item = index === null ? undefined : levels.value[depth.value]?.items?.[index]
   switch (event.key) {
     case 'ArrowDown':
     case 'ArrowUp': {
-      const direction = event.key === 'ArrowDown' ? 1 : -1
-      if (inSubmenu) {
-        subActiveIndex.value = step(subItems, subActiveIndex.value, direction) ?? subActiveIndex.value
-      }
-      else {
-        const next = step(items.value, activeIndex.value, direction)
-        if (next !== null) {
-          highlight(next)
-        }
-      }
+      move(index, event.key === 'ArrowDown' ? 1 : -1)
       return true
     }
     case 'Home':
     case 'End': {
-      const direction = event.key === 'Home' ? 1 : -1
-      if (inSubmenu) {
-        subActiveIndex.value = step(subItems, null, direction)
-      }
-      else {
-        const next = step(items.value, null, direction)
-        if (next !== null) {
-          highlight(next)
-        }
-      }
+      move(null, event.key === 'Home' ? 1 : -1)
       return true
     }
     case 'ArrowRight': {
-      if (!inSubmenu) {
-        void enterSubmenu()
+      if (isSelectable(item) && item.submenu) {
+        void enter(item)
       }
       return true
     }
     case 'ArrowLeft': {
-      subActiveIndex.value = null
+      leave()
       return true
     }
     case 'Enter':
     case ' ': {
-      if (inSubmenu) {
-        const item = subItems[subActiveIndex.value!]
-        if (item) {
-          void run(item)
-        }
+      if (isSelectable(item)) {
+        void (item.submenu ? enter(item) : run(item))
       }
-      else if (activeItem.value?.submenu) {
-        void enterSubmenu()
-      }
-      else if (activeItem.value) {
-        void run(activeItem.value)
+      return true
+    }
+    case 'Escape': {
+      if (!leave()) {
+        close()
       }
       return true
     }
@@ -222,28 +358,15 @@ function navigate(event: KeyboardEvent): boolean {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.defaultPrevented) {
-    return
-  }
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    if (subActiveIndex.value === null) {
-      close()
-    }
-    else {
-      subActiveIndex.value = null
-    }
-    return
-  }
-  if (navigate(event)) {
+  if (!event.defaultPrevented && navigate(event)) {
     event.preventDefault()
   }
 }
 
 function onScroll(event: Event): void {
-  // The menu's own list may scroll; anything else moving means the menu no longer points at its target.
-  const target = event.target as Node | null
-  if (rootRef.value?.contains(target) || submenuRef.value?.contains(target)) {
+  // A long menu scrolls, and its submenu goes along; anything else moving means the menu no longer points at its target.
+  if (panels.some(panel => panel?.contains(event.target as Node | null))) {
+    place()
     return
   }
   close()
@@ -259,43 +382,42 @@ function listen(on: boolean): void {
   window[method]('resize', close)
 }
 
-watch(visible, async (on) => {
-  listen(on)
-  if (!on) {
-    activeIndex.value = null
-    subActiveIndex.value = null
-    loaded.value = new Map()
-    loadingId.value = null
-    const target = restoreTarget
-    restoreTarget = null
-    const active = document.activeElement
-    const focusLeftBehind = !active || active === document.body || Boolean(rootRef.value?.contains(active))
-    if (target?.isConnected && focusLeftBehind) {
-      target.focus({ preventScroll: true })
-    }
+// Opened, closed, or opened elsewhere while it is showing.
+watch(request, (value, previous) => {
+  stopCrossing()
+  start = null
+  path.value = []
+  loaded.value = new Map()
+  if (value && previous) {
     return
   }
-  restoreTarget = document.activeElement instanceof HTMLElement ? document.activeElement : null
-  await placeRoot()
-  rootRef.value?.focus({ preventScroll: true })
-})
-
-// A menu reopened elsewhere while it is showing.
-watch(request, (value, previous) => {
-  if (value && previous) {
-    activeIndex.value = null
-    subActiveIndex.value = null
-    void placeRoot()
+  listen(value !== null)
+  const active = document.activeElement
+  if (value) {
+    restoreTarget = active instanceof HTMLElement ? active : null
+    return
+  }
+  const target = restoreTarget
+  restoreTarget = null
+  const focusLeftBehind = !active || active === document.body || panels.some(panel => panel?.contains(active))
+  if (target?.isConnected && focusLeftBehind) {
+    target.focus({ preventScroll: true })
   }
 })
 
-watch(submenuItems, () => {
-  if (hasSubmenu.value) {
-    void placeSubmenu()
-  }
-})
+watch(levels, place, { flush: 'post' })
 
-onBeforeUnmount(() => listen(false))
+// The level the keys are on has the focus, so a screen reader reads its items.
+watch([visible, depth], () => {
+  if (visible.value) {
+    panels[depth.value]?.focus({ preventScroll: true })
+  }
+}, { flush: 'post' })
+
+onBeforeUnmount(() => {
+  stopCrossing()
+  listen(false)
+})
 </script>
 
 <template>
@@ -307,15 +429,38 @@ onBeforeUnmount(() => listen(false))
         @contextmenu.prevent
       >
         <ul
-          ref="rootRef"
+          v-for="({ parent, items }, level) in levels"
+          :key="level"
+          :ref="element => setPanel(level, element)"
           class="popover menu menu--floating"
           role="menu"
           tabindex="-1"
-          :aria-activedescendant="activeIndex !== null && subActiveIndex === null ? `r-menu-item-${activeIndex}` : undefined"
-          :style="{ left: `${position.left}px`, top: `${position.top}px` }"
+          :aria-label="parent?.label"
+          :aria-busy="items === null || undefined"
+          :aria-activedescendant="path.length === level + 1 ? `r-menu-item-${level}-${path[level]}` : undefined"
+          :style="{ left: `${positions[level]?.left ?? 0}px`, top: `${positions[level]?.top ?? 0}px` }"
+          @pointermove="onPointermove(level, $event)"
+          @pointerleave="stopCrossing"
         >
+          <li
+            v-if="items === null"
+            class="menu__item"
+            aria-disabled="true"
+          >
+            <span
+              class="spinner"
+              aria-hidden="true"
+            />
+          </li>
+          <li
+            v-else-if="parent && items.length === 0 && emptyLabel"
+            class="menu__item"
+            aria-disabled="true"
+          >
+            <span class="menu__label">{{ emptyLabel }}</span>
+          </li>
           <template
-            v-for="(item, index) in items"
+            v-for="(item, index) in items ?? []"
             :key="item.id"
           >
             <li
@@ -325,20 +470,19 @@ onBeforeUnmount(() => listen(false))
             />
             <li
               v-else
-              :id="`r-menu-item-${index}`"
+              :id="`r-menu-item-${level}-${index}`"
               class="menu__item"
               :class="{
                 'menu__item--danger': item.danger,
-                'is-active': activeIndex === index && subActiveIndex === null,
-                'is-parent': activeIndex === index && subActiveIndex !== null,
+                'is-active': path[level] === index && path.length === level + 1,
+                'is-parent': path[level] === index && path.length > level + 1,
               }"
               :data-index="index"
               role="menuitem"
               :aria-disabled="item.disabled || undefined"
               :aria-haspopup="item.submenu ? 'menu' : undefined"
-              :aria-expanded="item.submenu ? activeIndex === index : undefined"
-              @pointermove="activeIndex === index && subActiveIndex === null || highlight(index)"
-              @click="run(item)"
+              :aria-expanded="item.submenu ? path[level] === index : undefined"
+              @click="onClick(level, index, item, $event)"
             >
               <span
                 v-if="item.icon"
@@ -358,69 +502,6 @@ onBeforeUnmount(() => listen(false))
               />
             </li>
           </template>
-        </ul>
-
-        <ul
-          v-if="hasSubmenu && activeItem"
-          ref="submenuRef"
-          class="popover menu menu--floating"
-          role="menu"
-          :aria-label="activeItem.label"
-          :style="{ left: `${submenuPosition.left}px`, top: `${submenuPosition.top}px` }"
-        >
-          <li
-            v-if="loadingId === activeItem.id"
-            class="menu__item"
-            aria-disabled="true"
-          >
-            <span
-              class="spinner"
-              aria-hidden="true"
-            />
-          </li>
-          <template v-else-if="submenuItems && submenuItems.length > 0">
-            <template
-              v-for="(item, index) in submenuItems"
-              :key="item.id"
-            >
-              <li
-                v-if="!isAction(item)"
-                class="menu__divider"
-                role="separator"
-              />
-              <li
-                v-else
-                class="menu__item"
-                :class="{
-                  'menu__item--danger': item.danger,
-                  'is-active': subActiveIndex === index,
-                }"
-                role="menuitem"
-                :aria-disabled="item.disabled || undefined"
-                @pointermove="subActiveIndex = index"
-                @click.stop="run(item)"
-              >
-                <span
-                  v-if="item.icon"
-                  class="menu__icon"
-                  :class="item.icon"
-                  aria-hidden="true"
-                />
-                <span class="menu__label">{{ item.label }}</span>
-                <span
-                  v-if="item.shortcut"
-                  class="menu__shortcut"
-                >{{ item.shortcut }}</span>
-              </li>
-            </template>
-          </template>
-          <li
-            v-else-if="emptyLabel"
-            class="menu__item"
-            aria-disabled="true"
-          >
-            <span class="menu__label">{{ emptyLabel }}</span>
-          </li>
         </ul>
       </div>
     </Transition>

@@ -203,14 +203,25 @@
    corners. Add .shell--flush for the plainer frame.
    The sidebar is --sidebar-w wide: set that on the .shell to change it, and put
    an <RResizeHandle> between the two to let the user drag it. Write the sidebar
-   as <RSidebar>, which makes it a drawer below 768px.
+   as <RSidebar>, which makes it a drawer below 768px. A bar across the bottom
+   of the window is a .shell__bottom, the last child.
+   It is fixed to the edges of the window, clear of a phone's status bar. For
+   one inside a box of a page, give it position: relative and a height.
    <div class="shell">
      <aside class="shell__side">…navigation…</aside>
      <main class="shell__panel">…a .page…</main>
    </div> */
 .shell {
+  /* Not a height in dvh: an installed iOS app can get that short of the
+     screen. base.css has the other half of this, the height of the document. */
+  position: fixed;
+  inset: 0;
   display: flex;
-  height: 100dvh;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    0
+    env(safe-area-inset-left, 0px);
   background: var(--bg);
 }
 
@@ -323,10 +334,58 @@
 
 /* The panel the page lives in. It is what scrolls. Edge to edge below 768px. */
 .shell__panel {
+  /* What a page positions absolutely (a .sr-only in a row) scrolls with the
+     panel. Otherwise it is laid out in the window, beyond its end. */
+  position: relative;
   flex: 1;
   min-width: 0;
+  min-height: 0;
+  /* The end of a page scrolls clear of the home indicator. */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
   overflow-y: auto;
   background: var(--surface);
+}
+
+/* A bar across the bottom of the window, under the sidebar and the panel: the
+   player of a music app, the tabs of a phone app. The last child of .shell.
+   What is in it is the app's, and so is hiding it at a width that has no use
+   for it. It keeps its content clear of the home indicator. */
+.shell__bottom {
+  grid-area: bottom;
+  min-width: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.shell:has(> .shell__bottom) {
+  display: grid;
+  grid-template:
+    'side handle panel pane' minmax(0, 1fr)
+    'bottom bottom bottom bottom' auto / auto auto minmax(0, 1fr) auto;
+}
+
+/* :where() so that the drawer below 768px still sets its own width. */
+:where(.shell:has(> .shell__bottom)) > .shell__side {
+  grid-area: side;
+  width: var(--sidebar-w);
+}
+
+:where(.shell:has(> .shell__bottom)) > .shell__side--rail {
+  width: var(--sidebar-rail-w);
+}
+
+.shell:has(> .shell__bottom) > .resize-handle {
+  grid-area: handle;
+}
+
+.shell:has(> .shell__bottom) > .shell__panel {
+  grid-area: panel;
+  padding-bottom: 0;
+}
+
+.shell:has(> .shell__bottom) > .side-pane {
+  grid-area: pane;
 }
 
 /* A bar on the boundary between two columns, dragged to resize one of them.
@@ -398,6 +457,11 @@
 /* Below 768px the open sidebar is a drawer over the page, the height of the
    window, at its left. It looks as the sidebar does, on the base. */
 @media (max-width: 767.98px) {
+  /* The panel reaches the status bar, so the strip above it matches. */
+  .shell {
+    background: var(--surface);
+  }
+
   .shell__side.is-open {
     position: fixed;
     inset: 0 auto 0 0;
@@ -481,6 +545,13 @@
     margin: 0.5rem 0.5rem 0.5rem 0;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
+  }
+
+  /* Under an inset panel the bar is part of the base: no line, and it takes the
+     room the panel leaves below itself, which is there when the bar is hidden. */
+  .shell:not(.shell--flush) > .shell__bottom {
+    margin-top: -0.5rem;
+    border-top: 0;
   }
 }
 

@@ -40,6 +40,15 @@ html {
   text-autospace: ideograph-alpha ideograph-numeric punctuation replace;
 }
 
+/* A .shell is fixed, so the document has no height of its own. iOS can then
+   give an installed app a window shorter than the screen, with a black strip
+   below it; a document as tall as the screen keeps the window full. */
+@media (display-mode: standalone) {
+  html {
+    min-height: 100vh;
+  }
+}
+
 /* The app shell fills the window and scrolls inside its panel, so the document
    itself never scrolls. */
 body {

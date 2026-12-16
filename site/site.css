@@ -54,6 +54,13 @@
   padding-left: 0.75rem;
 }
 
+/* The example of .shell in the class reference: in its box, not over the page. */
+.demo > .shell {
+  position: relative;
+  width: 100%;
+  height: 16rem;
+}
+
 /* By the room the panel has, not the window: the sidebar's width is the user's. */
 .shell__panel {
   container-type: inline-size;

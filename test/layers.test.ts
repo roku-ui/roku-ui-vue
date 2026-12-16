@@ -174,6 +174,27 @@ async function openMenu(list: MenuItem[]): Promise<void> {
   await flushPromises()
 }
 
+/** A menu three levels deep, all of it there from the start. */
+function nested(run: (id: string) => void = () => {}): MenuItem[] {
+  return [
+    { id: 'move', label: 'Move to', submenu: [
+      { id: 'archive', label: 'Archive', submenu: ['2024', '2023'].map(id => ({ id, label: id, onSelect: () => run(id) })) },
+      { id: 'inbox', label: 'Inbox' },
+    ] },
+    { id: 'copy', label: 'Copy' },
+    { id: 'delete', label: 'Delete' },
+  ]
+}
+
+function item(label: string): HTMLElement {
+  return queryAll('[role=menuitem]').find(entry => entry.textContent!.trim() === label)!
+}
+
+/** Move the mouse to a place on an item. */
+function point(label: string, clientX: number, clientY: number): void {
+  item(label).dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX, clientY }))
+}
+
 function menuLabels(menu: Element): string[] {
   return [...menu.querySelectorAll('.menu__label')].map(label => label.textContent!.trim())
 }
@@ -875,6 +896,135 @@ describe('menu', () => {
     await flushPromises()
     expect(evening).toHaveBeenCalledTimes(1)
     expect(query('[role=menu]')).toBeNull()
+  })
+
+  it('goes into submenus of submenus and back, one level at a time', async () => {
+    const run = vi.fn()
+    mountMenuHost()
+    await openMenu(nested(run))
+    key(document.body, 'ArrowDown')
+    key(document.body, 'Enter')
+    await flushPromises()
+    key(document.body, 'ArrowRight')
+    await flushPromises()
+    const menus = queryAll('[role=menu]')
+    expect(menus.map(menu => menuLabels(menu))).toEqual([['Move to', 'Copy', 'Delete'], ['Archive', 'Inbox'], ['2024', '2023']])
+    // The level the keys are on has the focus and names its item.
+    expect(document.activeElement).toBe(menus[2])
+    expect(query(`#${menus[2]!.getAttribute('aria-activedescendant')}`)!.textContent).toContain('2024')
+    expect(menus[0]!.hasAttribute('aria-activedescendant')).toBe(false)
+
+    key(document.body, 'ArrowLeft')
+    await flushPromises()
+    expect(document.activeElement).toBe(menus[1])
+    key(document.body, 'Escape')
+    await flushPromises()
+    expect(document.activeElement).toBe(menus[0])
+    expect(queryAll('[role=menu]')).toHaveLength(2)
+    key(document.body, 'ArrowRight')
+    await flushPromises()
+    key(document.body, 'ArrowRight')
+    await flushPromises()
+    key(document.body, 'ArrowDown')
+    key(document.body, 'Enter')
+    await flushPromises()
+    expect(run).toHaveBeenCalledExactlyOnceWith('2023')
+    expect(query('[role=menu]')).toBeNull()
+  })
+
+  it('opens a submenu on a press, for a finger that cannot hover', async () => {
+    mountMenuHost()
+    await openMenu(nested())
+    item('Move to').click()
+    await flushPromises()
+    item('Archive').click()
+    await flushPromises()
+    expect(queryAll('[role=menu]')).toHaveLength(3)
+
+    const tap = () => item('Move to').dispatchEvent(new PointerEvent('click', { bubbles: true, pointerType: 'touch' }))
+    tap()
+    await flushPromises()
+    expect(queryAll('[role=menu]')).toHaveLength(1)
+    tap()
+    await flushPromises()
+    expect(queryAll('[role=menu]')).toHaveLength(2)
+  })
+
+  it('asks a loader once, and not again into a highlight that went elsewhere', async () => {
+    let answer: ((items: MenuItem[]) => void) | undefined
+    const submenu = vi.fn(() => new Promise<MenuItem[]>(resolve => (answer = resolve)))
+    mountMenuHost()
+    await openMenu([{ id: 'add', label: 'Add', submenu }, { id: 'copy', label: 'Copy' }])
+    key(document.body, 'ArrowDown')
+    key(document.body, 'ArrowRight')
+    await flushPromises()
+    expect(submenu).toHaveBeenCalledTimes(1)
+    expect(queryAll('[role=menu]')[1]!.getAttribute('aria-busy')).toBe('true')
+    key(document.body, 'ArrowDown')
+    answer!([{ id: 'evening', label: 'Evening' }])
+    await flushPromises()
+    expect(queryAll('[role=menu]')).toHaveLength(1)
+    expect(item('Copy').classList.contains('is-active')).toBe(true)
+  })
+
+  it('keeps a submenu while the pointer crosses other items on its way there', async () => {
+    vi.useFakeTimers()
+    try {
+      mountMenuHost()
+      await openMenu(nested())
+      point('Move to', 100, 20)
+      await nextTick()
+      const submenu = queryAll('[role=menu]')[1]!
+      submenu.getBoundingClientRect = () => ({ left: 200, right: 400, top: 10, bottom: 210 }) as DOMRect
+
+      // Down and to the right, over the two items below.
+      point('Copy', 130, 50)
+      point('Delete', 160, 80)
+      await nextTick()
+      expect(queryAll('[role=menu]')).toHaveLength(2)
+      vi.advanceTimersByTime(150)
+      point('Delete', 190, 90)
+      vi.advanceTimersByTime(150)
+      point('Inbox', 210, 95)
+      vi.advanceTimersByTime(1000)
+      await nextTick()
+      expect(queryAll('[role=menu]')).toHaveLength(2)
+      expect(item('Inbox').classList.contains('is-active')).toBe(true)
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('moves to the item under the pointer once it rests there or turns elsewhere', async () => {
+    vi.useFakeTimers()
+    try {
+      mountMenuHost()
+      await openMenu(nested())
+      const aim = async () => {
+        point('Move to', 100, 20)
+        await nextTick()
+        const submenu = queryAll('[role=menu]')[1]!
+        submenu.getBoundingClientRect = () => ({ left: 200, right: 400, top: 10, bottom: 210 }) as DOMRect
+        point('Copy', 130, 50)
+        await nextTick()
+        expect(queryAll('[role=menu]')).toHaveLength(2)
+      }
+      await aim()
+      vi.advanceTimersByTime(250)
+      await nextTick()
+      expect(queryAll('[role=menu]')).toHaveLength(1)
+      expect(item('Copy').classList.contains('is-active')).toBe(true)
+
+      await aim()
+      point('Delete', 101, 80)
+      await nextTick()
+      expect(queryAll('[role=menu]')).toHaveLength(1)
+      expect(item('Delete').classList.contains('is-active')).toBe(true)
+    }
+    finally {
+      vi.useRealTimers()
+    }
   })
 
   it('closes on esc and on a press outside', async () => {

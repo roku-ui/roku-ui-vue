@@ -84,7 +84,7 @@ Who it is: a picture, or a letter where there is none.
 
 ### `.shell`
 
-The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an `<RResizeHandle>` between the two to let the user drag it. Write the sidebar as `<RSidebar>`, which makes it a drawer below 768px.
+The frame of an app: a sidebar on the base, the page in a panel beside it. As written the panel is inset: it floats on the base with a margin and round corners. Add .shell--flush for the plainer frame. The sidebar is --sidebar-w wide: set that on the .shell to change it, and put an `<RResizeHandle>` between the two to let the user drag it. Write the sidebar as `<RSidebar>`, which makes it a drawer below 768px. A bar across the bottom of the window is a .shell__bottom, the last child. It is fixed to the edges of the window, clear of a phone's status bar. For one inside a box of a page, give it position: relative and a height.
 
 ```html
 <div class="shell">
@@ -106,6 +106,7 @@ The frame of an app: a sidebar on the base, the page in a panel beside it. As wr
 | `.shell__close` | part | The close button at the top of the sidebar's drawer. `<RSidebar>` renders it when given a close-label. |
 | `.shell__scrim` | part | The scrim behind the sidebar's drawer; a press on it closes the drawer. |
 | `.shell__panel` | part | The panel the page lives in. It is what scrolls. Edge to edge below 768px. |
+| `.shell__bottom` | part | A bar across the bottom of the window, under the sidebar and the panel: the player of a music app, the tabs of a phone app. The last child of .shell. What is in it is the app's, and so is hiding it at a width that has no use for it. It keeps its content clear of the home indicator. |
 
 ### `.resize-handle`
 
@@ -115,6 +116,155 @@ A bar on the boundary between two columns, dragged to resize one of them.
 <RResizeHandle> renders it. It takes no room: a quiet line shows on hover
 and while dragging, the focus colour only on keyboard focus.
 ```
+
+## Lists and cards
+
+### `.side-pane`
+
+The detail of the chosen row, beside the list and not over it: the list stays in use while it is open. Put it after the list in a row and give it a width. Where the list should wait until the detail is closed, or on a phone, where nothing fits beside, use `<RDialog placement="right">` or "bottom".
+
+```html
+<aside class="side-pane" style="width: 16rem; height: 9rem" aria-label="Low tide">
+  <header class="side-pane__head">
+    <h2 class="side-pane__title">Low tide</h2>
+    <button type="button" class="icon-btn icon-btn--sm" aria-label="Close"><span class="ri ri-x" aria-hidden="true"></span></button>
+  </header>
+  <div class="side-pane__body">Marrow & Kin, 3:42</div>
+</aside>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.side-pane__head` | part | Its top row: what is open, and the actions on it. |
+| `.side-pane__title` | part | The name of what is open. One line. |
+| `.side-pane__body` | part | What it shows; it scrolls on its own. |
+
+### `.list`
+
+Rows without dividers. Their fill reaches 8px past the text column, so the list pulls out by that much to keep the text on the page's edge.
+
+```html
+<ul class="list">
+  <li class="list-row">
+    <span class="list-row__index">1</span>
+    <span class="list-row__media"><span class="i-jannchie-music" aria-hidden="true"></span></span>
+    <div class="list-row__main">
+      <p class="list-row__title">Low tide</p>
+      <p class="list-row__sub">Marrow & Kin</p>
+    </div>
+    <span class="list-row__meta">3:42</span>
+  </li>
+  <li class="list-row is-selected">
+    <span class="list-row__index">2</span>
+    <span class="list-row__media"><span class="i-jannchie-music" aria-hidden="true"></span></span>
+    <div class="list-row__main">
+      <p class="list-row__title">Paper lanterns</p>
+      <p class="list-row__sub">Odessa Field</p>
+    </div>
+    <span class="list-row__meta">4:05</span>
+  </li>
+</ul>
+```
+
+### `.list-row`
+
+One row: a `<li>`, `<a>` or `<button>`. Hover fills it; the selected one stays filled.
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.list-row__index` | part | Position in the list. |
+| `.list-row__media` | part | A leading picture or icon tile: cover, avatar, file type. |
+| `.list-row__main` | part | The text column: takes the width that is left. |
+| `.list-row__title` | part | The first line. One line, cut with an ellipsis. |
+| `.list-row__sub` | part | The second line, quieter. |
+| `.list-row__meta` | part | Trailing facts: duration, date. |
+| `.list-row__actions` | part | Trailing buttons, shown when the row is hovered or holds focus. |
+
+### `.tree`
+
+Things nested in things, opened a level at a time: folders and files, paths and the notes at them. `<RTree>` renders it, with the keys of a tree. Rows are flat; each sets --tree-depth, and its indent draws a guide line for every level above it. Like .list, the fill reaches 8px past the text column.
+
+```html
+<div class="tree" role="tree" aria-label="Files" style="width: 20rem">
+  <div class="tree__row" role="treeitem" aria-level="1" aria-expanded="true" style="--tree-depth: 0"><span class="tree__indent"></span><span class="tree__toggle"><span class="ri ri-chevron-right"></span></span><span class="tree__label">src</span><span class="tree__note">2</span></div>
+  <div class="tree__row is-current" role="treeitem" aria-level="2" style="--tree-depth: 1"><span class="tree__indent"></span><span class="tree__toggle"></span><span class="tree__label">index.ts</span><span class="tree__meta">2 KB</span></div>
+  <div class="tree__row" role="treeitem" aria-level="2" style="--tree-depth: 1"><span class="tree__indent"></span><span class="tree__toggle"></span><span class="tree__label">tree.ts</span><span class="tree__meta">5 KB</span></div>
+  <div class="tree__row" role="treeitem" aria-level="1" aria-expanded="false" style="--tree-depth: 0"><span class="tree__indent"></span><span class="tree__toggle"><span class="ri ri-chevron-right"></span></span><span class="tree__label">test</span><span class="tree__note">4</span></div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.tree__row` | part | One node. Hover fills it; the current one stays filled. |
+| `.tree__row--muted` | variant | Something that ended, kept for the record. |
+| `.tree__label` | part | The name of the node. One line, cut with an ellipsis. |
+| `.tree__indent` | part | The room the levels above take, with a guide line down the middle of each. |
+| `.tree__toggle` | part | The arrow of a branch; empty on a leaf, so labels line up. It turns down when the branch is open. |
+| `.tree__check` | part | The box that ticks a row. Until something is ticked it shows only on the row under the pointer and the current one. |
+| `.tree__icon` | part | The icon before the label: a folder, a file type. |
+| `.tree__note` | part | After the label, dimmed: a count, a state. |
+| `.tree__actions` | part | Buttons for the row, shown when it is hovered or current. They sit after the label, before the columns. |
+| `.tree__meta` | part | Columns at the end of the row: a date, a count. Give each a fixed width so they line up down the tree. |
+| `.tree__insert` | part | A row of the app's own between rows: the field a new child is typed into. |
+
+### `.table`
+
+Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row; the row that is chosen, or whose detail is open beside the table, carries is-selected and stays filled. For things that are opened or acted on and have no columns to compare, a .list reads better.
+
+```html
+<table class="table">
+  <thead>
+    <tr><th aria-sort="none"><button class="table__sort">Command</button></th><th class="table__num" aria-sort="descending"><button class="table__sort">Runs</button></th><th class="table__num">Failed</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>pnpm test</td><td class="table__num">128</td><td class="table__num">2.3%</td></tr>
+    <tr class="is-selected"><td>pnpm build</td><td class="table__num">64</td><td class="table__num">0%</td></tr>
+  </tbody>
+</table>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.table__row` | part | A row `<RTable>` renders. The current one stays filled; a tick alone does not fill it. |
+| `.table__cell` | part | Any other column: one line, cut with an ellipsis. |
+| `.table--sticky` | variant | The head stays in view while the rows scroll under it: for a table in a box that scrolls. |
+| `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. |
+| `.table__num` | part | A column of figures: right-aligned, digits of one width. On the `<th>` and the `<td>`. |
+| `.table__row--muted` | variant | Something that ended, kept for the record. |
+| `.table__name` | part | The first column, which takes the width that is left. |
+| `.table__lead` | part | The inside of the first column: the levels above, the arrow, the box, the icon and the label, as in a .tree__row, whose parts they are. |
+| `.table__actions` | part | Buttons for the row, at the end of its first column, shown when it is hovered or current. The hidden ones cannot be focused either: Tab leaves the table. |
+| `.table__insert` | part | A row of the app's own between rows: the field a new one is typed into. |
+| `.table__cell--sm` | variant | A column left out where the table is narrower than 30rem. |
+| `.table__cell--md` | variant | A column left out where the table is narrower than 40rem. |
+| `.table__cell--lg` | variant | A column left out where the table is narrower than 56rem. |
+
+### `.table-box`
+
+Around the table `<RTable>` renders: the width its columns go by when they are left out.
+
+### `.panel`
+
+A filled box for the few things that need one. A raised surface: what lies on it reads the stepped-up roles (see tokens.css).
+
+### `.stat`
+
+One figure of the app, on a .panel: a count, a total, an average. Several stand side by side in a grid. Not a chart, and not a card to click.
+
+```html
+<div class="panel stat" style="width: 11rem">
+  <div class="stat__label">Listened</div>
+  <div class="stat__value">42<span class="stat__unit">hours</span></div>
+  <div class="stat__note">6 more than last week</div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.stat__label` | part | What is counted. One line. |
+| `.stat__value` | part | The figure, in digits of one width. |
+| `.stat__unit` | part | The unit after the figure: "hours", "ms", "%". |
+| `.stat__note` | part | A line under the figure: how it compares, what it covers. |
 
 ## Page layout
 
@@ -754,155 +904,6 @@ One of several things that can each be on, sent with a form or applied by a butt
 ### `.radio`
 
 One of several, where choosing one drops the others: a native radio, drawn to the design. Give the group one `name`. For up to about four short options, `<RSegmented>` reads better.
-
-## Lists and cards
-
-### `.list`
-
-Rows without dividers. Their fill reaches 8px past the text column, so the list pulls out by that much to keep the text on the page's edge.
-
-```html
-<ul class="list">
-  <li class="list-row">
-    <span class="list-row__index">1</span>
-    <span class="list-row__media"><span class="i-jannchie-music" aria-hidden="true"></span></span>
-    <div class="list-row__main">
-      <p class="list-row__title">Low tide</p>
-      <p class="list-row__sub">Marrow & Kin</p>
-    </div>
-    <span class="list-row__meta">3:42</span>
-  </li>
-  <li class="list-row is-selected">
-    <span class="list-row__index">2</span>
-    <span class="list-row__media"><span class="i-jannchie-music" aria-hidden="true"></span></span>
-    <div class="list-row__main">
-      <p class="list-row__title">Paper lanterns</p>
-      <p class="list-row__sub">Odessa Field</p>
-    </div>
-    <span class="list-row__meta">4:05</span>
-  </li>
-</ul>
-```
-
-### `.list-row`
-
-One row: a `<li>`, `<a>` or `<button>`. Hover fills it; the selected one stays filled.
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.list-row__index` | part | Position in the list. |
-| `.list-row__media` | part | A leading picture or icon tile: cover, avatar, file type. |
-| `.list-row__main` | part | The text column: takes the width that is left. |
-| `.list-row__title` | part | The first line. One line, cut with an ellipsis. |
-| `.list-row__sub` | part | The second line, quieter. |
-| `.list-row__meta` | part | Trailing facts: duration, date. |
-| `.list-row__actions` | part | Trailing buttons, shown when the row is hovered or holds focus. |
-
-### `.tree`
-
-Things nested in things, opened a level at a time: folders and files, paths and the notes at them. `<RTree>` renders it, with the keys of a tree. Rows are flat; each sets --tree-depth, and its indent draws a guide line for every level above it. Like .list, the fill reaches 8px past the text column.
-
-```html
-<div class="tree" role="tree" aria-label="Files" style="width: 20rem">
-  <div class="tree__row" role="treeitem" aria-level="1" aria-expanded="true" style="--tree-depth: 0"><span class="tree__indent"></span><span class="tree__toggle"><span class="ri ri-chevron-right"></span></span><span class="tree__label">src</span><span class="tree__note">2</span></div>
-  <div class="tree__row is-current" role="treeitem" aria-level="2" style="--tree-depth: 1"><span class="tree__indent"></span><span class="tree__toggle"></span><span class="tree__label">index.ts</span><span class="tree__meta">2 KB</span></div>
-  <div class="tree__row" role="treeitem" aria-level="2" style="--tree-depth: 1"><span class="tree__indent"></span><span class="tree__toggle"></span><span class="tree__label">tree.ts</span><span class="tree__meta">5 KB</span></div>
-  <div class="tree__row" role="treeitem" aria-level="1" aria-expanded="false" style="--tree-depth: 0"><span class="tree__indent"></span><span class="tree__toggle"><span class="ri ri-chevron-right"></span></span><span class="tree__label">test</span><span class="tree__note">4</span></div>
-</div>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.tree__row` | part | One node. Hover fills it; the current one stays filled. |
-| `.tree__row--muted` | variant | Something that ended, kept for the record. |
-| `.tree__label` | part | The name of the node. One line, cut with an ellipsis. |
-| `.tree__indent` | part | The room the levels above take, with a guide line down the middle of each. |
-| `.tree__toggle` | part | The arrow of a branch; empty on a leaf, so labels line up. It turns down when the branch is open. |
-| `.tree__check` | part | The box that ticks a row. Until something is ticked it shows only on the row under the pointer and the current one. |
-| `.tree__icon` | part | The icon before the label: a folder, a file type. |
-| `.tree__note` | part | After the label, dimmed: a count, a state. |
-| `.tree__actions` | part | Buttons for the row, shown when it is hovered or current. They sit after the label, before the columns. |
-| `.tree__meta` | part | Columns at the end of the row: a date, a count. Give each a fixed width so they line up down the tree. |
-| `.tree__insert` | part | A row of the app's own between rows: the field a new child is typed into. |
-
-### `.table`
-
-Rows of figures compared down their columns: a ranking, a list of runs. Hovering fills the row; the row that is chosen, or whose detail is open beside the table, carries is-selected and stays filled. For things that are opened or acted on and have no columns to compare, a .list reads better.
-
-```html
-<table class="table">
-  <thead>
-    <tr><th aria-sort="none"><button class="table__sort">Command</button></th><th class="table__num" aria-sort="descending"><button class="table__sort">Runs</button></th><th class="table__num">Failed</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>pnpm test</td><td class="table__num">128</td><td class="table__num">2.3%</td></tr>
-    <tr class="is-selected"><td>pnpm build</td><td class="table__num">64</td><td class="table__num">0%</td></tr>
-  </tbody>
-</table>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.table__row` | part | A row `<RTable>` renders. The current one stays filled; a tick alone does not fill it. |
-| `.table__cell` | part | Any other column: one line, cut with an ellipsis. |
-| `.table--sticky` | variant | The head stays in view while the rows scroll under it: for a table in a box that scrolls. |
-| `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. |
-| `.table__num` | part | A column of figures: right-aligned, digits of one width. On the `<th>` and the `<td>`. |
-| `.table__row--muted` | variant | Something that ended, kept for the record. |
-| `.table__name` | part | The first column, which takes the width that is left. |
-| `.table__lead` | part | The inside of the first column: the levels above, the arrow, the box, the icon and the label, as in a .tree__row, whose parts they are. |
-| `.table__actions` | part | Buttons for the row, at the end of its first column, shown when it is hovered or current. The hidden ones cannot be focused either: Tab leaves the table. |
-| `.table__insert` | part | A row of the app's own between rows: the field a new one is typed into. |
-| `.table__cell--sm` | variant | A column left out where the table is narrower than 30rem. |
-| `.table__cell--md` | variant | A column left out where the table is narrower than 40rem. |
-| `.table__cell--lg` | variant | A column left out where the table is narrower than 56rem. |
-
-### `.table-box`
-
-Around the table `<RTable>` renders: the width its columns go by when they are left out.
-
-### `.panel`
-
-A filled box for the few things that need one. A raised surface: what lies on it reads the stepped-up roles (see tokens.css).
-
-### `.stat`
-
-One figure of the app, on a .panel: a count, a total, an average. Several stand side by side in a grid. Not a chart, and not a card to click.
-
-```html
-<div class="panel stat" style="width: 11rem">
-  <div class="stat__label">Listened</div>
-  <div class="stat__value">42<span class="stat__unit">hours</span></div>
-  <div class="stat__note">6 more than last week</div>
-</div>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.stat__label` | part | What is counted. One line. |
-| `.stat__value` | part | The figure, in digits of one width. |
-| `.stat__unit` | part | The unit after the figure: "hours", "ms", "%". |
-| `.stat__note` | part | A line under the figure: how it compares, what it covers. |
-
-### `.side-pane`
-
-The detail of the chosen row, beside the list and not over it: the list stays in use while it is open. Put it after the list in a row and give it a width. Where the list should wait until the detail is closed, or on a phone, where nothing fits beside, use `<RDialog placement="right">` or "bottom".
-
-```html
-<aside class="side-pane" style="width: 16rem; height: 9rem" aria-label="Low tide">
-  <header class="side-pane__head">
-    <h2 class="side-pane__title">Low tide</h2>
-    <button type="button" class="icon-btn icon-btn--sm" aria-label="Close"><span class="ri ri-x" aria-hidden="true"></span></button>
-  </header>
-  <div class="side-pane__body">Marrow & Kin, 3:42</div>
-</aside>
-```
-
-| Class | Kind | Use |
-| --- | --- | --- |
-| `.side-pane__head` | part | Its top row: what is open, and the actions on it. |
-| `.side-pane__title` | part | The name of what is open. One line. |
-| `.side-pane__body` | part | What it shows; it scrolls on its own. |
 
 ## Running text
 

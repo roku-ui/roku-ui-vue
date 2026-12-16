@@ -135,6 +135,21 @@ import { RConfirmHost, RMenuHost, RSidebar, RToastHost } from '@roku-ui/vue'
 | `RConfirmHost` | `await useConfirm().confirm({ title: 'Delete it?' })` |
 | `RMenuHost` | `useMenu().openFromEvent(event, items)` |
 
+## Installed on a phone
+
+The `.shell` fills the screen of an app added to the home screen, and keeps clear of the
+status bar and the home indicator. iOS reports those two only to a page that asks for the
+whole screen, in `index.html`:
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+```
+
+Do not give the `.shell` a height in `vh` or `dvh`: an installed iOS app covers the part
+that is too much, or leaves a strip below the part that is missing. A browser on a
+computer shows neither, so look at it on a phone.
+
 ## Light and dark
 
 Dark is the default. To follow the device and let the user choose, see

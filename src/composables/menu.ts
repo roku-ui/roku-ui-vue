@@ -10,7 +10,7 @@ export interface MenuAction {
   danger?: boolean
   /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */
   shortcut?: string
-  /** Items of a second level, or a function that loads them when the item is reached. */
+  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */
   submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])
   /** What the item does. The menu closes first; a returned promise is awaited. */
   onSelect?: () => unknown

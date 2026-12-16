@@ -18,13 +18,16 @@ const tracks: Track[] = [
 const menu = useMenu()
 const toast = useToast()
 
+function playlist(track: Track, name: string): MenuItem {
+  return { id: name, label: name, onSelect: () => toast.show(`Added "${track.title}" to ${name}`) }
+}
+
 async function loadPlaylists(track: Track): Promise<MenuItem[]> {
   await new Promise(resolve => setTimeout(resolve, 400))
-  return ['Evening rotation', 'Long drives'].map(name => ({
-    id: name,
-    label: name,
-    onSelect: () => toast.show(`Added "${track.title}" to ${name}`),
-  }))
+  return [
+    ...['Evening rotation', 'Long drives'].map(name => playlist(track, name)),
+    { id: 'archive', label: 'Archive', submenu: ['Summer 2024', 'Winter 2023'].map(name => playlist(track, name)) },
+  ]
 }
 
 function actions(track: Track): MenuItem[] {
