@@ -427,15 +427,21 @@ import { ref, useTemplateRef } from 'vue'
 
 const selected = ref(new Set<string>())
 let before = new Set<string>()
+let kept = new Set<string>()
 
 const grid = useTemplateRef('grid')
 const { dragging, style } = useDragSelect(grid, {
   items: '.photo',
   onStart: (event) => {
+    kept = selected.value
     before = event.shiftKey || event.ctrlKey ? new Set(selected.value) : new Set()
   },
   onSelect: (items) => {
     selected.value = new Set([...before, ...items.map(item => item.dataset.id!)])
+  },
+  // Esc gives the drag up.
+  onCancel: () => {
+    selected.value = kept
   },
 })
 </script>

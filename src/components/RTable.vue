@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends TableRow">
 // Rows compared down their columns, with a keyboard: one row is current, rows
-// can be ticked, ordered by a column, and opened to show the rows in them. For
+// can be selected, ordered by a column, and opened to show the rows in them. For
 // figures that are only read, write a .table by hand; for a hierarchy with
 // nothing to compare, use <RTree>. Renders .table in a .table-box
 // (components.css).
@@ -10,11 +10,18 @@
 // so a branch keeps its rows).
 //
 // The table is one Tab stop, the current row. Up / Down, Home / End move; Enter
-// or a double click activates; Space ticks, with `selectable`. Right opens a
+// or a double click activates. Right opens a
 // row that holds rows, then goes into the cells, where Right / Left step and Up
 // / Down keep the column; Left from the first cell comes back to the row, then
 // closes it or goes out to its parent; `*` opens every row beside the current
 // one. It is an ARIA grid, and a treegrid when a row holds rows.
+//
+// With `selectable`, rows are selected as files are on a desktop: a press takes
+// one row, with Ctrl (Cmd) it adds or leaves out one, with Shift it takes all
+// from the last one; a drag draws a box over them. Space is Ctrl and a press;
+// Shift with Up / Down, Home / End selects on the way; Ctrl+A takes every row
+// drawn, Esc none. Going to another row without Shift keeps the selection. On a
+// touch screen each row has a box to tick instead.
 import type { TreeRow } from '../utils/tree-rows'
 import { computed, nextTick, ref } from 'vue'
 import { useTreeRows } from '../utils/tree-rows'
@@ -34,9 +41,9 @@ export interface TableRow {
   children?: readonly TableRow[]
   /** Drawn dimmed, its label struck through: something that ended, kept for the record. */
   muted?: boolean
-  /** It cannot be ticked, and the box of the row it is in leaves it out; it can still be activated. */
+  /** It cannot be selected, and the row it is in leaves it out; it can still be activated. */
   unselectable?: boolean
-  /** It cannot be activated or ticked; it can still be moved to and opened. */
+  /** It cannot be activated or selected; it can still be moved to and opened. */
   disabled?: boolean
 }
 
@@ -69,7 +76,7 @@ const props = defineProps<{
   rows: readonly T[]
   /** What the table holds, for a screen reader: "Runs", "Memories". */
   label: string
-  /** Show a box on every row to tick it; the ticked rows are `v-model:selected`. */
+  /** Rows can be selected, with the pointer, the keyboard or a box dragged over them: `v-model:selected`. */
   selectable?: boolean
   /** The names of the columns stay in view while the rows scroll under them. */
   sticky?: boolean
@@ -101,14 +108,16 @@ const sort = defineModel<TableSort | null>('sort', { default: null })
 const expanded = defineModel<string[]>('expanded', { default: () => [] })
 /** The key of the current row: where the keyboard is, and the row that stays filled. */
 const current = defineModel<string | undefined>('current')
-/** The keys of the ticked rows, with `selectable`. Of a row that holds rows, those in it. */
+/** The keys of the selected rows, with `selectable`. Never of a row that holds rows: of those in it. */
 const selected = defineModel<string[]>('selected', { default: () => [] })
 
 const root = ref<HTMLElement>()
 
-const { rows: drawn, insertBefore, tabStop, visibleKeys, rowId, rowElement, toggle, focusRow, tickState, tick, onRowKey, reveal, focus } = useTreeRows<T>({
+const { rows: drawn, insertBefore, tabStop, visibleKeys, rowId, rowElement, toggle, focusRow, tickState, tick, onPointerdown, press, onSelectKey, onRowKey, dragging, dragStyle, reveal, focus } = useTreeRows<T>({
   nodes: () => props.rows,
   root,
+  row: '.table__row',
+  selectable: () => props.selectable,
   expanded,
   current,
   selected,
@@ -178,6 +187,19 @@ const controls = 'a[href], button:not(:disabled), input:not(:disabled), select:n
 function fromControl(event: Event): boolean {
   return (event.target as Element).closest(controls) !== event.currentTarget
     && (event.target as Element).closest(controls) !== null
+}
+
+function onClick(event: MouseEvent, row: TreeRow<T>): void {
+  if (fromControl(event)) {
+    current.value = row.node.key
+  }
+  // The arrow opens the row and leaves the selection alone.
+  else if (row.node.children && (event.target as Element).closest('.tree__toggle')) {
+    focusRow(row.node.key, false)
+  }
+  else {
+    press(event, row)
+  }
 }
 
 function onDoubleClick(event: MouseEvent, row: TreeRow<T>): void {
@@ -271,17 +293,16 @@ function onCellKey(event: KeyboardEvent, at: number): boolean {
 }
 
 function onKeydown(event: KeyboardEvent, at: number): void {
-  if (event.altKey || event.ctrlKey || event.metaKey) {
-    return
-  }
   const target = event.target as HTMLElement
   const inCell = target !== event.currentTarget
   // A field in a cell keeps every key; so does what a control does with Enter and Space.
-  if (target.matches('input, textarea, select, [contenteditable]') || (inCell && (onCellKey(event, at) || target.tagName !== 'TD'))) {
+  if (target.matches('input, textarea, select, [contenteditable]') || onSelectKey(event, at)) {
+    return
+  }
+  if (event.altKey || event.ctrlKey || event.metaKey || (inCell && (onCellKey(event, at) || target.tagName !== 'TD'))) {
     return
   }
   onRowKey(event, at, {
-    selectable: props.selectable,
     activate,
     enter: activate,
     menu: (from, node) => emit('menu', from, node),
@@ -308,6 +329,7 @@ defineExpose({ reveal, focus, visibleKeys })
       :role="nested ? 'treegrid' : 'grid'"
       :aria-label="label"
       :aria-multiselectable="selectable || undefined"
+      @pointerdown="onPointerdown"
     >
       <thead>
         <tr>
@@ -375,7 +397,7 @@ defineExpose({ reveal, focus, visibleKeys })
             :aria-selected="selectable ? tickState(row.node).checked : undefined"
             :aria-disabled="row.node.disabled || undefined"
             :tabindex="tabStop === row.node.key ? 0 : -1"
-            @click="current = row.node.key"
+            @click="onClick($event, row)"
             @dblclick="onDoubleClick($event, row)"
             @keydown="onKeydown($event, at)"
             @focusin="current = row.node.key"
@@ -438,6 +460,11 @@ defineExpose({ reveal, focus, visibleKeys })
                   class="tree__note"
                 >{{ row.node.note }}</span>
                 <span
+                  v-if="selectable && row.node.children && !row.open && tickState(row.node).ticked > 0"
+                  class="badge"
+                  aria-hidden="true"
+                >{{ tickState(row.node).ticked }}</span>
+                <span
                   v-if="$slots.actions"
                   class="table__actions"
                 >
@@ -462,5 +489,12 @@ defineExpose({ reveal, focus, visibleKeys })
         </template>
       </tbody>
     </table>
+    <Teleport to="body">
+      <div
+        v-if="dragging"
+        class="drag-select"
+        :style="dragStyle"
+      />
+    </Teleport>
   </div>
 </template>

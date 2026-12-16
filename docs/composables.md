@@ -201,8 +201,11 @@ grid, files in a list. Give it the element that holds them and, inside that
 element, draw `<div v-if="dragging" class="drag-select" :style="style" />`.
 It starts with the main button of a mouse, not on a control, and never by
 touch, where the same gesture scrolls. A drag is no click: the click that
-would follow it is stopped. Selecting by dragging alone leaves out the
-keyboard: give each item a checkbox or a click of its own as well.
+would follow it is stopped. Near the top or bottom edge of what scrolls (the
+container or a box around it) the drag scrolls it; Esc gives the drag up.
+Selecting by dragging alone leaves out the keyboard: give each item a
+checkbox or a click of its own as well. `<RTable>` and `<RTree>` do all of
+this with `selectable`.
 
 Returns:
 
@@ -219,6 +222,8 @@ interface DragSelectOptions {
   onStart?: (event: PointerEvent) => void
   /** Called when the button is let go after a drag. */
   onEnd?: (event: PointerEvent) => void
+  /** Called when Esc gives the drag up: put back what was selected before it. */
+  onCancel?: () => void
 }
 ```
 

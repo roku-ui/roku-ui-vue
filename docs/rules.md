@@ -91,7 +91,7 @@ What this design does and what it never does. Read before writing interface code
 | A number that has to be exact | `RNumberField` (never an `<input type="number">`) |
 | A setting that applies at once | `RSwitch` |
 | Filter by a set of tags | `<button class="chip">` with `aria-pressed` |
-| Select things by dragging a box over them | `useDragSelect`, with a checkbox on each as well |
+| Select things by dragging a box over them | `useDragSelect`, with a checkbox on each as well; rows, `selectable` on `RTable` or `RTree` |
 | A list of actions on a thing | `useMenu` (and a "more" `RButton` that opens it) |
 | A few controls against a button | `RPopover` |
 | A task that needs focus | `RDialog` |
@@ -122,7 +122,7 @@ What this design does and what it never does. Read before writing interface code
 | Where one is in a task of several steps | `.steps` |
 | A state at a glance, beside its word | `.dot` |
 | How many are waiting | `.badge`; on the corner of a button, in an `.indicator` |
-| Figures compared down columns | `.table`; with a current row, ticks or rows that open, `RTable` |
+| Figures compared down columns | `.table`; with a current row, rows to select or rows that open, `RTable` |
 
 ## Conversations
 

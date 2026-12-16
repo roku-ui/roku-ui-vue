@@ -200,7 +200,7 @@ Things nested in things, opened a level at a time: folders and files, paths and 
 | `.tree__label` | part | The name of the node. One line, cut with an ellipsis. |
 | `.tree__indent` | part | The room the levels above take, with a guide line down the middle of each. |
 | `.tree__toggle` | part | The arrow of a branch; empty on a leaf, so labels line up. It turns down when the branch is open. |
-| `.tree__check` | part | The box that ticks a row. Until something is ticked it shows only on the row under the pointer and the current one. |
+| `.tree__check` | part | The box that ticks a row. Only on a touch screen, which has no Shift, no Ctrl and no dragging over rows: elsewhere the fill says what is selected. |
 | `.tree__icon` | part | The icon before the label: a folder, a file type. |
 | `.tree__note` | part | After the label, dimmed: a count, a state. |
 | `.tree__actions` | part | Buttons for the row, shown when it is hovered or current. They sit after the label, before the columns. |
@@ -225,7 +225,7 @@ Rows of figures compared down their columns: a ranking, a list of runs. Hovering
 
 | Class | Kind | Use |
 | --- | --- | --- |
-| `.table__row` | part | A row `<RTable>` renders. The current one stays filled; a tick alone does not fill it. |
+| `.table__row` | part | A row `<RTable>` renders. The current one stays filled, and so do the selected ones. |
 | `.table__cell` | part | Any other column: one line, cut with an ellipsis. |
 | `.table--sticky` | variant | The head stays in view while the rows scroll under it: for a table in a box that scrolls. |
 | `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. |

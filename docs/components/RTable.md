@@ -1,6 +1,6 @@
 # RTable
 
-Rows compared down their columns, with a keyboard: one row is current, rows can be ticked,
+Rows compared down their columns, with a keyboard: one row is current, rows can be selected,
 ordered by a column, and opened to show the rows in them.
 
 Figures that are only read need no component: write a
@@ -98,7 +98,7 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
       </template>
     </RTable>
     <p class="text-text-3 m-0 mt-3 text-sm">
-      {{ selected.length }} ticked<template v-if="opened">
+      {{ selected.length }} selected<template v-if="opened">
         · opened {{ opened }}
       </template>
     </p>
@@ -109,8 +109,7 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
 
 ## Notes
 
-- The first column names the row: it shows `label`, after the `icon`, the box and the
-  arrow. Every other column shows the field of the row that has its `key`, or what the
+- The first column names the row: it shows `label`, after the arrow and the `icon`. Every other column shows the field of the row that has its `key`, or what the
   slot `cell-<key>` draws: a date in the user's format, a chip, an ID in the monospace
   font.
 - Rows may hold fields of their own. Extend `TableRow`, with `children` of the same type,
@@ -123,8 +122,8 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
   `expandAll` opens all of them without touching it, for a search.
 - A press makes a row current, and `activate` fires on Enter or a double click. To show the
   detail of whatever row is current in a `.side-pane`, follow `v-model:current` instead.
-- With `selectable`, the box of a row that holds rows ticks those in it;
-  `v-model:selected` holds only the rows that hold none.
+- `v-model:selected` holds only rows that hold none. How rows get into it is under
+  [Selecting](#selecting).
 - `hideBelow` goes by the width of the table, not of the window: a table beside an open
   pane drops its columns too. Leave out only what the detail of the row still shows.
 - `sticky` keeps the names of the columns in view. The table does not scroll by itself:
@@ -139,6 +138,33 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
   as drawn.
 - Every row open is a row drawn: past a few thousand, load or page them.
 
+## Selecting
+
+With `selectable`, rows are selected as files are on a desktop. There is no box on a row:
+the selected ones are filled, the current one a step less.
+
+| With the pointer | |
+| --- | --- |
+| A press on a row | Selects it alone. On a row that holds rows, or its arrow: changes nothing |
+| Ctrl or Cmd and a press | Adds it, or leaves it out. On a row that holds rows: everything in it |
+| Shift and a press | All from the last row to it, in place of the selection; with Ctrl or Cmd, added to it |
+| A drag, from anywhere on a row but a control | The rows the box touches; with Shift, Ctrl or Cmd, added. At the edge it scrolls; Esc puts back what was selected |
+
+- **Passing over a closed row does not select what is in it.** Shift, a drag and Ctrl+A
+  take only rows that are drawn, so nothing is selected (and then deleted) unseen. Space
+  or Ctrl and a press on the row itself takes all of it, closed or not, and while it is
+  closed a badge on it counts how many in it are selected.
+- Moving with the arrow keys keeps the selection: go to a row and press Space to add it.
+- Esc clears the selection and goes no further. With nothing selected the table leaves it
+  alone, so the app can close a pane with it.
+- Where the pointer is coarse (a touch screen) each row shows a box to tick, and a press
+  on a row does not change the selection.
+- Say how many are selected, with what can be done to them. A bar that appears must not
+  push the table down: it would move the rows under a double click or a drag. Put it at
+  the foot, or in a place that is always there.
+- Keys of the app's own (J and K) can hand the table an arrow: dispatch a `keydown` with
+  `key: 'ArrowDown'`, `bubbles: true` and the same `shiftKey` on the event's target.
+
 ## Keys
 
 | Key | On a row | In a cell |
@@ -148,8 +174,13 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
 | Left | Closes the row, or goes out to the one it is in | The cell before, then back to the row |
 | Home / End | The first or last row | The first or last cell |
 | Enter | Activates | Activates; on a button, presses it |
-| Space | Ticks, with `selectable` | Ticks; on a button, presses it |
+| Space | Adds the row to the selection, or leaves it out | The same; on a button, presses it |
+| Shift + Up / Down / Home / End | Selects on the way, from where it started | The same, from its row |
+| Ctrl or Cmd + A | Selects every row drawn | The same |
+| Esc | Clears the selection | The same |
 | `*` | Opens every row beside it | The same |
+
+Those that select need `selectable`.
 
 ## API
 
@@ -161,14 +192,14 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
 | `columns` (required) | `readonly TableColumn[]` |  | The columns, in order. The first one names the row. |
 | `rows` (required) | `readonly T[]` |  | The rows, in the order to draw them. They may hold fields of their own, for the columns. |
 | `label` (required) | `string` |  | What the table holds, for a screen reader: "Runs", "Memories". |
-| `selectable` | `boolean` |  | Show a box on every row to tick it; the ticked rows are `v-model:selected`. |
+| `selectable` | `boolean` |  | Rows can be selected, with the pointer, the keyboard or a box dragged over them: `v-model:selected`. |
 | `sticky` | `boolean` |  | The names of the columns stay in view while the rows scroll under them. |
 | `expandAll` | `boolean` |  | Every row open, whatever `expanded` says: while a search shows only what matches. |
 | `insertAt` | `string` |  | The key of the row whose rows the `insert` slot leads; `''` for the top of the table. The row is shown open. |
 | `v-model:sort` | `TableSort \| null` | `null` | The column the rows are ordered by, or null for the order given. |
 | `v-model:expanded` | `string[]` | `[]` | The keys of the open rows. |
 | `v-model:current` | `string` |  | The key of the current row: where the keyboard is, and the row that stays filled. |
-| `v-model:selected` | `string[]` | `[]` | The keys of the ticked rows, with `selectable`. Of a row that holds rows, those in it. |
+| `v-model:selected` | `string[]` | `[]` | The keys of the selected rows, with `selectable`. Never of a row that holds rows: of those in it. |
 
 ### Events
 

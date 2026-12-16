@@ -1,9 +1,15 @@
 // What <RTree> and <RTable> share: rows that can hold rows. Which are open and
-// so drawn, which one is current, what a tick on a branch means, and the keys
-// that go from row to row. How a row looks, and what a press on it does, is
-// each component's own.
+// so drawn, which one is current, which are selected (by a press, a key or a box
+// dragged over them), and the keys that go from row to row. How a row looks, and
+// what else a press on it does, is each component's own.
+//
+// Only leaves are selected. Pointing at one branch (Space, Ctrl and a press)
+// takes every leaf in it. Sweeping over many rows (Shift, a drag, Ctrl+A) takes
+// only the leaves that are drawn: a closed branch among them may hold what the
+// person has not seen, and what is selected may be about to be deleted.
 import type { Ref } from 'vue'
 import { computed, nextTick, useId, watch } from 'vue'
+import { useDragSelect } from '../composables/drag-select'
 
 export interface TreeItem {
   key: string
@@ -25,6 +31,8 @@ export interface TreeRow<T> {
 export interface TickState {
   checked: boolean
   mixed: boolean
+  /** How many leaves in it are ticked. */
+  ticked: number
   /** Nothing in it can be ticked. */
   empty: boolean
 }
@@ -32,6 +40,9 @@ export interface TickState {
 export interface TreeRowsOptions<T> {
   nodes: () => readonly T[]
   root: Ref<HTMLElement | undefined>
+  /** Selector of a row in the root. */
+  row: string
+  selectable: () => boolean | undefined
   expanded: Ref<string[]>
   current: Ref<string | undefined>
   selected: Ref<string[]>
@@ -40,13 +51,20 @@ export interface TreeRowsOptions<T> {
 }
 
 export interface RowKeyActions<T> {
-  selectable: boolean | undefined
   activate: (row: TreeRow<T>) => void
   menu: (event: KeyboardEvent, node: T) => void
   /** Enter, where it does something else than open a branch or activate a leaf. */
   enter?: (row: TreeRow<T>) => void
   /** Right on a leaf or an open branch, where that does not go to the first child. */
   into?: (row: TreeRow<T>) => void
+}
+
+/** Rows selected from one to another, with Shift: the end moves, the anchor stays. */
+interface Reach {
+  anchor: string
+  end: string
+  /** What was selected before, when the rows are added to it. */
+  base?: string[]
 }
 
 export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
@@ -173,6 +191,7 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
         // A leaf shows what it was given, even one that cannot be ticked here.
         checked: children ? sum.ticked > 0 && sum.ticked === sum.all : selectedSet.value.has(node.key),
         mixed: sum.ticked > 0 && sum.ticked < sum.all,
+        ticked: sum.ticked,
         empty: sum.all === 0,
       })
       return sum
@@ -204,6 +223,133 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
     }
     selected.value = [...next]
   }
+
+  function select(keys: Iterable<string>): void {
+    const next = new Set(keys)
+    if (next.size !== selected.value.length || selected.value.some(key => !next.has(key))) {
+      selected.value = [...next]
+    }
+  }
+
+  /** The leaves among these rows: what sweeping over them takes. */
+  function swept(over: ReadonlyArray<TreeRow<T>>): string[] {
+    return over.filter(({ node }) => !node.children && !node.disabled && !node.unselectable).map(({ node }) => node.key)
+  }
+
+  let reach: Reach | undefined
+  // Going to a row any other way starts from there.
+  watch(current, (key) => {
+    if (reach?.end !== key) {
+      reach = undefined
+    }
+  })
+
+  /** Select from the anchor to the row with this key. The anchor is the row it started `from`, until something else is done. */
+  function extend(key: string, from: string | undefined, before = reach, add = false): void {
+    const going = before?.end === from ? before : undefined
+    const keys = visibleKeys.value
+    const anchor = [going?.anchor, from].find(candidate => candidate !== undefined && keys.includes(candidate)) ?? key
+    const [first, last] = [keys.indexOf(anchor), keys.indexOf(key)].sort((a, b) => a - b) as [number, number]
+    const base = add ? going?.base ?? selected.value : undefined
+    reach = { anchor, end: key, base }
+    select([...base ?? [], ...swept(rows.value.slice(first, last + 1))])
+  }
+
+  /** Where the keyboard was when the pointer went down, which may have moved it; and by what. */
+  let down: { current?: string, reach?: Reach, touch: boolean } | undefined
+
+  function onPointerdown(event: PointerEvent): void {
+    down = { current: current.value, reach, touch: event.pointerType === 'touch' }
+  }
+
+  /** A row was pressed. True when that only selected: a modifier was held. */
+  function press(event: MouseEvent, row: TreeRow<T>): boolean {
+    const { key } = row.node
+    const before = down ?? { current: current.value, reach, touch: false }
+    down = undefined
+    current.value = key
+    if (!options.selectable()) {
+      return false
+    }
+    // Where a drag may begin, the press itself does not move the focus.
+    rowElement(key)?.focus({ preventScroll: true })
+    const add = event.ctrlKey || event.metaKey
+    if (event.shiftKey) {
+      extend(key, before.current, before.reach, add)
+      return true
+    }
+    if (add) {
+      reach = undefined
+      tick(row.node)
+      return true
+    }
+    // A finger has boxes to select with, and a press on a branch is about the branch.
+    if (!before.touch && !row.node.children) {
+      reach = undefined
+      select(swept([row]))
+    }
+    return false
+  }
+
+  /** A key that selects, pressed on the row at `at`. False when it is not one. */
+  function onSelectKey(event: KeyboardEvent, at: number): boolean {
+    if (!options.selectable() || event.altKey) {
+      return false
+    }
+    if (event.ctrlKey || event.metaKey) {
+      if (event.shiftKey || event.key.toLowerCase() !== 'a') {
+        return false
+      }
+      reach = undefined
+      select(swept(rows.value))
+    }
+    else if (event.key === 'Escape' && selected.value.length > 0) {
+      reach = undefined
+      select([])
+      // Only the selection: what is around the rows (a dialog, a pane) stays open.
+      event.stopPropagation()
+    }
+    else if (event.shiftKey && ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+      const end = rows.value.length - 1
+      const to = { ArrowUp: Math.max(at - 1, 0), ArrowDown: Math.min(at + 1, end), Home: 0, End: end }[event.key]!
+      const { key } = rows.value[to]!.node
+      extend(key, rows.value[at]!.node.key)
+      focusRow(key)
+    }
+    else {
+      return false
+    }
+    event.preventDefault()
+    return true
+  }
+
+  let beforeDrag: string[] = []
+  let dragBase: string[] | undefined
+  let dragged: string[] = []
+
+  const { dragging, style: dragStyle } = useDragSelect(() => options.selectable() ? root.value : undefined, {
+    items: options.row,
+    onStart: (event) => {
+      beforeDrag = selected.value
+      dragBase = event.shiftKey || event.ctrlKey || event.metaKey ? beforeDrag : undefined
+      dragged = []
+    },
+    onSelect: (items) => {
+      const ids = new Set(items.map(item => item.id))
+      const touched = rows.value.filter(({ node }) => ids.has(rowId(node.key)))
+      dragged = touched.map(({ node }) => node.key)
+      select([...dragBase ?? [], ...swept(touched)])
+    },
+    // The keyboard goes on from the last row.
+    onEnd: () => {
+      const end = dragged.at(-1)
+      if (end !== undefined) {
+        reach = { anchor: dragged[0]!, end, base: dragBase }
+        focusRow(end, false)
+      }
+    },
+    onCancel: () => select(beforeDrag),
+  })
 
   /** A key pressed on the row at `at`. One it knows is taken: its default is prevented. */
   function onRowKey(event: KeyboardEvent, at: number, actions: RowKeyActions<T>): void {
@@ -262,7 +408,8 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
         break
       }
       case ' ': {
-        if (actions.selectable) {
+        if (options.selectable()) {
+          reach = undefined
           tick(node)
         }
         else {
@@ -323,5 +470,24 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
     focusRow(tabStop.value, false)
   }
 
-  return { rows, insertBefore, tabStop, visibleKeys, rowId, rowElement, toggle, focusRow, tickState, tick, onRowKey, reveal, focus }
+  return {
+    rows,
+    insertBefore,
+    tabStop,
+    visibleKeys,
+    rowId,
+    rowElement,
+    toggle,
+    focusRow,
+    tickState,
+    tick,
+    onPointerdown,
+    press,
+    onSelectKey,
+    onRowKey,
+    dragging,
+    dragStyle,
+    reveal,
+    focus,
+  }
 }

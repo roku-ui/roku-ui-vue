@@ -75,7 +75,7 @@ function menu(event: MouseEvent | KeyboardEvent, node: TreeNode): void {
       </template>
     </RTree>
     <p class="text-text-3 m-0 mt-3 text-sm">
-      {{ selected.length }} ticked<template v-if="opened">
+      {{ selected.length }} selected<template v-if="opened">
         · opened {{ opened }}
       </template>
     </p>
@@ -90,8 +90,11 @@ function menu(event: MouseEvent | KeyboardEvent, node: TreeNode): void {
   `computed`), and keep what the person did in the models. `v-model:expanded` holds the
   open branches; store it (`localStorage`) to bring the tree back as it was.
 - `v-model:current` is the row the keyboard is on, and the one that stays filled. It is
-  not the selection: with `selectable`, ticked leaves are `v-model:selected`, and a
-  branch's box ticks every leaf in it.
+  not the selection: with `selectable`, that is `v-model:selected`, the keys of leaves.
+- Leaves are selected with the pointer, the keyboard and a dragged box
+  [as in `RTable`](RTable.md#selecting): Ctrl and a press on a branch, or Space, takes
+  every leaf in it; Shift, a drag and Ctrl+A take only leaves that are drawn. Here a press
+  on a leaf activates it too; with Ctrl or Shift a press only selects.
 - `activate` fires for a leaf clicked or entered, and for a branch double-clicked: open
   the detail of the thing beside the tree (`.side-pane`). Follow `current` instead to
   show the detail of whatever row the arrow keys land on.
@@ -119,12 +122,12 @@ function menu(event: MouseEvent | KeyboardEvent, node: TreeNode): void {
 | --- | --- | --- | --- |
 | `nodes` (required) | `readonly TreeNode[]` |  | The nodes at the top, in order. |
 | `label` (required) | `string` |  | What the tree holds, for a screen reader: "Files", "Memories". |
-| `selectable` | `boolean` |  | Show a box on every row to tick it; the ticked leaves are `v-model:selected`. |
+| `selectable` | `boolean` |  | Leaves can be selected, with the pointer, the keyboard or a box dragged over them: `v-model:selected`. |
 | `expandAll` | `boolean` |  | Every branch open, whatever `expanded` says: while a search shows only what matches. |
 | `insertAt` | `string` |  | The key of the branch whose children the `insert` slot leads; `''` for the top of the tree. The branch is shown open. |
 | `v-model:expanded` | `string[]` | `[]` | The keys of the open branches. |
 | `v-model:current` | `string` |  | The key of the current row: where the keyboard is, and the row that stays filled. |
-| `v-model:selected` | `string[]` | `[]` | The keys of the ticked leaves, with `selectable`. |
+| `v-model:selected` | `string[]` | `[]` | The keys of the selected leaves, with `selectable`. |
 
 ### Events
 

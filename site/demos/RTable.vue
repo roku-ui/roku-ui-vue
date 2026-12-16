@@ -85,7 +85,7 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
       </template>
     </RTable>
     <p class="text-text-3 m-0 mt-3 text-sm">
-      {{ selected.length }} ticked<template v-if="opened">
+      {{ selected.length }} selected<template v-if="opened">
         · opened {{ opened }}
       </template>
     </p>

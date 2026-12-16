@@ -2602,6 +2602,26 @@ a.chip:hover {
   color: var(--text);
 }
 
+/* Where rows can be selected, the selected ones are filled, and the current one
+   a step less; a row that is both, a step more. Dragging over them selects
+   them, not their text. */
+[aria-multiselectable='true'] .tree__row.is-current {
+  background: var(--fill-hover);
+}
+
+[aria-multiselectable='true'] .tree__row[aria-selected='true'] {
+  background: var(--fill-active);
+  color: var(--text);
+}
+
+[aria-multiselectable='true'] .tree__row.is-current[aria-selected='true'] {
+  background: color-mix(in srgb, var(--text) 10%, var(--fill-active));
+}
+
+.table[aria-multiselectable='true'] .table__row {
+  user-select: none;
+}
+
 /* An empty box would sink into the fill: here it starts a step higher. */
 :is(.tree__row, .table__row).is-current {
   --groove: var(--line-3);
@@ -2655,14 +2675,16 @@ a.chip:hover {
   color: var(--text);
 }
 
-/* The box that ticks a row. Until something is ticked it shows only on the row under the pointer and the current one. */
+/* The box that ticks a row. Only on a touch screen, which has no Shift, no Ctrl
+   and no dragging over rows: elsewhere the fill says what is selected. */
 .tree__check {
+  display: none;
   margin: 0 0.125rem;
 }
 
-@media (hover: hover) {
-  :is(.tree, .table):not(:has(.tree__check:is(:checked, :indeterminate))) :is(.tree__row, .table__row):not(:hover, .is-current) .tree__check {
-    opacity: 0;
+@media (pointer: coarse) {
+  .tree__check {
+    display: block;
   }
 }
 
@@ -2804,6 +2826,19 @@ a.chip:hover {
   background: var(--fill-active);
 }
 
+/* As in a tree: selected, current, and both. */
+.table[aria-multiselectable='true'] tbody tr.is-current > td {
+  background: var(--fill-hover);
+}
+
+.table[aria-multiselectable='true'] tbody tr[aria-selected='true'] > td {
+  background: var(--fill-active);
+}
+
+.table[aria-multiselectable='true'] tbody tr.is-current[aria-selected='true'] > td {
+  background: color-mix(in srgb, var(--text) 10%, var(--fill-active));
+}
+
 /* The head stays in view while the rows scroll under it: for a table in a box
    that scrolls. */
 .table--sticky th {
@@ -2880,8 +2915,8 @@ a.chip:hover {
   container: table / inline-size;
 }
 
-/* A row <RTable> renders. The current one stays filled; a tick alone does not
-   fill it. */
+/* A row <RTable> renders. The current one stays filled, and so do the selected
+   ones. */
 .table__row {
   cursor: default;
 }
@@ -3967,7 +4002,7 @@ button.activity[aria-expanded='true'] {
    inside the container given to useDragSelect(), with the style it returns. */
 .drag-select {
   position: fixed;
-  z-index: var(--z-sticky);
+  z-index: var(--z-popover);
   border: 1px solid var(--focus);
   border-radius: 2px;
   background: color-mix(in srgb, var(--focus) 14%, transparent);

@@ -74,6 +74,19 @@ function place(): string {
   return `${name} ${at.tagName === 'TD' ? [...row.children].indexOf(at) : at.textContent}`
 }
 
+const selected = () => wrapper.props('selected')
+/** Rows 20px tall, from 0 down. */
+async function layOut(): Promise<void> {
+  await nextTick()
+  wrapper.find('table').element.getBoundingClientRect = () => new DOMRect(0, 0, 200, 180)
+  for (const [at, row] of rows().entries()) {
+    row.element.getBoundingClientRect = () => new DOMRect(0, at * 20, 200, 20)
+  }
+}
+function pointer(target: EventTarget, type: string, y: number, init: PointerEventInit = {}) {
+  return target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 50, clientY: y, pointerType: 'mouse', ...init }))
+}
+
 describe('table', () => {
   it('is a grid while no row holds rows, and shows the fields of a row', () => {
     make({ rows: flat })
@@ -188,6 +201,182 @@ describe('table', () => {
     expect(boxes()[0]!.indeterminate).toBe(true)
     expect(boxes().map(box => box.disabled)).toEqual([false, false, false, true, true])
     expect(rows().map(row => row.attributes('aria-selected'))).toEqual(['false', 'true', 'false', 'false', 'false'])
+  })
+
+  describe('selecting', () => {
+    const many: Run[] = [
+      { key: 'p', label: 'p' },
+      { key: 'a', label: 'a', children: [{ key: 'a/x', label: 'x' }, { key: 'a/n', label: 'n', unselectable: true }, { key: 'a/y', label: 'y' }] },
+      { key: 'shut', label: 'shut', children: [{ key: 'shut/1', label: 'one' }, { key: 'shut/2', label: 'two' }] },
+      { key: 'off', label: 'off', disabled: true },
+      { key: 'q', label: 'q' },
+      { key: 'r', label: 'r' },
+    ]
+    // p, a, x, n, y, shut, off, q, r
+    const keys = ['p', 'a', 'a/x', 'a/n', 'a/y', 'shut', 'off', 'q', 'r']
+    const open = (props: Record<string, unknown> = {}, slots = {}) => make({ rows: many, expanded: ['a'], selectable: true, ...props }, slots)
+    const click = (row: string, init: MouseEventInit = {}) => rows()[keys.indexOf(row)]!.trigger('click', init)
+    async function drag(from: string, y: number, init: PointerEventInit = {}): Promise<void> {
+      const at = keys.indexOf(from)
+      pointer(rows()[at]!.find('td').element, 'pointerdown', at * 20 + 10, init)
+      pointer(globalThis, 'pointermove', y, init)
+      await nextTick()
+    }
+
+    it('takes one row on a press, adds one with ctrl or cmd, and all from the last one with shift', async () => {
+      open()
+      await click('q')
+      expect(selected()).toEqual(['q'])
+      await click('p')
+      expect(selected()).toEqual(['p'])
+      await click('r', { ctrlKey: true })
+      await click('q', { metaKey: true })
+      expect(selected()).toEqual(['p', 'r', 'q'])
+      await click('r', { ctrlKey: true })
+      expect(selected()).toEqual(['p', 'q'])
+      await click('a/y')
+      await click('p', { shiftKey: true })
+      expect(selected()).toEqual(['p', 'a/x', 'a/y'])
+      // From the same row, the other way.
+      await click('q', { shiftKey: true })
+      expect(selected()).toEqual(['a/y', 'q'])
+      expect(wrapper.props('current')).toBe('q')
+    })
+
+    it('adds a stretch of rows with ctrl and shift', async () => {
+      open()
+      await click('p')
+      await click('a/y', { ctrlKey: true })
+      await click('r', { ctrlKey: true, shiftKey: true })
+      expect(selected()).toEqual(['p', 'a/y', 'q', 'r'])
+      await click('q', { ctrlKey: true, shiftKey: true })
+      expect(selected()).toEqual(['p', 'a/y', 'q'])
+    })
+
+    it('leaves the selection alone on a press on a row that holds rows, its arrow, or a button', async () => {
+      open({ selected: ['q'] }, { actions: '<button>More</button>' })
+      await click('a')
+      await rows()[1]!.find('.tree__toggle').trigger('click')
+      expect(wrapper.props('expanded')).toEqual([])
+      await rows()[0]!.find('button').trigger('click')
+      expect(selected()).toEqual(['q'])
+      expect(wrapper.props('current')).toBe('p')
+    })
+
+    it('takes what is in a closed row only when pointed at, never in passing, and counts it there', async () => {
+      open()
+      await click('a/y')
+      await click('q', { shiftKey: true })
+      expect(selected()).toEqual(['a/y', 'q'])
+      expect(wrapper.find('.badge').exists()).toBe(false)
+      await click('shut', { ctrlKey: true })
+      expect(selected()).toEqual(['a/y', 'q', 'shut/1', 'shut/2'])
+      expect(rows()[5]!.find('.badge').text()).toBe('2')
+    })
+
+    it('selects on the way with shift, from where it started', async () => {
+      open({ current: 'a/x' })
+      await start()
+      await key('ArrowDown', { shiftKey: true })
+      await key('ArrowDown', { shiftKey: true })
+      expect(selected()).toEqual(['a/x', 'a/y'])
+      expect(place()).toBe('y')
+      await key('ArrowUp', { shiftKey: true })
+      expect(selected()).toEqual(['a/x'])
+      await key('End', { shiftKey: true })
+      expect(selected()).toEqual(['a/x', 'a/y', 'q', 'r'])
+      await key('Home', { shiftKey: true })
+      expect(selected()).toEqual(['p', 'a/x'])
+    })
+
+    it('keeps the selection while moving, and starts the next stretch from there', async () => {
+      open()
+      await start()
+      await key(' ')
+      await key('End')
+      expect(selected()).toEqual(['p'])
+      await key(' ')
+      expect(selected()).toEqual(['p', 'r'])
+      await key('ArrowUp', { shiftKey: true })
+      expect(selected()).toEqual(['q', 'r'])
+    })
+
+    it('takes every row drawn with ctrl+a, and none with esc, which it leaves alone after that', async () => {
+      open()
+      const heard: string[] = []
+      const listen = (event: KeyboardEvent): void => void heard.push(event.key)
+      globalThis.addEventListener('keydown', listen)
+      await start()
+      await key('a', { ctrlKey: true })
+      expect(selected()).toEqual(['p', 'a/x', 'a/y', 'q', 'r'])
+      heard.length = 0
+      await key('Escape')
+      expect(selected()).toEqual([])
+      expect(heard).toEqual([])
+      await key('Escape')
+      expect(heard).toEqual(['Escape'])
+      globalThis.removeEventListener('keydown', listen)
+    })
+
+    it('selects nothing without selectable', async () => {
+      open({ selectable: undefined })
+      await click('p')
+      await click('q', { shiftKey: true })
+      await key('ArrowUp', { shiftKey: true })
+      await key('a', { ctrlKey: true })
+      expect(selected()).toEqual([])
+      expect(rows()[0]!.attributes('aria-selected')).toBeUndefined()
+    })
+
+    it('leaves the selection to the boxes when a finger presses a row', async () => {
+      open({ selected: ['q'] })
+      pointer(rows()[0]!.element, 'pointerdown', 10, { pointerType: 'touch' })
+      await click('p')
+      expect(wrapper.props('current')).toBe('p')
+      expect(selected()).toEqual(['q'])
+    })
+
+    it('selects the rows a dragged box touches, and goes on from them with shift', async () => {
+      open({ selected: ['p'] })
+      await layOut()
+      await drag('a/x', 145)
+      expect(document.querySelector('body > .drag-select')).not.toBeNull()
+      expect(selected()).toEqual(['a/x', 'a/y', 'q'])
+      pointer(globalThis, 'pointermove', 85)
+      await nextTick()
+      expect(selected()).toEqual(['a/x', 'a/y'])
+      pointer(globalThis, 'pointerup', 85)
+      await click('r')
+      expect(selected()).toEqual(['a/x', 'a/y'])
+      await nextTick()
+      expect(document.querySelector('.drag-select')).toBeNull()
+      expect(place()).toBe('y')
+      await key('ArrowUp', { shiftKey: true })
+      expect(selected()).toEqual(['a/x'])
+    })
+
+    it('adds to the selection when dragged with ctrl, and puts it back on esc', async () => {
+      open({ selected: ['p'] })
+      await layOut()
+      await drag('q', 175, { ctrlKey: true })
+      expect(selected()).toEqual(['p', 'q', 'r'])
+      await key('Escape')
+      expect(selected()).toEqual(['p'])
+      pointer(globalThis, 'pointermove', 60)
+      pointer(globalThis, 'pointerup', 60)
+      expect(selected()).toEqual(['p'])
+    })
+
+    it('does not drag from a control, nor for a few pixels', async () => {
+      open({}, { actions: '<button>More</button>' })
+      await layOut()
+      pointer(rows()[0]!.find('button').element, 'pointerdown', 10)
+      pointer(globalThis, 'pointermove', 100)
+      pointer(globalThis, 'pointerup', 100)
+      await drag('p', 12)
+      pointer(globalThis, 'pointerup', 12)
+      expect(selected()).toEqual([])
+    })
   })
 
   it('shows the insert slot at the head of a row, opening it', () => {

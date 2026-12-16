@@ -105,6 +105,30 @@ describe('tree', () => {
     wrapper.unmount()
   })
 
+  it('selects with a press and a modifier without opening or activating, and with shift and the arrows', async () => {
+    const wrapper = make({ expanded: ['a'], selectable: true })
+    const rows = () => wrapper.findAll('[role=treeitem]')
+    await rows()[2]!.trigger('click')
+    expect(wrapper.props('selected')).toEqual(['a/y'])
+    expect(wrapper.emitted('activate')).toHaveLength(1)
+    // A closed branch pressed with Ctrl gives every leaf in it; passed over, none.
+    await rows()[1]!.trigger('click', { ctrlKey: true })
+    expect(wrapper.props('selected')).toEqual(['a/y', 'a/b/x'])
+    expect(rows()[1]!.find('.badge').text()).toBe('1')
+    await rows()[4]!.trigger('click', { shiftKey: true })
+    expect(wrapper.props('selected')).toEqual(['a/y', 'z'])
+    expect(wrapper.props('expanded')).toEqual(['a'])
+    expect(wrapper.emitted('activate')).toHaveLength(1)
+    await rows()[4]!.trigger('keydown', { key: 'Home', shiftKey: true })
+    expect(wrapper.props('selected')).toEqual([])
+    await rows()[0]!.trigger('keydown', { key: 'a', ctrlKey: true })
+    expect(wrapper.props('selected')).toEqual(['a/y', 'z'])
+    await rows()[0]!.find('.tree__toggle').trigger('click')
+    expect(wrapper.props('expanded')).toEqual([])
+    expect(rows()[0]!.find('.badge').text()).toBe('1')
+    wrapper.unmount()
+  })
+
   it('opens every branch with expandall, leaving expanded as it was', () => {
     const wrapper = make({ expandAll: true })
     expect(labels(wrapper)).toEqual(['a', 'b', 'x', 'y', 'c', 'z'])
