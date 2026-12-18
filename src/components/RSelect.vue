@@ -12,12 +12,10 @@
 // keys move the highlight, Enter / Space choose, Esc closes, a letter jumps to
 // the next option that starts with it. With a filter field the focus is in it:
 // letters and Space are typed there, and Esc empties it and then closes.
-import { computed, nextTick, ref, useId, watch } from 'vue'
-import { useAnchored } from '../composables/anchored'
-import { useLayer, useOutsidePress } from '../composables/layers'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
-import { createCompositionGuard } from '../utils/ime'
-import { controlFont, filterOptions, groupStarts, nextEnabled, revealOption } from '../utils/options'
+import { useListbox } from '../utils/listbox'
+import { filterOptions, groupStarts } from '../utils/options'
 
 export interface SelectOption<V extends string = string> {
   value: V
@@ -64,61 +62,47 @@ const props = withDefaults(defineProps<{
 /** The chosen value. `null` means none is chosen: the placeholder shows. */
 const model = defineModel<T | null>({ required: true })
 
-const id = useId()
 // `class` and `style` size the box; everything else (id, name, aria-*, listeners) is for the button.
 const { box: boxAttrs, control: triggerAttrs } = useControlAttrs()
 const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const layer = ref<HTMLElement>()
 const search = ref<HTMLInputElement>()
-const font = ref<Record<string, string>>()
-const open = ref(false)
-const active = ref(-1)
 const query = ref('')
-const ime = createCompositionGuard()
 
 const searchable = computed(() => props.searchLabel !== undefined)
 const shown = computed(() => filterOptions(props.options, query.value))
-const activeId = computed(() => open.value && active.value !== -1 ? optionId(active.value) : undefined)
 const current = computed(() => props.options.find(option => option.value === model.value))
 const starts = computed(() => groupStarts(shown.value))
 
-const { style, place } = useAnchored(open, root, layer, { align: () => props.align })
-useLayer(open)
-useOutsidePress(open, () => [root.value, layer.value], hide)
+const { id, wanted, open, active, font, style, ime, optionId, groupId, show: drop, hide: close, highlight, move, next, typeAhead, onFocusout } = useListbox({
+  root,
+  list: layer,
+  count: () => shown.value.length,
+  disabled: index => Boolean(shown.value[index]?.disabled),
+  label: index => shown.value[index]!.label,
+  align: () => props.align,
+  onOutside: hide,
+})
 
-// A narrowed list is shorter.
-watch(() => shown.value.length, () => void nextTick(place))
+const activeId = computed(() => open.value && active.value !== -1 ? optionId(active.value) : undefined)
+
 // What was highlighted may be gone: start again from the first match.
-watch(query, highlight)
-
-function optionId(index: number): string {
-  return `${id}-${index}`
-}
-
-function groupId(index: number): string {
-  return `${id}-group-${index}`
-}
-
-function reveal(): void {
-  void nextTick(() => revealOption(optionId(active.value)))
-}
+watch(query, highlightChosen)
 
 /** Highlight the chosen option, or the first that can be chosen while a filter is typed or none is. */
-function highlight(): void {
+function highlightChosen(): void {
   const chosen = query.value ? -1 : shown.value.findIndex(option => option.value === model.value)
-  active.value = chosen === -1 ? nextEnabled(shown.value, -1, 1) : chosen
-  reveal()
+  highlight(chosen === -1 ? next(-1, 1) : chosen)
 }
 
 function show(): void {
-  if (open.value || props.disabled) {
+  if (wanted.value || props.disabled) {
     return
   }
   query.value = ''
-  font.value = controlFont(root.value)
-  open.value = true
-  highlight()
+  drop()
+  highlightChosen()
   if (searchable.value) {
     void nextTick(() => search.value?.focus())
   }
@@ -132,7 +116,7 @@ function hide(): void {
   if (layer.value?.contains(document.activeElement)) {
     trigger.value?.focus()
   }
-  open.value = false
+  close()
 }
 
 function choose(option: SelectOption<T>): void {
@@ -141,28 +125,6 @@ function choose(option: SelectOption<T>): void {
   }
   model.value = option.value
   hide()
-}
-
-/** Move the highlight by `step`, skipping options that cannot be chosen. */
-function move(from: number, step: 1 | -1): void {
-  const index = nextEnabled(shown.value, from, step)
-  if (index !== -1) {
-    active.value = index
-    reveal()
-  }
-}
-
-function typeAhead(char: string): void {
-  const count = shown.value.length
-  for (let step = 1; step <= count; step++) {
-    const index = (active.value + step) % count
-    const option = shown.value[index]
-    if (option && !option.disabled && option.label.toLowerCase().startsWith(char)) {
-      active.value = index
-      reveal()
-      return
-    }
-  }
 }
 
 /** The keys of the button, or of the filter field when there is one. */
@@ -233,13 +195,6 @@ function onKeydown(event: KeyboardEvent): void {
         typeAhead(event.key.toLowerCase())
       }
     }
-  }
-}
-
-function onFocusout(event: FocusEvent): void {
-  const next = event.relatedTarget as Node | null
-  if (!root.value?.contains(next) && !layer.value?.contains(next)) {
-    open.value = false
   }
 }
 </script>

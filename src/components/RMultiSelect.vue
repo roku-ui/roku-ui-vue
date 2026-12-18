@@ -15,12 +15,10 @@
 // otherwise it stays on the button and a letter jumps to the next option that
 // starts with it.
 import type { SelectOption } from './RSelect.vue'
-import { computed, nextTick, ref, useId, watch } from 'vue'
-import { useAnchored } from '../composables/anchored'
-import { useLayer, useOutsidePress } from '../composables/layers'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
-import { createCompositionGuard } from '../utils/ime'
-import { controlFont, filterOptions, groupStarts, nextEnabled, revealOption } from '../utils/options'
+import { useListbox } from '../utils/listbox'
+import { filterOptions, groupStarts } from '../utils/options'
 
 defineOptions({ inheritAttrs: false })
 
@@ -57,19 +55,14 @@ const props = withDefaults(defineProps<{
 /** The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows. */
 const model = defineModel<T[]>({ required: true })
 
-const id = useId()
 // `class` and `style` size the box; everything else (id, name, aria-*, listeners) is for the button.
 const { box: boxAttrs, control: triggerAttrs } = useControlAttrs()
 const root = ref<HTMLElement>()
-const font = ref<Record<string, string>>()
 const trigger = ref<HTMLButtonElement>()
 const layer = ref<HTMLElement>()
 const list = ref<HTMLElement>()
 const search = ref<HTMLInputElement>()
-const open = ref(false)
-const active = ref(-1)
 const query = ref('')
-const ime = createCompositionGuard()
 
 const searchable = computed(() => props.searchLabel !== undefined)
 const chosen = computed(() => new Set<string>(model.value))
@@ -90,42 +83,37 @@ const text = computed(() => {
 const shown = computed(() => filterOptions(props.options, query.value))
 const starts = computed(() => groupStarts(shown.value))
 
-const { style, place } = useAnchored(open, root, layer, { align: () => props.align })
-useLayer(open)
-useOutsidePress(open, () => [root.value, layer.value], () => hide())
+const { id, wanted, open, active, font, style, place, ime, optionId, groupId, show: drop, hide: close, highlight, move, step, typeAhead, onFocusout } = useListbox({
+  root,
+  list: layer,
+  count: () => shown.value.length,
+  disabled: index => Boolean(shown.value[index]?.disabled),
+  label: index => shown.value[index]!.label,
+  align: () => props.align,
+  onOutside: () => hide(),
+})
 
-// A narrowed list is shorter, and the action under it comes and goes.
-watch([() => shown.value.length, () => model.value.length], () => void nextTick(place))
+// The action under the list comes and goes.
+watch(() => model.value.length, () => void nextTick(place))
 // What was highlighted may be gone: start again from the first match.
 watch(query, () => {
   active.value = -1
   move(-1, 1)
 })
 
-function optionId(index: number): string {
-  return `${id}-${index}`
-}
-
-function groupId(index: number): string {
-  return `${id}-group-${index}`
-}
-
-function reveal(): void {
-  void nextTick(() => revealOption(optionId(active.value)))
-}
-
 function show(): void {
-  if (open.value || props.disabled) {
+  if (wanted.value || props.disabled) {
     return
   }
   query.value = ''
-  active.value = shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled)
-  font.value = controlFont(root.value)
-  open.value = true
-  if (active.value === -1) {
+  drop()
+  const first = shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled)
+  if (first === -1) {
     move(-1, 1)
   }
-  reveal()
+  else {
+    highlight(first)
+  }
   if (searchable.value) {
     void nextTick(() => search.value?.focus())
   }
@@ -139,7 +127,7 @@ function hide(): void {
   if (layer.value?.contains(document.activeElement)) {
     trigger.value?.focus()
   }
-  open.value = false
+  close()
 }
 
 /** Written back in the order of the options, not the order they were pressed in. */
@@ -178,28 +166,6 @@ function clear(): void {
   model.value = []
 }
 
-/** Move the highlight by `step`, skipping options that cannot be chosen. */
-function move(from: number, step: 1 | -1): void {
-  const index = nextEnabled(shown.value, from, step)
-  if (index !== -1) {
-    active.value = index
-    reveal()
-  }
-}
-
-function typeAhead(char: string): void {
-  const count = shown.value.length
-  for (let step = 1; step <= count; step++) {
-    const index = (active.value + step) % count
-    const option = shown.value[index]
-    if (option && !option.disabled && option.label.toLowerCase().startsWith(char)) {
-      active.value = index
-      reveal()
-      return
-    }
-  }
-}
-
 /** The keys of the button (without a filter field) and of the filter field. */
 function onKeydown(event: KeyboardEvent): void {
   if (ime.composing(event)) {
@@ -221,7 +187,7 @@ function onKeydown(event: KeyboardEvent): void {
     }
     case 'ArrowUp': {
       event.preventDefault()
-      move(active.value === -1 ? 0 : active.value, -1)
+      step(false)
       break
     }
     case 'Home':
@@ -274,13 +240,6 @@ function onKeydown(event: KeyboardEvent): void {
         }
       }
     }
-  }
-}
-
-function onFocusout(event: FocusEvent): void {
-  const next = event.relatedTarget as Node | null
-  if (!root.value?.contains(next) && !layer.value?.contains(next)) {
-    open.value = false
   }
 }
 </script>

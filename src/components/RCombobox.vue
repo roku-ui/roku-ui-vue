@@ -10,12 +10,10 @@
 // the arrow keys open the list and move the highlight, Enter takes the
 // highlighted value, Esc closes. Nothing is highlighted until an arrow key is
 // pressed, so Enter on typed text keeps the text.
-import { computed, nextTick, ref, useId, watch } from 'vue'
-import { useAnchored } from '../composables/anchored'
-import { useLayer, useOutsidePress } from '../composables/layers'
+import { computed, ref } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
-import { createCompositionGuard } from '../utils/ime'
-import { controlFont, groupStarts, nextEnabled, revealOption } from '../utils/options'
+import { useListbox } from '../utils/listbox'
+import { groupStarts } from '../utils/options'
 
 export interface ComboboxOption {
   /** What is put in the field when it is chosen. */
@@ -50,16 +48,11 @@ const props = withDefaults(defineProps<{
 /** The text in the field. */
 const model = defineModel<string>({ required: true })
 
-const id = useId()
 const root = ref<HTMLElement>()
 const list = ref<HTMLElement>()
-const font = ref<Record<string, string>>()
-const wanted = ref(false)
-const active = ref(-1)
 // The list is narrowed only by what was typed since it opened: opening it on a
 // field that already holds a value shows every option, not just that one.
 const typed = ref(false)
-const ime = createCompositionGuard()
 
 // `class` and `style` size the box; everything else (name, id, spellcheck, listeners) is for the <input>.
 const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
@@ -75,40 +68,22 @@ const shown = computed<ComboboxOption[]>(() => {
 })
 const starts = computed(() => groupStarts(shown.value))
 
-// With nothing to offer there is no list: the field is a plain text field.
-const open = computed(() => wanted.value && shown.value.length > 0)
-
-const { style, place } = useAnchored(open, root, list)
-useLayer(open)
-useOutsidePress(open, () => [root.value, list.value], hide)
-
-// A narrowed list is shorter: it may fit under the field again.
-watch(() => shown.value.length, () => void nextTick(place))
-
-function optionId(index: number): string {
-  return `${id}-${index}`
-}
-
-function groupId(index: number): string {
-  return `${id}-group-${index}`
-}
-
-function reveal(): void {
-  void nextTick(() => revealOption(optionId(active.value)))
-}
+const { id, wanted, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlight, move, step, onFocusout } = useListbox({
+  root,
+  list,
+  count: () => shown.value.length,
+  disabled: index => Boolean(shown.value[index]?.disabled),
+  // With nothing to offer there is no list: the field is a plain text field.
+  when: () => shown.value.length > 0,
+})
 
 function show(): void {
   if (wanted.value || props.disabled) {
     return
   }
   typed.value = false
-  font.value = controlFont(root.value)
   active.value = -1
-  wanted.value = true
-}
-
-function hide(): void {
-  wanted.value = false
+  drop()
 }
 
 function choose(option: ComboboxOption): void {
@@ -117,15 +92,6 @@ function choose(option: ComboboxOption): void {
   }
   model.value = option.value
   hide()
-}
-
-/** Move the highlight by `step`, skipping options that cannot be chosen. */
-function move(from: number, step: 1 | -1): void {
-  const index = nextEnabled(shown.value, from, step)
-  if (index !== -1) {
-    active.value = index
-    reveal()
-  }
 }
 
 function onInput(): void {
@@ -145,7 +111,7 @@ function onKeydown(event: KeyboardEvent): void {
       event.preventDefault()
       const down = event.key === 'ArrowDown'
       if (open.value) {
-        move(active.value === -1 && !down ? 0 : active.value, down ? 1 : -1)
+        step(down)
       }
       else {
         show()
@@ -155,8 +121,7 @@ function onKeydown(event: KeyboardEvent): void {
           move(down ? -1 : 0, down ? 1 : -1)
         }
         else {
-          active.value = current
-          reveal()
+          highlight(current)
         }
       }
       break
@@ -185,12 +150,6 @@ function onKeydown(event: KeyboardEvent): void {
       hide()
       break
     }
-  }
-}
-
-function onFocusout(event: FocusEvent): void {
-  if (!root.value?.contains(event.relatedTarget as Node | null)) {
-    hide()
   }
 }
 </script>

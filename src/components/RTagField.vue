@@ -10,12 +10,9 @@
 // becomes several. Backspace in the empty field takes the last tag back into
 // it; each tag has its own button to remove it. A value already there, or one
 // `validate` refuses, is not added and stays in the field to be corrected.
-import { computed, nextTick, ref, useId, watch } from 'vue'
-import { useAnchored } from '../composables/anchored'
-import { useLayer, useOutsidePress } from '../composables/layers'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
-import { createCompositionGuard } from '../utils/ime'
-import { controlFont, revealOption } from '../utils/options'
+import { useListbox } from '../utils/listbox'
 
 defineOptions({ inheritAttrs: false })
 
@@ -43,16 +40,11 @@ const props = withDefaults(defineProps<{
 /** The tags, in the order they were added. */
 const model = defineModel<string[]>({ required: true })
 
-const id = useId()
 const root = ref<HTMLElement>()
 const input = ref<HTMLInputElement>()
 const list = ref<HTMLElement>()
-const font = ref<Record<string, string>>()
 const text = ref('')
 const invalid = ref(false)
-const wanted = ref(false)
-const active = ref(-1)
-const ime = createCompositionGuard()
 
 // `class` and `style` size the box; everything else (name, id, listeners) is for the <input>.
 const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
@@ -66,22 +58,16 @@ const shown = computed(() => {
   return (props.options ?? []).filter(option => !taken.has(option) && option.toLowerCase().includes(typed))
 })
 
-const open = computed(() => wanted.value && !full.value && shown.value.length > 0)
-
-const { style, place } = useAnchored(open, root, list)
-useLayer(open)
-useOutsidePress(open, () => [root.value, list.value], () => {
-  wanted.value = false
+const { id, open, active, font, style, ime, optionId, show, hide, step } = useListbox({
+  root,
+  list,
+  count: () => shown.value.length,
+  when: () => !full.value && shown.value.length > 0,
 })
 
-watch(() => shown.value.length, () => void nextTick(place))
 watch(text, () => {
   invalid.value = false
 })
-
-function optionId(index: number): string {
-  return `${id}-${index}`
-}
 
 function tagId(index: number): string {
   return `${id}-tag-${index}`
@@ -147,7 +133,9 @@ function onInput(event: Event): void {
     text.value = value
   }
   active.value = -1
-  wanted.value = !props.disabled
+  if (!props.disabled) {
+    show()
+  }
 }
 
 function onPaste(event: ClipboardEvent): void {
@@ -195,21 +183,15 @@ function onKeydown(event: KeyboardEvent): void {
         break
       }
       event.preventDefault()
-      const down = event.key === 'ArrowDown'
-      wanted.value = true
-      const count = shown.value.length
-      if (count > 0) {
-        // Round the ends, from none highlighted to the first or the last.
-        active.value = active.value === -1 ? (down ? 0 : count - 1) : (active.value + (down ? 1 : -1) + count) % count
-        void nextTick(() => revealOption(optionId(active.value)))
-      }
+      show()
+      step(event.key === 'ArrowDown')
       break
     }
     case 'Escape': {
       if (open.value) {
         event.preventDefault()
         event.stopPropagation()
-        wanted.value = false
+        hide()
       }
       break
     }
@@ -218,7 +200,7 @@ function onKeydown(event: KeyboardEvent): void {
 
 function onFocusout(event: FocusEvent): void {
   if (!root.value?.contains(event.relatedTarget as Node | null)) {
-    wanted.value = false
+    hide()
     commit()
   }
 }
@@ -283,7 +265,6 @@ function onBoxDown(event: MouseEvent): void {
       @input="onInput"
       @keydown="onKeydown"
       @paste="onPaste"
-      @focus="font = controlFont(root)"
       @compositionstart="ime.start"
       @compositionend="ime.end"
     >

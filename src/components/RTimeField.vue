@@ -10,13 +10,10 @@
 // empty; it is shown in the way of `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`
 // is brought back to them when the field is left. Up / Down open the list and
 // move in it, Enter takes the time, Esc closes the list.
-import { computed, nextTick, ref, useId, watch } from 'vue'
-import { useAnchored } from '../composables/anchored'
-import { useLayer, useOutsidePress } from '../composables/layers'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
 import { dateLocale } from '../utils/dates'
-import { createCompositionGuard } from '../utils/ime'
-import { controlFont, revealOption } from '../utils/options'
+import { useListbox } from '../utils/listbox'
 
 defineOptions({ inheritAttrs: false })
 
@@ -47,15 +44,10 @@ const props = withDefaults(defineProps<{
 /** The time as `HH:MM` (with `seconds`, `HH:MM:SS`), on a 24-hour clock; `null` while the field is empty. */
 const model = defineModel<string | null>({ required: true })
 
-const id = useId()
 const root = ref<HTMLElement>()
 const list = ref<HTMLElement>()
-const font = ref<Record<string, string>>()
-const wanted = ref(false)
-const active = ref(-1)
 /** The highlight was moved with the keys since the field was typed in: Enter takes it. */
 const navigated = ref(false)
-const ime = createCompositionGuard()
 
 // `class` and `style` size the box; everything else (name, id, listeners) is for the <input>.
 const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
@@ -162,15 +154,12 @@ const times = computed(() => {
   return out
 })
 
-const open = computed(() => wanted.value && times.value.length > 0)
-
-const { style } = useAnchored(open, root, list)
-useLayer(open)
-useOutsidePress(open, () => [root.value, list.value], hide)
-
-function optionId(index: number): string {
-  return `${id}-${index}`
-}
+const { id, wanted, open, active, font, style, ime, optionId, show: drop, hide, highlight } = useListbox({
+  root,
+  list,
+  count: () => times.value.length,
+  when: () => times.value.length > 0,
+})
 
 /** The time in the list nearest to the one in the field, or to now. */
 function nearest(): number {
@@ -181,24 +170,15 @@ function nearest(): number {
   return Math.min(times.value.length - 1, Math.max(0, Math.round((target - Math.ceil(low.value / 60) * 60) / step.value)))
 }
 
-function reveal(): void {
-  void nextTick(() => revealOption(optionId(active.value)))
-}
-
 function show(): void {
   if (wanted.value || props.disabled) {
     return
   }
-  font.value = controlFont(root.value)
-  wanted.value = true
+  drop()
   navigated.value = false
   active.value = nearest()
   // Opened on the time it is near, with the times around it in view.
   void nextTick(() => document.querySelector(`#${CSS.escape(optionId(active.value))}`)?.scrollIntoView?.({ block: 'center' }))
-}
-
-function hide(): void {
-  wanted.value = false
 }
 
 function setSeconds(seconds: number | null): void {
@@ -232,8 +212,7 @@ function onInput(event: Event): void {
     // The list follows what is typed, without taking it.
     const typed = read(draft.value)
     if (typed !== undefined && typed !== null) {
-      active.value = nearest()
-      reveal()
+      highlight(nearest())
     }
   }
 }
@@ -252,8 +231,7 @@ function onKeydown(event: KeyboardEvent): void {
       }
       navigated.value = true
       const step = event.key === 'ArrowDown' ? 1 : -1
-      active.value = Math.min(times.value.length - 1, Math.max(0, active.value + step))
-      reveal()
+      highlight(Math.min(times.value.length - 1, Math.max(0, active.value + step)))
       break
     }
     case 'Enter': {
