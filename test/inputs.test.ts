@@ -299,6 +299,45 @@ describe('usehotkey', () => {
     expect(handler).toHaveBeenCalledTimes(1)
   })
 
+  it('calls on a sequence pressed within a second, and takes its first key', () => {
+    vi.useFakeTimers()
+    try {
+      const { handler } = host(['g i', 'g g'])
+      const first = press(document.body, 'g')
+      expect(first.defaultPrevented).toBe(true)
+      expect(handler).not.toHaveBeenCalled()
+      press(document.body, 'Shift')
+      press(document.body, 'i')
+      expect(handler).toHaveBeenCalledTimes(1)
+      // g g: the second g finishes it, after a first g that began nothing else.
+      press(document.body, 'g')
+      press(document.body, 'g')
+      expect(handler).toHaveBeenCalledTimes(2)
+      // Too slow, or another key between: nothing.
+      press(document.body, 'g')
+      vi.advanceTimersByTime(1500)
+      press(document.body, 'i')
+      press(document.body, 'g')
+      press(document.body, 'x')
+      press(document.body, 'i')
+      expect(handler).toHaveBeenCalledTimes(2)
+      // A key typed into a field breaks it.
+      press(document.body, 'g')
+      press(document.querySelector('#text')!, 'a')
+      press(document.body, 'i')
+      expect(handler).toHaveBeenCalledTimes(2)
+      // A wrong second key that starts the sequence again starts it.
+      press(document.body, 'g')
+      press(document.body, 'g')
+      press(document.body, 'g')
+      press(document.body, 'i')
+      expect(handler).toHaveBeenCalledTimes(4)
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
+
   it('stops listening with the component, or when told', async () => {
     const on = ref(false)
     const { handler, wrapper } = host('n', { when: on })

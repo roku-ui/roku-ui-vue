@@ -24,6 +24,12 @@ interface Combo {
   shift: boolean | undefined
 }
 
+/** How long a sequence such as `g i` waits for its next key, in milliseconds. */
+const sequenceWait = 1000
+
+/** Keys that are only held, never a step of a sequence by themselves. */
+const holders = new Set(['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'AltGraph'])
+
 const apple = typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent)
 
 const names: Record<string, string> = {
@@ -82,7 +88,9 @@ function typingIn(target: EventTarget | null): boolean {
 /**
  * Calls `handler` when a key is pressed anywhere on the page: `mod+k` (Ctrl,
  * or ⌘ on a Mac), `/`, `shift+n`, `?`. Several keys may be given for one
- * action. Out of the way by itself: not while a field is typed in (unless the
+ * action. Keys separated by spaces are a sequence, pressed one after the
+ * other within a second: `g i` (go to the inbox), `g g`. Don't also give a
+ * sequence's first key an action of its own: both would happen. Out of the way by itself: not while a field is typed in (unless the
  * key holds Ctrl, ⌘ or Alt), not while a dialog, a menu or a popover is open,
  * not while an input method composes a word, and not on a key the page has
  * already taken. The default of a key it handles is prevented. Listens for as
@@ -94,23 +102,49 @@ export function useHotkey(
   handler: (event: KeyboardEvent) => void,
   options: HotkeyOptions = {},
 ) {
-  const combos = (typeof keys === 'string' ? [keys] : keys).map(parse)
+  const sequences = (typeof keys === 'string' ? [keys] : keys).map(text => text.trim().split(/\s+/).map(parse))
   const ime = createCompositionGuard()
+  /** How many keys of each sequence have been pressed, and when the last was. */
+  let done = sequences.map(() => 0)
+  let lastAt = 0
+
+  /** Move each sequence on by this key: a step further, back to its first key, or to the start. */
+  function advance(event: KeyboardEvent): Array<readonly Combo[]> {
+    const late = Date.now() - lastAt > sequenceWait
+    lastAt = Date.now()
+    done = sequences.map((sequence, at) => {
+      const reached = late ? 0 : done[at]!
+      if (reached < sequence.length && matches(sequence[reached]!, event)) {
+        return reached + 1
+      }
+      return matches(sequence[0]!, event) ? 1 : 0
+    })
+    return sequences.filter((sequence, at) => done[at] === sequence.length)
+  }
 
   function onKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || ime.composing(event) || toValue(options.when ?? true) === false) {
       return
     }
-    const combo = combos.find(candidate => matches(candidate, event))
-    if (!combo) {
+    if (holders.has(event.key)) {
       return
     }
     const held = event.ctrlKey || event.metaKey || event.altKey
     if ((!options.inFields && !held && typingIn(event.target)) || (!options.inLayers && hasOpenLayer())) {
+      // A key typed into a field breaks a sequence.
+      done = sequences.map(() => 0)
       return
     }
-    event.preventDefault()
-    handler(event)
+    const complete = advance(event)
+    if (complete.length > 0) {
+      done = sequences.map(() => 0)
+      event.preventDefault()
+      handler(event)
+    }
+    // The first keys of a sequence are taken too: `g` scrolls nothing on its way to `g i`.
+    else if (done.some(count => count > 0)) {
+      event.preventDefault()
+    }
   }
 
   if (typeof document !== 'undefined') {

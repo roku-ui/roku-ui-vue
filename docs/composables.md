@@ -264,7 +264,9 @@ useHotkey(
 
 Calls `handler` when a key is pressed anywhere on the page: `mod+k` (Ctrl,
 or ⌘ on a Mac), `/`, `shift+n`, `?`. Several keys may be given for one
-action. Out of the way by itself: not while a field is typed in (unless the
+action. Keys separated by spaces are a sequence, pressed one after the
+other within a second: `g i` (go to the inbox), `g g`. Don't also give a
+sequence's first key an action of its own: both would happen. Out of the way by itself: not while a field is typed in (unless the
 key holds Ctrl, ⌘ or Alt), not while a dialog, a menu or a popover is open,
 not while an input method composes a word, and not on a key the page has
 already taken. The default of a key it handles is prevented. Listens for as
