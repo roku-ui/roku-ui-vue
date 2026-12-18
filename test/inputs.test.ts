@@ -185,6 +185,34 @@ describe('rtimefield', () => {
     expect(wrapper.props('modelValue')).toBe(time)
   })
 
+  it.each([
+    ['9:30:15', '09:30:15'],
+    ['93015', '09:30:15'],
+    ['9:30:15 pm', '21:30:15'],
+    ['9:30', '09:30:00'],
+    ['21時5分7秒', '21:05:07'],
+  ])('with seconds, reads %s as %s', async (text, time) => {
+    const wrapper = field(RTimeField, null, { locale: 'en-GB', seconds: true })
+    const input = await enter(wrapper, text)
+    expect(wrapper.props('modelValue')).toBe(time)
+    // Shown with its seconds, whether the hour has a leading zero or not.
+    expect(input.element.value.padStart(8, '0')).toBe(time)
+  })
+
+  it('without seconds, leaves typed seconds out', async () => {
+    const wrapper = field(RTimeField, null, { locale: 'en-GB' })
+    await enter(wrapper, '9:30:45')
+    expect(wrapper.props('modelValue')).toBe('09:30')
+  })
+
+  it('with seconds, keeps a time to the second within min and max', async () => {
+    const wrapper = field(RTimeField, null, { locale: 'en-GB', seconds: true, min: '08:00:30', max: '18:00' })
+    await enter(wrapper, '8:00:10')
+    expect(wrapper.props('modelValue')).toBe('08:00:30')
+    await enter(wrapper, '18:00:05')
+    expect(wrapper.props('modelValue')).toBe('18:00:00')
+  })
+
   it('puts back what is not a time, and empties on an empty field', async () => {
     const wrapper = field(RTimeField, '10:00', { locale: 'en-GB' })
     let input = await enter(wrapper, '25:00')

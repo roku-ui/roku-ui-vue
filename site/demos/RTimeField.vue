@@ -5,6 +5,7 @@ import { ref } from 'vue'
 const day = ref<string | null>('2026-12-18')
 const start = ref<string | null>('09:30')
 const opens = ref<string | null>(null)
+const lap = ref<string | null>('00:04:32')
 </script>
 
 <template>
@@ -23,4 +24,6 @@ const opens = ref<string | null>(null)
     :step="15"
     class="w-32"
   />
+  <!-- To the second -->
+  <RTimeField v-model="lap" label="Lap" seconds class="w-32" />
 </template>

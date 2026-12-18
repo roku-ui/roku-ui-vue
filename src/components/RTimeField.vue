@@ -6,8 +6,8 @@
 //
 // The time is typed as it comes ("930", "9:30", "21.30", "9:30 pm") or picked
 // from a list of the times every `step` minutes. The value is `HH:MM` on a
-// 24-hour clock, or `null` while the field is empty; it is shown in the way
-// of `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`
+// 24-hour clock (`HH:MM:SS` with `seconds`), or `null` while the field is
+// empty; it is shown in the way of `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`
 // is brought back to them when the field is left. Up / Down open the list and
 // move in it, Enter takes the time, Esc closes the list.
 import { computed, nextTick, ref, useId, watch } from 'vue'
@@ -27,10 +27,12 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   /** Minutes between the times the list offers; a typed time can be any minute. */
   step?: number
-  /** The earliest time, `HH:MM`. */
+  /** The earliest time, `HH:MM` or `HH:MM:SS`. */
   min?: string
-  /** The latest time, `HH:MM`. */
+  /** The latest time, `HH:MM` or `HH:MM:SS`. */
   max?: string
+  /** The time is to the second: a lap, the moment in a log. The value is then `HH:MM:SS`, and the seconds are typed after the minutes ("9:30:15", "93015"); the list still offers whole minutes. */
+  seconds?: boolean
   /** Language the time is written in, e.g. `en-US` for 9:30 PM. Defaults to the page's. */
   locale?: string
   /** `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. */
@@ -42,7 +44,7 @@ const props = withDefaults(defineProps<{
   size: 'md',
 })
 
-/** The time as `HH:MM`, on a 24-hour clock; `null` while the field is empty. */
+/** The time as `HH:MM` (with `seconds`, `HH:MM:SS`), on a 24-hour clock; `null` while the field is empty. */
 const model = defineModel<string | null>({ required: true })
 
 const id = useId()
@@ -58,30 +60,46 @@ const ime = createCompositionGuard()
 // `class` and `style` size the box; everything else (name, id, listeners) is for the <input>.
 const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
 
-function minutesOf(time: string | null | undefined): number | undefined {
-  const match = time?.match(/^(\d{2}):(\d{2})$/)
+const day = 24 * 60 * 60
+
+/** The seconds since midnight of `HH:MM` or `HH:MM:SS`. */
+function secondsOf(time: string | null | undefined): number | undefined {
+  const match = time?.match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/)
   if (!match) {
     return undefined
   }
-  const [hours, minutes] = [Number(match[1]), Number(match[2])]
-  return hours < 24 && minutes < 60 ? hours * 60 + minutes : undefined
+  const [hours, minutes, seconds] = [Number(match[1]), Number(match[2]), Number(match[3] ?? 0)]
+  return hours < 24 && minutes < 60 && seconds < 60 ? (hours * 60 + minutes) * 60 + seconds : undefined
 }
 
-function timeOf(minutes: number): string {
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+const two = (part: number): string => String(part).padStart(2, '0')
+
+function timeOf(seconds: number): string {
+  const hours = `${two(Math.floor(seconds / 3600))}:${two(Math.floor(seconds / 60) % 60)}`
+  return props.seconds ? `${hours}:${two(seconds % 60)}` : hours
 }
 
-const low = computed(() => minutesOf(props.min) ?? 0)
-const high = computed(() => minutesOf(props.max) ?? 24 * 60 - 1)
+/** Without `seconds`, a time is a whole minute. */
+function whole(seconds: number): number {
+  return props.seconds ? seconds : seconds - seconds % 60
+}
 
-const format = computed(() => new Intl.DateTimeFormat(dateLocale(props.locale), { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }))
+const low = computed(() => secondsOf(props.min) ?? 0)
+const high = computed(() => whole(secondsOf(props.max) ?? day - 1))
+
+const format = computed(() => new Intl.DateTimeFormat(dateLocale(props.locale), {
+  hour: 'numeric',
+  minute: '2-digit',
+  second: props.seconds ? '2-digit' : undefined,
+  timeZone: 'UTC',
+}))
 
 function written(time: string | null | undefined): string {
-  const minutes = minutesOf(time)
-  return minutes === undefined ? '' : format.value.format(Date.UTC(2000, 0, 1, 0, minutes))
+  const seconds = secondsOf(time)
+  return seconds === undefined ? '' : format.value.format(Date.UTC(2000, 0, 1, 0, 0, seconds))
 }
 
-/** What a time is typed as: the hours and minutes, with a word for the morning or the afternoon. */
+/** What a time is typed as: the hours, minutes and seconds, with a word for the morning or the afternoon. In seconds since midnight. */
 function read(text: string): number | null | undefined {
   let plain = text.normalize('NFKC').trim().toLowerCase()
   if (plain === '') {
@@ -92,14 +110,22 @@ function read(text: string): number | null | undefined {
   plain = plain.replaceAll(/[ap]\.?m?\.?|午前|午後|上午|下午|오전|오후|\s/g, '')
   let hours: number
   let minutes = 0
-  const parts = plain.match(/^(\d{1,2})(?:[:.h時点](\d{1,2})?分?)?$/)
+  let seconds = 0
+  // 5分7秒: the seconds follow the minutes as after a colon.
+  const parts = plain.replace(/分(?=\d)/, ':').match(/^(\d{1,2})(?:[:.h時点](\d{1,2})?分?(?:[:.m](\d{1,2})秒?)?)?$/)
   if (parts) {
     hours = Number(parts[1])
-    minutes = parts[2] === undefined ? 0 : Number(parts[2])
+    minutes = Number(parts[2] ?? 0)
+    seconds = Number(parts[3] ?? 0)
   }
   else if (/^\d{3,4}$/.test(plain)) {
     hours = Number(plain.slice(0, -2))
     minutes = Number(plain.slice(-2))
+  }
+  else if (props.seconds && /^\d{5,6}$/.test(plain)) {
+    hours = Number(plain.slice(0, -4))
+    minutes = Number(plain.slice(-4, -2))
+    seconds = Number(plain.slice(-2))
   }
   else {
     return undefined
@@ -110,26 +136,27 @@ function read(text: string): number | null | undefined {
     }
     hours = hours % 12 + (after ? 12 : 0)
   }
-  return hours < 24 && minutes < 60 ? hours * 60 + minutes : undefined
+  return hours < 24 && minutes < 60 && seconds < 60 ? whole((hours * 60 + minutes) * 60 + seconds) : undefined
 }
 
 /** What is in the field: the time written out, or what is being typed. */
 const draft = ref(written(model.value))
 
 watch([model, format], ([value]) => {
-  if (read(draft.value) !== (minutesOf(value) ?? null)) {
+  if (read(draft.value) !== (secondsOf(value) ?? null)) {
     draft.value = written(value)
   }
 })
 
-/** The times the list offers. */
-const step = computed(() => Math.max(1, Math.floor(props.step)))
+/** Between the times the list offers, in seconds. */
+const step = computed(() => Math.max(1, Math.floor(props.step)) * 60)
 
 /** The times the list offers, each written out once. */
 const times = computed(() => {
   const out: Array<{ time: string, label: string }> = []
-  for (let minutes = low.value; minutes <= high.value; minutes += step.value) {
-    const time = timeOf(minutes)
+  // From the first whole minute on.
+  for (let at = Math.ceil(low.value / 60) * 60; at <= high.value; at += step.value) {
+    const time = timeOf(at)
     out.push({ time, label: written(time) })
   }
   return out
@@ -149,9 +176,9 @@ function optionId(index: number): string {
 function nearest(): number {
   const typed = read(draft.value)
   const now = new Date()
-  const target = typed ?? minutesOf(model.value) ?? now.getHours() * 60 + now.getMinutes()
-  // The times are a step apart from the earliest.
-  return Math.min(times.value.length - 1, Math.max(0, Math.round((target - low.value) / step.value)))
+  const target = typed ?? secondsOf(model.value) ?? (now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds()
+  // The times are a step apart from the first.
+  return Math.min(times.value.length - 1, Math.max(0, Math.round((target - Math.ceil(low.value / 60) * 60) / step.value)))
 }
 
 function reveal(): void {
@@ -174,8 +201,8 @@ function hide(): void {
   wanted.value = false
 }
 
-function setMinutes(minutes: number | null): void {
-  const value = minutes === null ? null : timeOf(Math.min(high.value, Math.max(low.value, minutes)))
+function setSeconds(seconds: number | null): void {
+  const value = seconds === null ? null : timeOf(Math.min(high.value, Math.max(low.value, seconds)))
   if (value !== model.value) {
     model.value = value
   }
@@ -183,18 +210,18 @@ function setMinutes(minutes: number | null): void {
 }
 
 function choose(time: string): void {
-  setMinutes(minutesOf(time)!)
+  setSeconds(secondsOf(time)!)
   hide()
 }
 
 /** The field is left, or Enter pressed: what stands in it becomes the time, or the time comes back. */
 function settle(): void {
-  const minutes = read(draft.value)
-  if (minutes === undefined) {
+  const seconds = read(draft.value)
+  if (seconds === undefined) {
     draft.value = written(model.value)
   }
   else {
-    setMinutes(minutes)
+    setSeconds(seconds)
   }
 }
 

@@ -5008,7 +5008,7 @@
       "name": "RTimeField",
       "source": "src/components/RTimeField.vue",
       "doc": "docs/components/RTimeField.md",
-      "description": "A time of day: when a job runs, the hours a shop is open, the time beside\nan <RDatePicker>. Use it instead of an <input type=\"time\">, which each\nbrowser draws and steps in its own way. Renders .time-field, and a .menu\nplaced against it (components.css).\n\nThe time is typed as it comes (\"930\", \"9:30\", \"21.30\", \"9:30 pm\") or picked\nfrom a list of the times every `step` minutes. The value is `HH:MM` on a\n24-hour clock, or `null` while the field is empty; it is shown in the way\nof `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`\nis brought back to them when the field is left. Up / Down open the list and\nmove in it, Enter takes the time, Esc closes the list.",
+      "description": "A time of day: when a job runs, the hours a shop is open, the time beside\nan <RDatePicker>. Use it instead of an <input type=\"time\">, which each\nbrowser draws and steps in its own way. Renders .time-field, and a .menu\nplaced against it (components.css).\n\nThe time is typed as it comes (\"930\", \"9:30\", \"21.30\", \"9:30 pm\") or picked\nfrom a list of the times every `step` minutes. The value is `HH:MM` on a\n24-hour clock (`HH:MM:SS` with `seconds`), or `null` while the field is\nempty; it is shown in the way of `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`\nis brought back to them when the field is left. Up / Down open the list and\nmove in it, Enter takes the time, Esc closes the list.",
       "props": [
         {
           "name": "label",
@@ -5033,13 +5033,19 @@
           "name": "min",
           "type": "string",
           "required": false,
-          "description": "The earliest time, `HH:MM`."
+          "description": "The earliest time, `HH:MM` or `HH:MM:SS`."
         },
         {
           "name": "max",
           "type": "string",
           "required": false,
-          "description": "The latest time, `HH:MM`."
+          "description": "The latest time, `HH:MM` or `HH:MM:SS`."
+        },
+        {
+          "name": "seconds",
+          "type": "boolean",
+          "required": false,
+          "description": "The time is to the second: a lap, the moment in a log. The value is then `HH:MM:SS`, and the seconds are typed after the minutes (\"9:30:15\", \"93015\"); the list still offers whole minutes."
         },
         {
           "name": "locale",
@@ -5065,7 +5071,7 @@
           "type": "string | null",
           "required": true,
           "model": "v-model",
-          "description": "The time as `HH:MM`, on a 24-hour clock; `null` while the field is empty."
+          "description": "The time as `HH:MM` (with `seconds`, `HH:MM:SS`), on a 24-hour clock; `null` while the field is empty."
         }
       ],
       "events": [],
