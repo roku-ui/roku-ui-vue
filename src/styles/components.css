@@ -2555,6 +2555,55 @@ a.chip:hover {
   }
 }
 
+/* The grip that moves a thing put in order with useSortable(): a <button>
+   with a label, at the start of the row. A finger drags it without scrolling
+   the page, the keyboard moves the row with Alt and an arrow.
+   <button type="button" class="sort-handle" aria-label="Move"><span class="ri ri-grip" aria-hidden="true"></span></button> */
+.sort-handle {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 0.875rem;
+  color: var(--text-3);
+  cursor: grab;
+  touch-action: none;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.sort-handle:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+
+/* The thing being dragged by useSortable(), which sets it: lifted over the
+   others, which move out of its way. */
+.is-dragging {
+  position: relative;
+  z-index: 1;
+  background: var(--fill-hover);
+  box-shadow: var(--shadow-pop);
+  cursor: grabbing;
+}
+
+.is-dragging .sort-handle {
+  cursor: grabbing;
+}
+
+@media (pointer: coarse) {
+  .sort-handle {
+    width: 2rem;
+    height: 2.5rem;
+  }
+}
+
 /* Things nested in things, opened a level at a time: folders and files, paths
    and the notes at them. <RTree> renders it, with the keys of a tree. Rows are
    flat; each sets --tree-depth, and its indent draws a guide line for every
@@ -4949,6 +4998,11 @@ button.menu__item--danger:hover {
 /* A date. */
 .ri-calendar {
   --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Crect x='4' y='5.5' width='16' height='14.5' rx='2.5' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4 10.5h16M8.5 3.5v4M15.5 3.5v4'/%3E%3C/svg%3E");
+}
+
+/* The grip of a thing that is dragged into order. */
+.ri-grip {
+  --ri: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cg%3E%3Ccircle cx='9' cy='6' r='1.5'/%3E%3Ccircle cx='15' cy='6' r='1.5'/%3E%3Ccircle cx='9' cy='12' r='1.5'/%3E%3Ccircle cx='15' cy='12' r='1.5'/%3E%3Ccircle cx='9' cy='18' r='1.5'/%3E%3Ccircle cx='15' cy='18' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* A mark of a rating. Filled. */

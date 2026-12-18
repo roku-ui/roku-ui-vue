@@ -47,16 +47,12 @@ const items: CommandItem[] = [
 Put one at the root, and open it from anywhere but a layer that is already open:
 
 ```ts
-import { hasOpenLayer } from '@roku-ui/vue'
+import { useHotkey } from '@roku-ui/vue'
 
-function onKeydown(event: KeyboardEvent): void {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !hasOpenLayer()) {
-    event.preventDefault()
-    open.value = true
-  }
-}
-onMounted(() => document.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+// Ctrl K, or ⌘ K on a Mac; `useHotkey` stays out of the way of a layer already open.
+useHotkey('mod+k', () => {
+  open.value = true
+})
 ```
 
 Give the same search a button too: a phone has no keys.

@@ -252,6 +252,36 @@ interface FocusTrapOptions {
 }
 ```
 
+## useHotkey
+
+```ts
+useHotkey(
+  keys: string | readonly string[],
+  handler: (event: KeyboardEvent) => void,
+  options: HotkeyOptions = {},
+)
+```
+
+Calls `handler` when a key is pressed anywhere on the page: `mod+k` (Ctrl,
+or ⌘ on a Mac), `/`, `shift+n`, `?`. Several keys may be given for one
+action. Out of the way by itself: not while a field is typed in (unless the
+key holds Ctrl, ⌘ or Alt), not while a dialog, a menu or a popover is open,
+not while an input method composes a word, and not on a key the page has
+already taken. The default of a key it handles is prevented. Listens for as
+long as the component that calls it lives. Give what a key does a button as
+well: a phone has no keys.
+
+```ts
+interface HotkeyOptions {
+  /** Whether it listens now: a getter or a ref. Defaults to always. */
+  when?: MaybeRefOrGetter<boolean>
+  /** It also works while a field is being typed in. A key with Ctrl, ⌘ or Alt always does. */
+  inFields?: boolean
+  /** It also works while a dialog, menu or popover is open. */
+  inLayers?: boolean
+}
+```
+
 ## useLayer
 
 ```ts
@@ -338,6 +368,38 @@ Calls `onOutside` for a pointer press that lands outside every element
 `inside` returns, while `open` is true. How a select, a popover or a menu
 closes when the page is clicked.
 
+## useRovingFocus
+
+```ts
+useRovingFocus(
+  container: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  options: RovingFocusOptions = {},
+)
+```
+
+One Tab stop for a row of controls, the arrow keys between them: a
+`role="toolbar"`, the formatting buttons over an editor, a row of filter
+chips. Tab goes into the group at the control last used and leaves it at
+the next; Home / End go to the ends. Controls added later join the group. A
+text field in the group keeps the arrows that move its caret. Give the
+element a `role="toolbar"` and an `aria-label`. `<RSegmented>` and `<RTabs>`
+do this already.
+
+Returns:
+
+- `focus`: Focus the control last used in the group, or the first.
+
+```ts
+interface RovingFocusOptions {
+  /** Selector of what the arrows move between. Defaults to the buttons, links and fields in it. */
+  items?: string
+  /** The arrows that move: Left / Right (`horizontal`, the default), Up / Down (`vertical`), or all four. */
+  orientation?: 'horizontal' | 'vertical' | 'both'
+  /** From the last one the arrow goes round to the first. Defaults to true. */
+  loop?: boolean
+}
+```
+
 ## useScheme
 
 ```ts
@@ -368,6 +430,44 @@ Returns:
 - `close`: Close the drawer. It also closes by itself: on Esc, a press on the scrim, a click on a link inside it, the window growing past 768px.
 - `open`: Whether the drawer is open.
 - `show`: Open the drawer.
+
+## useSortable
+
+```ts
+useSortable(
+  container: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  options: SortableOptions,
+)
+```
+
+Puts things in order by dragging them: the tracks of a playlist, the steps
+of a routine, the columns of a board. Each item moves out of the way of the
+one dragged, and the order changes only when it is let go: `onMove` says
+from where to where, and the app moves it in its array. Near the edge of
+what scrolls the drag scrolls it; Esc puts the item back. From the keyboard,
+Alt with an arrow key moves the focused item (or its grip) by one. Give each
+item a grip, a `<button class="sort-handle">` with a `label`, so that a
+finger and the keyboard can move it; `items` must be the elements the app
+draws in that order, with a `key` each.
+
+Returns:
+
+- `dragging`: Whether an item is being dragged.
+
+```ts
+interface SortableOptions {
+  /** Selector of the things that are put in order, inside the container: `.list-row`. */
+  items: string
+  /** Selector of the grip inside an item that drags it: `.sort-handle`. Without one the whole item drags, with a mouse only, since on a touch screen the same gesture scrolls. */
+  handle?: string
+  /** Down a column (`y`, the default) or along a row (`x`). */
+  axis?: 'x' | 'y'
+  /** No item can be moved now: while a search narrows the list, whose order is then not the list's. */
+  disabled?: MaybeRefOrGetter<boolean>
+  /** The item at `from` was put at `to`, both counted in the order before the move. Move it in the array the items are drawn from. */
+  onMove: (from: number, to: number) => void
+}
+```
 
 ## useStickToBottom
 

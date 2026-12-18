@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { hasOpenLayer, RButton, RConfirmHost, RMenuHost, RResizeHandle, RSidebar, RToastHost, useScheme } from '@roku-ui/vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { RButton, RConfirmHost, RMenuHost, RResizeHandle, RSidebar, RToastHost, useHotkey, useScheme } from '@roku-ui/vue'
+import { computed, nextTick, ref } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { nav, version } from './nav'
 import { searchOpen } from './search-state'
@@ -31,19 +31,10 @@ router.afterEach(async (to, from) => {
   showPlace()
 })
 
-/** Ctrl K or ⌘ K from anywhere, `/` where nothing is being typed. */
-function onKeydown(event: KeyboardEvent): void {
-  const command = event.ctrlKey || event.metaKey
-  const typing = (event.target as Element).closest?.('input, textarea, [contenteditable]')
-  const asked = event.key.toLowerCase() === 'k' ? command : event.key === '/' && !command && !typing
-  if (asked && !hasOpenLayer()) {
-    event.preventDefault()
-    searchOpen.value = true
-  }
-}
-
-onMounted(() => document.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+// Ctrl K or ⌘ K from anywhere, `/` where nothing is being typed.
+useHotkey(['mod+k', '/'], () => {
+  searchOpen.value = true
+})
 </script>
 
 <template>

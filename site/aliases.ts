@@ -43,8 +43,11 @@ export const aliases: Record<string, string[]> = {
   'useCopy': ['clipboard', '复制', '剪贴板'],
   'useDragSelect': ['selectarea', 'marquee', '框选'],
   'useFocusTrap': ['焦点'],
+  'useHotkey': ['shortcut', 'hotkeys', 'keybinding', 'keyboard', '快捷键', '热键'],
   'useMenu': ['contextmenu', 'dropdown', '菜单', '右键菜单'],
+  'useRovingFocus': ['toolbar', 'rovingtabindex', 'arrowkeys', '工具栏', '方向键'],
   'useScheme': ['dark', 'schemeswitch', 'useschemestring', '暗色', '日夜间'],
+  'useSortable': ['draggable', 'reorder', 'dnd', 'sortablejs', '拖拽', '排序', '拖动排序'],
   'useToast': ['snackbar', 'notification', 'notifications', 'usenotifications', '通知', '提示'],
   'vTooltip': ['title', '提示', '悬停提示'],
   // Classes

@@ -1,0 +1,126 @@
+import type { MaybeRefOrGetter } from 'vue'
+import { onScopeDispose, toValue } from 'vue'
+import { takesText } from '../utils/fields'
+import { createCompositionGuard } from '../utils/ime'
+import { hasOpenLayer } from './layers'
+
+export interface HotkeyOptions {
+  /** Whether it listens now: a getter or a ref. Defaults to always. */
+  when?: MaybeRefOrGetter<boolean>
+  /** It also works while a field is being typed in. A key with Ctrl, ⌘ or Alt always does. */
+  inFields?: boolean
+  /** It also works while a dialog, menu or popover is open. */
+  inLayers?: boolean
+}
+
+/** A key written as `mod+shift+k`: what has to be held, and the key. */
+interface Combo {
+  key: string
+  mod: boolean
+  ctrl: boolean
+  meta: boolean
+  alt: boolean
+  /** Undefined where Shift is part of the character: `?` is Shift and `/`. */
+  shift: boolean | undefined
+}
+
+const apple = typeof navigator !== 'undefined' && /mac|iphone|ipad|ipod/i.test(navigator.platform || navigator.userAgent)
+
+const names: Record<string, string> = {
+  esc: 'escape',
+  space: ' ',
+  up: 'arrowup',
+  down: 'arrowdown',
+  left: 'arrowleft',
+  right: 'arrowright',
+  del: 'delete',
+  plus: '+',
+}
+
+function parse(text: string): Combo {
+  const parts = text.toLowerCase().split('+')
+  // `mod++` and `+` name the plus key.
+  const last = parts.at(-1) === '' ? '+' : parts.at(-1)!
+  const held = new Set(parts.slice(0, parts.at(-1) === '' ? -2 : -1))
+  const key = names[last] ?? last
+  // A letter, a figure or a named key is the same key with Shift or without: Shift then has to be said.
+  const plain = key.length > 1 || /[a-z0-9]/.test(key)
+  return {
+    key,
+    mod: held.has('mod'),
+    ctrl: held.has('ctrl'),
+    meta: held.has('meta') || held.has('cmd'),
+    alt: held.has('alt') || held.has('option'),
+    shift: held.has('shift') || (plain ? false : undefined),
+  }
+}
+
+/** The key pressed, as a combo names it: the letter under the finger, whatever Alt or the layout made of it. */
+function pressed(event: KeyboardEvent): string {
+  const code = event.code.match(/^(?:Key([A-Z])|Digit(\d))$/)
+  if (code && (event.altKey || event.key.length !== 1 || event.key.charCodeAt(0) > 0x7E)) {
+    return (code[1] ?? code[2]!).toLowerCase()
+  }
+  return event.key.toLowerCase()
+}
+
+function matches(combo: Combo, event: KeyboardEvent): boolean {
+  const ctrl = combo.ctrl || (combo.mod && !apple)
+  const meta = combo.meta || (combo.mod && apple)
+  return pressed(event) === combo.key
+    && event.ctrlKey === ctrl
+    && event.metaKey === meta
+    && event.altKey === combo.alt
+    && (combo.shift === undefined || event.shiftKey === combo.shift)
+}
+
+/** A field typed in, or a select, which takes letters to find an option. */
+function typingIn(target: EventTarget | null): boolean {
+  return takesText(target) || Boolean((target as Element | null)?.closest?.('select'))
+}
+
+/**
+ * Calls `handler` when a key is pressed anywhere on the page: `mod+k` (Ctrl,
+ * or ⌘ on a Mac), `/`, `shift+n`, `?`. Several keys may be given for one
+ * action. Out of the way by itself: not while a field is typed in (unless the
+ * key holds Ctrl, ⌘ or Alt), not while a dialog, a menu or a popover is open,
+ * not while an input method composes a word, and not on a key the page has
+ * already taken. The default of a key it handles is prevented. Listens for as
+ * long as the component that calls it lives. Give what a key does a button as
+ * well: a phone has no keys.
+ */
+export function useHotkey(
+  keys: string | readonly string[],
+  handler: (event: KeyboardEvent) => void,
+  options: HotkeyOptions = {},
+) {
+  const combos = (typeof keys === 'string' ? [keys] : keys).map(parse)
+  const ime = createCompositionGuard()
+
+  function onKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || ime.composing(event) || toValue(options.when ?? true) === false) {
+      return
+    }
+    const combo = combos.find(candidate => matches(candidate, event))
+    if (!combo) {
+      return
+    }
+    const held = event.ctrlKey || event.metaKey || event.altKey
+    if ((!options.inFields && !held && typingIn(event.target)) || (!options.inLayers && hasOpenLayer())) {
+      return
+    }
+    event.preventDefault()
+    handler(event)
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('keydown', onKeydown)
+    document.addEventListener('compositionstart', ime.start, true)
+    document.addEventListener('compositionend', ime.end, true)
+    onScopeDispose(() => {
+      document.removeEventListener('keydown', onKeydown)
+      document.removeEventListener('compositionstart', ime.start, true)
+      document.removeEventListener('compositionend', ime.end, true)
+    })
+  }
+}

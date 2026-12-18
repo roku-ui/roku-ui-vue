@@ -6,7 +6,7 @@ Plain global CSS in `src/styles/components.css`. A block (`.btn`), its parts
 (`.dialog__title`) and its variants (`.btn--primary`). Only the names listed here
 exist: `roku check` reports a variant or part that does not.
 
-State is one of `.is-active`, `.is-between`, `.is-current`, `.is-disabled`, `.is-done`, `.is-empty`, `.is-end`, `.is-failed`, `.is-open`, `.is-outside`, `.is-over`, `.is-parent`, `.is-resizing`, `.is-selected`, `.is-set`, `.is-snapped`, `.is-start`, or the matching aria attribute
+State is one of `.is-active`, `.is-between`, `.is-current`, `.is-disabled`, `.is-done`, `.is-dragging`, `.is-empty`, `.is-end`, `.is-failed`, `.is-open`, `.is-outside`, `.is-over`, `.is-parent`, `.is-resizing`, `.is-selected`, `.is-set`, `.is-snapped`, `.is-start`, or the matching aria attribute
 (`aria-pressed="true"`, `aria-selected="true"`, `aria-current="page"`, `aria-checked="true"`,
 `aria-invalid="true"`, `aria-expanded="true"`, `aria-disabled="true"`): prefer the attribute, it
 tells a screen reader the same thing.
@@ -179,6 +179,14 @@ One row: a `<li>`, `<a>` or `<button>`. Hover fills it; the selected one stays f
 | `.list-row__sub` | part | The second line, quieter. |
 | `.list-row__meta` | part | Trailing facts: duration, date. |
 | `.list-row__actions` | part | Trailing buttons, shown when the row is hovered or holds focus. |
+
+### `.sort-handle`
+
+The grip that moves a thing put in order with useSortable(): a `<button>` with a label, at the start of the row. A finger drags it without scrolling the page, the keyboard moves the row with Alt and an arrow.
+
+```html
+<button type="button" class="sort-handle" aria-label="Move"><span class="ri ri-grip" aria-hidden="true"></span></button>
+```
 
 ### `.tree`
 
@@ -445,6 +453,10 @@ Add one.
 ### `.ri-calendar`
 
 A date.
+
+### `.ri-grip`
+
+The grip of a thing that is dragged into order.
 
 ### `.ri-star`
 

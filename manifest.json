@@ -1519,6 +1519,14 @@
       "description": "Trailing buttons, shown when the row is hovered or holds focus."
     },
     {
+      "name": "sort-handle",
+      "kind": "block",
+      "block": "sort-handle",
+      "section": "Lists and cards",
+      "description": "The grip that moves a thing put in order with useSortable(): a <button> with a label, at the start of the row. A finger drags it without scrolling the page, the keyboard moves the row with Alt and an arrow.",
+      "example": "<button type=\"button\" class=\"sort-handle\" aria-label=\"Move\"><span class=\"ri ri-grip\" aria-hidden=\"true\"></span></button>"
+    },
+    {
       "name": "tree",
       "kind": "block",
       "block": "tree",
@@ -2712,6 +2720,13 @@
       "description": "A date."
     },
     {
+      "name": "ri-grip",
+      "kind": "block",
+      "block": "ri-grip",
+      "section": "Glyphs",
+      "description": "The grip of a thing that is dragged into order."
+    },
+    {
       "name": "ri-star",
       "kind": "block",
       "block": "ri-star",
@@ -2976,6 +2991,7 @@
     "is-current",
     "is-disabled",
     "is-done",
+    "is-dragging",
     "is-empty",
     "is-end",
     "is-failed",
@@ -4877,6 +4893,14 @@
       "types": "interface FocusTrapOptions {\n  /** Element to focus when the container opens. Defaults to the first focusable inside it. */\n  initialFocus?: () => HTMLElement | null | undefined\n  /** Keep Tab inside the container. Defaults to true. */\n  trap?: boolean\n}"
     },
     {
+      "name": "useHotkey",
+      "source": "src/composables/hotkey.ts",
+      "signature": "useHotkey(\n  keys: string | readonly string[],\n  handler: (event: KeyboardEvent) => void,\n  options: HotkeyOptions = {},\n)",
+      "description": "Calls `handler` when a key is pressed anywhere on the page: `mod+k` (Ctrl,\nor ⌘ on a Mac), `/`, `shift+n`, `?`. Several keys may be given for one\naction. Out of the way by itself: not while a field is typed in (unless the\nkey holds Ctrl, ⌘ or Alt), not while a dialog, a menu or a popover is open,\nnot while an input method composes a word, and not on a key the page has\nalready taken. The default of a key it handles is prevented. Listens for as\nlong as the component that calls it lives. Give what a key does a button as\nwell: a phone has no keys.",
+      "returns": [],
+      "types": "interface HotkeyOptions {\n  /** Whether it listens now: a getter or a ref. Defaults to always. */\n  when?: MaybeRefOrGetter<boolean>\n  /** It also works while a field is being typed in. A key with Ctrl, ⌘ or Alt always does. */\n  inFields?: boolean\n  /** It also works while a dialog, menu or popover is open. */\n  inLayers?: boolean\n}"
+    },
+    {
       "name": "useLayer",
       "source": "src/composables/layers.ts",
       "signature": "useLayer(open: Ref<boolean>): void",
@@ -4927,6 +4951,19 @@
       "returns": []
     },
     {
+      "name": "useRovingFocus",
+      "source": "src/composables/roving.ts",
+      "signature": "useRovingFocus(\n  container: MaybeRefOrGetter<HTMLElement | null | undefined>,\n  options: RovingFocusOptions = {},\n)",
+      "description": "One Tab stop for a row of controls, the arrow keys between them: a\n`role=\"toolbar\"`, the formatting buttons over an editor, a row of filter\nchips. Tab goes into the group at the control last used and leaves it at\nthe next; Home / End go to the ends. Controls added later join the group. A\ntext field in the group keeps the arrows that move its caret. Give the\nelement a `role=\"toolbar\"` and an `aria-label`. `<RSegmented>` and `<RTabs>`\ndo this already.",
+      "returns": [
+        {
+          "name": "focus",
+          "description": "Focus the control last used in the group, or the first."
+        }
+      ],
+      "types": "interface RovingFocusOptions {\n  /** Selector of what the arrows move between. Defaults to the buttons, links and fields in it. */\n  items?: string\n  /** The arrows that move: Left / Right (`horizontal`, the default), Up / Down (`vertical`), or all four. */\n  orientation?: 'horizontal' | 'vertical' | 'both'\n  /** From the last one the arrow goes round to the first. Defaults to true. */\n  loop?: boolean\n}"
+    },
+    {
       "name": "useScheme",
       "source": "src/composables/scheme.ts",
       "signature": "useScheme(options: SchemeOptions = {}): SchemeState",
@@ -4952,6 +4989,19 @@
           "description": "Open the drawer."
         }
       ]
+    },
+    {
+      "name": "useSortable",
+      "source": "src/composables/sortable.ts",
+      "signature": "useSortable(\n  container: MaybeRefOrGetter<HTMLElement | null | undefined>,\n  options: SortableOptions,\n)",
+      "description": "Puts things in order by dragging them: the tracks of a playlist, the steps\nof a routine, the columns of a board. Each item moves out of the way of the\none dragged, and the order changes only when it is let go: `onMove` says\nfrom where to where, and the app moves it in its array. Near the edge of\nwhat scrolls the drag scrolls it; Esc puts the item back. From the keyboard,\nAlt with an arrow key moves the focused item (or its grip) by one. Give each\nitem a grip, a `<button class=\"sort-handle\">` with a `label`, so that a\nfinger and the keyboard can move it; `items` must be the elements the app\ndraws in that order, with a `key` each.",
+      "returns": [
+        {
+          "name": "dragging",
+          "description": "Whether an item is being dragged."
+        }
+      ],
+      "types": "interface SortableOptions {\n  /** Selector of the things that are put in order, inside the container: `.list-row`. */\n  items: string\n  /** Selector of the grip inside an item that drags it: `.sort-handle`. Without one the whole item drags, with a mouse only, since on a touch screen the same gesture scrolls. */\n  handle?: string\n  /** Down a column (`y`, the default) or along a row (`x`). */\n  axis?: 'x' | 'y'\n  /** No item can be moved now: while a search narrows the list, whose order is then not the list's. */\n  disabled?: MaybeRefOrGetter<boolean>\n  /** The item at `from` was put at `to`, both counted in the order before the move. Move it in the array the items are drawn from. */\n  onMove: (from: number, to: number) => void\n}"
     },
     {
       "name": "useStickToBottom",
