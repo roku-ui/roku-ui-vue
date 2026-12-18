@@ -123,6 +123,7 @@ What this design does and what it never does. Read before writing interface code
 | A state at a glance, beside its word | `.dot` |
 | How many are waiting | `.badge`; on the corner of a button, in an `.indicator` |
 | Figures compared down columns | `.table`; with a current row, rows to select or rows that open, `RTable` |
+| Thousands of rows in a table or a tree | `virtual` on `RTable` or `RTree` |
 
 ## Conversations
 

@@ -2572,6 +2572,12 @@ a.chip:hover {
   margin: 0 -0.5rem;
 }
 
+/* Stands for the rows <RTree virtual> does not draw, above and below those in
+   view. */
+.tree__spacer {
+  flex-shrink: 0;
+}
+
 /* One node. Hover fills it; the current one stays filled. */
 .tree__row {
   --tree-step: 1.25rem;
@@ -2919,6 +2925,16 @@ a.chip:hover {
    ones. */
 .table__row {
   cursor: default;
+}
+
+/* Stands for the rows <RTable virtual> does not draw, above and below those
+   in view. */
+.table__spacer > td {
+  padding: 0;
+}
+
+.table tbody tr.table__spacer:hover > td {
+  background: transparent;
 }
 
 /* Something that ended, kept for the record. */

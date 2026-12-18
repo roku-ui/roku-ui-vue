@@ -10,6 +10,7 @@
 import type { Ref } from 'vue'
 import { computed, nextTick, useId, watch } from 'vue'
 import { useDragSelect } from '../composables/drag-select'
+import { useVirtualRows } from './virtual-rows'
 
 export interface TreeItem {
   key: string
@@ -48,6 +49,18 @@ export interface TreeRowsOptions<T> {
   selected: Ref<string[]>
   expandAll: () => boolean | undefined
   insertAt: () => string | undefined
+  /** Draw only the lines in view. */
+  virtual: () => boolean | undefined
+  /** The spacer drawn before the first line, with `virtual`. */
+  spacer: Ref<HTMLElement | undefined>
+}
+
+/** A row as drawn, or the place of the `insert` slot among them (`at` -1). */
+export interface TreeLine<T> {
+  key: string
+  row?: TreeRow<T>
+  /** The index of the row in `rows`. */
+  at: number
 }
 
 export interface RowKeyActions<T> {
@@ -120,11 +133,51 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
     return at === -1 ? undefined : { at: at + 1, depth: rows.value[at]!.depth + 1 }
   })
 
+  /** The index of each row in `rows`, by key. */
+  const rowAt = computed(() => new Map(rows.value.map((row, at) => [row.node.key, at])))
+
+  /** The rows, with the place of the `insert` slot among them. */
+  const allLines = computed(() => {
+    const out: Array<TreeLine<T>> = rows.value.map((row, at) => ({ key: `row ${row.node.key}`, row, at }))
+    if (insertBefore.value) {
+      out.splice(insertBefore.value.at, 0, { key: 'insert', at: -1 })
+    }
+    return out
+  })
+
+  /** The index of each row's line, by key. */
+  const lineAt = computed(() => new Map(allLines.value.flatMap((line, at) => line.row ? [[line.row.node.key, at] as const] : [])))
+
+  const virtualRows = useVirtualRows({
+    enabled: options.virtual,
+    count: () => allLines.value.length,
+    root,
+    spacer: options.spacer,
+    line: options.row,
+  })
+
+  /** The lines in the page: all of them, or with `virtual` those in view. */
+  const lines = computed(() => options.virtual() ? allLines.value.slice(virtualRows.start.value, virtualRows.end.value) : allLines.value)
+
   /** Where Tab lands: the current row, or the first when none is current or it is not drawn. */
   const tabStop = computed(() => {
     const key = current.value
-    return key !== undefined && rows.value.some(row => row.node.key === key) ? key : rows.value[0]?.node.key
+    const wanted = key !== undefined && rowAt.value.has(key) ? key : rows.value[0]?.node.key
+    if (!options.virtual() || wanted === undefined) {
+      return wanted
+    }
+    // Where only some rows are drawn, Tab lands on one that is.
+    const at = lineAt.value.get(wanted)!
+    return at >= virtualRows.start.value && at < virtualRows.end.value ? wanted : lines.value.find(line => line.row)?.row!.node.key
   })
+
+  /** Bring a row that may not be drawn into view, so that it is drawn after the next update. */
+  function show(key: string): void {
+    const at = options.virtual() ? lineAt.value.get(key) : undefined
+    if (at !== undefined) {
+      virtualRows.show(at)
+    }
+  }
 
   /** The keys of the rows as drawn, in order. */
   const visibleKeys = computed(() => rows.value.map(row => row.node.key))
@@ -152,6 +205,8 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
       return
     }
     current.value = key
+    // A row that is not drawn is brought into view first, or there is nothing to focus.
+    show(key)
     void nextTick(() => {
       const element = rowElement(key)
       element?.focus({ preventScroll: true })
@@ -247,9 +302,9 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
   /** Select from the anchor to the row with this key. The anchor is the row it started `from`, until something else is done. */
   function extend(key: string, from: string | undefined, before = reach, add = false): void {
     const going = before?.end === from ? before : undefined
-    const keys = visibleKeys.value
-    const anchor = [going?.anchor, from].find(candidate => candidate !== undefined && keys.includes(candidate)) ?? key
-    const [first, last] = [keys.indexOf(anchor), keys.indexOf(key)].sort((a, b) => a - b) as [number, number]
+    const at = rowAt.value
+    const anchor = [going?.anchor, from].find(candidate => candidate !== undefined && at.has(candidate)) ?? key
+    const [first, last] = [at.get(anchor)!, at.get(key)!].sort((a, b) => a - b) as [number, number]
     const base = add ? going?.base ?? selected.value : undefined
     reach = { anchor, end: key, base }
     select([...base ?? [], ...swept(rows.value.slice(first, last + 1))])
@@ -326,6 +381,8 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
   let beforeDrag: string[] = []
   let dragBase: string[] | undefined
   let dragged: string[] = []
+  /** The lines the box touched last, with `virtual`: a move within them changes nothing. */
+  let span = ''
 
   const { dragging, style: dragStyle } = useDragSelect(() => options.selectable() ? root.value : undefined, {
     items: options.row,
@@ -333,10 +390,23 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
       beforeDrag = selected.value
       dragBase = event.shiftKey || event.ctrlKey || event.metaKey ? beforeDrag : undefined
       dragged = []
+      span = ''
     },
-    onSelect: (items) => {
-      const ids = new Set(items.map(item => item.id))
-      const touched = rows.value.filter(({ node }) => ids.has(rowId(node.key)))
+    onSelect: (items, _event, area) => {
+      let touched: Array<TreeRow<T>>
+      if (options.virtual()) {
+        // What is not drawn is found by where it would be.
+        const [first, last] = virtualRows.linesIn(area) ?? [0, -1]
+        if (span === `${first} ${last}`) {
+          return
+        }
+        span = `${first} ${last}`
+        touched = allLines.value.slice(first, last + 1).flatMap(line => line.row ? [line.row] : [])
+      }
+      else {
+        const ids = new Set(items.map(item => item.id))
+        touched = rows.value.filter(({ node }) => ids.has(rowId(node.key)))
+      }
       dragged = touched.map(({ node }) => node.key)
       select([...dragBase ?? [], ...swept(touched)])
     },
@@ -456,6 +526,7 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
     }
     expanded.value = [...new Set([...expanded.value, ...ancestors])]
     current.value = key
+    show(key)
     void nextTick(() => {
       const element = rowElement(key)
       element?.scrollIntoView({ block: 'nearest' })
@@ -473,6 +544,9 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
   return {
     rows,
     insertBefore,
+    lines,
+    before: virtualRows.before,
+    after: virtualRows.after,
     tabStop,
     visibleKeys,
     rowId,

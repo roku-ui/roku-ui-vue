@@ -24,6 +24,9 @@
 // shown when it is hovered or current, `label` a label of its own. `insertAt`
 // puts the `insert` slot at the head of a branch: the field a new child is
 // typed into.
+//
+// With `virtual`, only the rows in view are drawn, for a tree of thousands of
+// rows: every row has to be as tall as the others.
 import type { TreeRow } from '../utils/tree-rows'
 import { ref } from 'vue'
 import { useTreeRows } from '../utils/tree-rows'
@@ -59,6 +62,8 @@ const props = defineProps<{
   expandAll?: boolean
   /** The key of the branch whose children the `insert` slot leads; `''` for the top of the tree. The branch is shown open. */
   insertAt?: string
+  /** Draw only the rows in view, for thousands of them. Every row must be as tall as the others; what scrolls is the nearest box around the tree that does, or the page. */
+  virtual?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -87,8 +92,9 @@ const current = defineModel<string | undefined>('current')
 const selected = defineModel<string[]>('selected', { default: () => [] })
 
 const root = ref<HTMLElement>()
+const spacer = ref<HTMLElement>()
 
-const { rows, insertBefore, tabStop, visibleKeys, rowId, toggle, focusRow, tickState, tick, onPointerdown, press, onSelectKey, onRowKey, dragging, dragStyle, reveal, focus } = useTreeRows<TreeNode>({
+const { lines, before, after, insertBefore, tabStop, visibleKeys, rowId, toggle, focusRow, tickState, tick, onPointerdown, press, onSelectKey, onRowKey, dragging, dragStyle, reveal, focus } = useTreeRows<TreeNode>({
   nodes: () => props.nodes,
   root,
   row: '.tree__row',
@@ -98,6 +104,8 @@ const { rows, insertBefore, tabStop, visibleKeys, rowId, toggle, focusRow, tickS
   selected,
   expandAll: () => props.expandAll,
   insertAt: () => props.insertAt,
+  virtual: () => props.virtual,
+  spacer,
 })
 
 function activate(row: TreeRow<TreeNode>): void {
@@ -149,15 +157,22 @@ defineExpose({ reveal, focus, visibleKeys })
     :aria-multiselectable="selectable || undefined"
     @pointerdown="onPointerdown"
   >
+    <div
+      v-if="virtual"
+      ref="spacer"
+      class="tree__spacer"
+      role="none"
+      :style="{ height: `${before}px` }"
+    />
     <template
-      v-for="(row, at) in rows"
-      :key="row.node.key"
+      v-for="{ key, row, at } in lines"
+      :key="key"
     >
       <div
-        v-if="insertBefore?.at === at"
+        v-if="!row"
         class="tree__insert"
         role="none"
-        :style="{ '--tree-depth': insertBefore.depth }"
+        :style="{ '--tree-depth': insertBefore!.depth }"
       >
         <span
           class="tree__indent"
@@ -165,10 +180,11 @@ defineExpose({ reveal, focus, visibleKeys })
         />
         <slot
           name="insert"
-          :depth="insertBefore.depth"
+          :depth="insertBefore!.depth"
         />
       </div>
       <div
+        v-else
         :id="rowId(row.node.key)"
         class="tree__row"
         :class="{ 'is-current': current === row.node.key, 'tree__row--muted': row.node.muted }"
@@ -263,20 +279,11 @@ defineExpose({ reveal, focus, visibleKeys })
       </div>
     </template>
     <div
-      v-if="insertBefore && insertBefore.at >= rows.length"
-      class="tree__insert"
+      v-if="virtual"
+      class="tree__spacer"
       role="none"
-      :style="{ '--tree-depth': insertBefore.depth }"
-    >
-      <span
-        class="tree__indent"
-        aria-hidden="true"
-      />
-      <slot
-        name="insert"
-        :depth="insertBefore.depth"
-      />
-    </div>
+      :style="{ height: `${after}px` }"
+    />
     <Teleport to="body">
       <div
         v-if="dragging"

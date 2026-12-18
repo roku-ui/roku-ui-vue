@@ -22,6 +22,9 @@
 // Shift with Up / Down, Home / End selects on the way; Ctrl+A takes every row
 // drawn, Esc none. Going to another row without Shift keeps the selection. On a
 // touch screen each row has a box to tick instead.
+//
+// With `virtual`, only the rows in view are drawn, for a table of thousands of
+// rows: every row has to be as tall as the others.
 import type { TreeRow } from '../utils/tree-rows'
 import { computed, nextTick, ref } from 'vue'
 import { useTreeRows } from '../utils/tree-rows'
@@ -84,6 +87,8 @@ const props = defineProps<{
   expandAll?: boolean
   /** The key of the row whose rows the `insert` slot leads; `''` for the top of the table. The row is shown open. */
   insertAt?: string
+  /** Draw only the rows in view, for thousands of them. Every row must be as tall as the others; what scrolls is the nearest box around the table that does, or the page. */
+  virtual?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -112,8 +117,9 @@ const current = defineModel<string | undefined>('current')
 const selected = defineModel<string[]>('selected', { default: () => [] })
 
 const root = ref<HTMLElement>()
+const spacer = ref<HTMLElement>()
 
-const { rows: drawn, insertBefore, tabStop, visibleKeys, rowId, rowElement, toggle, focusRow, tickState, tick, onPointerdown, press, onSelectKey, onRowKey, dragging, dragStyle, reveal, focus } = useTreeRows<T>({
+const { rows: drawn, lines, before, after, insertBefore, tabStop, visibleKeys, rowId, rowElement, toggle, focusRow, tickState, tick, onPointerdown, press, onSelectKey, onRowKey, dragging, dragStyle, reveal, focus } = useTreeRows<T>({
   nodes: () => props.rows,
   root,
   row: '.table__row',
@@ -123,19 +129,12 @@ const { rows: drawn, insertBefore, tabStop, visibleKeys, rowId, rowElement, togg
   selected,
   expandAll: () => props.expandAll,
   insertAt: () => props.insertAt,
+  virtual: () => props.virtual,
+  spacer,
 })
 
 /** Some row holds rows: each makes room for the arrow, and says its level. */
 const nested = computed(() => props.rows.some(row => row.children))
-
-/** The rows as drawn, with the place of the `insert` slot among them. */
-const lines = computed(() => {
-  const out: Array<{ key: string, row?: TreeRow<T>, at: number }> = drawn.value.map((row, at) => ({ key: `row ${row.node.key}`, row, at }))
-  if (insertBefore.value) {
-    out.splice(insertBefore.value.at, 0, { key: 'insert', at: -1 })
-  }
-  return out
-})
 
 /** What a column sets on its name and on each of its cells. */
 const columnLooks = computed(() => props.columns.map((column, at) => {
@@ -329,10 +328,11 @@ defineExpose({ reveal, focus, visibleKeys })
       :role="nested ? 'treegrid' : 'grid'"
       :aria-label="label"
       :aria-multiselectable="selectable || undefined"
+      :aria-rowcount="virtual ? drawn.length + 1 : undefined"
       @pointerdown="onPointerdown"
     >
       <thead>
-        <tr>
+        <tr :aria-rowindex="virtual ? 1 : undefined">
           <th
             v-for="(column, at) in columns"
             :key="column.key"
@@ -356,6 +356,17 @@ defineExpose({ reveal, focus, visibleKeys })
         </tr>
       </thead>
       <tbody>
+        <tr
+          v-if="virtual"
+          ref="spacer"
+          class="table__spacer"
+          aria-hidden="true"
+        >
+          <td
+            :colspan="columns.length"
+            :style="{ height: `${before}px` }"
+          />
+        </tr>
         <template
           v-for="{ key, row, at } in lines"
           :key="key"
@@ -396,6 +407,7 @@ defineExpose({ reveal, focus, visibleKeys })
             :aria-expanded="row.node.children ? row.open : undefined"
             :aria-selected="selectable ? tickState(row.node).checked : undefined"
             :aria-disabled="row.node.disabled || undefined"
+            :aria-rowindex="virtual ? at + 2 : undefined"
             :tabindex="tabStop === row.node.key ? 0 : -1"
             @click="onClick($event, row)"
             @dblclick="onDoubleClick($event, row)"
@@ -487,6 +499,16 @@ defineExpose({ reveal, focus, visibleKeys })
             </td>
           </tr>
         </template>
+        <tr
+          v-if="virtual"
+          class="table__spacer"
+          aria-hidden="true"
+        >
+          <td
+            :colspan="columns.length"
+            :style="{ height: `${after}px` }"
+          />
+        </tr>
       </tbody>
     </table>
     <Teleport to="body">

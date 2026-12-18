@@ -136,7 +136,11 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
 - Call `reveal(key)` on the component (a template ref) to open what a row is in, scroll to
   it and make it current; `focus()` goes to the current row. `visibleKeys` lists the rows
   as drawn.
-- Every row open is a row drawn: past a few thousand, load or page them.
+- Every row open is a row drawn. Past a few thousand, set `virtual`: only the rows in view
+  are drawn, with the keys, the selection and `reveal` working as before. Every row must
+  then be as tall as the others (no cell that wraps), and the table must be in something
+  that scrolls: a box of the app's own, or the page. Where the rows come from a server,
+  page them instead ([`RPagination`](RPagination.md)).
 
 ## Selecting
 
@@ -196,6 +200,7 @@ Those that select need `selectable`.
 | `sticky` | `boolean` |  | The names of the columns stay in view while the rows scroll under them. |
 | `expandAll` | `boolean` |  | Every row open, whatever `expanded` says: while a search shows only what matches. |
 | `insertAt` | `string` |  | The key of the row whose rows the `insert` slot leads; `''` for the top of the table. The row is shown open. |
+| `virtual` | `boolean` |  | Draw only the rows in view, for thousands of them. Every row must be as tall as the others; what scrolls is the nearest box around the table that does, or the page. |
 | `v-model:sort` | `TableSort \| null` | `null` | The column the rows are ordered by, or null for the order given. |
 | `v-model:expanded` | `string[]` | `[]` | The keys of the open rows. |
 | `v-model:current` | `string` |  | The key of the current row: where the keyboard is, and the row that stays filled. |

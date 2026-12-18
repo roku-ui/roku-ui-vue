@@ -109,6 +109,9 @@ function menu(event: MouseEvent | KeyboardEvent, node: TreeNode): void {
   the field a new child is typed into. The branch is shown open while it is there.
 - Call `reveal(key)` on the component (a template ref) to open the ancestors of a node,
   scroll to it and make it current: from a breadcrumb, a link in the detail, a search.
+- A tree of thousands of rows sets `virtual`: only the rows in view are drawn, with the
+  keys, the selection and `reveal` working as before. Every row must then be as tall as
+  the others, and the tree must be in something that scrolls.
 - Give the `meta` columns fixed widths (`w-16 text-right`) so they line up down the tree.
 - Where the rows are compared down those columns, or ordered by one of them, use
   [`RTable`](RTable.md): its rows open the same way.
@@ -125,6 +128,7 @@ function menu(event: MouseEvent | KeyboardEvent, node: TreeNode): void {
 | `selectable` | `boolean` |  | Leaves can be selected, with the pointer, the keyboard or a box dragged over them: `v-model:selected`. |
 | `expandAll` | `boolean` |  | Every branch open, whatever `expanded` says: while a search shows only what matches. |
 | `insertAt` | `string` |  | The key of the branch whose children the `insert` slot leads; `''` for the top of the tree. The branch is shown open. |
+| `virtual` | `boolean` |  | Draw only the rows in view, for thousands of them. Every row must be as tall as the others; what scrolls is the nearest box around the tree that does, or the page. |
 | `v-model:expanded` | `string[]` | `[]` | The keys of the open branches. |
 | `v-model:current` | `string` |  | The key of the current row: where the keyboard is, and the row that stays filled. |
 | `v-model:selected` | `string[]` | `[]` | The keys of the selected leaves, with `selectable`. |

@@ -216,8 +216,8 @@ Returns:
 interface DragSelectOptions {
   /** Selector of the things that can be selected inside the container: `.photo`. */
   items: string
-  /** Called as the box grows, with the items it touches. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */
-  onSelect: (items: HTMLElement[], event: PointerEvent) => void
+  /** Called as the box grows, with the items it touches and the whole box, in the coordinates of the window. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */
+  onSelect: (items: HTMLElement[], event: PointerEvent, area: { left: number, top: number, right: number, bottom: number }) => void
   /** Called when the drag begins, before the first `onSelect`: keep what is selected now, to add to it. */
   onStart?: (event: PointerEvent) => void
   /** Called when the button is let go after a drag. */

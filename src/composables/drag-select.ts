@@ -1,57 +1,18 @@
 import type { MaybeRefOrGetter } from 'vue'
 import { computed, onScopeDispose, ref, toValue, watch } from 'vue'
+import { dragControls, dragThreshold, edgeScroll, scrollerOf, swallowClick, viewOf } from '../utils/drag'
 
 export interface DragSelectOptions {
   /** Selector of the things that can be selected inside the container: `.photo`. */
   items: string
-  /** Called as the box grows, with the items it touches. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */
-  onSelect: (items: HTMLElement[], event: PointerEvent) => void
+  /** Called as the box grows, with the items it touches and the whole box, in the coordinates of the window. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */
+  onSelect: (items: HTMLElement[], event: PointerEvent, area: { left: number, top: number, right: number, bottom: number }) => void
   /** Called when the drag begins, before the first `onSelect`: keep what is selected now, to add to it. */
   onStart?: (event: PointerEvent) => void
   /** Called when the button is let go after a drag. */
   onEnd?: (event: PointerEvent) => void
   /** Called when Esc gives the drag up: put back what was selected before it. */
   onCancel?: () => void
-}
-
-/** Pixels the pointer moves before a press becomes a drag. */
-const threshold = 4
-
-/** This near the edge of what scrolls, the pointer scrolls it. */
-const edge = 32
-/** Pixels a second for each pixel the pointer is into the edge, and how many of those count. */
-const pace = 16
-const reach = 64
-
-/** Where a press means something else. */
-const controls = 'a, button, input, select, textarea, label, [contenteditable], [draggable="true"]'
-
-function swallow(event: MouseEvent): void {
-  event.preventDefault()
-  event.stopPropagation()
-}
-
-/** Stop the click that follows a drag. Let go where no click follows, the next real one must get through. */
-function swallowClick(): void {
-  globalThis.addEventListener('click', swallow, { capture: true, once: true })
-  setTimeout(() => globalThis.removeEventListener('click', swallow, true))
-}
-
-/** What scrolls the items up and down: the container, a box around it, or the page. */
-function scrollerOf(container: HTMLElement): Element {
-  for (let el: HTMLElement | null = container; el && el !== document.body; el = el.parentElement) {
-    if (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) {
-      return el
-    }
-  }
-  return document.scrollingElement ?? document.documentElement
-}
-
-/** The part of the window it shows its content in. */
-function viewOf(scroller: Element): { top: number, bottom: number } {
-  return scroller === (document.scrollingElement ?? document.documentElement)
-    ? { top: 0, bottom: window.innerHeight }
-    : scroller.getBoundingClientRect()
 }
 
 /**
@@ -94,7 +55,7 @@ export function useDragSelect(
     const x = frame.left + start.x - el.scrollLeft
     const y = frame.top + start.y - el.scrollTop
     if (!dragging.value) {
-      if (Math.hypot(event.clientX - x, event.clientY - y) < threshold) {
+      if (Math.hypot(event.clientX - x, event.clientY - y) < dragThreshold) {
         return
       }
       dragging.value = true
@@ -120,7 +81,7 @@ export function useDragSelect(
       const rect = item.getBoundingClientRect()
       return rect.left < area.right && rect.right > area.left && rect.top < area.bottom && rect.bottom > area.top
     })
-    options.onSelect(touched, event)
+    options.onSelect(touched, event, area)
   }
 
   /** Scroll while the pointer rests at an edge the box has grown towards. The scroll itself updates the box. */
@@ -131,14 +92,9 @@ export function useDragSelect(
     }
     const view = viewOf(scroller)
     const from = el.getBoundingClientRect().top + start.y - el.scrollTop
-    const { clientY } = last
-    const below = clientY > from ? clientY - (view.bottom - edge) : 0
-    const above = clientY < from ? view.top + edge - clientY : 0
-    const by = Math.min(Math.max(below, 0), reach) - Math.min(Math.max(above, 0), reach)
+    const by = edgeScroll(last.clientY, from, view.top, view.bottom, time - before)
     if (by !== 0) {
-      // At least a pixel: a fraction of one would be dropped, and never add up.
-      const step = by * pace * Math.min(time - before, 50) / 1000
-      scroller.scrollTop += Math.sign(step) * Math.max(Math.abs(step), 1)
+      scroller.scrollTop += by
     }
     frameId = requestAnimationFrame(next => scrollAtEdge(next, time))
   }
@@ -196,7 +152,7 @@ export function useDragSelect(
 
   function onDown(event: PointerEvent): void {
     const el = toValue(container)
-    if (!el || event.button !== 0 || event.pointerType === 'touch' || (event.target as Element).closest?.(controls)) {
+    if (!el || event.button !== 0 || event.pointerType === 'touch' || (event.target as Element).closest?.(dragControls)) {
       return
     }
     const frame = el.getBoundingClientRect()

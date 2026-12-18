@@ -195,6 +195,7 @@ Things nested in things, opened a level at a time: folders and files, paths and 
 
 | Class | Kind | Use |
 | --- | --- | --- |
+| `.tree__spacer` | part | Stands for the rows `<RTree virtual>` does not draw, above and below those in view. |
 | `.tree__row` | part | One node. Hover fills it; the current one stays filled. |
 | `.tree__row--muted` | variant | Something that ended, kept for the record. |
 | `.tree__label` | part | The name of the node. One line, cut with an ellipsis. |
@@ -230,6 +231,7 @@ Rows of figures compared down their columns: a ranking, a list of runs. Hovering
 | `.table--sticky` | variant | The head stays in view while the rows scroll under it: for a table in a box that scrolls. |
 | `.table__sort` | part | The heading of a column the rows can be ordered by: a button in the `<th>`, which carries aria-sort ("ascending", "descending", or "none"). The arrow follows it. |
 | `.table__num` | part | A column of figures: right-aligned, digits of one width. On the `<th>` and the `<td>`. |
+| `.table__spacer` | part | Stands for the rows `<RTable virtual>` does not draw, above and below those in view. |
 | `.table__row--muted` | variant | Something that ended, kept for the record. |
 | `.table__name` | part | The first column, which takes the width that is left. |
 | `.table__lead` | part | The inside of the first column: the levels above, the arrow, the box, the icon and the label, as in a .tree__row, whose parts they are. |
