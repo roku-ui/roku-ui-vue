@@ -540,6 +540,39 @@ describe('virtual rows', () => {
     wrapper.unmount()
   })
 
+  it('keeps the current row drawn, in its place, however far the view is from it', async () => {
+    const wrapper = mount(RTree, {
+      attachTo: document.body,
+      props: { 'nodes': many, 'label': 'Nodes', 'virtual': true, 'current': 'n300', 'onUpdate:current': (key: string | undefined) => wrapper.setProps({ current: key }) },
+    })
+    await nextTick()
+    await nextTick()
+    const labels = () => wrapper.findAll('[role=treeitem]').map(row => row.attributes('id')!.replace(/^.*-/, ''))
+    // The rows in view, a gap standing for those left out, then the current one.
+    const drawn = labels()
+    expect(drawn.at(-1)).toBe('n300')
+    expect(drawn.length).toBeLessThan(100)
+    const spacers = wrapper.findAll('.tree__spacer')
+    expect(spacers).toHaveLength(3)
+    // Tab comes back to it, and the keys go on from it.
+    const row = wrapper.find('[tabindex="0"]')
+    expect(row.text()).toContain('Node 300')
+    ;(row.element as HTMLElement).focus()
+    press(document.activeElement!, 'ArrowDown')
+    await nextTick()
+    await nextTick()
+    expect(wrapper.props('current')).toBe('n301')
+    expect(document.activeElement?.textContent).toContain('Node 301')
+    expect(labels()).not.toContain('n300')
+    // Page Down goes a page on; without a layout to measure, ten rows.
+    press(document.activeElement!, 'PageDown')
+    await nextTick()
+    await nextTick()
+    expect(wrapper.props('current')).toBe('n311')
+    expect(document.activeElement?.textContent).toContain('Node 311')
+    wrapper.unmount()
+  })
+
   it('draws every row without it', () => {
     const wrapper = mount(RTable, { props: { columns: [{ key: 'label', title: 'Name' }], rows: many, label: 'Nodes' } })
     expect(wrapper.findAll('.table__row')).toHaveLength(500)

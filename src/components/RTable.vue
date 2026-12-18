@@ -9,7 +9,8 @@
 // `v-model:sort`; ordering `rows` by it is the app's (siblings among siblings,
 // so a branch keeps its rows).
 //
-// The table is one Tab stop, the current row. Up / Down, Home / End move; Enter
+// The table is one Tab stop, the current row. Up / Down, Home / End, Page Up /
+// Page Down move; Enter
 // or a double click activates. Right opens a
 // row that holds rows, then goes into the cells, where Right / Left step and Up
 // / Down keep the column; Left from the first cell comes back to the row, then
@@ -19,7 +20,7 @@
 // With `selectable`, rows are selected as files are on a desktop: a press takes
 // one row, with Ctrl (Cmd) it adds or leaves out one, with Shift it takes all
 // from the last one; a drag draws a box over them. Space is Ctrl and a press;
-// Shift with Up / Down, Home / End selects on the way; Ctrl+A takes every row
+// Shift with Up / Down, Home / End, Page Up / Page Down selects on the way; Ctrl+A takes every row
 // drawn, Esc none. Going to another row without Shift keeps the selection. On a
 // touch screen each row has a box to tick instead.
 //
@@ -368,11 +369,22 @@ defineExpose({ reveal, focus, visibleKeys })
           />
         </tr>
         <template
-          v-for="{ key, row, at } in lines"
+          v-for="{ key, row, at, gap } in lines"
           :key="key"
         >
+          <!-- The rows between the current one, drawn where it is, and those in view. -->
           <tr
-            v-if="!row"
+            v-if="gap !== undefined"
+            class="table__spacer"
+            aria-hidden="true"
+          >
+            <td
+              :colspan="columns.length"
+              :style="{ height: `${gap}px` }"
+            />
+          </tr>
+          <tr
+            v-else-if="!row"
             class="table__insert"
           >
             <td :colspan="columns.length">

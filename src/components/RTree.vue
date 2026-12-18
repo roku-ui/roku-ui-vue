@@ -6,7 +6,8 @@
 //
 // The keyboard follows the WAI-ARIA tree: the tree is one Tab stop (the
 // current row), Up / Down move, Right opens a branch or goes into it, Left
-// closes it or goes out to its parent, Home / End go to the ends, `*` opens
+// closes it or goes out to its parent, Home / End go to the ends, Page Up /
+// Page Down a view's height up or down, `*` opens
 // every branch beside the current one. Enter opens a branch or activates a
 // leaf. There is no type-ahead, so the app can give letters a meaning of its
 // own: listen for keydown on the tree and read `v-model:current`.
@@ -14,7 +15,8 @@
 // With `selectable`, leaves are selected as files are on a desktop: a press
 // takes one, with Ctrl (Cmd) it adds or leaves out one, with Shift it takes all
 // from the last one; a drag draws a box over them. Space is Ctrl and a press
-// (on a branch: every leaf in it); Shift with Up / Down, Home / End selects on
+// (on a branch: every leaf in it); Shift with Up / Down, Home / End, Page Up /
+// Page Down selects on
 // the way; Ctrl+A takes every leaf drawn, Esc none. Going to another row
 // without Shift keeps the selection. On a touch screen each row has a box to
 // tick instead.
@@ -165,11 +167,18 @@ defineExpose({ reveal, focus, visibleKeys })
       :style="{ height: `${before}px` }"
     />
     <template
-      v-for="{ key, row, at } in lines"
+      v-for="{ key, row, at, gap } in lines"
       :key="key"
     >
+      <!-- The rows between the current one, drawn where it is, and those in view. -->
       <div
-        v-if="!row"
+        v-if="gap !== undefined"
+        class="tree__spacer"
+        role="none"
+        :style="{ height: `${gap}px` }"
+      />
+      <div
+        v-else-if="!row"
         class="tree__insert"
         role="none"
         :style="{ '--tree-depth': insertBefore!.depth }"

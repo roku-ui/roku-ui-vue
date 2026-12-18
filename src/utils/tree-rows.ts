@@ -10,6 +10,7 @@
 import type { Ref } from 'vue'
 import { computed, nextTick, useId, watch } from 'vue'
 import { useDragSelect } from '../composables/drag-select'
+import { scrollerOf, viewOf } from './drag'
 import { useVirtualRows } from './virtual-rows'
 
 export interface TreeItem {
@@ -55,12 +56,13 @@ export interface TreeRowsOptions<T> {
   spacer: Ref<HTMLElement | undefined>
 }
 
-/** A row as drawn, or the place of the `insert` slot among them (`at` -1). */
+/** A row as drawn, the place of the `insert` slot among them (`at` -1), or with `virtual` the room of rows left out between two (`gap`, in pixels). */
 export interface TreeLine<T> {
   key: string
   row?: TreeRow<T>
   /** The index of the row in `rows`. */
   at: number
+  gap?: number
 }
 
 export interface RowKeyActions<T> {
@@ -148,28 +150,26 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
   /** The index of each row's line, by key. */
   const lineAt = computed(() => new Map(allLines.value.flatMap((line, at) => line.row ? [[line.row.node.key, at] as const] : [])))
 
+  /** Where Tab lands: the current row, or the first when none is current. */
+  const tabStop = computed(() => {
+    const key = current.value
+    return key !== undefined && rowAt.value.has(key) ? key : rows.value[0]?.node.key
+  })
+
   const virtualRows = useVirtualRows({
     enabled: options.virtual,
     count: () => allLines.value.length,
     root,
     spacer: options.spacer,
     line: options.row,
+    // The row Tab lands on is always drawn: the keys, a focus inside it and a return from outside find it however far the page has scrolled.
+    pinned: () => tabStop.value === undefined ? undefined : lineAt.value.get(tabStop.value),
   })
 
-  /** The lines in the page: all of them, or with `virtual` those in view. */
-  const lines = computed(() => options.virtual() ? allLines.value.slice(virtualRows.start.value, virtualRows.end.value) : allLines.value)
-
-  /** Where Tab lands: the current row, or the first when none is current or it is not drawn. */
-  const tabStop = computed(() => {
-    const key = current.value
-    const wanted = key !== undefined && rowAt.value.has(key) ? key : rows.value[0]?.node.key
-    if (!options.virtual() || wanted === undefined) {
-      return wanted
-    }
-    // Where only some rows are drawn, Tab lands on one that is.
-    const at = lineAt.value.get(wanted)!
-    return at >= virtualRows.start.value && at < virtualRows.end.value ? wanted : lines.value.find(line => line.row)?.row!.node.key
-  })
+  /** The lines in the page: all of them, or with `virtual` those in view and the current one, with the room of the rest between. */
+  const lines = computed(() => options.virtual()
+    ? virtualRows.slots.value.map(slot => typeof slot === 'number' ? allLines.value[slot]! : { key: 'gap', at: -1, gap: slot.gap })
+    : allLines.value)
 
   /** Bring a row that may not be drawn into view, so that it is drawn after the next update. */
   function show(key: string): void {
@@ -214,6 +214,14 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
         element?.scrollIntoView({ block: 'nearest' })
       }
     })
+  }
+
+  /** Where PageUp or PageDown goes from the row at `at`: as many rows on as the view holds, less one, so one row stays in sight. */
+  function pageFrom(at: number, down: boolean): number {
+    const height = rowElement(rows.value[at]!.node.key)?.getBoundingClientRect().height
+    const view = root.value && viewOf(scrollerOf(root.value))
+    const page = height && view ? Math.max(1, Math.floor((view.bottom - view.top) / height) - 1) : 10
+    return Math.min(rows.value.length - 1, Math.max(0, at + (down ? page : -page)))
   }
 
   /** The leaves at and below a node that can be ticked. */
@@ -364,9 +372,9 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
       // Only the selection: what is around the rows (a dialog, a pane) stays open.
       event.stopPropagation()
     }
-    else if (event.shiftKey && ['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+    else if (event.shiftKey && ['ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) {
       const end = rows.value.length - 1
-      const to = { ArrowUp: Math.max(at - 1, 0), ArrowDown: Math.min(at + 1, end), Home: 0, End: end }[event.key]!
+      const to = { ArrowUp: Math.max(at - 1, 0), ArrowDown: Math.min(at + 1, end), Home: 0, End: end, PageUp: pageFrom(at, false), PageDown: pageFrom(at, true) }[event.key]!
       const { key } = rows.value[to]!.node
       extend(key, rows.value[at]!.node.key)
       focusRow(key)
@@ -442,6 +450,11 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
       }
       case 'End': {
         focusRow(rows.value.at(-1)?.node.key)
+        break
+      }
+      case 'PageUp':
+      case 'PageDown': {
+        focusRow(rows.value[pageFrom(at, event.key === 'PageDown')]?.node.key)
         break
       }
       case 'ArrowRight': {

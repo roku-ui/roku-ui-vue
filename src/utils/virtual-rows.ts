@@ -1,5 +1,7 @@
 // Draws only the lines of a long <RTree> or <RTable> that are in view, and a
 // little around them, with a spacer above and below that stands for the rest.
+// One line can be pinned: it is drawn wherever the view is, in its place, so
+// the row the keyboard is on keeps its focus however far the page scrolls.
 // Every line is taken to be as tall as the first one drawn. What scrolls is
 // the nearest box around the rows that does, or the page.
 import type { Ref } from 'vue'
@@ -19,7 +21,12 @@ export interface VirtualRowsOptions {
   spacer: Ref<HTMLElement | undefined>
   /** Selector of a line, to measure. */
   line: string
+  /** The line drawn even out of view: where the focus is, or would land. */
+  pinned?: () => number | undefined
 }
+
+/** What is drawn: a line by its index, or the room of the lines left out between two. */
+export type VirtualSlot = number | { gap: number }
 
 /** A stretch of the window, top to bottom. */
 export interface Area {
@@ -46,9 +53,11 @@ export function useVirtualRows(options: VirtualRowsOptions) {
 
   /** From the top of one line to the top of the next: its height and the gap after it. */
   function measure(): void {
-    const first = options.root.value?.querySelector<HTMLElement>(options.line)
-    const second = first?.nextElementSibling
+    const all = options.root.value?.querySelectorAll<HTMLElement>(options.line) ?? []
+    // Two lines side by side: a pinned line stands apart from the rest.
+    const first = [...all].find(line => line.nextElementSibling?.matches(options.line)) ?? all[0]
     const top = first?.getBoundingClientRect()
+    const second = first?.nextElementSibling
     const next = second?.matches(options.line) ? second.getBoundingClientRect() : undefined
     const measured = top && next && next.top > top.top ? next.top - top.top : top?.height
     if (measured && Math.abs(measured - pitch.value) > 0.5) {
@@ -98,7 +107,7 @@ export function useVirtualRows(options: VirtualRowsOptions) {
     update()
   }
 
-  /** Scroll line `index` into view, and draw it even where the box could not scroll to it, or there is nothing to focus. */
+  /** Scroll line `index` into view. Pin it as well, or it may not be drawn where the box cannot scroll that far. */
   function show(index: number): void {
     const top = origin()
     if (!enabled.value || !scroller || top === undefined) {
@@ -113,10 +122,6 @@ export function useVirtualRows(options: VirtualRowsOptions) {
       scroller.scrollTop += lineTop + pitch.value - view.bottom
     }
     update()
-    if (index < start.value || index >= end.value) {
-      start.value = Math.max(0, index - overscan)
-      end.value = Math.min(options.count(), index + overscan + 1)
-    }
   }
 
   /** The lines a box drawn over them touches: their indices, first and last. */
@@ -130,8 +135,26 @@ export function useVirtualRows(options: VirtualRowsOptions) {
     return first > last ? undefined : [first, last]
   }
 
-  const before = computed(() => start.value * pitch.value)
-  const after = computed(() => Math.max(0, options.count() - end.value) * pitch.value)
+  /** The pinned line, where it is outside the lines in view. */
+  const apart = computed(() => {
+    const at = options.pinned?.()
+    return at !== undefined && at < options.count() && (at < start.value || at >= end.value) ? at : undefined
+  })
+
+  /** The lines drawn, in order, and the room left between the pinned one and the rest. */
+  const slots = computed<VirtualSlot[]>(() => {
+    const shown: VirtualSlot[] = Array.from({ length: end.value - start.value }, (_, i) => start.value + i)
+    const at = apart.value
+    if (at === undefined) {
+      return shown
+    }
+    return at < start.value
+      ? [at, { gap: (start.value - at - 1) * pitch.value }, ...shown]
+      : [...shown, { gap: (at - end.value) * pitch.value }, at]
+  })
+
+  const before = computed(() => Math.min(start.value, apart.value ?? Infinity) * pitch.value)
+  const after = computed(() => Math.max(0, options.count() - Math.max(end.value, (apart.value ?? -1) + 1)) * pitch.value)
 
   watch(
     () => [enabled.value, options.root.value] as const,
@@ -155,5 +178,5 @@ export function useVirtualRows(options: VirtualRowsOptions) {
   // Rows opened or closed: the box may start or stop scrolling.
   watch(() => options.count(), relayout, { flush: 'post' })
 
-  return { start, end, before, after, show, linesIn }
+  return { slots, before, after, show, linesIn }
 }
