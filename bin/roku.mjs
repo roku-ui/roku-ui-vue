@@ -27,7 +27,7 @@ const help = `roku ${manifest.version}
         native-datalist   a <datalist> or <input list>, where RCombobox belongs             (error)
         native-dialog     window.confirm, alert, prompt: useConfirm, useToast               (error)
         native-title      a title on an HTML element, where v-tooltip belongs               (warning)
-        native-field      <input type="number"> or "date", where RNumberField, RDatePicker belong   (warning)
+        native-field      <input type="number">, "date" or "time": RNumberField, RDatePicker, RTimeField   (warning)
         native-secret     <input type="password"> for a secret, where RSecretField belongs  (warning)
         heavy-weight      font-weight above 500, font-semibold, font-bold                   (warning)
       Exits 1 on an error; with --strict, on a warning too.
@@ -431,6 +431,9 @@ function checkMarkup(markup, script, report) {
       }
       if (!bound && value === 'date') {
         report(index, 'native-field', 'warning', 'An `<input type="date">` opens the calendar of the system. Use `RDatePicker`, which holds the same `YYYY-MM-DD` string (`roku docs RDatePicker`).')
+      }
+      if (!bound && value === 'time') {
+        report(index, 'native-field', 'warning', 'An `<input type="time">` is drawn and stepped by each browser in its own way. Use `RTimeField`, which holds the same `HH:MM` string (`roku docs RTimeField`).')
       }
       // The password of the app's own account is for the browser's password manager to fill.
       const account = /^(?:current|new)-password$/.test(attrs.get('autocomplete')?.value ?? '')

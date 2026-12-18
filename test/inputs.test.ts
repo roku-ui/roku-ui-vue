@@ -2,7 +2,7 @@ import type { TreeNode } from '../src'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
-import { RTable, RTree, useHotkey, useRovingFocus, useSortable } from '../src'
+import { RPagination, RSlider, RTable, RTagField, RTimeField, RTree, useHotkey, useRovingFocus, useSortable } from '../src'
 
 const mounted: Array<{ unmount: () => void }> = []
 
@@ -14,11 +14,209 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+/** Mounts a component with a v-model that works. */
+function field(component: any, value: unknown, props: Record<string, unknown> = {}) {
+  const wrapper: any = mount(component, {
+    attachTo: document.body,
+    props: { 'label': 'Field', 'modelValue': value, 'onUpdate:modelValue': (next: unknown) => wrapper.setProps({ modelValue: next }), ...props },
+  })
+  mounted.push(wrapper)
+  return wrapper
+}
+
 function press(target: Element | Document, key: string, init: KeyboardEventInit = {}): KeyboardEvent {
   const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init })
   target.dispatchEvent(event)
   return event
 }
+
+const pages = (wrapper: any) => wrapper.findAll('.pagination__item:not(.pagination__step), .pagination__gap').map((item: any) => item.text())
+
+describe('rpagination', () => {
+  it('shows the ends, the neighbours and the gaps, always as many', async () => {
+    const wrapper = field(RPagination, 1, { count: 20 })
+    expect(pages(wrapper)).toEqual(['1', '2', '3', '4', '5', '…', '20'])
+    await wrapper.setProps({ modelValue: 10 })
+    expect(pages(wrapper)).toEqual(['1', '…', '9', '10', '11', '…', '20'])
+    await wrapper.setProps({ modelValue: 19 })
+    expect(pages(wrapper)).toEqual(['1', '…', '16', '17', '18', '19', '20'])
+    await wrapper.setProps({ count: 6 })
+    expect(pages(wrapper)).toEqual(['1', '2', '3', '4', '5', '6'])
+  })
+
+  it('goes to a page, and not past the ends', async () => {
+    const wrapper = field(RPagination, 1, { count: 3, previousLabel: 'Previous', nextLabel: 'Next' })
+    const [previous, next] = [wrapper.find('[aria-label="Previous"]'), wrapper.find('[aria-label="Next"]')]
+    expect(previous.attributes('disabled')).toBeDefined()
+    await next.trigger('click')
+    expect(wrapper.props('modelValue')).toBe(2)
+    await wrapper.findAll('.pagination__item').find((item: any) => item.text() === '3').trigger('click')
+    expect(wrapper.props('modelValue')).toBe(3)
+    expect(wrapper.find('[aria-current="page"]').text()).toBe('3')
+    expect(wrapper.find('[aria-label="Next"]').attributes('disabled')).toBeDefined()
+  })
+
+  it('makes each page a link where pages have addresses', () => {
+    const wrapper = field(RPagination, 2, { count: 3, href: (page: number) => `?page=${page}` })
+    expect(wrapper.findAll('a').map((link: any) => link.attributes('href'))).toEqual(['?page=1', '?page=2', '?page=3'])
+  })
+})
+
+function track(wrapper: any): HTMLElement {
+  const el = wrapper.find('.scale__track').element as HTMLElement
+  el.getBoundingClientRect = () => ({ left: 0, width: 200, top: 0, height: 4, right: 200, bottom: 4 } as DOMRect)
+  return el
+}
+
+describe('rslider', () => {
+  it('steps with the keys and stays within the bounds', async () => {
+    const wrapper = field(RSlider, 50, { step: 5 })
+    const thumb = wrapper.find('[role=slider]')
+    await thumb.trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.props('modelValue')).toBe(55)
+    await thumb.trigger('keydown', { key: 'PageDown' })
+    expect(wrapper.props('modelValue')).toBe(45)
+    await thumb.trigger('keydown', { key: 'End' })
+    await thumb.trigger('keydown', { key: 'ArrowUp' })
+    expect(wrapper.props('modelValue')).toBe(100)
+  })
+
+  it('keeps the decimals of the step', async () => {
+    const wrapper = field(RSlider, 0.7, { max: 2, step: 0.1 })
+    await wrapper.find('[role=slider]').trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.props('modelValue')).toBe(0.8)
+  })
+
+  it('moves the nearest thumb of a range to a press, and never past the other', async () => {
+    const wrapper = field(RSlider, [20, 80], { startLabel: 'From', endLabel: 'To' })
+    const el = track(wrapper)
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 150 }))
+    await nextTick()
+    expect(wrapper.props('modelValue')).toEqual([20, 75])
+    el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10 }))
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    await nextTick()
+    expect(wrapper.props('modelValue')).toEqual([20, 20])
+    const [from, to] = wrapper.findAll('[role=slider]')
+    expect([from.attributes('aria-label'), to.attributes('aria-label')]).toEqual(['From', 'To'])
+    expect(from.attributes('aria-valuemax')).toBe('20')
+  })
+
+  it('writes the labels of the marks under the track', () => {
+    const wrapper = field(RSlider, 1, { max: 2, marks: [0, { value: 1, label: 'Default' }] })
+    expect(wrapper.findAll('.scale__tick')).toHaveLength(2)
+    expect(wrapper.find('.scale__marks').text()).toBe('Default')
+  })
+})
+
+async function type(wrapper: any, text: string) {
+  const input = wrapper.find('input')
+  input.element.value = text
+  await input.trigger('input')
+  return input
+}
+
+describe('rtagfield', () => {
+  it('makes a tag on enter and on a comma, and leaves a refused one in the field', async () => {
+    const wrapper = field(RTagField, ['a'], { removeLabel: 'Remove', validate: (value: string) => value !== 'bad' })
+    let input = await type(wrapper, 'b')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.props('modelValue')).toEqual(['a', 'b'])
+    input = await type(wrapper, 'c,d')
+    expect(wrapper.props('modelValue')).toEqual(['a', 'b', 'c'])
+    expect(input.element.value).toBe('d')
+    input = await type(wrapper, 'a')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.props('modelValue')).toEqual(['a', 'b', 'c'])
+    expect(input.attributes('aria-invalid')).toBe('true')
+    input = await type(wrapper, 'bad')
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(input.element.value).toBe('bad')
+  })
+
+  it('takes the last tag back with backspace, and removes one by its button', async () => {
+    const wrapper = field(RTagField, ['a', 'b', 'c'], { removeLabel: 'Remove' })
+    await wrapper.find('input').trigger('keydown', { key: 'Backspace' })
+    expect(wrapper.props('modelValue')).toEqual(['a', 'b'])
+    expect(wrapper.find('input').element.value).toBe('c')
+    await wrapper.findAll('.tag-field__remove')[0].trigger('click')
+    expect(wrapper.props('modelValue')).toEqual(['b'])
+  })
+
+  it('makes several tags of pasted text', async () => {
+    const wrapper = field(RTagField, [], { removeLabel: 'Remove' })
+    const event = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent
+    Object.defineProperty(event, 'clipboardData', { value: { getData: () => 'x, y\nz' } })
+    wrapper.find('input').element.dispatchEvent(event)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toEqual(['x', 'y', 'z'])
+  })
+
+  it('offers the options not taken, and takes one with the keys', async () => {
+    const wrapper = field(RTagField, ['bug'], { removeLabel: 'Remove', options: ['bug', 'docs', 'design'] })
+    const input = await type(wrapper, 'd')
+    expect([...document.querySelectorAll('[role=option]')].map(option => option.textContent?.trim())).toEqual(['docs', 'design'])
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.props('modelValue')).toEqual(['bug', 'docs'])
+  })
+})
+
+async function enter(wrapper: any, text: string) {
+  const input = wrapper.find('input')
+  input.element.value = text
+  await input.trigger('input')
+  await input.trigger('keydown', { key: 'Enter' })
+  return input
+}
+
+describe('rtimefield', () => {
+  it.each([
+    ['930', '09:30'],
+    ['9:30', '09:30'],
+    ['21.05', '21:05'],
+    ['9:30 pm', '21:30'],
+    ['12am', '00:00'],
+    ['午後9時', '21:00'],
+    ['１８：４５', '18:45'],
+  ])('reads %s as %s', async (text, time) => {
+    const wrapper = field(RTimeField, null, { locale: 'en-GB' })
+    await enter(wrapper, text)
+    expect(wrapper.props('modelValue')).toBe(time)
+  })
+
+  it('puts back what is not a time, and empties on an empty field', async () => {
+    const wrapper = field(RTimeField, '10:00', { locale: 'en-GB' })
+    let input = await enter(wrapper, '25:00')
+    expect(wrapper.props('modelValue')).toBe('10:00')
+    expect(input.element.value).toBe('10:00')
+    input = await enter(wrapper, '')
+    expect(wrapper.props('modelValue')).toBeNull()
+  })
+
+  it('brings a time back within the bounds', async () => {
+    const wrapper = field(RTimeField, null, { locale: 'en-GB', min: '08:00', max: '20:00' })
+    await enter(wrapper, '6')
+    expect(wrapper.props('modelValue')).toBe('08:00')
+  })
+
+  it('writes the time in the way of the locale', () => {
+    expect(field(RTimeField, '21:30', { locale: 'en-US' }).find('input').element.value).toMatch(/^9:30\sPM$/)
+  })
+
+  it('offers the times every step, and takes one with the keys', async () => {
+    const wrapper = field(RTimeField, '09:00', { locale: 'en-GB', min: '08:00', max: '10:00', step: 30 })
+    const input = wrapper.find('input')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await nextTick()
+    // Written as the locale writes them: 8:00 or 08:00.
+    expect([...document.querySelectorAll('[role=option]')].map(option => option.textContent?.trim().replace(/^0/, ''))).toEqual(['8:00', '8:30', '9:00', '9:30', '10:00'])
+    expect(document.querySelector('.menu__item.is-active')?.getAttribute('aria-selected')).toBe('true')
+    await input.trigger('keydown', { key: 'ArrowDown' })
+    await input.trigger('keydown', { key: 'Enter' })
+    expect(wrapper.props('modelValue')).toBe('09:30')
+  })
+})
 
 function hostView() {
   return h('div', [h('input', { id: 'text' }), h('button', { id: 'go' })])

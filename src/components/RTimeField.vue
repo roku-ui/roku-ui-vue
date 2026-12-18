@@ -1,0 +1,339 @@
+<script setup lang="ts">
+// A time of day: when a job runs, the hours a shop is open, the time beside
+// an <RDatePicker>. Use it instead of an <input type="time">, which each
+// browser draws and steps in its own way. Renders .time-field, and a .menu
+// placed against it (components.css).
+//
+// The time is typed as it comes ("930", "9:30", "21.30", "9:30 pm") or picked
+// from a list of the times every `step` minutes. The value is `HH:MM` on a
+// 24-hour clock, or `null` while the field is empty; it is shown in the way
+// of `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`
+// is brought back to them when the field is left. Up / Down open the list and
+// move in it, Enter takes the time, Esc closes the list.
+import { computed, nextTick, ref, useId, watch } from 'vue'
+import { useAnchored } from '../composables/anchored'
+import { useLayer, useOutsidePress } from '../composables/layers'
+import { useControlAttrs } from '../utils/attrs'
+import { dateLocale } from '../utils/dates'
+import { createCompositionGuard } from '../utils/ime'
+import { controlFont, revealOption } from '../utils/options'
+
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(defineProps<{
+  /** What the time is, for a screen reader: "Start time". */
+  label: string
+  /** Shown while the field is empty. */
+  placeholder?: string
+  /** Minutes between the times the list offers; a typed time can be any minute. */
+  step?: number
+  /** The earliest time, `HH:MM`. */
+  min?: string
+  /** The latest time, `HH:MM`. */
+  max?: string
+  /** Language the time is written in, e.g. `en-US` for 9:30 PM. Defaults to the page's. */
+  locale?: string
+  /** `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. */
+  size?: 'sm' | 'md' | 'lg'
+  /** Nothing can be entered now. */
+  disabled?: boolean
+}>(), {
+  step: 30,
+  size: 'md',
+})
+
+/** The time as `HH:MM`, on a 24-hour clock; `null` while the field is empty. */
+const model = defineModel<string | null>({ required: true })
+
+const id = useId()
+const root = ref<HTMLElement>()
+const list = ref<HTMLElement>()
+const font = ref<Record<string, string>>()
+const wanted = ref(false)
+const active = ref(-1)
+/** The highlight was moved with the keys since the field was typed in: Enter takes it. */
+const navigated = ref(false)
+const ime = createCompositionGuard()
+
+// `class` and `style` size the box; everything else (name, id, listeners) is for the <input>.
+const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
+
+function minutesOf(time: string | null | undefined): number | undefined {
+  const match = time?.match(/^(\d{2}):(\d{2})$/)
+  if (!match) {
+    return undefined
+  }
+  const [hours, minutes] = [Number(match[1]), Number(match[2])]
+  return hours < 24 && minutes < 60 ? hours * 60 + minutes : undefined
+}
+
+function timeOf(minutes: number): string {
+  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+}
+
+const low = computed(() => minutesOf(props.min) ?? 0)
+const high = computed(() => minutesOf(props.max) ?? 24 * 60 - 1)
+
+const format = computed(() => new Intl.DateTimeFormat(dateLocale(props.locale), { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }))
+
+function written(time: string | null | undefined): string {
+  const minutes = minutesOf(time)
+  return minutes === undefined ? '' : format.value.format(Date.UTC(2000, 0, 1, 0, minutes))
+}
+
+/** What a time is typed as: the hours and minutes, with a word for the morning or the afternoon. */
+function read(text: string): number | null | undefined {
+  let plain = text.normalize('NFKC').trim().toLowerCase()
+  if (plain === '') {
+    return null
+  }
+  const after = /p\.?m?\.?|午後|下午|오후/.test(plain)
+  const before = /a\.?m?\.?|午前|上午|오전/.test(plain)
+  plain = plain.replaceAll(/[ap]\.?m?\.?|午前|午後|上午|下午|오전|오후|\s/g, '')
+  let hours: number
+  let minutes = 0
+  const parts = plain.match(/^(\d{1,2})(?:[:.h時点](\d{1,2})?分?)?$/)
+  if (parts) {
+    hours = Number(parts[1])
+    minutes = parts[2] === undefined ? 0 : Number(parts[2])
+  }
+  else if (/^\d{3,4}$/.test(plain)) {
+    hours = Number(plain.slice(0, -2))
+    minutes = Number(plain.slice(-2))
+  }
+  else {
+    return undefined
+  }
+  if (after || before) {
+    if (hours < 1 || hours > 12) {
+      return undefined
+    }
+    hours = hours % 12 + (after ? 12 : 0)
+  }
+  return hours < 24 && minutes < 60 ? hours * 60 + minutes : undefined
+}
+
+/** What is in the field: the time written out, or what is being typed. */
+const draft = ref(written(model.value))
+
+watch([model, format], ([value]) => {
+  if (read(draft.value) !== (minutesOf(value) ?? null)) {
+    draft.value = written(value)
+  }
+})
+
+/** The times the list offers. */
+const step = computed(() => Math.max(1, Math.floor(props.step)))
+
+/** The times the list offers, each written out once. */
+const times = computed(() => {
+  const out: Array<{ time: string, label: string }> = []
+  for (let minutes = low.value; minutes <= high.value; minutes += step.value) {
+    const time = timeOf(minutes)
+    out.push({ time, label: written(time) })
+  }
+  return out
+})
+
+const open = computed(() => wanted.value && times.value.length > 0)
+
+const { style } = useAnchored(open, root, list)
+useLayer(open)
+useOutsidePress(open, () => [root.value, list.value], hide)
+
+function optionId(index: number): string {
+  return `${id}-${index}`
+}
+
+/** The time in the list nearest to the one in the field, or to now. */
+function nearest(): number {
+  const typed = read(draft.value)
+  const now = new Date()
+  const target = typed ?? minutesOf(model.value) ?? now.getHours() * 60 + now.getMinutes()
+  // The times are a step apart from the earliest.
+  return Math.min(times.value.length - 1, Math.max(0, Math.round((target - low.value) / step.value)))
+}
+
+function reveal(): void {
+  void nextTick(() => revealOption(optionId(active.value)))
+}
+
+function show(): void {
+  if (wanted.value || props.disabled) {
+    return
+  }
+  font.value = controlFont(root.value)
+  wanted.value = true
+  navigated.value = false
+  active.value = nearest()
+  // Opened on the time it is near, with the times around it in view.
+  void nextTick(() => document.querySelector(`#${CSS.escape(optionId(active.value))}`)?.scrollIntoView?.({ block: 'center' }))
+}
+
+function hide(): void {
+  wanted.value = false
+}
+
+function setMinutes(minutes: number | null): void {
+  const value = minutes === null ? null : timeOf(Math.min(high.value, Math.max(low.value, minutes)))
+  if (value !== model.value) {
+    model.value = value
+  }
+  draft.value = written(value)
+}
+
+function choose(time: string): void {
+  setMinutes(minutesOf(time)!)
+  hide()
+}
+
+/** The field is left, or Enter pressed: what stands in it becomes the time, or the time comes back. */
+function settle(): void {
+  const minutes = read(draft.value)
+  if (minutes === undefined) {
+    draft.value = written(model.value)
+  }
+  else {
+    setMinutes(minutes)
+  }
+}
+
+function onInput(event: Event): void {
+  draft.value = (event.target as HTMLInputElement).value
+  navigated.value = false
+  if (open.value) {
+    // The list follows what is typed, without taking it.
+    const typed = read(draft.value)
+    if (typed !== undefined && typed !== null) {
+      active.value = nearest()
+      reveal()
+    }
+  }
+}
+
+function onKeydown(event: KeyboardEvent): void {
+  if (ime.composing(event)) {
+    return
+  }
+  switch (event.key) {
+    case 'ArrowDown':
+    case 'ArrowUp': {
+      event.preventDefault()
+      if (!open.value) {
+        show()
+        return
+      }
+      navigated.value = true
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      active.value = Math.min(times.value.length - 1, Math.max(0, active.value + step))
+      reveal()
+      break
+    }
+    case 'Enter': {
+      const time = open.value && navigated.value ? times.value[active.value]?.time : undefined
+      // Taking a time is not sending the form.
+      if (open.value) {
+        event.preventDefault()
+      }
+      if (time) {
+        choose(time)
+      }
+      else {
+        settle()
+        hide()
+      }
+      break
+    }
+    case 'Escape': {
+      if (open.value) {
+        event.preventDefault()
+        event.stopPropagation()
+        hide()
+      }
+      break
+    }
+    case 'Tab': {
+      hide()
+      break
+    }
+  }
+}
+
+function onFocusout(event: FocusEvent): void {
+  if (!root.value?.contains(event.relatedTarget as Node | null)) {
+    hide()
+    settle()
+  }
+}
+</script>
+
+<template>
+  <div
+    ref="root"
+    class="time-field"
+    v-bind="boxAttrs"
+    @focusout="onFocusout"
+  >
+    <input
+      v-bind="inputAttrs"
+      class="input"
+      :class="{ 'input--sm': size === 'sm', 'input--lg': size === 'lg' }"
+      type="text"
+      role="combobox"
+      inputmode="text"
+      autocomplete="off"
+      aria-autocomplete="none"
+      aria-haspopup="listbox"
+      :aria-expanded="open"
+      :aria-controls="id"
+      :aria-label="label"
+      :aria-activedescendant="open && active !== -1 ? optionId(active) : undefined"
+      :value="draft"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      @click="show"
+      @input="onInput"
+      @keydown="onKeydown"
+      @compositionstart="ime.start"
+      @compositionend="ime.end"
+    >
+    <span
+      class="time-field__icon ri ri-clock"
+      aria-hidden="true"
+    />
+    <Teleport to="body">
+      <Transition name="menu">
+        <!-- mousedown.prevent keeps focus in the field, so typing goes on. -->
+        <ul
+          v-if="open"
+          :id="id"
+          ref="list"
+          class="popover menu floating"
+          :style="[style, font]"
+          role="listbox"
+          :aria-label="label"
+          @mousedown.prevent
+        >
+          <li
+            v-for="(option, index) in times"
+            :id="optionId(index)"
+            :key="option.time"
+            role="option"
+            class="menu__item"
+            :class="{ 'is-active': index === active }"
+            :aria-selected="option.time === model"
+            @pointermove="active = index; navigated = true"
+            @click="choose(option.time)"
+          >
+            <span class="menu__label num">{{ option.label }}</span>
+            <span
+              v-if="option.time === model"
+              class="menu__check ri ri-check"
+              aria-hidden="true"
+            />
+          </li>
+        </ul>
+      </Transition>
+    </Teleport>
+  </div>
+</template>

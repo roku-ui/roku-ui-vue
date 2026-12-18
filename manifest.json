@@ -826,6 +826,42 @@
       "description": "The levels go on to another line instead of shortening: where the whole path has to be read, and there is room under it."
     },
     {
+      "name": "pagination",
+      "kind": "block",
+      "block": "pagination",
+      "section": "Page layout",
+      "description": "The pages of a long list, under it: the first and the last, the current one with its neighbours, an ellipsis for what is left out. <RPagination> renders it and works out which pages to show.",
+      "example": "<nav class=\"pagination\" aria-label=\"Pages of results\">\n  <button type=\"button\" class=\"pagination__item pagination__step\" aria-label=\"Previous page\"><span class=\"ri ri-chevron-left\" aria-hidden=\"true\"></span></button>\n  <button type=\"button\" class=\"pagination__item\">1</button>\n  <span class=\"pagination__gap\" aria-hidden=\"true\">…</span>\n  <button type=\"button\" class=\"pagination__item\">4</button>\n  <button type=\"button\" class=\"pagination__item\" aria-current=\"page\">5</button>\n  <button type=\"button\" class=\"pagination__item\">6</button>\n  <span class=\"pagination__gap\" aria-hidden=\"true\">…</span>\n  <button type=\"button\" class=\"pagination__item\">20</button>\n  <button type=\"button\" class=\"pagination__item pagination__step\" aria-label=\"Next page\"><span class=\"ri ri-chevron-right\" aria-hidden=\"true\"></span></button>\n</nav>"
+    },
+    {
+      "name": "pagination__item",
+      "kind": "part",
+      "block": "pagination",
+      "section": "Page layout",
+      "description": "A page, a <button> or a link; the one shown carries aria-current=\"page\" and is filled. Figures of one width, so the row does not shift as it moves."
+    },
+    {
+      "name": "pagination__step",
+      "kind": "part",
+      "block": "pagination",
+      "section": "Page layout",
+      "description": "The arrow to the page before or after."
+    },
+    {
+      "name": "pagination__gap",
+      "kind": "part",
+      "block": "pagination",
+      "section": "Page layout",
+      "description": "Where pages are left out."
+    },
+    {
+      "name": "pagination--sm",
+      "kind": "variant",
+      "block": "pagination",
+      "section": "Page layout",
+      "description": "Under a table in a card, or in a narrow pane."
+    },
+    {
       "name": "divider",
       "kind": "block",
       "block": "divider",
@@ -1071,6 +1107,56 @@
       "section": "Fields",
       "description": "An amount on a scale: volume, zoom, a threshold. A native range input, so the keys and the drag are the browser's. Set --value to the share that is filled and keep it in step with the input; without it the track is plain.",
       "example": "<input class=\"slider\" type=\"range\" min=\"0\" max=\"100\" value=\"40\" style=\"--value: 40%\" aria-label=\"Volume\">"
+    },
+    {
+      "name": "scale",
+      "kind": "block",
+      "block": "scale",
+      "section": "Fields",
+      "description": "A range on a scale, or an amount with marks under it: a price from and to, a threshold with its usual values. <RSlider> renders it; one amount with no marks is a plain .slider. As wide as its parent.",
+      "example": "<div class=\"scale\" style=\"width: 16rem\">\n  <div class=\"scale__track\">\n    <span class=\"scale__fill\" style=\"left: 20%; right: 30%\"></span>\n    <span class=\"scale__tick\" style=\"left: 50%\" aria-hidden=\"true\"></span>\n    <span class=\"scale__thumb\" role=\"slider\" tabindex=\"0\" aria-label=\"Lowest price\" aria-valuenow=\"20\" style=\"left: 20%\"></span>\n    <span class=\"scale__thumb\" role=\"slider\" tabindex=\"0\" aria-label=\"Highest price\" aria-valuenow=\"70\" style=\"left: 70%\"></span>\n  </div>\n  <div class=\"scale__marks\" aria-hidden=\"true\">\n    <span class=\"scale__mark\" style=\"left: 0%\">0</span>\n    <span class=\"scale__mark\" style=\"left: 50%\">50</span>\n    <span class=\"scale__mark\" style=\"left: 100%\">100</span>\n  </div>\n</div>"
+    },
+    {
+      "name": "scale__track",
+      "kind": "part",
+      "block": "scale",
+      "section": "Fields",
+      "description": "The groove the thumbs run along. A press on it moves the nearest thumb."
+    },
+    {
+      "name": "scale__fill",
+      "kind": "part",
+      "block": "scale",
+      "section": "Fields",
+      "description": "The part of the scale chosen: up to the thumb, or between the two."
+    },
+    {
+      "name": "scale__tick",
+      "kind": "part",
+      "block": "scale",
+      "section": "Fields",
+      "description": "A marked value, on the track."
+    },
+    {
+      "name": "scale__thumb",
+      "kind": "part",
+      "block": "scale",
+      "section": "Fields",
+      "description": "What is dragged: a role=\"slider\" with a tabindex, placed by its left."
+    },
+    {
+      "name": "scale__marks",
+      "kind": "part",
+      "block": "scale",
+      "section": "Fields",
+      "description": "The labels of the marks, under the track."
+    },
+    {
+      "name": "scale__mark",
+      "kind": "part",
+      "block": "scale",
+      "section": "Fields",
+      "description": "One label, centred under its mark."
     },
     {
       "name": "number-field",
@@ -2281,6 +2367,64 @@
       "description": "The arrow that tells it from a plain field; it turns over while the list is open."
     },
     {
+      "name": "time-field",
+      "kind": "block",
+      "block": "time-field",
+      "section": "Floating layers",
+      "description": "A time of day, typed or picked from a list. <RTimeField> renders it and its list. As wide as its parent, like an .input; give it a width to keep it short.",
+      "example": "<div class=\"time-field\" style=\"width: 8rem\">\n  <input class=\"input\" role=\"combobox\" aria-expanded=\"false\" aria-label=\"Start time\" value=\"09:30\">\n  <span class=\"time-field__icon ri ri-clock\" aria-hidden=\"true\"></span>\n</div>"
+    },
+    {
+      "name": "time-field__icon",
+      "kind": "part",
+      "block": "time-field",
+      "section": "Floating layers",
+      "description": "The clock that tells it from a plain field."
+    },
+    {
+      "name": "tag-field",
+      "kind": "block",
+      "block": "tag-field",
+      "section": "Floating layers",
+      "description": "Several short values typed into one field, each a tag. <RTagField> renders it. A field to look at, with the tags and the text field wrapping inside it; as wide as its parent, like an .input.",
+      "example": "<div class=\"tag-field\" style=\"width: 18rem\">\n  <span class=\"tag-field__tag\"><span>design</span><button type=\"button\" class=\"tag-field__remove\" aria-label=\"Remove\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button></span>\n  <span class=\"tag-field__tag\"><span>review</span><button type=\"button\" class=\"tag-field__remove\" aria-label=\"Remove\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button></span>\n  <input class=\"tag-field__input\" aria-label=\"Labels\">\n</div>"
+    },
+    {
+      "name": "tag-field__input",
+      "kind": "part",
+      "block": "tag-field",
+      "section": "Floating layers",
+      "description": "Where the next value is typed: it takes what is left of the line."
+    },
+    {
+      "name": "tag-field__tag",
+      "kind": "part",
+      "block": "tag-field",
+      "section": "Floating layers",
+      "description": "One value: its text and the button that removes it."
+    },
+    {
+      "name": "tag-field__remove",
+      "kind": "part",
+      "block": "tag-field",
+      "section": "Floating layers",
+      "description": "The button on a tag that removes it, named by the component's removeLabel."
+    },
+    {
+      "name": "tag-field--sm",
+      "kind": "variant",
+      "block": "tag-field",
+      "section": "Floating layers",
+      "description": "In a toolbar or a card head, beside small controls."
+    },
+    {
+      "name": "tag-field--lg",
+      "kind": "variant",
+      "block": "tag-field",
+      "section": "Floating layers",
+      "description": "A touch taller, for a form that stands alone."
+    },
+    {
       "name": "anchor",
       "kind": "block",
       "block": "anchor",
@@ -2725,6 +2869,13 @@
       "block": "ri-grip",
       "section": "Glyphs",
       "description": "The grip of a thing that is dragged into order."
+    },
+    {
+      "name": "ri-clock",
+      "kind": "block",
+      "block": "ri-clock",
+      "section": "Glyphs",
+      "description": "A time of day."
     },
     {
       "name": "ri-star",
@@ -3978,6 +4129,73 @@
       "slots": []
     },
     {
+      "name": "RPagination",
+      "source": "src/components/RPagination.vue",
+      "doc": "docs/components/RPagination.md",
+      "description": "The pages of a long list, one shown at a time: search results, a log, an\narchive. Where the list can simply go on as it is scrolled, let it: pages\nare for a list that is read page by page, or whose page is in the address.\nRenders .pagination (components.css).\n\nIt shows the first and the last page, the current one and its neighbours,\nand an ellipsis for each run left out, so it keeps its width while the\ncurrent page moves. Each page is a button, or with `href` a link.",
+      "props": [
+        {
+          "name": "count",
+          "type": "number",
+          "required": true,
+          "description": "How many pages there are."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What is paged, for a screen reader: \"Pages of results\"."
+        },
+        {
+          "name": "previousLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the button to the page before. The two arrows show when both are named."
+        },
+        {
+          "name": "nextLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the button to the page after."
+        },
+        {
+          "name": "siblings",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "How many pages are shown on each side of the current one."
+        },
+        {
+          "name": "href",
+          "type": "((page: number) => string)",
+          "required": false,
+          "description": "The address of a page: each page is then a link, which the router or the browser follows."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits under a table in a card, or a narrow pane."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "No page can be chosen now: while the next one loads."
+        },
+        {
+          "name": "modelValue",
+          "type": "number",
+          "required": true,
+          "model": "v-model",
+          "description": "The page shown, from 1."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
       "name": "RPinField",
       "source": "src/components/RPinField.vue",
       "doc": "docs/components/RPinField.md",
@@ -4466,6 +4684,80 @@
       ]
     },
     {
+      "name": "RSlider",
+      "source": "src/components/RSlider.vue",
+      "doc": "docs/components/RSlider.md",
+      "description": "An amount on a scale, or a range on one: a price from and to, the hours a\njob may run in, a threshold with the values it usually takes marked under\nit. For one amount with no marks, a plain .slider is enough. Where the exact\nfigure matters, use <RNumberField>. Renders .scale (components.css).\n\n`v-model` is a number, or a pair `[from, to]` for a range, which draws two\nthumbs that cannot pass each other. A press on the track moves the nearest\nthumb there. Each thumb is an ARIA slider: the arrow keys move it a step,\nPage Up / Page Down a tenth of the scale, Home / End to the ends.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the amount is, for a screen reader: \"Volume\", \"Price\"."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "required": false,
+          "default": "0",
+          "description": "The value at the start of the scale."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "default": "100",
+          "description": "The value at the end of the scale."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "1",
+          "description": "What a value is a multiple of, from `min`; its decimals are how many the value keeps."
+        },
+        {
+          "name": "marks",
+          "type": "readonly (number | SliderMark)[]",
+          "required": false,
+          "description": "Ticks on the track, with labels under it where they are given: usual values, the default, units."
+        },
+        {
+          "name": "format",
+          "type": "((value: number) => string)",
+          "required": false,
+          "description": "The value as it is read out: `(value) => \\`${value} %\\``."
+        },
+        {
+          "name": "startLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the thumb at the start of a range: \"Lowest price\". Without it, `label` names both."
+        },
+        {
+          "name": "endLabel",
+          "type": "string",
+          "required": false,
+          "description": "Names the thumb at the end of a range: \"Highest price\"."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It cannot be changed now."
+        },
+        {
+          "name": "modelValue",
+          "type": "number | [number, number]",
+          "required": true,
+          "model": "v-model",
+          "description": "The amount, or `[from, to]` for a range."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
       "name": "RSwitch",
       "source": "src/components/RSwitch.vue",
       "doc": "docs/components/RSwitch.md",
@@ -4645,6 +4937,139 @@
           "description": "The part, when one slot shows them all: it is told the chosen value."
         }
       ]
+    },
+    {
+      "name": "RTagField",
+      "source": "src/components/RTagField.vue",
+      "doc": "docs/components/RTagField.md",
+      "description": "Several short values typed into one field, each becoming a tag: the labels\nof a note, the addresses a message goes to, the hosts a key is allowed on.\nUse it where any value may be added; to pick several from a fixed list, use\n<RMultiSelect>. With `options` it offers values as they are typed, as\n<RCombobox> does. Renders .tag-field, and a .menu placed against it\n(components.css).\n\nEnter or a comma makes the text a tag; text pasted with commas or lines\nbecomes several. Backspace in the empty field takes the last tag back into\nit; each tag has its own button to remove it. A value already there, or one\n`validate` refuses, is not added and stays in the field to be corrected.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the tags are, for a screen reader: \"Labels\", \"Recipients\"."
+        },
+        {
+          "name": "removeLabel",
+          "type": "string",
+          "required": true,
+          "description": "Names the button on each tag that removes it: \"Remove\". The tag says which."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown while there is no tag and no text."
+        },
+        {
+          "name": "options",
+          "type": "readonly string[]",
+          "required": false,
+          "description": "Values offered under the field as they are typed. Any other value can still be added."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "required": false,
+          "description": "The most tags it takes; the field is hidden once they are there."
+        },
+        {
+          "name": "validate",
+          "type": "((value: string) => boolean)",
+          "required": false,
+          "description": "Whether a value may become a tag: `(value) => value.includes('@')`. One refused stays in the field, marked invalid."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be added or removed now."
+        },
+        {
+          "name": "modelValue",
+          "type": "string[]",
+          "required": true,
+          "model": "v-model",
+          "description": "The tags, in the order they were added."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RTimeField",
+      "source": "src/components/RTimeField.vue",
+      "doc": "docs/components/RTimeField.md",
+      "description": "A time of day: when a job runs, the hours a shop is open, the time beside\nan <RDatePicker>. Use it instead of an <input type=\"time\">, which each\nbrowser draws and steps in its own way. Renders .time-field, and a .menu\nplaced against it (components.css).\n\nThe time is typed as it comes (\"930\", \"9:30\", \"21.30\", \"9:30 pm\") or picked\nfrom a list of the times every `step` minutes. The value is `HH:MM` on a\n24-hour clock, or `null` while the field is empty; it is shown in the way\nof `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`\nis brought back to them when the field is left. Up / Down open the list and\nmove in it, Enter takes the time, Esc closes the list.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the time is, for a screen reader: \"Start time\"."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown while the field is empty."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "required": false,
+          "default": "30",
+          "description": "Minutes between the times the list offers; a typed time can be any minute."
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "required": false,
+          "description": "The earliest time, `HH:MM`."
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "required": false,
+          "description": "The latest time, `HH:MM`."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "Language the time is written in, e.g. `en-US` for 9:30 PM. Defaults to the page's."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "Nothing can be entered now."
+        },
+        {
+          "name": "modelValue",
+          "type": "string | null",
+          "required": true,
+          "model": "v-model",
+          "description": "The time as `HH:MM`, on a 24-hour clock; `null` while the field is empty."
+        }
+      ],
+      "events": [],
+      "slots": []
     },
     {
       "name": "RToastHost",

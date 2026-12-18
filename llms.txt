@@ -38,6 +38,7 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [RMenuHost](docs/components/RMenuHost.md): Renders the menu opened through useMenu().
 - [RMultiSelect](docs/components/RMultiSelect.md): Choose several values from a list.
 - [RNumberField](docs/components/RNumberField.md): A number typed or stepped.
+- [RPagination](docs/components/RPagination.md): The pages of a long list, one shown at a time.
 - [RPinField](docs/components/RPinField.md): A code of a known length, one box a character.
 - [RPopover](docs/components/RPopover.md): A box that opens against a button and holds anything.
 - [RRating](docs/components/RRating.md): A mark out of five.
@@ -46,8 +47,11 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [RSegmented](docs/components/RSegmented.md): A value with a few options, one chosen at a time.
 - [RSelect](docs/components/RSelect.md): Choose one value from a list.
 - [RSidebar](docs/components/RSidebar.md): The sidebar of a .shell.
+- [RSlider](docs/components/RSlider.md): An amount on a scale, or a range on one.
 - [RSwitch](docs/components/RSwitch.md): On or off, taking effect at once (a setting).
 - [RTable](docs/components/RTable.md): Rows compared down their columns, with a keyboard.
 - [RTabs](docs/components/RTabs.md): Parts of a view, one shown at a time.
+- [RTagField](docs/components/RTagField.md): Several short values typed into one field, each becoming a tag.
+- [RTimeField](docs/components/RTimeField.md): A time of day.
 - [RToastHost](docs/components/RToastHost.md): Renders the toasts shown through useToast().
 - [RTree](docs/components/RTree.md): Things nested in things, opened a level at a time.

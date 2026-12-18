@@ -17,10 +17,10 @@ export interface NavGroup {
 /** The components by what they are for. A new one has to be put in a group: a test says so. */
 const componentGroups: Array<{ label: string, names: string[] }> = [
   { label: 'Actions', names: ['RButton', 'RMenuHost'] },
-  { label: 'Choosing', names: ['RSelect', 'RMultiSelect', 'RCombobox', 'RSegmented', 'RSwitch', 'RRating'] },
-  { label: 'Entering', names: ['RNumberField', 'RDatePicker', 'RCalendar', 'RColorField', 'RPinField', 'RSecretField', 'RDropzone'] },
+  { label: 'Choosing', names: ['RSelect', 'RMultiSelect', 'RCombobox', 'RSegmented', 'RSwitch', 'RSlider', 'RRating'] },
+  { label: 'Entering', names: ['RNumberField', 'RTagField', 'RDatePicker', 'RTimeField', 'RCalendar', 'RColorField', 'RPinField', 'RSecretField', 'RDropzone'] },
   { label: 'Layers and messages', names: ['RDialog', 'RPopover', 'RCommand', 'RConfirmHost', 'RToastHost'] },
-  { label: 'Structure', names: ['RSidebar', 'RResizeHandle', 'RTabs', 'RTable', 'RTree'] },
+  { label: 'Structure', names: ['RSidebar', 'RResizeHandle', 'RTabs', 'RTable', 'RTree', 'RPagination'] },
   { label: 'Conversation', names: ['RComposer', 'RActivity'] },
 ]
 

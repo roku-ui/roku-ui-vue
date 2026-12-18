@@ -275,9 +275,9 @@ import RTag from './RTag.vue'
     expect(result.problems[2]!.message).toContain('RDatePicker')
   })
 
-  it('warns about a native number and date field', () => {
-    const result = check({ 'Page.vue': `<template>\n  <input type="number">\n  <input type="date">\n  <input type="time">\n</template>\n` })
-    expect(rules(result)).toEqual([['native-field', 2], ['native-field', 3]])
+  it('warns about a native number, date and time field', () => {
+    const result = check({ 'Page.vue': `<template>\n  <input type="number">\n  <input type="date">\n  <input type="time">\n  <input type="text">\n</template>\n` })
+    expect(rules(result)).toEqual([['native-field', 2], ['native-field', 3], ['native-field', 4]])
   })
 
   it('warns about a weight above 500', () => {

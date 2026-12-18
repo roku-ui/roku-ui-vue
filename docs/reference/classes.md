@@ -336,6 +336,31 @@ Where the page is in a tree, each level a way back up: the folders over a list, 
 | `.breadcrumb--sm` | variant | For a narrow pane, and for secondary text. |
 | `.breadcrumb--wrap` | variant | The levels go on to another line instead of shortening: where the whole path has to be read, and there is room under it. |
 
+### `.pagination`
+
+The pages of a long list, under it: the first and the last, the current one with its neighbours, an ellipsis for what is left out. `<RPagination>` renders it and works out which pages to show.
+
+```html
+<nav class="pagination" aria-label="Pages of results">
+  <button type="button" class="pagination__item pagination__step" aria-label="Previous page"><span class="ri ri-chevron-left" aria-hidden="true"></span></button>
+  <button type="button" class="pagination__item">1</button>
+  <span class="pagination__gap" aria-hidden="true">…</span>
+  <button type="button" class="pagination__item">4</button>
+  <button type="button" class="pagination__item" aria-current="page">5</button>
+  <button type="button" class="pagination__item">6</button>
+  <span class="pagination__gap" aria-hidden="true">…</span>
+  <button type="button" class="pagination__item">20</button>
+  <button type="button" class="pagination__item pagination__step" aria-label="Next page"><span class="ri ri-chevron-right" aria-hidden="true"></span></button>
+</nav>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.pagination__item` | part | A page, a `<button>` or a link; the one shown carries aria-current="page" and is filled. Figures of one width, so the row does not shift as it moves. |
+| `.pagination__step` | part | The arrow to the page before or after. |
+| `.pagination__gap` | part | Where pages are left out. |
+| `.pagination--sm` | variant | Under a table in a card, or in a narrow pane. |
+
 ### `.divider`
 
 Structure only: between groups, never around a control.
@@ -457,6 +482,10 @@ A date.
 ### `.ri-grip`
 
 The grip of a thing that is dragged into order.
+
+### `.ri-clock`
+
+A time of day.
 
 ### `.ri-star`
 
@@ -727,6 +756,35 @@ An amount on a scale: volume, zoom, a threshold. A native range input, so the ke
 ```html
 <input class="slider" type="range" min="0" max="100" value="40" style="--value: 40%" aria-label="Volume">
 ```
+
+### `.scale`
+
+A range on a scale, or an amount with marks under it: a price from and to, a threshold with its usual values. `<RSlider>` renders it; one amount with no marks is a plain .slider. As wide as its parent.
+
+```html
+<div class="scale" style="width: 16rem">
+  <div class="scale__track">
+    <span class="scale__fill" style="left: 20%; right: 30%"></span>
+    <span class="scale__tick" style="left: 50%" aria-hidden="true"></span>
+    <span class="scale__thumb" role="slider" tabindex="0" aria-label="Lowest price" aria-valuenow="20" style="left: 20%"></span>
+    <span class="scale__thumb" role="slider" tabindex="0" aria-label="Highest price" aria-valuenow="70" style="left: 70%"></span>
+  </div>
+  <div class="scale__marks" aria-hidden="true">
+    <span class="scale__mark" style="left: 0%">0</span>
+    <span class="scale__mark" style="left: 50%">50</span>
+    <span class="scale__mark" style="left: 100%">100</span>
+  </div>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.scale__track` | part | The groove the thumbs run along. A press on it moves the nearest thumb. |
+| `.scale__fill` | part | The part of the scale chosen: up to the thumb, or between the two. |
+| `.scale__tick` | part | A marked value, on the track. |
+| `.scale__thumb` | part | What is dragged: a role="slider" with a tabindex, placed by its left. |
+| `.scale__marks` | part | The labels of the marks, under the track. |
+| `.scale__mark` | part | One label, centred under its mark. |
 
 ### `.number-field`
 
@@ -1177,6 +1235,41 @@ A text field that offers values: what is typed is the value, the list under it o
 | Class | Kind | Use |
 | --- | --- | --- |
 | `.combobox__chevron` | part | The arrow that tells it from a plain field; it turns over while the list is open. |
+
+### `.time-field`
+
+A time of day, typed or picked from a list. `<RTimeField>` renders it and its list. As wide as its parent, like an .input; give it a width to keep it short.
+
+```html
+<div class="time-field" style="width: 8rem">
+  <input class="input" role="combobox" aria-expanded="false" aria-label="Start time" value="09:30">
+  <span class="time-field__icon ri ri-clock" aria-hidden="true"></span>
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.time-field__icon` | part | The clock that tells it from a plain field. |
+
+### `.tag-field`
+
+Several short values typed into one field, each a tag. `<RTagField>` renders it. A field to look at, with the tags and the text field wrapping inside it; as wide as its parent, like an .input.
+
+```html
+<div class="tag-field" style="width: 18rem">
+  <span class="tag-field__tag"><span>design</span><button type="button" class="tag-field__remove" aria-label="Remove"><span class="ri ri-x" aria-hidden="true"></span></button></span>
+  <span class="tag-field__tag"><span>review</span><button type="button" class="tag-field__remove" aria-label="Remove"><span class="ri ri-x" aria-hidden="true"></span></button></span>
+  <input class="tag-field__input" aria-label="Labels">
+</div>
+```
+
+| Class | Kind | Use |
+| --- | --- | --- |
+| `.tag-field__input` | part | Where the next value is typed: it takes what is left of the line. |
+| `.tag-field__tag` | part | One value: its text and the button that removes it. |
+| `.tag-field__remove` | part | The button on a tag that removes it, named by the component's removeLabel. |
+| `.tag-field--sm` | variant | In a toolbar or a card head, beside small controls. |
+| `.tag-field--lg` | variant | A touch taller, for a form that stands alone. |
 
 ### `.anchor`
 

@@ -85,9 +85,11 @@ What this design does and what it never does. Read before writing interface code
 | Anything in the app, found by typing | `RCommand`, opened by Ctrl K and a button |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
 | A date, several days, a range of days | `RDatePicker` (never an `<input type="date">`); standing in the page, `RCalendar` |
+| A time of day | `RTimeField` (never an `<input type="time">`) |
+| Several values of any kind, typed: labels, addresses | `RTagField` |
 | Several things that can each be on, sent together | `<input class="checkbox" type="checkbox">` in a `.choice` label |
 | One of several, as a list down a form | `<input class="radio" type="radio">` in a `.choice` label |
-| An amount on a scale | `<input class="slider" type="range">` |
+| An amount on a scale | `<input class="slider" type="range">`; with marks under it, or a range from and to, `RSlider` |
 | A number that has to be exact | `RNumberField` (never an `<input type="number">`) |
 | A setting that applies at once | `RSwitch` |
 | Filter by a set of tags | `<button class="chip">` with `aria-pressed` |
@@ -127,6 +129,7 @@ What this design does and what it never does. Read before writing interface code
 | How many are waiting | `.badge`; on the corner of a button, in an `.indicator` |
 | Figures compared down columns | `.table`; with a current row, rows to select or rows that open, `RTable` |
 | Thousands of rows in a table or a tree | `virtual` on `RTable` or `RTree` |
+| The pages of a long list | `RPagination` |
 
 ## Conversations
 

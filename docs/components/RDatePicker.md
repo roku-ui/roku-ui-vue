@@ -44,7 +44,7 @@ const holidays = ref<string[] | null>([])
   can be changed but not removed: leave it out when the field is required.
 - `class` and `style` go to the box; every other attribute (`id`, `aria-invalid`) and every
   listener goes to the button, as on `RSelect`.
-- For a date with a time, put an `<input class="input" type="time">` beside it.
+- For a date with a time, put an [`RTimeField`](RTimeField.md) beside it.
 
 ## API
 
