@@ -447,7 +447,8 @@ of a routine, the columns of a board. Each item moves out of the way of the
 one dragged, and the order changes only when it is let go: `onMove` says
 from where to where, and the app moves it in its array. Near the edge of
 what scrolls the drag scrolls it; Esc puts the item back. From the keyboard,
-Alt with an arrow key moves the focused item (or its grip) by one. Give each
+Alt with an arrow key moves the focused item (or its grip) by one; in a
+grid, Up and Down move it by a row. Give each
 item a grip, a `<button class="sort-handle">` with a `label`, so that a
 finger and the keyboard can move it; `items` must be the elements the app
 draws in that order, with a `key` each.
@@ -462,8 +463,8 @@ interface SortableOptions {
   items: string
   /** Selector of the grip inside an item that drags it: `.sort-handle`. Without one the whole item drags, with a mouse only, since on a touch screen the same gesture scrolls. */
   handle?: string
-  /** Down a column (`y`, the default) or along a row (`x`). */
-  axis?: 'x' | 'y'
+  /** Down a column (`y`, the default), along a row (`x`), or in rows that wrap (`grid`): tiles, thumbnails, the cards of a board. */
+  axis?: 'x' | 'y' | 'grid'
   /** No item can be moved now: while a search narrows the list, whose order is then not the list's. */
   disabled?: MaybeRefOrGetter<boolean>
   /** The item at `from` was put at `to`, both counted in the order before the move. Move it in the array the items are drawn from. */

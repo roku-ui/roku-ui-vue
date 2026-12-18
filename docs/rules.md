@@ -97,7 +97,7 @@ What this design does and what it never does. Read before writing interface code
 | A list of actions on a thing | `useMenu` (and a "more" `RButton` that opens it) |
 | A key, or keys one after the other (`g i`), that does something anywhere on the page | `useHotkey` (never a `keydown` listener of one's own), and a button for it too |
 | A row of buttons, one Tab stop, the arrows between them | `useRovingFocus` on a `role="toolbar"` |
-| Put things in order by dragging them | `useSortable`, with a `.sort-handle` on each |
+| Put things in order by dragging them, in a list or a grid of tiles | `useSortable`, with a `.sort-handle` on each |
 | A few controls against a button | `RPopover` |
 | A task that needs focus | `RDialog` |
 | A picture or an editor over the whole window | `RDialog` with `size="full"` |

@@ -400,8 +400,8 @@ describe('userovingfocus', () => {
   })
 })
 
-async function list(handle?: string) {
-  const items = ref(['a', 'b', 'c', 'd'])
+async function list(handle?: string, axis?: 'grid') {
+  const items = ref(axis ? ['a', 'b', 'c', 'd', 'e', 'f'] : ['a', 'b', 'c', 'd'])
   const moves: Array<[number, number]> = []
   const wrapper = mount(defineComponent({
     setup() {
@@ -409,6 +409,7 @@ async function list(handle?: string) {
       useSortable(el, {
         items: '.row',
         handle,
+        axis,
         onMove: (from, to) => {
           moves.push([from, to])
           const [item] = items.value.splice(from, 1)
@@ -423,14 +424,18 @@ async function list(handle?: string) {
   }), { attachTo: document.body })
   mounted.push(wrapper)
   await nextTick()
-  // Rows 20px tall, one after another.
-  for (const [i, row] of [...document.querySelectorAll<HTMLElement>('.row')].entries()) {
-    row.getBoundingClientRect = () => ({ top: i * 20, bottom: i * 20 + 20, height: 20, left: 0, right: 100, width: 100 } as DOMRect)
+  // Rows 20px tall, one after another; or tiles 50px square, three to a row. Each where it is now.
+  for (const row of document.querySelectorAll<HTMLElement>('.row')) {
+    row.getBoundingClientRect = () => {
+      const i = [...document.querySelectorAll('.row')].indexOf(row)
+      const [left, top, size] = axis ? [i % 3 * 50, Math.floor(i / 3) * 50, 50] : [0, i * 20, 20]
+      return { top, bottom: top + size, height: size, left, right: left + (axis ? 50 : 100), width: axis ? 50 : 100 } as DOMRect
+    }
   }
   return { items, moves, wrapper }
 }
-function pointer(target: EventTarget, type: string, y: number) {
-  target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 10, clientY: y, pointerType: 'mouse' }))
+function pointer(target: EventTarget, type: string, y: number, x = 10) {
+  target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y, pointerType: 'mouse' }))
 }
 
 describe('usesortable', () => {
@@ -479,6 +484,35 @@ describe('usesortable', () => {
     expect(document.activeElement?.id).toBe('b-grip')
     press(document.activeElement!, 'ArrowUp', { altKey: true })
     expect(items.value).toEqual(['b', 'a', 'c', 'd'])
+  })
+
+  it('in a grid, moves an item to the place nearest where it is dropped, over the rows', async () => {
+    const { items, moves } = await list(undefined, 'grid')
+    const tile = document.querySelector('#a')!
+    pointer(tile, 'pointerdown', 25, 25)
+    // Down a row and one to the right: the place of e.
+    pointer(globalThis, 'pointermove', 50, 50)
+    pointer(globalThis, 'pointermove', 75, 75)
+    // b, c and d move back a place each; d from the start of its row to the end of the row before.
+    expect(document.querySelector<HTMLElement>('#b')!.style.transform).toBe('translate3d(-50px, 0px, 0)')
+    expect(document.querySelector<HTMLElement>('#d')!.style.transform).toBe('translate3d(100px, -50px, 0)')
+    expect(document.querySelector<HTMLElement>('#f')!.style.transform).toBe('')
+    pointer(globalThis, 'pointerup', 75, 75)
+    await nextTick()
+    expect(moves).toEqual([[0, 4]])
+    expect(items.value).toEqual(['b', 'c', 'd', 'e', 'a', 'f'])
+  })
+
+  it('in a grid, moves the focused item by a row with alt and up or down', async () => {
+    const { items } = await list(undefined, 'grid')
+    document.querySelector<HTMLElement>('#b')!.focus()
+    press(document.activeElement!, 'ArrowDown', { altKey: true })
+    await nextTick()
+    expect(items.value).toEqual(['a', 'c', 'd', 'e', 'b', 'f'])
+    expect(document.activeElement?.id).toBe('b')
+    press(document.activeElement!, 'ArrowRight', { altKey: true })
+    await nextTick()
+    expect(items.value).toEqual(['a', 'c', 'd', 'e', 'f', 'b'])
   })
 })
 
