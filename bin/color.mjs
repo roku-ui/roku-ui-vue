@@ -122,7 +122,7 @@ export const inkTurn = 0.6
 /** The surfaces and the derivations of tokens.css, by scheme. */
 export const schemes = {
   dark: { surface: parse('#1d1d20'), bg: parse('#161618') },
-  light: { surface: parse('#ffffff'), bg: parse('#f0f0f3') },
+  light: { surface: parse('#ffffff'), bg: parse('#f8f8fa') },
 }
 
 /** What tokens.css derives from an accent: the text on it and its hover. */

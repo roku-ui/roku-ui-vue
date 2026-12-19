@@ -27,7 +27,7 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `--bg` | `oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.956 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))` | The app base: the window behind everything, and the sidebar. |
+| `--bg` | `oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.980 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue))` | The app base: the window behind everything, and the sidebar. |
 | `--surface` | `oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue))` | `#ffffff` | The page panel, inset in the base. |
 | `--surface-2` | `oklch(0.270 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue))` | A card or box on the page (.panel). |
 | `--surface-3` | `oklch(0.299 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue))` | One step above a card. |
@@ -40,14 +40,14 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
 | `--ground` | `var(--surface)` |  | What the place stands on: the page, the sidebar, a .panel, a .dialog. For the background of a part that stays in view while others scroll under it. |
-| `--fill` | `var(--surface-2)` | `oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))` | A control at rest: secondary button, field, the well of a segmented, a tag. |
-| `--fill-hover` | `var(--surface-3)` | `oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))` | One step up: a filled control under the pointer, and the hover of a quiet one (ghost button, icon button, row). |
-| `--fill-active` | `var(--surface-4)` | `oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue))` | Two steps up: pressed, chosen, selected. Also what sits on top of a fill. |
+| `--fill` | `var(--surface-2)` | `oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue))` | A control at rest: secondary button, field, the well of a segmented, a tag. |
+| `--fill-hover` | `var(--surface-3)` | `oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue))` | One step up: a filled control under the pointer, and the hover of a quiet one (ghost button, icon button, row). |
+| `--fill-active` | `var(--surface-4)` | `oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))` | Two steps up: pressed, chosen, selected. Also what sits on top of a fill. |
 | `--groove` | `var(--surface-4)` | `oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))` | The empty part of a switch, a slider or a progress bar. |
 | `--placeholder` | `var(--surface-2)` | `oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue))` | Where content is still to come: skeletons. |
-| `--raised-fill` | `var(--surface-4)` | `oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))` | The same ladder on a raised box (.panel, .dialog, .popover). |
-| `--raised-fill-hover` | `var(--line-2)` | `oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-hover on a raised box. |
-| `--raised-fill-active` | `var(--line-3)` | `oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-active on a raised box. |
+| `--raised-fill` | `var(--surface-4)` | `oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue))` | The same ladder on a raised box (.panel, .dialog, .popover). |
+| `--raised-fill-hover` | `var(--line-2)` | `oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-hover on a raised box. |
+| `--raised-fill-active` | `var(--line-3)` | `oklch(0.880 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-active on a raised box. |
 
 ## Lines
 

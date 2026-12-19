@@ -31,7 +31,7 @@
       "group": "Surfaces",
       "description": "The app base: the window behind everything, and the sidebar.",
       "dark": "oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue))",
-      "light": "oklch(0.956 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.980 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--surface",
@@ -86,21 +86,21 @@
       "group": "Roles",
       "description": "A control at rest: secondary button, field, the well of a segmented, a tag.",
       "dark": "var(--surface-2)",
-      "light": "oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--fill-hover",
       "group": "Roles",
       "description": "One step up: a filled control under the pointer, and the hover of a quiet one (ghost button, icon button, row).",
       "dark": "var(--surface-3)",
-      "light": "oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--fill-active",
       "group": "Roles",
       "description": "Two steps up: pressed, chosen, selected. Also what sits on top of a fill.",
       "dark": "var(--surface-4)",
-      "light": "oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--groove",
@@ -121,21 +121,21 @@
       "group": "Roles",
       "description": "The same ladder on a raised box (.panel, .dialog, .popover).",
       "dark": "var(--surface-4)",
-      "light": "oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--raised-fill-hover",
       "group": "Roles",
       "description": "--fill-hover on a raised box.",
       "dark": "var(--line-2)",
-      "light": "oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--raised-fill-active",
       "group": "Roles",
       "description": "--fill-active on a raised box.",
       "dark": "var(--line-3)",
-      "light": "oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.880 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--line",

@@ -292,7 +292,7 @@
 :root[data-scheme='light'] {
   color-scheme: light;
 
-  --bg: oklch(0.956 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue));
+  --bg: oklch(0.980 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue));
   --surface: #ffffff;
   --surface-2: oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue));
   --surface-3: oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue));
@@ -300,14 +300,14 @@
   --pop: #ffffff;
   --scrim: rgba(0, 0, 0, 0.32);
 
-  --fill: oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue));
-  --fill-hover: oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue));
-  --fill-active: oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue));
+  --fill: oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue));
+  --fill-hover: oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue));
+  --fill-active: oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue));
   --groove: oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue));
   --placeholder: oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue));
-  --raised-fill: oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue));
-  --raised-fill-hover: oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue));
-  --raised-fill-active: oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill: oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill-hover: oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill-active: oklch(0.880 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue));
 
   --line: oklch(0.914 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue));
   --line-2: oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue));
