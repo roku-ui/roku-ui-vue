@@ -2676,8 +2676,14 @@ a.chip:hover {
   cursor: pointer;
 }
 
-.list-row:hover {
+.list-row:hover,
+.list-row:focus-visible {
   background: var(--fill-hover);
+}
+
+/* Filled, not ringed: see .tree__row. */
+.list-row:focus-visible {
+  outline: none;
 }
 
 .list-row.is-selected,
@@ -2857,8 +2863,14 @@ a.chip:hover {
   transition: background-color var(--duration-fast) var(--ease);
 }
 
-/* The ring goes inside: the next row starts 1px away. */
-:is(.tree__row, .table__row, .table__cell):focus-visible {
+/* A row shows the focus by its fill, as a menu item does, not by a ring drawn
+   round it: the row the keys are on is the current one, and that is filled. */
+:is(.tree__row, .table__row):focus-visible {
+  outline: none;
+}
+
+/* A cell's ring goes inside: the next one starts 1px away. */
+.table__cell:focus-visible {
   outline-offset: -2px;
 }
 
