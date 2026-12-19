@@ -107,14 +107,14 @@
       "group": "Roles",
       "description": "The empty part of a switch, a slider or a progress bar.",
       "dark": "var(--surface-4)",
-      "light": "oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--placeholder",
       "group": "Roles",
       "description": "Where content is still to come: skeletons.",
       "dark": "var(--surface-2)",
-      "light": "oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--raised-fill",

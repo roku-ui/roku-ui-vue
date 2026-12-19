@@ -43,8 +43,8 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 | `--fill` | `var(--surface-2)` | `oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue))` | A control at rest: secondary button, field, the well of a segmented, a tag. |
 | `--fill-hover` | `var(--surface-3)` | `oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue))` | One step up: a filled control under the pointer, and the hover of a quiet one (ghost button, icon button, row). |
 | `--fill-active` | `var(--surface-4)` | `oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))` | Two steps up: pressed, chosen, selected. Also what sits on top of a fill. |
-| `--groove` | `var(--surface-4)` | `oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))` | The empty part of a switch, a slider or a progress bar. |
-| `--placeholder` | `var(--surface-2)` | `oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue))` | Where content is still to come: skeletons. |
+| `--groove` | `var(--surface-4)` | `oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))` | The empty part of a switch, a slider or a progress bar. |
+| `--placeholder` | `var(--surface-2)` | `oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue))` | Where content is still to come: skeletons. |
 | `--raised-fill` | `var(--surface-4)` | `oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue))` | The same ladder on a raised box (.panel, .dialog, .popover). |
 | `--raised-fill-hover` | `var(--line-2)` | `oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-hover on a raised box. |
 | `--raised-fill-active` | `var(--line-3)` | `oklch(0.880 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-active on a raised box. |

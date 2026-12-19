@@ -303,8 +303,8 @@
   --fill: oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue));
   --fill-hover: oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue));
   --fill-active: oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue));
-  --groove: oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue));
-  --placeholder: oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue));
+  --groove: oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue));
+  --placeholder: oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue));
   --raised-fill: oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue));
   --raised-fill-hover: oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue));
   --raised-fill-active: oklch(0.880 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue));
