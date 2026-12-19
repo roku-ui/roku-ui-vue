@@ -105,39 +105,45 @@ export function useHotkey(
   const sequences = (typeof keys === 'string' ? [keys] : keys).map(text => text.trim().split(/\s+/).map(parse))
   const ime = createCompositionGuard()
   /** How many keys of each sequence have been pressed, and when the last was. */
-  let done = sequences.map(() => 0)
+  const done = sequences.map(() => 0)
   let lastAt = 0
 
-  /** Move each sequence on by this key: a step further, back to its first key, or to the start. */
-  function advance(event: KeyboardEvent): Array<readonly Combo[]> {
-    const late = Date.now() - lastAt > sequenceWait
-    lastAt = Date.now()
-    done = sequences.map((sequence, at) => {
+  function restart(): void {
+    done.fill(0)
+  }
+
+  /** Move each sequence on by this key: a step further, back to its first key, or to the start. True when one is complete. */
+  function advance(event: KeyboardEvent): boolean {
+    const now = Date.now()
+    const late = now - lastAt > sequenceWait
+    lastAt = now
+    let complete = false
+    for (const [at, sequence] of sequences.entries()) {
       const reached = late ? 0 : done[at]!
-      if (reached < sequence.length && matches(sequence[reached]!, event)) {
-        return reached + 1
-      }
-      return matches(sequence[0]!, event) ? 1 : 0
-    })
-    return sequences.filter((sequence, at) => done[at] === sequence.length)
+      done[at] = reached < sequence.length && matches(sequence[reached]!, event)
+        ? reached + 1
+        : matches(sequence[0]!, event) ? 1 : 0
+      complete ||= done[at] === sequence.length
+    }
+    return complete
   }
 
   function onKeydown(event: KeyboardEvent): void {
     if (event.defaultPrevented || ime.composing(event) || toValue(options.when ?? true) === false) {
       return
     }
-    if (holders.has(event.key)) {
+    // Most keys start nothing and continue nothing: done with at once.
+    if (holders.has(event.key) || (!done.some(count => count > 0) && !sequences.some(sequence => matches(sequence[0]!, event)))) {
       return
     }
     const held = event.ctrlKey || event.metaKey || event.altKey
     if ((!options.inFields && !held && typingIn(event.target)) || (!options.inLayers && hasOpenLayer())) {
       // A key typed into a field breaks a sequence.
-      done = sequences.map(() => 0)
+      restart()
       return
     }
-    const complete = advance(event)
-    if (complete.length > 0) {
-      done = sequences.map(() => 0)
+    if (advance(event)) {
+      restart()
       event.preventDefault()
       handler(event)
     }

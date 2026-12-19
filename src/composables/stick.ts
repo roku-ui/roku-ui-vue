@@ -4,7 +4,12 @@ import { onScopeDispose, ref, toValue, watch } from 'vue'
 export interface StickToBottomOptions {
   /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */
   slack?: number
+  /** How to go to the end, for a list a virtualizer draws: `() => list.scrollToIndex(last, { align: 'end' })`. Defaults to the box's own end. */
+  toEnd?: () => void
 }
+
+/** What only the reader's hand does to the box: a wheel, a touch, a key, a press on its scrollbar. */
+const touches = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
 
 /**
  * Keeps a scrolling box at its end while its content grows: the list of a
@@ -20,30 +25,33 @@ export interface StickToBottomOptions {
  * `toBottom()` goes on going to the end, frame after frame, until the height
  * holds still: Markdown lays out after it parses, and a virtualizer only knows
  * a row's height once it has drawn it, so the first jump can land short of an
- * end that is still moving. With a virtualizer, pass its own jump,
- * `toBottom(() => list.scrollToIndex(last, { align: 'end' }))`. A scroll the
- * reader did not make (the box clamped as rows are measured) is not taken
- * for the reader leaving.
+ * end that is still moving. With a virtualizer, pass its own jump as `toEnd`.
+ * A scroll the reader did not make (the box clamped as rows are measured) is
+ * not taken for the reader leaving.
  */
 export function useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | undefined>, options: StickToBottomOptions = {}) {
   const slack = options.slack ?? 48
   const following = ref(true)
   let last = 0
   let frame = 0
-  /** When the reader last touched the box: a wheel, a touch, a key, a press on its scrollbar. */
+  /** When the reader last touched the box. */
   let touched = Number.NEGATIVE_INFINITY
-  /** Each landing on the end has its number: a newer one ends the older. */
-  let landing = 0
+  /** The frame of a landing on the end under way, or 0. */
   let landingFrame = 0
+
+  /** Go to the end now, while following. */
+  function toEnd(el: HTMLElement): void {
+    options.toEnd?.()
+    el.scrollTop = el.scrollHeight
+    last = el.scrollTop
+  }
 
   function pin(): void {
     frame = 0
     const el = toValue(target)
-    if (!el || !following.value) {
-      return
+    if (el && following.value) {
+      toEnd(el)
     }
-    el.scrollTop = el.scrollHeight
-    last = el.scrollTop
   }
 
   function schedule(): void {
@@ -76,46 +84,31 @@ export function useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | u
   }
 
   function stopLanding(): void {
-    landing++
     cancelAnimationFrame(landingFrame)
     landingFrame = 0
   }
 
-  function toBottom(jump?: (() => void) | Event): void {
+  function toBottom(): void {
     stopLanding()
     following.value = true
-    const mine = landing
     let height = -1
     let still = 0
     let passes = 0
-    const go = (): void => {
-      const el = toValue(target)
-      if (!el) {
-        return
-      }
-      // `@click="toBottom"` hands it the click.
-      if (typeof jump === 'function') {
-        jump()
-      }
-      el.scrollTop = el.scrollHeight
-      last = el.scrollTop
-    }
     const pass = (): void => {
       landingFrame = 0
       const el = toValue(target)
-      if (mine !== landing || !el || !following.value) {
+      if (!el || !following.value) {
         return
       }
-      go()
-      // Two frames of the same height, or half a second: what is drawn has settled.
+      toEnd(el)
+      // Two frames of the same height, or thirty: what is drawn has settled.
       still = el.scrollHeight === height ? still + 1 : 0
       height = el.scrollHeight
       if (still < 2 && ++passes < 30) {
         landingFrame = requestAnimationFrame(pass)
       }
     }
-    go()
-    landingFrame = requestAnimationFrame(pass)
+    pass()
   }
 
   const stop = watch(() => toValue(target), (el, _old, onCleanup) => {
@@ -136,7 +129,7 @@ export function useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | u
     sizes?.observe(el)
     observeChildren()
     el.addEventListener('scroll', onScroll, { passive: true })
-    for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) {
+    for (const type of touches) {
       el.addEventListener(type, onTouch, { passive: true })
     }
     pin()
@@ -144,7 +137,7 @@ export function useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | u
       changes.disconnect()
       sizes?.disconnect()
       el.removeEventListener('scroll', onScroll)
-      for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const) {
+      for (const type of touches) {
         el.removeEventListener(type, onTouch)
       }
     })
@@ -159,7 +152,7 @@ export function useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | u
   return {
     /** False once the reader has scrolled away from the end. */
     following,
-    /** Go to the end and follow again, until what is drawn there has settled. Takes a virtualizer's own jump. */
+    /** Go to the end and follow again, until what is drawn there has settled. */
     toBottom,
   }
 }

@@ -34,8 +34,7 @@ function landingInGrid(rects: DOMRect[], from: number, by: Point): number {
   let to = from
   let best = Infinity
   for (const [i, rect] of rects.entries()) {
-    const other = centreOf(rect)
-    const distance = (other.x - x) ** 2 + (other.y - y) ** 2
+    const distance = (rect.left + rect.width / 2 - x) ** 2 + (rect.top + rect.height / 2 - y) ** 2
     if (distance < best) {
       best = distance
       to = i
@@ -144,7 +143,12 @@ export function useSortable(
   function layout(current: Drag): void {
     const { rects, from, items, item } = current
     const by = offset(current)
+    item.style.transform = translate(by)
     const to = axis === 'grid' ? landingInGrid(rects, from, by) : landingInList(rects, from, by)
+    // The others stand where they stood until the landing moves.
+    if (to === current.to) {
+      return
+    }
     current.to = to
     for (const [i, other] of items.entries()) {
       if (other === item) {
@@ -156,7 +160,6 @@ export function useSortable(
         other.style.transform = shift
       }
     }
-    item.style.transform = translate(by)
   }
 
   function scrollAtEdge(time: number, before: number): void {

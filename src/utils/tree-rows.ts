@@ -374,7 +374,9 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
     }
     else if (event.shiftKey && ['ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) {
       const end = rows.value.length - 1
-      const to = { ArrowUp: Math.max(at - 1, 0), ArrowDown: Math.min(at + 1, end), Home: 0, End: end, PageUp: pageFrom(at, false), PageDown: pageFrom(at, true) }[event.key]!
+      const to = event.key === 'PageUp' || event.key === 'PageDown'
+        ? pageFrom(at, event.key === 'PageDown')
+        : { ArrowUp: Math.max(at - 1, 0), ArrowDown: Math.min(at + 1, end), Home: 0, End: end }[event.key]!
       const { key } = rows.value[to]!.node
       extend(key, rows.value[at]!.node.key)
       focusRow(key)

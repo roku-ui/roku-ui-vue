@@ -26,26 +26,30 @@ export function filterOptions<O extends { label: string, group?: string, keyword
     : options
 }
 
-/** The next option that can be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
-export function nextEnabled(options: readonly { disabled?: boolean }[], from: number, step: 1 | -1): number {
-  const count = options.length
+/** The next index of `count` that `disabled` lets be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
+export function nextWhere(count: number, disabled: (index: number) => boolean, from: number, step: 1 | -1): number {
   for (let tries = 0, index = from; tries < count; tries++) {
     index = (index + step + count) % count
-    if (!options[index]?.disabled) {
+    if (!disabled(index)) {
       return index
     }
   }
   return -1
 }
 
+/** The next option that can be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
+export function nextEnabled(options: readonly { disabled?: boolean }[], from: number, step: 1 | -1): number {
+  return nextWhere(options.length, index => Boolean(options[index]?.disabled), from, step)
+}
+
 /** Scroll the option with this id into view, and the heading of its group with it when it is the first under one. */
-export function revealOption(id: string): void {
+export function revealOption(id: string, block: ScrollLogicalPosition = 'nearest'): void {
   const option = document.querySelector(`#${CSS.escape(id)}`)
   const before = option?.previousElementSibling
-  if (before?.matches('.menu__group, .command__group')) {
-    before.scrollIntoView?.({ block: 'nearest' })
+  if (block === 'nearest' && before?.matches('.menu__group, .command__group')) {
+    before.scrollIntoView?.({ block })
   }
-  option?.scrollIntoView?.({ block: 'nearest' })
+  option?.scrollIntoView?.({ block })
 }
 
 /**

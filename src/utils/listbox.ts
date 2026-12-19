@@ -6,7 +6,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useAnchored } from '../composables/anchored'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { createCompositionGuard } from './ime'
-import { controlFont, revealOption } from './options'
+import { controlFont, nextWhere, revealOption } from './options'
 
 export interface ListboxOptions {
   /** The control the list drops from: it is placed against it, and a press in it is not a press outside. */
@@ -23,8 +23,12 @@ export interface ListboxOptions {
   when?: () => boolean
   /** Which edge of the control the list lines up with. */
   align?: () => 'start' | 'end'
-  /** Closes the list on a press outside it. Defaults to closing it. */
-  onOutside?: () => void
+  /** Whether the control is disabled: its list does not open. */
+  controlDisabled?: () => boolean
+  /** The button the list belongs to, which takes the focus back when the list closes with it inside. */
+  trigger?: Ref<HTMLElement | undefined>
+  /** What else happens when the focus leaves the control and the list: the field's text is taken. */
+  onLeave?: () => void
 }
 
 export function useListbox(options: ListboxOptions) {
@@ -41,7 +45,7 @@ export function useListbox(options: ListboxOptions) {
 
   const { style, place } = useAnchored(open, options.root, options.list, { align: options.align })
   useLayer(open)
-  useOutsidePress(open, () => [options.root.value, options.list.value], () => (options.onOutside ?? hide)())
+  useOutsidePress(open, () => [options.root.value, options.list.value], hide)
   // A narrowed list is shorter: it may fit under the control again.
   watch(options.count, () => void nextTick(place))
 
@@ -53,9 +57,9 @@ export function useListbox(options: ListboxOptions) {
     return `${id}-group-${index}`
   }
 
-  /** Open it, in the control's font. False when it was open already. */
+  /** Open it, in the control's font. False when it was open already or the control is disabled. */
   function show(): boolean {
-    if (wanted.value) {
+    if (wanted.value || options.controlDisabled?.()) {
       return false
     }
     font.value = controlFont(options.root.value)
@@ -63,31 +67,23 @@ export function useListbox(options: ListboxOptions) {
     return true
   }
 
+  /** Close, taking the focus back to the trigger when it was inside the list. */
   function hide(): void {
+    if (open.value && options.list.value?.contains(document.activeElement)) {
+      options.trigger?.value?.focus()
+    }
     wanted.value = false
   }
 
-  /** Scroll the highlighted option into view once it is drawn. */
-  function reveal(): void {
-    void nextTick(() => revealOption(optionId(active.value)))
-  }
-
-  /** Highlight `index` and bring it into view. */
-  function highlight(index: number): void {
+  /** Highlight `index` and bring it into view, `center` to have the options around it in view too. */
+  function highlight(index: number, block?: ScrollLogicalPosition): void {
     active.value = index
-    reveal()
+    void nextTick(() => revealOption(optionId(index), block))
   }
 
   /** The next option that can be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
   function next(from: number, step: 1 | -1): number {
-    const count = options.count()
-    for (let tries = 0, index = from; tries < count; tries++) {
-      index = (index + step + count) % count
-      if (!disabled(index)) {
-        return index
-      }
-    }
-    return -1
+    return nextWhere(options.count(), disabled, from, step)
   }
 
   /** Move the highlight by `step` from `from`, skipping options that cannot be chosen. */
@@ -120,8 +116,9 @@ export function useListbox(options: ListboxOptions) {
     const to = event.relatedTarget as Node | null
     if (!options.root.value?.contains(to) && !options.list.value?.contains(to)) {
       hide()
+      options.onLeave?.()
     }
   }
 
-  return { id, wanted, open, active, font, style, place, ime, optionId, groupId, show, hide, reveal, highlight, next, move, step, typeAhead, onFocusout }
+  return { id, wanted, open, active, font, style, place, ime, optionId, groupId, show, hide, highlight, next, move, step, typeAhead, onFocusout }
 }

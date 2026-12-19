@@ -58,11 +58,12 @@ const shown = computed(() => {
   return (props.options ?? []).filter(option => !taken.has(option) && option.toLowerCase().includes(typed))
 })
 
-const { id, open, active, font, style, ime, optionId, show, hide, step } = useListbox({
+const { id, open, active, font, style, ime, optionId, show, hide, step, onFocusout } = useListbox({
   root,
   list,
   count: () => shown.value.length,
   when: () => !full.value && shown.value.length > 0,
+  onLeave: () => commit(),
 })
 
 watch(text, () => {
@@ -195,13 +196,6 @@ function onKeydown(event: KeyboardEvent): void {
       }
       break
     }
-  }
-}
-
-function onFocusout(event: FocusEvent): void {
-  if (!root.value?.contains(event.relatedTarget as Node | null)) {
-    hide()
-    commit()
   }
 }
 

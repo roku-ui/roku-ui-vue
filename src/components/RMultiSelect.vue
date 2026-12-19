@@ -83,14 +83,15 @@ const text = computed(() => {
 const shown = computed(() => filterOptions(props.options, query.value))
 const starts = computed(() => groupStarts(shown.value))
 
-const { id, wanted, open, active, font, style, place, ime, optionId, groupId, show: drop, hide: close, highlight, move, step, typeAhead, onFocusout } = useListbox({
+const { id, open, active, font, style, place, ime, optionId, groupId, show: drop, hide, highlight, move, next, step, typeAhead, onFocusout } = useListbox({
   root,
   list: layer,
   count: () => shown.value.length,
   disabled: index => Boolean(shown.value[index]?.disabled),
   label: index => shown.value[index]!.label,
   align: () => props.align,
-  onOutside: () => hide(),
+  controlDisabled: () => props.disabled,
+  trigger,
 })
 
 // The action under the list comes and goes.
@@ -102,32 +103,15 @@ watch(query, () => {
 })
 
 function show(): void {
-  if (wanted.value || props.disabled) {
+  if (!drop()) {
     return
   }
   query.value = ''
-  drop()
   const first = shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled)
-  if (first === -1) {
-    move(-1, 1)
-  }
-  else {
-    highlight(first)
-  }
+  highlight(first === -1 ? next(-1, 1) : first)
   if (searchable.value) {
     void nextTick(() => search.value?.focus())
   }
-}
-
-/** Close, taking the focus back to the button when it was inside the list. */
-function hide(): void {
-  if (!open.value) {
-    return
-  }
-  if (layer.value?.contains(document.activeElement)) {
-    trigger.value?.focus()
-  }
-  close()
 }
 
 /** Written back in the order of the options, not the order they were pressed in. */

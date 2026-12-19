@@ -75,14 +75,15 @@ const shown = computed(() => filterOptions(props.options, query.value))
 const current = computed(() => props.options.find(option => option.value === model.value))
 const starts = computed(() => groupStarts(shown.value))
 
-const { id, wanted, open, active, font, style, ime, optionId, groupId, show: drop, hide: close, highlight, move, next, typeAhead, onFocusout } = useListbox({
+const { id, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlight, move, next, typeAhead, onFocusout } = useListbox({
   root,
   list: layer,
   count: () => shown.value.length,
   disabled: index => Boolean(shown.value[index]?.disabled),
   label: index => shown.value[index]!.label,
   align: () => props.align,
-  onOutside: hide,
+  controlDisabled: () => props.disabled,
+  trigger,
 })
 
 const activeId = computed(() => open.value && active.value !== -1 ? optionId(active.value) : undefined)
@@ -97,26 +98,14 @@ function highlightChosen(): void {
 }
 
 function show(): void {
-  if (wanted.value || props.disabled) {
+  if (!drop()) {
     return
   }
   query.value = ''
-  drop()
   highlightChosen()
   if (searchable.value) {
     void nextTick(() => search.value?.focus())
   }
-}
-
-/** Close, taking the focus back to the button when it was inside the list. */
-function hide(): void {
-  if (!open.value) {
-    return
-  }
-  if (layer.value?.contains(document.activeElement)) {
-    trigger.value?.focus()
-  }
-  close()
 }
 
 function choose(option: SelectOption<T>): void {

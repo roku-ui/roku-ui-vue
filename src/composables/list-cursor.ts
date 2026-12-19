@@ -1,4 +1,9 @@
 import { computed, nextTick, ref, watch } from 'vue'
+import { revealOption } from '../utils/options'
+
+function drawn(id: string): boolean {
+  return document.querySelector(`#${CSS.escape(id)}`) !== null
+}
 
 export interface ListCursorOptions {
   /** The keys of the rows the cursor can stand on, in reading order. */
@@ -45,13 +50,16 @@ export function useListCursor(options: ListCursorOptions) {
   /** Name the row to the list once it is drawn: after the render that mounts it, and the frame a virtualizer lays it out in. */
   function point(key: string): void {
     const id = options.idOf(key)
+    if (activeDescendant.value === id && drawn(id)) {
+      return
+    }
     const mine = ++pointing
     let tries = 0
     const settle = (): void => {
       if (mine !== pointing) {
         return
       }
-      if (document.querySelector(`#${CSS.escape(id)}`) || tries++ > 6) {
+      if (drawn(id) || tries++ > 6) {
         activeDescendant.value = id
         return
       }
@@ -63,17 +71,18 @@ export function useListCursor(options: ListCursorOptions) {
   /** Put the cursor on the row at `position` and bring it into view. */
   function moveTo(position: number): void {
     const keys = options.keys()
-    const key = keys[Math.min(keys.length - 1, Math.max(0, position))]
+    const at = Math.min(keys.length - 1, Math.max(0, position))
+    const key = keys[at]
     if (key === undefined) {
       return
     }
     active.value = key
-    lastPosition = positions.value.get(key)!
+    lastPosition = at
     if (options.scrollTo) {
-      options.scrollTo(lastPosition)
+      options.scrollTo(at)
     }
     else {
-      document.querySelector(`#${CSS.escape(options.idOf(key))}`)?.scrollIntoView?.({ block: 'nearest' })
+      revealOption(options.idOf(key))
     }
     point(key)
   }

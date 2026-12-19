@@ -586,8 +586,8 @@ watch(sessionId, restart)
     a virtualizer measures only its content.
   - The answer being written goes after the virtualizer, not in it, or it is measured
     again on every token; it joins the list once it is done.
-  - `toBottom(() => list.scrollToIndex(last, { align: 'end' }))`: the end is landed on
-    again each frame until the rows there are measured.
+  - `useStickToBottom(box, { toEnd: () => list.scrollToIndex(last, { align: 'end' }) })`:
+    the end is landed on again each frame until the rows there are measured.
   - The keys go to the list, not to a row, which unmounts when it scrolls out:
     [`useListCursor`](composables.md#uselistcursor) names the row the reader is on with
     `aria-activedescendant`.

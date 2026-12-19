@@ -130,7 +130,7 @@ What this design does and what it never does. Read before writing interface code
 | Figures compared down columns | `.table`; with a current row, rows to select or rows that open, `RTable` |
 | Thousands of rows in a table or a tree | `virtual` on `RTable` or `RTree` |
 | A long conversation or log, opened at once | `useProgressiveFill` (a turn at a time) or `useLazyMount` (groups of rows), with `.offscreen` on each block |
-| A conversation too long even for that, drawn by a virtualizer | `.chat__scroll--virtual`, `useListCursor` for the keys, `toBottom()` with the virtualizer's jump |
+| A conversation too long even for that, drawn by a virtualizer | `.chat__scroll--virtual`, `useListCursor` for the keys, `useStickToBottom` with the virtualizer's jump as `toEnd` |
 | The pages of a long list | `RPagination` |
 
 ## Conversations

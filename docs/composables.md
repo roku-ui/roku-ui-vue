@@ -608,20 +608,21 @@ sends a message.
 `toBottom()` goes on going to the end, frame after frame, until the height
 holds still: Markdown lays out after it parses, and a virtualizer only knows
 a row's height once it has drawn it, so the first jump can land short of an
-end that is still moving. With a virtualizer, pass its own jump,
-`toBottom(() => list.scrollToIndex(last, { align: 'end' }))`. A scroll the
-reader did not make (the box clamped as rows are measured) is not taken
-for the reader leaving.
+end that is still moving. With a virtualizer, pass its own jump as `toEnd`.
+A scroll the reader did not make (the box clamped as rows are measured) is
+not taken for the reader leaving.
 
 Returns:
 
 - `following`: False once the reader has scrolled away from the end.
-- `toBottom`: Go to the end and follow again, until what is drawn there has settled. Takes a virtualizer's own jump.
+- `toBottom`: Go to the end and follow again, until what is drawn there has settled.
 
 ```ts
 interface StickToBottomOptions {
   /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */
   slack?: number
+  /** How to go to the end, for a list a virtualizer draws: `() => list.scrollToIndex(last, { align: 'end' })`. Defaults to the box's own end. */
+  toEnd?: () => void
 }
 ```
 

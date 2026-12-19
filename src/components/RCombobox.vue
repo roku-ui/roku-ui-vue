@@ -75,15 +75,14 @@ const { id, wanted, open, active, font, style, ime, optionId, groupId, show: dro
   disabled: index => Boolean(shown.value[index]?.disabled),
   // With nothing to offer there is no list: the field is a plain text field.
   when: () => shown.value.length > 0,
+  controlDisabled: () => props.disabled,
 })
 
 function show(): void {
-  if (wanted.value || props.disabled) {
-    return
+  if (drop()) {
+    typed.value = false
+    active.value = -1
   }
-  typed.value = false
-  active.value = -1
-  drop()
 }
 
 function choose(option: ComboboxOption): void {

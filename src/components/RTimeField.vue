@@ -10,7 +10,7 @@
 // empty; it is shown in the way of `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`
 // is brought back to them when the field is left. Up / Down open the list and
 // move in it, Enter takes the time, Esc closes the list.
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
 import { dateLocale } from '../utils/dates'
 import { useListbox } from '../utils/listbox'
@@ -144,21 +144,25 @@ watch([model, format], ([value]) => {
 const step = computed(() => Math.max(1, Math.floor(props.step)) * 60)
 
 /** The times the list offers, each written out once. */
+/** The first time in the list: the first whole minute from the lowest. */
+const first = computed(() => Math.ceil(low.value / 60) * 60)
+
 const times = computed(() => {
   const out: Array<{ time: string, label: string }> = []
-  // From the first whole minute on.
-  for (let at = Math.ceil(low.value / 60) * 60; at <= high.value; at += step.value) {
+  for (let at = first.value; at <= high.value; at += step.value) {
     const time = timeOf(at)
     out.push({ time, label: written(time) })
   }
   return out
 })
 
-const { id, wanted, open, active, font, style, ime, optionId, show: drop, hide, highlight } = useListbox({
+const { id, open, active, font, style, ime, optionId, show: drop, hide, highlight, onFocusout } = useListbox({
   root,
   list,
   count: () => times.value.length,
   when: () => times.value.length > 0,
+  controlDisabled: () => props.disabled,
+  onLeave: () => settle(),
 })
 
 /** The time in the list nearest to the one in the field, or to now. */
@@ -167,18 +171,16 @@ function nearest(): number {
   const now = new Date()
   const target = typed ?? secondsOf(model.value) ?? (now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds()
   // The times are a step apart from the first.
-  return Math.min(times.value.length - 1, Math.max(0, Math.round((target - Math.ceil(low.value / 60) * 60) / step.value)))
+  return Math.min(times.value.length - 1, Math.max(0, Math.round((target - first.value) / step.value)))
 }
 
 function show(): void {
-  if (wanted.value || props.disabled) {
+  if (!drop()) {
     return
   }
-  drop()
   navigated.value = false
-  active.value = nearest()
   // Opened on the time it is near, with the times around it in view.
-  void nextTick(() => document.querySelector(`#${CSS.escape(optionId(active.value))}`)?.scrollIntoView?.({ block: 'center' }))
+  highlight(nearest(), 'center')
 }
 
 function setSeconds(seconds: number | null): void {
@@ -261,13 +263,6 @@ function onKeydown(event: KeyboardEvent): void {
       hide()
       break
     }
-  }
-}
-
-function onFocusout(event: FocusEvent): void {
-  if (!root.value?.contains(event.relatedTarget as Node | null)) {
-    hide()
-    settle()
   }
 }
 </script>
