@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { RButton, RConfirmHost, RMenuHost, RResizeHandle, RSidebar, RToastHost, useHotkey, useScheme } from '@roku-ui/vue'
-import { computed, nextTick, ref } from 'vue'
+import type { SelectOption } from '@roku-ui/vue'
+import { RButton, RConfirmHost, RMenuHost, RResizeHandle, RSelect, RSidebar, RToastHost, useHotkey, useScheme } from '@roku-ui/vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import { nav, version } from './nav'
 import { searchOpen } from './search-state'
@@ -15,6 +16,21 @@ const schemeIcon = computed(() => ({
   light: 'i-jannchie-sun',
   dark: 'i-jannchie-moon',
 })[mode.value])
+
+// The accent of the site, to see the presets on every page.
+const accents: SelectOption<string>[] = ['neutral', 'blue', 'violet', 'teal', 'green', 'orange', 'rose'].map(name => ({ value: name, label: name }))
+const accentKey = 'roku:docs:accent'
+const accent = ref<string | null>(localStorage.getItem(accentKey) ?? 'neutral')
+watch(accent, (name) => {
+  if (name && name !== 'neutral') {
+    document.documentElement.dataset.accent = name
+    localStorage.setItem(accentKey, name)
+  }
+  else {
+    delete document.documentElement.dataset.accent
+    localStorage.removeItem(accentKey)
+  }
+}, { immediate: true })
 
 // The panel is what scrolls: a new page starts at its top.
 /** The sidebar scrolls on its own: the page that shows is brought into view there. */
@@ -86,6 +102,13 @@ useHotkey(['mod+k', '/'], () => {
           />
           GitHub
         </a>
+        <RSelect
+          v-model="accent"
+          :options="accents"
+          label="Accent"
+          size="sm"
+          class="min-w-0 flex-1"
+        />
         <RButton
           :icon="schemeIcon"
           :label="`Scheme: ${mode}`"

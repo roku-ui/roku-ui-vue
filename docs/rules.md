@@ -46,9 +46,11 @@ What this design does and what it never does. Read before writing interface code
 
 ## Colour
 
-- The accent is neutral: near white in dark, near black in light. It is the fill of the
-  one primary action of a view (`btn btn--primary`) and of a chosen chip or switch. One
-  primary action per view.
+- The accent is neutral by default: near white in dark, near black in light. An app sets
+  its own with a preset (`data-accent="blue"`) or `--accent` ([theming](theming.md)).
+  It is the fill of the one primary action of a view (`btn btn--primary`) and of a
+  chosen chip or switch, the focus and selected text, and nothing else: chosen rows,
+  tabs and menus stay grey. One primary action per view.
 - Colour means status and nothing else: `--danger`, `--success`, `--warning`, `--info`,
   as text or icon over the matching `-soft` fill. Do not use colour to decorate.
 - Never write a colour by hand (`#fff`, `rgb(…)`). Read a token. An app that needs a

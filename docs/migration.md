@@ -78,7 +78,7 @@ its own.
 | `useId()` | `useId` from `vue` |
 | `useThemeStyles()` | Tokens, redefined on `:root` or on a class |
 | `useScrollHeight()`, `useClientHeight()` | `useElementSize` or `useScroll` of `@vueuse/core` |
-| `generateColors()` and the other palette functions | An accent is three tokens, written by hand or with `color-mix()` ([theming](theming.md#an-accent-colour)). Categorical colours are `--chart-1` to `--chart-8` |
+| `generateColors()` and the other palette functions | A preset (`data-accent="blue"`), or `--accent` for each scheme, which `roku theme <colour>` makes from one colour; the rest is drawn from it ([theming](theming.md#an-accent-colour)). Categorical colours are `--chart-1` to `--chart-8` |
 
 ## Tokens and utilities
 

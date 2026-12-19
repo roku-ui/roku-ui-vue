@@ -15,45 +15,57 @@
       "dark": "'Berkeley Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', 'Source Han Mono SC', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace"
     },
     {
+      "name": "--neutral-hue",
+      "group": "Tint",
+      "description": "The hue of every grey, in OKLCH degrees: 286 is a cool zinc. An app with a coloured accent can set it to the accent's hue, with --neutral-chroma, so the greys lean the same way.",
+      "dark": "286"
+    },
+    {
+      "name": "--neutral-chroma",
+      "group": "Tint",
+      "description": "How far the greys lean to --neutral-hue: 1 as designed, 0 a pure grey, 2 to 4 a tint that shows.",
+      "dark": "1"
+    },
+    {
       "name": "--bg",
       "group": "Surfaces",
       "description": "The app base: the window behind everything, and the sidebar.",
-      "dark": "#161618",
-      "light": "#f0f0f3"
+      "dark": "oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.956 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--surface",
       "group": "Surfaces",
       "description": "The page panel, inset in the base.",
-      "dark": "#1d1d20",
+      "dark": "oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue))",
       "light": "#ffffff"
     },
     {
       "name": "--surface-2",
       "group": "Surfaces",
       "description": "A card or box on the page (.panel).",
-      "dark": "#26262a",
-      "light": "#f4f4f6"
+      "dark": "oklch(0.270 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--surface-3",
       "group": "Surfaces",
       "description": "One step above a card.",
-      "dark": "#2d2d32",
-      "light": "#ececf0"
+      "dark": "oklch(0.299 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--surface-4",
       "group": "Surfaces",
       "description": "Two steps above a card: the top of the ladder.",
-      "dark": "#35353b",
-      "light": "#e2e2e7"
+      "dark": "oklch(0.331 calc(0.0105 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.914 calc(0.0067 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--pop",
       "group": "Surfaces",
       "description": "Menus, dialogs, toasts: with a --line-2 border and --shadow-pop.",
-      "dark": "#2a2a2f",
+      "dark": "oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue))",
       "light": "#ffffff"
     },
     {
@@ -74,125 +86,124 @@
       "group": "Roles",
       "description": "A control at rest: secondary button, field, the well of a segmented, a tag.",
       "dark": "var(--surface-2)",
-      "light": "#e6e6ea"
+      "light": "oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--fill-hover",
       "group": "Roles",
       "description": "One step up: a filled control under the pointer, and the hover of a quiet one (ghost button, icon button, row).",
       "dark": "var(--surface-3)",
-      "light": "#dcdce1"
+      "light": "oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--fill-active",
       "group": "Roles",
       "description": "Two steps up: pressed, chosen, selected. Also what sits on top of a fill.",
       "dark": "var(--surface-4)",
-      "light": "#d0d0d6"
+      "light": "oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--groove",
       "group": "Roles",
       "description": "The empty part of a switch, a slider or a progress bar.",
       "dark": "var(--surface-4)",
-      "light": "#dcdce1"
+      "light": "oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--placeholder",
       "group": "Roles",
       "description": "Where content is still to come: skeletons.",
       "dark": "var(--surface-2)",
-      "light": "#ececf0"
+      "light": "oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--raised-fill",
       "group": "Roles",
       "description": "The same ladder on a raised box (.panel, .dialog, .popover).",
       "dark": "var(--surface-4)",
-      "light": "#e6e6ea"
+      "light": "oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--raised-fill-hover",
       "group": "Roles",
       "description": "--fill-hover on a raised box.",
       "dark": "var(--line-2)",
-      "light": "#dcdce1"
+      "light": "oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--raised-fill-active",
       "group": "Roles",
       "description": "--fill-active on a raised box.",
       "dark": "var(--line-3)",
-      "light": "#d0d0d6"
+      "light": "oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--line",
       "group": "Lines",
       "description": "Between regions and groups: the edge of the page panel, a divider.",
-      "dark": "#2a2a2f",
-      "light": "#e2e2e6"
+      "dark": "oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.914 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--line-2",
       "group": "Lines",
       "description": "The border of a floating layer.",
-      "dark": "#38383f",
-      "light": "#d0d0d6"
+      "dark": "oklch(0.343 calc(0.0121 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--line-3",
       "group": "Lines",
       "description": "The strongest line; rarely needed.",
-      "dark": "#48484f",
-      "light": "#b4b4bc"
+      "dark": "oklch(0.404 calc(0.0116 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.772 calc(0.0113 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--text",
       "group": "Text",
       "description": "Titles, values, whatever is read first.",
-      "dark": "#ededf0",
-      "light": "#18181b"
+      "dark": "oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--text-2",
       "group": "Text",
       "description": "Secondary text: quiet controls, body copy in a dialog.",
-      "dark": "#a1a1aa",
-      "light": "#4b4b54"
+      "dark": "oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.416 calc(0.0148 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--text-3",
       "group": "Text",
       "description": "Captions, hints, placeholders, secondary figures.",
-      "dark": "#8e8e98",
-      "light": "#62626b"
+      "dark": "oklch(0.650 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.499 calc(0.0142 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--text-disabled",
       "group": "Text",
       "description": "The text of a control that cannot be used. Never for content.",
-      "dark": "#5a5a62",
-      "light": "#a1a1aa"
+      "dark": "oklch(0.470 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--accent",
       "group": "Accent",
-      "description": "The fill of the one primary action of a view, and of a chosen chip or switch.",
-      "dark": "#ededf0",
-      "light": "#18181b"
+      "description": "The fill of the one primary action of a view and of a chosen chip or switch, and the colour focus and selected text are drawn from. Neutral by default. An app's own colour is this token for each scheme, or a preset: data-accent=\"blue\" on <html> or on a region (see theming).",
+      "dark": "oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--accent-hover",
       "group": "Accent",
-      "description": "--accent under the pointer.",
-      "dark": "#d6d6db",
-      "light": "#2e2e33"
+      "description": "--accent under the pointer, drawn from it: a step toward the page.",
+      "dark": "color-mix(in oklab, var(--accent) 90%, var(--surface))"
     },
     {
       "name": "--accent-contrast",
       "group": "Accent",
-      "description": "Text and icons on --accent.",
-      "dark": "#1d1d20",
+      "description": "Text and icons on --accent, drawn from it: dark on a light accent, light on a dark one. Set it by hand only for an accent of middle lightness, where neither reads.",
+      "dark": "oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue))",
       "light": "#fafafa"
     },
     {
@@ -205,9 +216,8 @@
     {
       "name": "--danger-soft",
       "group": "Status",
-      "description": "The fill behind --danger text.",
-      "dark": "rgba(240, 100, 90, 0.12)",
-      "light": "rgba(185, 28, 28, 0.1)"
+      "description": "The fill behind --danger text, drawn from it.",
+      "dark": "color-mix(in srgb, var(--danger) 12%, transparent)"
     },
     {
       "name": "--success",
@@ -219,9 +229,8 @@
     {
       "name": "--success-soft",
       "group": "Status",
-      "description": "The fill behind --success text.",
-      "dark": "rgba(76, 195, 138, 0.12)",
-      "light": "rgba(21, 128, 61, 0.1)"
+      "description": "The fill behind --success text, drawn from it.",
+      "dark": "color-mix(in srgb, var(--success) 12%, transparent)"
     },
     {
       "name": "--warning",
@@ -233,9 +242,8 @@
     {
       "name": "--warning-soft",
       "group": "Status",
-      "description": "The fill behind --warning text.",
-      "dark": "rgba(232, 176, 75, 0.12)",
-      "light": "rgba(154, 91, 6, 0.12)"
+      "description": "The fill behind --warning text, drawn from it.",
+      "dark": "color-mix(in srgb, var(--warning) 12%, transparent)"
     },
     {
       "name": "--info",
@@ -247,9 +255,8 @@
     {
       "name": "--info-soft",
       "group": "Status",
-      "description": "The fill behind --info text.",
-      "dark": "rgba(106, 166, 248, 0.12)",
-      "light": "rgba(29, 78, 216, 0.1)"
+      "description": "The fill behind --info text, drawn from it.",
+      "dark": "color-mix(in srgb, var(--info) 12%, transparent)"
     },
     {
       "name": "--chart-1",
@@ -428,23 +435,20 @@
     {
       "name": "--focus",
       "group": "Focus and floating layers",
-      "description": "The outline of an element focused from the keyboard.",
-      "dark": "rgba(237, 237, 240, 0.6)",
-      "light": "rgba(24, 24, 27, 0.55)"
+      "description": "The outline of an element focused from the keyboard, drawn from --accent.",
+      "dark": "color-mix(in srgb, var(--accent) 60%, transparent)"
     },
     {
       "name": "--focus-ring",
       "group": "Focus and floating layers",
-      "description": "The soft ring of a focused field, as a box-shadow.",
-      "dark": "0 0 0 2px rgba(237, 237, 240, 0.18)",
-      "light": "0 0 0 2px rgba(24, 24, 27, 0.14)"
+      "description": "The soft ring of a focused field, as a box-shadow, drawn from --accent.",
+      "dark": "0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent)"
     },
     {
       "name": "--selection",
       "group": "Focus and floating layers",
-      "description": "The background of selected text.",
-      "dark": "rgba(237, 237, 240, 0.2)",
-      "light": "rgba(24, 24, 27, 0.14)"
+      "description": "The background of selected text, drawn from --accent.",
+      "dark": "color-mix(in srgb, var(--accent) 20%, transparent)"
     },
     {
       "name": "--shadow-pop",

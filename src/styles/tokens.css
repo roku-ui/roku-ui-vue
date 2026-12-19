@@ -18,8 +18,10 @@
  *             a --surface-N, and a raised surface redefines them once.
  *   Lines     --line (structure) < --line-2 (floating layers) < --line-3
  *   Text      --text / --text-2 / --text-3 / --text-disabled
- *   Accent    --accent (the strongest fill) with --accent-hover / --accent-contrast
- *   Status    --danger / --success / --warning / --info, each with a -soft fill
+ *   Tint      --neutral-hue / --neutral-chroma: the hue the greys lean to
+ *   Accent    --accent (the strongest fill); --accent-hover,
+ *             --accent-contrast, --focus, --focus-ring, --selection are drawn from it
+ *   Status    --danger / --success / --warning / --info, each with a -soft fill drawn from it
  *   Charts    --chart-1…8 (categorical, fixed order), --chart-other,
  *             --seq-1…7 (one hue, near zero → large), --chart-grid / --chart-axis
  *   Shape     --radius-sm 6 / --radius-md 8 / --radius-lg 12 / --radius-full
@@ -28,8 +30,8 @@
  *   Layout    --page-pad, --page-narrow, --chat-width, --sidebar-w, --sidebar-rail-w
  *
  * An app changes the look by redefining tokens in its own stylesheet, after
- * this one: a coloured accent is three lines (--accent, --accent-hover,
- * --accent-contrast). It never restyles a class.
+ * this one: a coloured accent is --accent for each scheme, or a preset
+ * (data-accent="blue"). It never restyles a class.
  *
  * With UnoCSS, load this file after the utilities: the tokens then override
  * the preset theme variables of the same name (--font-sans, --font-mono,
@@ -87,19 +89,25 @@
   /* Code, IDs, hashes, key caps: text that must line up by character. Not for labels or changing figures (those use .num). */
   --font-mono: 'Berkeley Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', 'Source Han Mono SC', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
 
+  /* ---- Tint: the hue the greys lean to ---- */
+  /* The hue of every grey, in OKLCH degrees: 286 is a cool zinc. An app with a coloured accent can set it to the accent's hue, with --neutral-chroma, so the greys lean the same way. */
+  --neutral-hue: 286;
+  /* How far the greys lean to --neutral-hue: 1 as designed, 0 a pure grey, 2 to 4 a tint that shows. */
+  --neutral-chroma: 1;
+
   /* ---- Surfaces: cool neutral greys, each one step lighter ---- */
   /* The app base: the window behind everything, and the sidebar. */
-  --bg: #161618;
+  --bg: oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue));
   /* The page panel, inset in the base. */
-  --surface: #1d1d20;
+  --surface: oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue));
   /* A card or box on the page (.panel). */
-  --surface-2: #26262a;
+  --surface-2: oklch(0.270 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue));
   /* One step above a card. */
-  --surface-3: #2d2d32;
+  --surface-3: oklch(0.299 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue));
   /* Two steps above a card: the top of the ladder. */
-  --surface-4: #35353b;
+  --surface-4: oklch(0.331 calc(0.0105 * var(--neutral-chroma)) var(--neutral-hue));
   /* Menus, dialogs, toasts: with a --line-2 border and --shadow-pop. */
-  --pop: #2a2a2f;
+  --pop: oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue));
   /* The veil over the page behind a dialog. */
   --scrim: rgba(0, 0, 0, 0.5);
 
@@ -134,48 +142,48 @@
 
   /* ---- Lines: structure only, never on a control ---- */
   /* Between regions and groups: the edge of the page panel, a divider. */
-  --line: #2a2a2f;
+  --line: oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue));
   /* The border of a floating layer. */
-  --line-2: #38383f;
+  --line-2: oklch(0.343 calc(0.0121 * var(--neutral-chroma)) var(--neutral-hue));
   /* The strongest line; rarely needed. */
-  --line-3: #48484f;
+  --line-3: oklch(0.404 calc(0.0116 * var(--neutral-chroma)) var(--neutral-hue));
 
   /* ---- Text ----
      --text-3 (captions, secondary figures) clears 4.5:1 on the page and on cards. */
   /* Titles, values, whatever is read first. */
-  --text: #ededf0;
+  --text: oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue));
   /* Secondary text: quiet controls, body copy in a dialog. */
-  --text-2: #a1a1aa;
+  --text-2: oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue));
   /* Captions, hints, placeholders, secondary figures. */
-  --text-3: #8e8e98;
+  --text-3: oklch(0.650 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue));
   /* The text of a control that cannot be used. Never for content. */
-  --text-disabled: #5a5a62;
+  --text-disabled: oklch(0.470 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue));
 
-  /* ---- Accent: a light fill. Anything filled with it takes --accent-contrast text. ---- */
-  /* The fill of the one primary action of a view, and of a chosen chip or switch. */
-  --accent: #ededf0;
-  /* --accent under the pointer. */
-  --accent-hover: #d6d6db;
-  /* Text and icons on --accent. */
-  --accent-contrast: #1d1d20;
+  /* ---- Accent: the one colour of the design. Set --accent; what goes with it is drawn from it ---- */
+  /* The fill of the one primary action of a view and of a chosen chip or switch, and the colour focus and selected text are drawn from. Neutral by default. An app's own colour is this token for each scheme, or a preset: data-accent="blue" on <html> or on a region (see theming). */
+  --accent: oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue));
+  /* --accent under the pointer, drawn from it: a step toward the page. */
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--surface));
+  /* Text and icons on --accent, drawn from it: dark on a light accent, light on a dark one. Set it by hand only for an accent of middle lightness, where neither reads. */
+  --accent-contrast: oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue));
 
   /* ---- Status ---- */
   /* Destructive actions and errors, as text or icon. */
   --danger: #f0645a;
-  /* The fill behind --danger text. */
-  --danger-soft: rgba(240, 100, 90, 0.12);
+  /* The fill behind --danger text, drawn from it. */
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
   /* Something finished or healthy, as text or icon. */
   --success: #4cc38a;
-  /* The fill behind --success text. */
-  --success-soft: rgba(76, 195, 138, 0.12);
+  /* The fill behind --success text, drawn from it. */
+  --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
   /* Something that needs attention, as text or icon. */
   --warning: #e8b04b;
-  /* The fill behind --warning text. */
-  --warning-soft: rgba(232, 176, 75, 0.12);
+  /* The fill behind --warning text, drawn from it. */
+  --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
   /* Neutral information and links to more, as text or icon. */
   --info: #6aa6f8;
-  /* The fill behind --info text. */
-  --info-soft: rgba(106, 166, 248, 0.12);
+  /* The fill behind --info text, drawn from it. */
+  --info-soft: color-mix(in srgb, var(--info) 12%, transparent);
 
   /* ---- Charts ----
      Categorical colours are handed out in this order and never cycle; series
@@ -226,12 +234,12 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* ---- Focus and floating layers ---- */
-  /* The outline of an element focused from the keyboard. */
-  --focus: rgba(237, 237, 240, 0.6);
-  /* The soft ring of a focused field, as a box-shadow. */
-  --focus-ring: 0 0 0 2px rgba(237, 237, 240, 0.18);
-  /* The background of selected text. */
-  --selection: rgba(237, 237, 240, 0.2);
+  /* The outline of an element focused from the keyboard, drawn from --accent. */
+  --focus: color-mix(in srgb, var(--accent) 60%, transparent);
+  /* The soft ring of a focused field, as a box-shadow, drawn from --accent. */
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  /* The background of selected text, drawn from --accent. */
+  --selection: color-mix(in srgb, var(--accent) 20%, transparent);
   /* Flat: floating layers stand apart by their lighter fill and a --line-2 border. */
   --shadow-pop: none;
 
@@ -284,44 +292,39 @@
 :root[data-scheme='light'] {
   color-scheme: light;
 
-  --bg: #f0f0f3;
+  --bg: oklch(0.956 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue));
   --surface: #ffffff;
-  --surface-2: #f4f4f6;
-  --surface-3: #ececf0;
-  --surface-4: #e2e2e7;
+  --surface-2: oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue));
+  --surface-3: oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue));
+  --surface-4: oklch(0.914 calc(0.0067 * var(--neutral-chroma)) var(--neutral-hue));
   --pop: #ffffff;
   --scrim: rgba(0, 0, 0, 0.32);
 
-  --fill: #e6e6ea;
-  --fill-hover: #dcdce1;
-  --fill-active: #d0d0d6;
-  --groove: #dcdce1;
-  --placeholder: #ececf0;
-  --raised-fill: #e6e6ea;
-  --raised-fill-hover: #dcdce1;
-  --raised-fill-active: #d0d0d6;
+  --fill: oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue));
+  --fill-hover: oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue));
+  --fill-active: oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue));
+  --groove: oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue));
+  --placeholder: oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill: oklch(0.926 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill-hover: oklch(0.896 calc(0.0068 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill-active: oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue));
 
-  --line: #e2e2e6;
-  --line-2: #d0d0d6;
-  --line-3: #b4b4bc;
+  --line: oklch(0.914 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue));
+  --line-2: oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue));
+  --line-3: oklch(0.772 calc(0.0113 * var(--neutral-chroma)) var(--neutral-hue));
 
-  --text: #18181b;
-  --text-2: #4b4b54;
-  --text-3: #62626b;
-  --text-disabled: #a1a1aa;
+  --text: oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue));
+  --text-2: oklch(0.416 calc(0.0148 * var(--neutral-chroma)) var(--neutral-hue));
+  --text-3: oklch(0.499 calc(0.0142 * var(--neutral-chroma)) var(--neutral-hue));
+  --text-disabled: oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue));
 
-  --accent: #18181b;
-  --accent-hover: #2e2e33;
+  --accent: oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue));
   --accent-contrast: #fafafa;
 
   --danger: #b91c1c;
-  --danger-soft: rgba(185, 28, 28, 0.1);
   --success: #15803d;
-  --success-soft: rgba(21, 128, 61, 0.1);
   --warning: #9a5b06;
-  --warning-soft: rgba(154, 91, 6, 0.12);
   --info: #1d4ed8;
-  --info-soft: rgba(29, 78, 216, 0.1);
 
   --chart-1: #2a78d6;
   --chart-2: #c45920;
@@ -344,10 +347,83 @@
   --chart-grid: #e6e6ea;
   --chart-axis: #c8c8cf;
 
-  --focus: rgba(24, 24, 27, 0.55);
-  --focus-ring: 0 0 0 2px rgba(24, 24, 27, 0.14);
-  --selection: rgba(24, 24, 27, 0.14);
   --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* An accent set on a region rather than on <html> (data-accent, with a preset
+   or with --accent of its own): what is drawn from it is drawn again there. */
+[data-accent] {
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--surface));
+  --focus: color-mix(in srgb, var(--accent) 60%, transparent);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* The text on the accent, dark or light by the accent's own lightness: dark
+   from OKLCH L 0.6 up. Where the browser cannot read a colour's lightness the
+   values above stand, which fit the neutral accent. */
+@supports (color: oklch(from red l c h)) {
+  :root,
+  :root[data-scheme],
+  [data-accent] {
+    --accent-contrast: oklch(from var(--accent) calc(0.235 + clamp(0, (0.6 - l) * 1000, 1) * 0.75) calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue));
+  }
+}
+
+/* The presets: data-accent="blue" on <html>, or on a region. Each is tuned for
+   both schemes, with text on it at 4.5:1 and it on the page at 3:1 at least. */
+[data-accent='blue'] {
+  --accent: oklch(0.720 0.148 255);
+}
+
+:root[data-scheme='light'][data-accent='blue'],
+[data-scheme='light'] [data-accent='blue'] {
+  --accent: oklch(0.550 0.170 255);
+}
+
+[data-accent='violet'] {
+  --accent: oklch(0.720 0.164 295);
+}
+
+:root[data-scheme='light'][data-accent='violet'],
+[data-scheme='light'] [data-accent='violet'] {
+  --accent: oklch(0.550 0.170 295);
+}
+
+[data-accent='teal'] {
+  --accent: oklch(0.720 0.110 190);
+}
+
+:root[data-scheme='light'][data-accent='teal'],
+[data-scheme='light'] [data-accent='teal'] {
+  --accent: oklch(0.540 0.093 190);
+}
+
+[data-accent='green'] {
+  --accent: oklch(0.720 0.150 150);
+}
+
+:root[data-scheme='light'][data-accent='green'],
+[data-scheme='light'] [data-accent='green'] {
+  --accent: oklch(0.540 0.149 150);
+}
+
+[data-accent='orange'] {
+  --accent: oklch(0.720 0.160 50);
+}
+
+:root[data-scheme='light'][data-accent='orange'],
+[data-scheme='light'] [data-accent='orange'] {
+  --accent: oklch(0.550 0.145 50);
+}
+
+[data-accent='rose'] {
+  --accent: oklch(0.720 0.180 10);
+}
+
+:root[data-scheme='light'][data-accent='rose'],
+[data-scheme='light'] [data-accent='rose'] {
+  --accent: oklch(0.550 0.180 10);
 }
 
 @media (min-width: 768px) {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // roku check [paths…]   find classes, tokens and components that do not exist, colours written
 //                       by hand, and native controls the rules say never to use
+// roku theme <colour>  the CSS of an accent made from one colour, for each scheme
 // roku docs [name]      print a page of the docs; without a name, the index
 //
 // Both read what ships in this package (manifest.json, docs/), so they describe
@@ -9,6 +10,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { accentFor, judge, needs, parse, toCss } from './color.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const manifest = JSON.parse(readFileSync(path.join(root, 'manifest.json'), 'utf8'))
@@ -30,8 +32,14 @@ const help = `roku ${manifest.version}
         native-field      <input type="number">, "date" or "time": RNumberField, RDatePicker, RTimeField   (warning)
         native-secret     <input type="password"> for a secret, where RSecretField belongs  (warning)
         heavy-weight      font-weight above 500, font-semibold, font-bold                   (warning)
+        low-contrast      an --accent that text on it, or the page under it, does not read on  (warning)
       Exits 1 on an error; with --strict, on a warning too.
       A line containing "roku-ignore" is skipped. Each message says what to write instead.
+
+  roku theme <colour> [--tint]
+      Print the CSS of an accent made from one colour (#hex, rgb(), oklch()): its hue
+      kept, its lightness set for each scheme so that text on it reads at 4.5:1 and
+      it on the page at 3:1. --tint leans the greys to its hue as well.
 
   roku docs [name]
       Print a page: a component (RDialog), a guide (rules, setup, recipes, theming,
@@ -527,6 +535,7 @@ function checkFile(file, text, declared, ownClasses, problems) {
       }
       report(index, 'raw-color', 'warning', `A colour written by hand (\`${match[0].replace(/\($/, '(…)')}\`). Use a token, or define one for it.`)
     }
+    checkAccents(text, start, end, report)
     for (const match of text.slice(start, end).matchAll(weightPattern)) {
       report(start + match.index, 'heavy-weight', 'warning', weightMessage(match[0].replaceAll(/\s+/g, ' ')))
     }
@@ -537,6 +546,60 @@ function checkFile(file, text, declared, ownClasses, problems) {
   checkImports(text, script, report)
   checkScript(script, report)
   problems.push(...found.sort((a, b) => a.line - b.line || a.column - b.column))
+}
+
+/** The selector of the rule a declaration at `index` sits in, from the last `{` before it. */
+function preludeAt(text, index) {
+  const open = text.lastIndexOf('{', index)
+  const before = text.lastIndexOf('}', open)
+  return open === -1 ? '' : text.slice(before + 1, open)
+}
+
+/** An --accent the app sets: does text on it, and it on the page, read in the scheme of its rule? */
+function checkAccents(text, start, end, report) {
+  for (const match of text.slice(start, end).matchAll(/--accent\s*:\s*([^;}"]+)/g)) {
+    const color = parse(match[1])
+    if (!color) {
+      continue
+    }
+    const index = start + match.index
+    const prelude = preludeAt(text, index)
+    const scheme = /light/.test(prelude) ? 'light' : 'dark'
+    // An --accent-contrast set beside it is the text on it.
+    const body = text.slice(text.lastIndexOf('{', index), text.indexOf('}', index))
+    const ink = parse(body.match(/--accent-contrast\s*:\s*([^;}"]+)/)?.[1] ?? '')
+    const score = judge(color, scheme, ink)
+    if (score.text < needs.text || score.mark < needs.mark) {
+      report(index, 'low-contrast', 'warning', `In ${scheme}, \`--accent: ${match[1].trim()}\` has text on it at ${score.text.toFixed(1)}:1 (needs ${needs.text}) and stands on the page at ${score.mark.toFixed(1)}:1 (needs ${needs.mark}). \`roku theme '${match[1].trim()}'\` makes one for each scheme that reads.`)
+    }
+  }
+}
+
+function runTheme(args) {
+  const tint = args.includes('--tint')
+  const written = args.filter(arg => !arg.startsWith('--')).join(' ')
+  const seed = parse(written)
+  if (!seed) {
+    console.error(`roku theme: not a colour: "${written}". Give #hex, rgb(r g b) or oklch(l c h).`)
+    return 2
+  }
+  const made = accentFor(seed)
+  const line = (scheme) => {
+    const score = judge(made[scheme], scheme)
+    return `text on it ${score.text.toFixed(1)}:1, on the page ${score.mark.toFixed(1)}:1`
+  }
+  const greys = tint ? `\n  --neutral-hue: ${seed.h.toFixed(0)};\n  --neutral-chroma: 3;` : ''
+  process.stdout.write(`/* The accent made from ${written}. Load after the Roku UI tokens.
+   dark: ${line('dark')}; light: ${line('light')}. */
+:root {
+  --accent: ${toCss(made.dark)};${greys}
+}
+
+:root[data-scheme='light'] {
+  --accent: ${toCss(made.light)};
+}
+`)
+  return 0
 }
 
 function runCheck(args) {
@@ -618,13 +681,24 @@ function runDocs(args) {
 }
 
 const [command, ...rest] = process.argv.slice(2)
-if (command === 'check') {
-  process.exitCode = runCheck(rest)
-}
-else if (command === 'docs') {
-  process.exitCode = runDocs(rest)
-}
-else {
-  process.stdout.write(help)
-  process.exitCode = command && command !== '--help' && command !== 'help' ? 2 : 0
+switch (command) {
+  case 'check': {
+    process.exitCode = runCheck(rest)
+
+    break
+  }
+  case 'docs': {
+    process.exitCode = runDocs(rest)
+
+    break
+  }
+  case 'theme': {
+    process.exitCode = runTheme(rest)
+
+    break
+  }
+  default: {
+    process.stdout.write(help)
+    process.exitCode = command && command !== '--help' && command !== 'help' ? 2 : 0
+  }
 }

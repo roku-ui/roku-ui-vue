@@ -100,6 +100,31 @@ describe('roku check', () => {
     expect(result.status).toBe(0)
   })
 
+  it('reports an accent that text on it or the page under it does not read on, in the scheme of its rule', () => {
+    const result = check({
+      'theme.css': `:root {
+  --accent: #3a3a7a;
+}
+:root[data-scheme='light'] {
+  --accent: #3a3a7a;
+}
+.preview {
+  --accent: oklch(0.72 0.15 255);
+}
+`,
+    })
+    expect(result.problems.map(problem => [problem.rule, problem.line])).toEqual([['low-contrast', 2]])
+    expect(result.problems[0]!.message).toContain('roku theme')
+  })
+
+  it('makes an accent for each scheme from one colour', () => {
+    const result = run('bin/roku.mjs', ['theme', '#ffd400'])
+    expect(result.status).toBe(0)
+    expect(result.out).toMatch(/:root \{\n {2}--accent: oklch\([\d. ]+\);\n\}/)
+    expect(result.out).toContain(`:root[data-scheme='light']`)
+    expect(run('bin/roku.mjs', ['theme', 'nope']).status).toBe(2)
+  })
+
   it('reports a variant or part that does not exist, and lists the ones that do', () => {
     const result = check({ 'Page.vue': `<template>\n  <button class="btn btn--large">Save</button>\n  <div class="dialog__content" />\n</template>\n` })
     expect(result.status).toBe(1)

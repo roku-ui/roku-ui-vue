@@ -28,6 +28,7 @@ And what the [rules](rules.md#choosing-a-control) say never to write:
 | `native-secret` | warning | An `<input type="password">` (or a `:type` that can be `'password'`) for a secret of a service. Use `RSecretField`. The password of the app's own account is not reported when the field says so with `autocomplete="current-password"` or `"new-password"`. |
 | `native-field` | warning | An `<input type="number">`, which changes under the scroll wheel and hands back a string, an `<input type="date">`, whose calendar is the system's, or an `<input type="time">`, which each browser steps in its own way. Use `RNumberField`, `RDatePicker`, `RTimeField`. |
 | `heavy-weight` | warning | A weight above 500: `font-weight: 600` or `bold` in a stylesheet, `font-semibold`, `font-bold` in a `class`. The design has two weights, 400 and 500. |
+| `low-contrast` | warning | An `--accent` the app sets, as a colour written out, that text on it does not read on at 4.5:1 or that does not stand out from the page at 3:1, in the scheme of its rule (`data-scheme='light'` in the selector, or dark). `roku theme <colour>` makes one that does. |
 
 Every message says what to write instead and which page to read (`roku docs RSelect`).
 The markup rules read the `<template>` of a `.vue` file and the markup of a `.html`
