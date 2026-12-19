@@ -1926,6 +1926,14 @@
       "description": "The copy button, in the corner: shown while the block is hovered or it holds focus."
     },
     {
+      "name": "offscreen",
+      "kind": "block",
+      "block": "offscreen",
+      "section": "Running text",
+      "description": "A block of a long page that is out of view most of the time: a past turn of a conversation, a group of a hundred log rows. The browser skips its layout and paint until it comes near the view, so a session of thousands of blocks scrolls as lightly as a short one, while every block stays in the page: Ctrl F finds it, a selection crosses it, a screen reader reads it. Until a block is first drawn it takes --offscreen-size (40rem): set it to about the height of one, or the scrollbar guesses wrong. With useLazyMount() a block not mounted yet is a placeholder of that height.",
+      "example": "<section class=\"offscreen\" style=\"--offscreen-size: 30rem\">…a turn…</section>"
+    },
+    {
       "name": "chat",
       "kind": "block",
       "block": "chat",
@@ -1939,6 +1947,14 @@
       "block": "chat",
       "section": "Conversation",
       "description": "The part that scrolls. Pass it to useStickToBottom()."
+    },
+    {
+      "name": "chat__scroll--virtual",
+      "kind": "variant",
+      "block": "chat",
+      "section": "Conversation",
+      "description": "The part that scrolls, when a virtualizer (virtua's <Virtualizer>) draws the conversation: no padding of its own. A virtualizer measures only its content and works out what is in view from the scroll offset, so a padded box scrolls further than it knows, and every range it computes is short by the padding: a blank band at the top while scrolling up. The room goes on the .chat__column inside. Draw the answer being written after the virtualizer, not in it, or it is measured again on every token.",
+      "example": "<div class=\"chat__scroll chat__scroll--virtual\">\n  <div class=\"chat__column py-4\">\n    <Virtualizer>…turns…</Virtualizer>\n    …the answer being written…\n  </div>\n</div>"
     },
     {
       "name": "chat__column",
@@ -5339,6 +5355,60 @@
       "returns": []
     },
     {
+      "name": "useLazyMount",
+      "source": "src/composables/lazy-mount.ts",
+      "signature": "useLazyMount(options: LazyMountOptions = {})",
+      "description": "Mounts the groups of a long list only once they come near the view, and\nkeeps them mounted after: tens of thousands of log rows, each a component,\nare hundreds of megabytes all at once, and a pause of a second on every\ngarbage collection after. A group not mounted yet is a placeholder of about\nits height; a group mounted stays, so a row opened or scrolled back to is\nas it was left.\n\nSplit the rows into groups of about a hundred, give each group a `:ref` of\n`observe(key)` and draw its rows only while `has(key)`; until then give it\na height (rows times a row's height), or `.offscreen` with\n`--offscreen-size`. Call `reset()` when the list is replaced by another,\nand `mount(key)` before going to a row in a group not mounted yet.",
+      "returns": [
+        {
+          "name": "has",
+          "description": "Whether the group with this key is mounted: draw its rows only then."
+        },
+        {
+          "name": "observe",
+          "description": "The `:ref` of the group with a key."
+        },
+        {
+          "name": "mount",
+          "description": "Mount these groups now: before going to a row in one."
+        },
+        {
+          "name": "reset",
+          "description": "Forget what was mounted: for a list replaced by another."
+        }
+      ],
+      "types": "interface LazyMountOptions {\n  /** The element that scrolls the groups. Defaults to the page. */\n  root?: MaybeRefOrGetter<HTMLElement | null | undefined>\n  /** How far beyond the view a group is mounted ahead, as a CSS margin. Defaults to a screen and more: `1500px 0px`. */\n  margin?: string\n}"
+    },
+    {
+      "name": "useListCursor",
+      "source": "src/composables/list-cursor.ts",
+      "signature": "useListCursor(options: ListCursorOptions)",
+      "description": "The keyboard cursor of a virtualized list, held by the list rather than by\na row. In a virtualized list a row cannot hold the focus: the one walked\naway from scrolls out, unmounts, and the focus falls to the page with it.\nSo the list itself, which never unmounts, is the one thing that takes the\nfocus, and the row the reader is on is named to it with\n`aria-activedescendant`: the ARIA pattern made for this. The name is handed\nover only once the row is drawn, since a name pointing at nothing is read\nas nothing.\n\nPut `tabindex=\"0\"`, a role (`listbox`, `grid`, `feed`), `:aria-activedescendant`\nand `@keydown=\"onKeydown\"` on the element that scrolls, give each row the id\n`idOf(key)`, and mark the row whose key is `active` (`aria-selected`, or a\nclass) so the eye finds it too. Up / Down, Home / End and Page Up / Down\nmove. Where the rows are all drawn, give each row the focus instead\n(`useRovingFocus`, or `RTable` and `RTree`, which keep theirs drawn).",
+      "returns": [
+        {
+          "name": "active",
+          "description": "The key of the row the cursor is on."
+        },
+        {
+          "name": "activeDescendant",
+          "description": "The id to bind to the list's `aria-activedescendant`: set once the row is drawn."
+        },
+        {
+          "name": "moveTo",
+          "description": "Put the cursor on the row at a position and bring it into view."
+        },
+        {
+          "name": "moveToKey",
+          "description": "Put the cursor on the row with a key: for a press on it."
+        },
+        {
+          "name": "onKeydown",
+          "description": "Bind to the list's `keydown`."
+        }
+      ],
+      "types": "interface ListCursorOptions {\n  /** The keys of the rows the cursor can stand on, in reading order. */\n  keys: () => readonly string[]\n  /** The id of a row's element: what `aria-activedescendant` names. */\n  idOf: (key: string) => string\n  /** Bring the row at an index into view, and so mount it: a virtualizer's `scrollToIndex(index, { align: 'nearest' })`. Defaults to scrolling its element into view. */\n  scrollTo?: (index: number) => void\n  /** The first row in view, where a cursor with nowhere to be starts: from a virtualizer's `findItemIndex(scrollOffset)`. Defaults to the first row. */\n  firstInView?: () => number\n  /** How many rows Page Up and Page Down move by. Defaults to 10. */\n  page?: () => number\n  /** Where the cursor goes when its row leaves the list (filtered out, folded away), before the row now in its place. */\n  fallback?: (lost: string) => string | undefined\n}"
+    },
+    {
       "name": "useMediaQuery",
       "source": "src/composables/media.ts",
       "signature": "useMediaQuery(query: string): Readonly<Ref<boolean>>",
@@ -5380,6 +5450,35 @@
       "signature": "useOutsidePress(\n  open: Ref<boolean>,\n  inside: () => Array<HTMLElement | null | undefined>,\n  onOutside: () => void,\n): void",
       "description": "Calls `onOutside` for a pointer press that lands outside every element\n`inside` returns, while `open` is true. How a select, a popover or a menu\ncloses when the page is clicked.",
       "returns": []
+    },
+    {
+      "name": "useProgressiveFill",
+      "source": "src/composables/fill.ts",
+      "signature": "useProgressiveFill(count: MaybeRefOrGetter<number>, options: ProgressiveFillOptions = {})",
+      "description": "Draws a long list a few items at a time instead of all at once: a session\nof hundreds of turns, each of them Markdown, opens at once and fills in\nwhile the reader is already reading. Each batch is sized to `budget`, its\nlayout included, and the page gets a frame between batches. Once drawn, an\nitem stays: Ctrl F, a selection and a link to an anchor in it all work.\n\nDraw `items.slice(start, end)`. An item added once all are drawn is drawn at\nonce; call `restart()` when the list is replaced by another (another\nsession), and `reveal(index)` before going to an item that may not be drawn\nyet. Put `.offscreen` on each item, so what is drawn and out of view costs\nno layout. Over thousands of items that each stay heavy, use a virtualizer.",
+      "returns": [
+        {
+          "name": "start",
+          "description": "The first item to draw."
+        },
+        {
+          "name": "end",
+          "description": "One past the last item to draw."
+        },
+        {
+          "name": "done",
+          "description": "Whether every item is drawn."
+        },
+        {
+          "name": "restart",
+          "description": "Draw again from nothing: for a list replaced by another."
+        },
+        {
+          "name": "reveal",
+          "description": "Draw at least up to the item at an index, so the page can go to it."
+        }
+      ],
+      "types": "interface ProgressiveFillOptions {\n  /** Milliseconds a batch may take, its layout included, before the page is given a frame. Defaults to 8. */\n  budget?: number\n  /** Fill from the end: the latest turns first, for a conversation opened at its end. */\n  fromEnd?: boolean\n}"
     },
     {
       "name": "useRovingFocus",
@@ -5438,7 +5537,7 @@
       "name": "useStickToBottom",
       "source": "src/composables/stick.ts",
       "signature": "useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | undefined>, options: StickToBottomOptions = {})",
-      "description": "Keeps a scrolling box at its end while its content grows: the list of a\nconversation while an answer streams in. It follows until the reader scrolls\nup, and follows again once they are back at the end. The reader's own\nscrolling decides, never how far the end has moved away, so a long answer\ndoes not pull the page out of their hands and does not stop being followed.\n\nPass the element that scrolls (`.chat__scroll`). Show a \"latest\" button while\n`following` is false, and call `toBottom()` from it and after the person\nsends a message.",
+      "description": "Keeps a scrolling box at its end while its content grows: the list of a\nconversation while an answer streams in. It follows until the reader scrolls\nup, and follows again once they are back at the end. The reader's own\nscrolling decides, never how far the end has moved away, so a long answer\ndoes not pull the page out of their hands and does not stop being followed.\n\nPass the element that scrolls (`.chat__scroll`). Show a \"latest\" button while\n`following` is false, and call `toBottom()` from it and after the person\nsends a message.\n\n`toBottom()` goes on going to the end, frame after frame, until the height\nholds still: Markdown lays out after it parses, and a virtualizer only knows\na row's height once it has drawn it, so the first jump can land short of an\nend that is still moving. With a virtualizer, pass its own jump,\n`toBottom(() => list.scrollToIndex(last, { align: 'end' }))`. A scroll the\nreader did not make (the box clamped as rows are measured) is not taken\nfor the reader leaving.",
       "returns": [
         {
           "name": "following",
@@ -5446,7 +5545,7 @@
         },
         {
           "name": "toBottom",
-          "description": "Go to the end and follow again."
+          "description": "Go to the end and follow again, until what is drawn there has settled. Takes a virtualizer's own jump."
         }
       ],
       "types": "interface StickToBottomOptions {\n  /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */\n  slack?: number\n}"

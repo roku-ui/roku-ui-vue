@@ -266,4 +266,37 @@ describe('stick to bottom', () => {
     await frames()
     expect(el.scrollTop).toBe(0)
   })
+
+  it('lands on an end still being measured, and only the reader stops it', async () => {
+    const { el, grow, scrollTo } = scroller(100, 400)
+    const scope = effectScope()
+    const { following, toBottom } = scope.run(() => useStickToBottom(ref(el)))!
+    await frames()
+    scrollTo(0)
+    expect(following.value).toBe(false)
+    // A virtualizer's jump, which lets it draw and measure more of the end each time.
+    let jumps = 0
+    toBottom(() => {
+      jumps++
+      if (jumps < 4) {
+        grow(300)
+      }
+    })
+    await frames()
+    await frames()
+    expect(jumps).toBeGreaterThan(3)
+    expect(el.scrollTop).toBe(el.scrollHeight - 100)
+    // A measured row shorter than its guess clamps the box: not the reader's doing.
+    toBottom()
+    scrollTo(el.scrollTop - 50)
+    expect(following.value).toBe(true)
+    // A wheel, then a scroll up: the reader's.
+    el.dispatchEvent(new Event('wheel'))
+    scrollTo(el.scrollTop - 50)
+    expect(following.value).toBe(false)
+    // A click hands it the event, which is not a jump.
+    toBottom(new MouseEvent('click'))
+    expect(following.value).toBe(true)
+    scope.stop()
+  })
 })

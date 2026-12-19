@@ -533,6 +533,65 @@ A turn that failed says so in place, with what the provider answered:
 </div>
 ```
 
+## A long conversation
+
+A session of hundreds of turns, each of them Markdown, is slow to open drawn all at
+once. Draw it a few turns at a time and keep every turn once drawn: the page opens
+at once, and Ctrl F, a selection across turns and a screen reader all still work.
+
+```vue
+<script setup lang="ts">
+import { useProgressiveFill, useStickToBottom } from '@roku-ui/vue'
+import { computed, useTemplateRef, watch } from 'vue'
+
+const scroller = useTemplateRef<HTMLElement>('scroller')
+const { following, toBottom } = useStickToBottom(scroller)
+// The latest turns first: the session opens at its end.
+const { start, end, restart } = useProgressiveFill(() => turns.value.length, { fromEnd: true })
+const drawn = computed(() => turns.value.slice(start.value, end.value))
+watch(sessionId, restart)
+</script>
+
+<template>
+  <div ref="scroller" class="chat__scroll">
+    <div class="chat__column">
+      <section v-for="turn in drawn" :key="turn.id" class="offscreen" style="--offscreen-size: 30rem">
+        …the turn…
+      </section>
+    </div>
+  </div>
+</template>
+```
+
+- **`.offscreen`** on each turn lets the browser skip the layout and paint of the turns
+  out of view. `--offscreen-size` is about the height of one, for the scrollbar.
+- **A log of tens of thousands of rows**, each a component, is too heavy to keep even
+  out of view: group the rows by a hundred and mount a group only once it nears the
+  view, with [`useLazyMount`](composables.md#uselazymount). A group not mounted yet is a
+  box of its height (rows times a row's height).
+
+  ```vue
+  <div v-for="group in groups" :key="group.start" :ref="lazy.observe(group.start)"
+       :style="lazy.has(group.start) ? undefined : { height: `${group.rows.length * 1.5}rem` }">
+    <template v-if="lazy.has(group.start)">
+      <LogRow v-for="row in group.rows" :key="row.seq" :row="row" />
+    </template>
+  </div>
+  ```
+
+- **Past that**, a session where every row stays heavy, use a virtualizer
+  ([virtua](https://github.com/inokawa/virtua)) and give up what only a page of drawn
+  turns has: Ctrl F finds only what is drawn. Then:
+  - `.chat__scroll--virtual` on the box that scrolls, and the padding on a box inside:
+    a virtualizer measures only its content.
+  - The answer being written goes after the virtualizer, not in it, or it is measured
+    again on every token; it joins the list once it is done.
+  - `toBottom(() => list.scrollToIndex(last, { align: 'end' }))`: the end is landed on
+    again each frame until the rows there are measured.
+  - The keys go to the list, not to a row, which unmounts when it scrolls out:
+    [`useListCursor`](composables.md#uselistcursor) names the row the reader is on with
+    `aria-activedescendant`.
+
 ## The providers of a model
 
 Where an app calls a language model, the person sets up who serves it: a provider, its

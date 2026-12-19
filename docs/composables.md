@@ -293,6 +293,88 @@ useLayer(open: Ref<boolean>): void
 Counts a layer of your own among the open ones while `open` is true, so
 `hasOpenLayer()` knows about it. The library's own layers already do this.
 
+## useLazyMount
+
+```ts
+useLazyMount(options: LazyMountOptions = {})
+```
+
+Mounts the groups of a long list only once they come near the view, and
+keeps them mounted after: tens of thousands of log rows, each a component,
+are hundreds of megabytes all at once, and a pause of a second on every
+garbage collection after. A group not mounted yet is a placeholder of about
+its height; a group mounted stays, so a row opened or scrolled back to is
+as it was left.
+
+Split the rows into groups of about a hundred, give each group a `:ref` of
+`observe(key)` and draw its rows only while `has(key)`; until then give it
+a height (rows times a row's height), or `.offscreen` with
+`--offscreen-size`. Call `reset()` when the list is replaced by another,
+and `mount(key)` before going to a row in a group not mounted yet.
+
+Returns:
+
+- `has`: Whether the group with this key is mounted: draw its rows only then.
+- `observe`: The `:ref` of the group with a key.
+- `mount`: Mount these groups now: before going to a row in one.
+- `reset`: Forget what was mounted: for a list replaced by another.
+
+```ts
+interface LazyMountOptions {
+  /** The element that scrolls the groups. Defaults to the page. */
+  root?: MaybeRefOrGetter<HTMLElement | null | undefined>
+  /** How far beyond the view a group is mounted ahead, as a CSS margin. Defaults to a screen and more: `1500px 0px`. */
+  margin?: string
+}
+```
+
+## useListCursor
+
+```ts
+useListCursor(options: ListCursorOptions)
+```
+
+The keyboard cursor of a virtualized list, held by the list rather than by
+a row. In a virtualized list a row cannot hold the focus: the one walked
+away from scrolls out, unmounts, and the focus falls to the page with it.
+So the list itself, which never unmounts, is the one thing that takes the
+focus, and the row the reader is on is named to it with
+`aria-activedescendant`: the ARIA pattern made for this. The name is handed
+over only once the row is drawn, since a name pointing at nothing is read
+as nothing.
+
+Put `tabindex="0"`, a role (`listbox`, `grid`, `feed`), `:aria-activedescendant`
+and `@keydown="onKeydown"` on the element that scrolls, give each row the id
+`idOf(key)`, and mark the row whose key is `active` (`aria-selected`, or a
+class) so the eye finds it too. Up / Down, Home / End and Page Up / Down
+move. Where the rows are all drawn, give each row the focus instead
+(`useRovingFocus`, or `RTable` and `RTree`, which keep theirs drawn).
+
+Returns:
+
+- `active`: The key of the row the cursor is on.
+- `activeDescendant`: The id to bind to the list's `aria-activedescendant`: set once the row is drawn.
+- `moveTo`: Put the cursor on the row at a position and bring it into view.
+- `moveToKey`: Put the cursor on the row with a key: for a press on it.
+- `onKeydown`: Bind to the list's `keydown`.
+
+```ts
+interface ListCursorOptions {
+  /** The keys of the rows the cursor can stand on, in reading order. */
+  keys: () => readonly string[]
+  /** The id of a row's element: what `aria-activedescendant` names. */
+  idOf: (key: string) => string
+  /** Bring the row at an index into view, and so mount it: a virtualizer's `scrollToIndex(index, { align: 'nearest' })`. Defaults to scrolling its element into view. */
+  scrollTo?: (index: number) => void
+  /** The first row in view, where a cursor with nowhere to be starts: from a virtualizer's `findItemIndex(scrollOffset)`. Defaults to the first row. */
+  firstInView?: () => number
+  /** How many rows Page Up and Page Down move by. Defaults to 10. */
+  page?: () => number
+  /** Where the cursor goes when its row leaves the list (filtered out, folded away), before the row now in its place. */
+  fallback?: (lost: string) => string | undefined
+}
+```
+
 ## useMediaQuery
 
 ```ts
@@ -369,6 +451,41 @@ useOutsidePress(
 Calls `onOutside` for a pointer press that lands outside every element
 `inside` returns, while `open` is true. How a select, a popover or a menu
 closes when the page is clicked.
+
+## useProgressiveFill
+
+```ts
+useProgressiveFill(count: MaybeRefOrGetter<number>, options: ProgressiveFillOptions = {})
+```
+
+Draws a long list a few items at a time instead of all at once: a session
+of hundreds of turns, each of them Markdown, opens at once and fills in
+while the reader is already reading. Each batch is sized to `budget`, its
+layout included, and the page gets a frame between batches. Once drawn, an
+item stays: Ctrl F, a selection and a link to an anchor in it all work.
+
+Draw `items.slice(start, end)`. An item added once all are drawn is drawn at
+once; call `restart()` when the list is replaced by another (another
+session), and `reveal(index)` before going to an item that may not be drawn
+yet. Put `.offscreen` on each item, so what is drawn and out of view costs
+no layout. Over thousands of items that each stay heavy, use a virtualizer.
+
+Returns:
+
+- `start`: The first item to draw.
+- `end`: One past the last item to draw.
+- `done`: Whether every item is drawn.
+- `restart`: Draw again from nothing: for a list replaced by another.
+- `reveal`: Draw at least up to the item at an index, so the page can go to it.
+
+```ts
+interface ProgressiveFillOptions {
+  /** Milliseconds a batch may take, its layout included, before the page is given a frame. Defaults to 8. */
+  budget?: number
+  /** Fill from the end: the latest turns first, for a conversation opened at its end. */
+  fromEnd?: boolean
+}
+```
 
 ## useRovingFocus
 
@@ -488,10 +605,18 @@ Pass the element that scrolls (`.chat__scroll`). Show a "latest" button while
 `following` is false, and call `toBottom()` from it and after the person
 sends a message.
 
+`toBottom()` goes on going to the end, frame after frame, until the height
+holds still: Markdown lays out after it parses, and a virtualizer only knows
+a row's height once it has drawn it, so the first jump can land short of an
+end that is still moving. With a virtualizer, pass its own jump,
+`toBottom(() => list.scrollToIndex(last, { align: 'end' }))`. A scroll the
+reader did not make (the box clamped as rows are measured) is not taken
+for the reader leaving.
+
 Returns:
 
 - `following`: False once the reader has scrolled away from the end.
-- `toBottom`: Go to the end and follow again.
+- `toBottom`: Go to the end and follow again, until what is drawn there has settled. Takes a virtualizer's own jump.
 
 ```ts
 interface StickToBottomOptions {

@@ -1035,6 +1035,14 @@ A block of code with a copy button. The --code-* properties colour a highlighter
 | `.code--wrap` | variant | The output of a tool, a log: long lines wrap, and past 24rem it scrolls. |
 | `.code__copy` | part | The copy button, in the corner: shown while the block is hovered or it holds focus. |
 
+### `.offscreen`
+
+A block of a long page that is out of view most of the time: a past turn of a conversation, a group of a hundred log rows. The browser skips its layout and paint until it comes near the view, so a session of thousands of blocks scrolls as lightly as a short one, while every block stays in the page: Ctrl F finds it, a selection crosses it, a screen reader reads it. Until a block is first drawn it takes --offscreen-size (40rem): set it to about the height of one, or the scrollbar guesses wrong. With useLazyMount() a block not mounted yet is a placeholder of that height.
+
+```html
+<section class="offscreen" style="--offscreen-size: 30rem">…a turn…</section>
+```
+
 ## Conversation
 
 ### `.chat`
@@ -1055,6 +1063,7 @@ A conversation with an assistant. It fills its parent: what was said scrolls, th
 | Class | Kind | Use |
 | --- | --- | --- |
 | `.chat__scroll` | part | The part that scrolls. Pass it to useStickToBottom(). |
+| `.chat__scroll--virtual` | variant | The part that scrolls, when a virtualizer (virtua's `<Virtualizer>`) draws the conversation: no padding of its own. A virtualizer measures only its content and works out what is in view from the scroll offset, so a padded box scrolls further than it knows, and every range it computes is short by the padding: a blank band at the top while scrolling up. The room goes on the .chat__column inside. Draw the answer being written after the virtualizer, not in it, or it is measured again on every token. |
 | `.chat__column` | part | The reading column: centred, as wide as --chat-width. |
 | `.chat__dock` | part | The foot: the composer, and what is docked on it. |
 | `.chat__jump` | part | A small button floating over the foot, shown once the reader has left the end: back to the latest. |
