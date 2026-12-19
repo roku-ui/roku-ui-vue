@@ -538,59 +538,161 @@ A turn that failed says so in place, with what the provider answered:
 A session of hundreds of turns, each of them Markdown, is slow to open drawn all at
 once. Draw it a few turns at a time and keep every turn once drawn: the page opens
 at once, and Ctrl F, a selection across turns and a screen reader all still work.
+[`useProgressiveFill`](composables.md#useprogressivefill) draws the latest turns
+first, so the session opens at its end, and
+[`useStickToBottom`](composables.md#usesticktobottom) keeps it there as turns come in.
+`.offscreen` on each turn lets the browser skip the layout and paint of the turns out
+of view; `--offscreen-size` is about the height of one, for the scrollbar.
 
+<!-- example:start LongConversation -->
 ```vue
 <script setup lang="ts">
-import { useProgressiveFill, useStickToBottom } from '@roku-ui/vue'
-import { computed, useTemplateRef, watch } from 'vue'
+import { RButton, useProgressiveFill, useStickToBottom } from '@roku-ui/vue'
+import { computed, ref, useTemplateRef } from 'vue'
+
+interface Turn {
+  id: number
+  prompt: string
+  answer: string[]
+}
+
+// A session of 400 turns, answers of one to six paragraphs.
+const sentence = 'The step reads the config, checks each path it names and writes what it found to the log before the next one starts.'
+function makeTurn(id: number): Turn {
+  return {
+    id,
+    prompt: `Question ${id + 1}: what does step ${id + 1} do?`,
+    answer: Array.from({ length: 1 + (id * 7) % 6 }, (_, n) => `${n === 0 ? `Step ${id + 1}. ` : ''}${sentence.repeat(1 + (id + n) % 3)}`),
+  }
+}
+const turns = ref(Array.from({ length: 400 }, (_, id) => makeTurn(id)))
 
 const scroller = useTemplateRef<HTMLElement>('scroller')
 const { following, toBottom } = useStickToBottom(scroller)
 // The latest turns first: the session opens at its end.
-const { start, end, restart } = useProgressiveFill(() => turns.value.length, { fromEnd: true })
+const { start, end } = useProgressiveFill(() => turns.value.length, { fromEnd: true })
 const drawn = computed(() => turns.value.slice(start.value, end.value))
-watch(sessionId, restart)
+
+function add(): void {
+  turns.value.push(makeTurn(turns.value.length))
+  toBottom()
+}
 </script>
 
 <template>
-  <div ref="scroller" class="chat__scroll">
-    <div class="chat__column">
-      <section v-for="turn in drawn" :key="turn.id" class="offscreen" style="--offscreen-size: 30rem">
-        …the turn…
-      </section>
+  <div class="w-full flex flex-col gap-2">
+    <div class="flex items-center gap-2">
+      <RButton label="Add a turn" size="sm" @click="add" />
+      <span class="text-sm text-text-3 tabular-nums">{{ end - start }} of {{ turns.length }} turns drawn</span>
+    </div>
+    <div class="chat" style="height: 26rem">
+      <div ref="scroller" class="chat__scroll">
+        <div class="chat__column">
+          <section
+            v-for="turn in drawn"
+            :key="turn.id"
+            class="offscreen flex flex-col gap-4"
+            style="--offscreen-size: 16rem"
+          >
+            <div class="message message--user">
+              <div class="message__body">
+                {{ turn.prompt }}
+              </div>
+            </div>
+            <div class="message">
+              <div class="message__body prose">
+                <p v-for="(paragraph, n) in turn.answer" :key="n">
+                  {{ paragraph }}
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="chat__dock">
+        <button v-if="!following" type="button" class="chat__jump" @click="toBottom">
+          <span class="ri ri-arrow-down" aria-hidden="true" />
+          Latest
+        </button>
+      </div>
     </div>
   </div>
 </template>
 ```
+<!-- example:end -->
 
-- **`.offscreen`** on each turn lets the browser skip the layout and paint of the turns
-  out of view. `--offscreen-size` is about the height of one, for the scrollbar.
-- **A log of tens of thousands of rows**, each a component, is too heavy to keep even
-  out of view: group the rows by a hundred and mount a group only once it nears the
-  view, with [`useLazyMount`](composables.md#uselazymount). A group not mounted yet is a
-  box of its height (rows times a row's height).
+A log of tens of thousands of rows, each a component, is too heavy to keep even out of
+view: group the rows by a hundred and mount a group only once it nears the view, with
+[`useLazyMount`](composables.md#uselazymount). A group not mounted yet is a box of its
+height (rows times a row's height); a group mounted stays.
 
-  ```vue
-  <div v-for="group in groups" :key="group.start" :ref="lazy.observe(group.start)"
-       :style="lazy.has(group.start) ? undefined : { height: `${group.rows.length * 1.5}rem` }">
-    <template v-if="lazy.has(group.start)">
-      <LogRow v-for="row in group.rows" :key="row.seq" :row="row" />
-    </template>
+<!-- example:start LongLog -->
+```vue
+<script setup lang="ts">
+import { useLazyMount } from '@roku-ui/vue'
+import { computed, useTemplateRef } from 'vue'
+
+interface Row {
+  seq: number
+  level: 'info' | 'warn'
+  text: string
+}
+
+// 20,000 rows in groups of 100: a group is drawn only once it nears the view.
+const rows: Row[] = Array.from({ length: 20_000 }, (_, seq) => ({
+  seq,
+  level: seq % 37 === 0 ? 'warn' : 'info',
+  text: seq % 37 === 0 ? `retrying request ${seq}` : `fetched page ${seq} in ${10 + seq % 90} ms`,
+}))
+const groups = Array.from({ length: rows.length / 100 }, (_, n) => ({ start: n * 100, rows: rows.slice(n * 100, n * 100 + 100) }))
+
+const scroller = useTemplateRef<HTMLElement>('scroller')
+const lazy = useLazyMount({ root: scroller })
+const mounted = computed(() => groups.filter(group => lazy.has(group.start)).length)
+</script>
+
+<template>
+  <div class="w-full flex flex-col gap-2">
+    <span class="text-sm text-text-3 tabular-nums">{{ mounted }} of {{ groups.length }} groups mounted</span>
+    <div ref="scroller" class="panel overflow-auto font-mono text-sm" style="height: 20rem">
+      <div
+        v-for="group in groups"
+        :key="group.start"
+        :ref="lazy.observe(group.start)"
+        :data-group="group.start"
+        :style="lazy.has(group.start) ? undefined : { height: `${group.rows.length * 1.5}rem` }"
+      >
+        <template v-if="lazy.has(group.start)">
+          <div
+            v-for="row in group.rows"
+            :key="row.seq"
+            class="flex gap-3 px-3"
+            style="height: 1.5rem; line-height: 1.5rem"
+          >
+            <span class="text-text-3">{{ row.seq }}</span>
+            <span :class="row.level === 'warn' ? 'text-warning' : 'text-text-2'">{{ row.text }}</span>
+          </div>
+        </template>
+      </div>
+    </div>
   </div>
-  ```
+</template>
+```
+<!-- example:end -->
 
-- **Past that**, a session where every row stays heavy, use a virtualizer
-  ([virtua](https://github.com/inokawa/virtua)) and give up what only a page of drawn
-  turns has: Ctrl F finds only what is drawn. Then:
-  - `.chat__scroll--virtual` on the box that scrolls, and the padding on a box inside:
-    a virtualizer measures only its content.
-  - The answer being written goes after the virtualizer, not in it, or it is measured
-    again on every token; it joins the list once it is done.
-  - `useStickToBottom(box, { toEnd: () => list.scrollToIndex(last, { align: 'end' }) })`:
-    the end is landed on again each frame until the rows there are measured.
-  - The keys go to the list, not to a row, which unmounts when it scrolls out:
-    [`useListCursor`](composables.md#uselistcursor) names the row the reader is on with
-    `aria-activedescendant`.
+Past that, a session where every row stays heavy, use a virtualizer
+([virtua](https://github.com/inokawa/virtua)) and give up what only a page of drawn
+turns has: Ctrl F finds only what is drawn. Then:
+
+- `.chat__scroll--virtual` on the box that scrolls, and the padding on a box inside:
+  a virtualizer measures only its content.
+- The answer being written goes after the virtualizer, not in it, or it is measured
+  again on every token; it joins the list once it is done.
+- `useStickToBottom(box, { toEnd: () => list.scrollToIndex(last, { align: 'end' }) })`:
+  the end is landed on again each frame until the rows there are measured.
+- The keys go to the list, not to a row, which unmounts when it scrolls out:
+  [`useListCursor`](composables.md#uselistcursor) names the row the reader is on with
+  `aria-activedescendant`.
 
 ## The providers of a model
 
