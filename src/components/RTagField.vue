@@ -253,7 +253,7 @@ function onBoxDown(event: MouseEvent): void {
       :aria-controls="options?.length ? id : undefined"
       :aria-activedescendant="open && active !== -1 ? optionId(active) : undefined"
       :aria-label="label"
-      :aria-invalid="invalid || undefined"
+      :aria-invalid="invalid || (inputAttrs['aria-invalid'] as boolean | undefined)"
       :placeholder="model.length === 0 ? placeholder : undefined"
       :disabled="disabled"
       @input="onInput"
