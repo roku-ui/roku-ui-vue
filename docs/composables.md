@@ -16,6 +16,17 @@ Whether a dialog, menu, select or popover is open anywhere. A page-level
 keyboard shortcut checks this first and stays out of the way:
 `if (hasOpenLayer()) return`.
 
+## hotkeyLabel
+
+```ts
+hotkeyLabel(keys: string): string
+```
+
+A key as this device writes it, from what `useHotkey` takes: `mod+k` is
+`Ctrl+K`, and `⌘K` on a Mac. For the .kbd of a button, the `shortcut` of a menu
+item. A page drawn on a server cannot know the device, and says Ctrl: draw
+the key once mounted there.
+
 ## matchParts
 
 ```ts
@@ -96,14 +107,14 @@ Places a floating layer against the element that opened it: under it, or
 over it when there is more room there, kept inside the window, and at least
 as wide as the anchor. The layer must be `position: fixed` (the `.floating`
 class) and should be teleported to `<body>`, so no scrolling box can clip it.
-It follows the anchor while the page scrolls or resizes.
+It follows the anchor while the page scrolls, and when either changes size.
 
 Bind the returned `style` to the layer. `<RSelect>` and `<RPopover>` already do
 this; use it for a layer of your own (a date picker, a colour picker).
 
 Returns:
 
-- `place`: Recompute the position, after the layer's content changed size.
+- `place`: Recompute the position, after the anchor moved in some other way.
 - `style`: `left`, `top` and `min-width` for the layer.
 
 ```ts
@@ -142,8 +153,9 @@ useConfirm()
 
 A question with two answers, as a promise:
 `if (await useConfirm().confirm({ title: 'Delete this?', danger: true })) …`.
-Callable anywhere, not only in setup. Mount one `<RConfirmHost />` in the app
-to render it.
+`prompt` asks for a line of text the same way: a new name, the name of a new
+folder. Callable anywhere, not only in setup. Mount one `<RConfirmHost />` in
+the app to render it.
 
 Returns:
 
@@ -151,6 +163,7 @@ Returns:
 - `active`: The pending question, or null.
 - `cancel`: Answer the pending question with no.
 - `confirm`: Ask. Resolves true when confirmed, false when cancelled or replaced.
+- `prompt`: Ask for a line of text. Resolves to it without the spaces around it, or to null when cancelled.
 
 ```ts
 interface ConfirmOptions {
@@ -162,6 +175,21 @@ interface ConfirmOptions {
   cancelLabel?: string
   /** The action destroys something: the confirm button takes the danger tone and focus starts on cancel. */
   danger?: boolean
+  /** The work itself, run when it is confirmed: the dialog stays, its button turning, until the promise settles. When it fails the dialog closes and `confirm` rejects with the error. */
+  action?: () => unknown
+}
+
+interface PromptOptions extends Omit<ConfirmOptions, 'danger' | 'action'> {
+  /** What is asked for, over the field: "Name". */
+  label: string
+  /** What the field starts with, selected. */
+  value?: string
+  /** Shown while the field is empty. */
+  placeholder?: string
+  /** The most characters it takes. */
+  maxlength?: number
+  /** An empty answer is one too. Without it the button waits for some text. */
+  optional?: boolean
 }
 ```
 
@@ -417,6 +445,8 @@ interface MenuAction {
   danger?: boolean
   /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */
   shortcut?: string
+  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */
+  checked?: boolean
   /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */
   submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])
   /** What the item does. The menu closes first; a returned promise is awaited. */
@@ -428,7 +458,12 @@ interface MenuDivider {
   divider: true
 }
 
-type MenuItem = MenuAction | MenuDivider
+interface MenuHeading {
+  id: string
+  heading: string
+}
+
+type MenuItem = MenuAction | MenuDivider | MenuHeading
 
 interface MenuRequest {
   /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */
@@ -532,6 +567,30 @@ The change is instant: colours do not fade from one scheme to the other.
 
 To avoid a flash of the wrong scheme before the app starts, put
 `schemeScript()` in an inline script in index.html.
+
+## useScrollSpy
+
+```ts
+useScrollSpy(ids: MaybeRefOrGetter<readonly string[]>, options: ScrollSpyOptions = {})
+```
+
+Which section of a long page is being read: the last one whose heading has
+passed the top. For the contents beside an article or a long form: give it
+the ids of the headings, in order, and mark the link of `current` with
+`aria-current="true"`. It listens to whatever scrolls them, a panel or the
+page.
+
+Returns:
+
+- `current`: The id of the section being read, or `''` when none of them is on the page.
+- `refresh`: Look again, after the headings were drawn later than their ids were known.
+
+```ts
+interface ScrollSpyOptions {
+  /** How far under the top of the box a heading counts as reached, in pixels: the height of a sticky header, and a little. Defaults to 96. */
+  offset?: number
+}
+```
 
 ## useSidebar
 
@@ -639,11 +698,13 @@ render them. At most three show at once.
 Returns:
 
 - `dismiss`: Remove a toast now, by the id `show` returned.
+- `hold`: Keep the toasts from leaving while one is read, by its id. <RToastHost> does this for the pointer and the focus.
+- `release`: Undo `hold`.
 - `show`: Show a toast. Returns its id.
 - `toasts`: The toasts showing now, oldest first.
 
 ```ts
-type ToastTone = 'neutral' | 'success' | 'danger'
+type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'
 
 interface ToastAction {
   label: string
@@ -652,12 +713,16 @@ interface ToastAction {
 
 interface ToastOptions {
   message: string
+  /** A second line under the message: which file, why. */
+  description?: string
   /** Icon class, e.g. `i-jannchie-check`. */
   icon?: string
   tone?: ToastTone
+  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */
+  loading?: boolean
   /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */
   key?: string
-  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action. */
+  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */
   duration?: number
   /** One thing to do about the message: undo, open. */
   action?: ToastAction
@@ -669,10 +734,28 @@ interface Toast {
   message: string
   tone: ToastTone
   duration: number
+  description?: string
+  loading: boolean
   icon?: string
   action?: ToastAction
 }
 ```
+
+## useUnsavedGuard
+
+```ts
+useUnsavedGuard(dirty: MaybeRefOrGetter<boolean>, question: MaybeRefOrGetter<ConfirmOptions>)
+```
+
+Asks before edits are lost. While `dirty` is true the browser asks before the
+tab is closed or reloaded, in its own words; for a way out inside the app,
+`leave()` asks the question given here and says whether to go. With
+vue-router: `onBeforeRouteLeave(leave)`. The same goes for the button that
+closes the editor. Needs the `<RConfirmHost />` of the app.
+
+Returns:
+
+- `leave`: Resolves true when there is nothing to lose, or the user lets it go.
 
 ## vTooltip
 

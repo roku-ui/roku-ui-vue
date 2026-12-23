@@ -70,9 +70,13 @@ function pressed(event: KeyboardEvent): string {
   return event.key.toLowerCase()
 }
 
+/** Which of Ctrl and ⌘ a combo holds here: `mod` is one or the other. */
+function commandOf(combo: Combo): { ctrl: boolean, meta: boolean } {
+  return { ctrl: combo.ctrl || (combo.mod && !apple), meta: combo.meta || (combo.mod && apple) }
+}
+
 function matches(combo: Combo, event: KeyboardEvent): boolean {
-  const ctrl = combo.ctrl || (combo.mod && !apple)
-  const meta = combo.meta || (combo.mod && apple)
+  const { ctrl, meta } = commandOf(combo)
   return pressed(event) === combo.key
     && event.ctrlKey === ctrl
     && event.metaKey === meta
@@ -83,6 +87,33 @@ function matches(combo: Combo, event: KeyboardEvent): boolean {
 /** A field typed in, or a select, which takes letters to find an option. */
 function typingIn(target: EventTarget | null): boolean {
   return takesText(target) || Boolean((target as Element | null)?.closest?.('select'))
+}
+
+const keyNames: Record<string, string> = {
+  'escape': 'Esc',
+  ' ': 'Space',
+  'arrowup': '↑',
+  'arrowdown': '↓',
+  'arrowleft': '←',
+  'arrowright': '→',
+  'delete': 'Del',
+}
+
+/**
+ * A key as this device writes it, from what `useHotkey` takes: `mod+k` is
+ * `Ctrl+K`, and `⌘K` on a Mac. For the .kbd of a button, the `shortcut` of a menu
+ * item. A page drawn on a server cannot know the device, and says Ctrl: draw
+ * the key once mounted there.
+ */
+export function hotkeyLabel(keys: string): string {
+  return keys.trim().split(/\s+/).map((text) => {
+    const combo = parse(text)
+    const { ctrl, meta } = commandOf(combo)
+    // In the order each system writes them.
+    const held = [ctrl && (apple ? '⌃' : 'Ctrl'), combo.alt && (apple ? '⌥' : 'Alt'), combo.shift && (apple ? '⇧' : 'Shift'), meta && (apple ? '⌘' : 'Meta')]
+    const key = keyNames[combo.key] ?? combo.key.charAt(0).toUpperCase() + combo.key.slice(1)
+    return [...held.filter(Boolean), key].join(apple ? '' : '+')
+  }).join(' ')
 }
 
 /**

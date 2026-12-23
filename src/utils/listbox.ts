@@ -19,6 +19,8 @@ export interface ListboxOptions {
   disabled?: (index: number) => boolean
   /** The label of the option at an index, for the letter keys. */
   label?: (index: number) => string
+  /** The option the list starts on, or -1 for the first: the chosen one. With it, options that arrive in an open list are highlighted too. */
+  start?: () => number
   /** The list is open only while this holds as well: while it has something to offer. */
   when?: () => boolean
   /** Which edge of the control the list lines up with. */
@@ -43,11 +45,15 @@ export function useListbox(options: ListboxOptions) {
   const ime = createCompositionGuard()
   const disabled = options.disabled ?? (() => false)
 
-  const { style, place } = useAnchored(open, options.root, options.list, { align: options.align })
+  const { style } = useAnchored(open, options.root, options.list, { align: options.align })
   useLayer(open)
   useOutsidePress(open, () => [options.root.value, options.list.value], hide)
-  // A narrowed list is shorter: it may fit under the control again.
-  watch(options.count, () => void nextTick(place))
+  // Options that arrive while the list is open.
+  watch(options.count, () => {
+    if (options.start && open.value && active.value === -1) {
+      highlightStart()
+    }
+  })
 
   function optionId(index: number): string {
     return `${id}-${index}`
@@ -79,6 +85,12 @@ export function useListbox(options: ListboxOptions) {
   function highlight(index: number, block?: ScrollLogicalPosition): void {
     active.value = index
     void nextTick(() => revealOption(optionId(index), block))
+  }
+
+  /** Highlight where the list starts: at `start`, or the first option that can be chosen. */
+  function highlightStart(): void {
+    const index = options.start?.() ?? -1
+    highlight(index === -1 ? next(-1, 1) : index)
   }
 
   /** The next option that can be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
@@ -120,5 +132,5 @@ export function useListbox(options: ListboxOptions) {
     }
   }
 
-  return { id, wanted, open, active, font, style, place, ime, optionId, groupId, show, hide, highlight, next, move, step, typeAhead, onFocusout }
+  return { id, wanted, open, active, font, style, ime, optionId, groupId, show, hide, highlight, highlightStart, next, move, step, typeAhead, onFocusout }
 }

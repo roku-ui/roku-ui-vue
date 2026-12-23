@@ -56,6 +56,8 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
 
 ## Notes
 
+- Options fetched when they are needed: start on `open`, and set `loading` until they are
+  here.
 - `v-model` is an array of the chosen values, kept in the order of the options. Empty
   means nothing is chosen: the button shows the `placeholder` and is not filled.
 - With several chosen, the button shows the first label and how many more (`Claude +2`).
@@ -87,6 +89,7 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
 | `summary` | `((chosen: SelectOption<T>[]) => string)` |  | What the button says for the chosen options. Left out, it is the first label and how many more: "Claude +2". |
 | `searchLabel` | `string` |  | Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search agents". |
 | `clearLabel` | `string` |  | Puts an action under the list, while something is chosen, that chooses nothing again. Its text, in the user's language: "Clear". |
+| `loading` | `boolean` |  | The options are on their way: a spinner in the list, after those that are here. |
 | `emptyLabel` | `string` |  | Shown in place of the list when the filter matches nothing, in the user's language: "No match". |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. |
 | `wide` | `boolean` |  | Fills the row and reads like an input: for a form field. |
@@ -94,4 +97,10 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
 | `align` | `"start" \| "end"` | `"start"` | Which edge of the button the list lines up with. |
 | `disabled` | `boolean` |  | It cannot be opened now. |
 | `v-model` (required) | `T[]` |  | The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows. |
+
+### Events
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `open` | `[]` | The list was opened: the time to load options that are fetched when they are needed. |
 <!-- api:end -->

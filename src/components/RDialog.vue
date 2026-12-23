@@ -12,13 +12,15 @@
 // Focus starts on the element marked `data-autofocus`, else on the first
 // field or button of the body, else of the footer.
 import { computed, ref, useId } from 'vue'
-import { focusableIn, useFocusTrap } from '../composables/focus'
-import { useLayer } from '../composables/layers'
+import { focusableIn } from '../composables/focus'
 import { vTooltip } from '../composables/tooltip'
+import { useModal } from '../utils/modal'
 
 const props = withDefaults(defineProps<{
   /** The dialog's name: its heading, and what a screen reader announces. */
   title: string
+  /** A sentence under the title that says what it is about; a screen reader reads it after the title. */
+  description?: string
   /** `sm` for a short question, `lg` for a form with several fields, `xl` for something read at length: a preview, a table, a diff, `full` for the whole window. */
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full'
   /** Where it sits: the middle of the window, a drawer the height of the window at its `right` or `left`, or a sheet at the `bottom`. */
@@ -54,14 +56,13 @@ defineSlots<{
 const open = defineModel<boolean>('open', { required: true })
 
 const titleId = useId()
+const descriptionId = useId()
 const panel = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 const footer = ref<HTMLElement | null>(null)
 const isOpen = computed(() => open.value)
 
-useLayer(isOpen)
-
-const { onKeydown: trapTab } = useFocusTrap(isOpen, panel, {
+const { onKeydown: trapTab } = useModal(isOpen, panel, {
   initialFocus: () => panel.value?.querySelector<HTMLElement>('[data-autofocus]')
     ?? (body.value && focusableIn(body.value)[0])
     ?? (footer.value && focusableIn(footer.value)[0])
@@ -109,6 +110,7 @@ function onBackdropPress(event: MouseEvent): void {
           :role="role"
           aria-modal="true"
           :aria-labelledby="titleId"
+          :aria-describedby="description ? descriptionId : undefined"
           tabindex="-1"
           @keydown="onKeydown"
         >
@@ -143,6 +145,13 @@ function onBackdropPress(event: MouseEvent): void {
             ref="body"
             class="dialog__body"
           >
+            <p
+              v-if="description"
+              :id="descriptionId"
+              class="dialog__text dialog__description"
+            >
+              {{ description }}
+            </p>
             <slot />
           </div>
           <footer

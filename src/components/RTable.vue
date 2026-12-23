@@ -88,6 +88,10 @@ const props = defineProps<{
   expandAll?: boolean
   /** The key of the row whose rows the `insert` slot leads; `''` for the top of the table. The row is shown open. */
   insertAt?: string
+  /** The rows are being fetched: a spinner while there are none, and those there are step back. */
+  loading?: boolean
+  /** Said in place of the rows when there are none: "No runs yet". */
+  emptyLabel?: string
   /** Draw only the rows in view, for thousands of them. Every row must be as tall as the others; what scrolls is the nearest box around the table that does, or the page. */
   virtual?: boolean
 }>()
@@ -104,6 +108,8 @@ defineSlots<{
   [cell: `cell-${string}`]: (props: { row: T, depth: number, open: boolean }) => unknown
   /** Buttons for a row, at the end of its first column, shown when it is hovered or current. Use small icon buttons (`RButton size="sm"`). */
   actions?: (props: { row: T, depth: number }) => unknown
+  /** What stands in place of the rows when there are none, for more than the words of `emptyLabel`: an `.empty-state`. */
+  empty?: () => unknown
   /** A row of the app's own at the head of the row `insertAt` names: a field for a new one. */
   insert?: (props: { depth: number }) => unknown
 }>()
@@ -328,6 +334,7 @@ defineExpose({ reveal, focus, visibleKeys })
       :class="{ 'table--sticky': sticky }"
       :role="nested ? 'treegrid' : 'grid'"
       :aria-label="label"
+      :aria-busy="loading || undefined"
       :aria-multiselectable="selectable || undefined"
       :aria-rowcount="virtual ? drawn.length + 1 : undefined"
       @pointerdown="onPointerdown"
@@ -357,6 +364,24 @@ defineExpose({ reveal, focus, visibleKeys })
         </tr>
       </thead>
       <tbody>
+        <tr
+          v-if="rows.length === 0 && insertAt === undefined && (loading || emptyLabel || $slots.empty)"
+          class="table__blank"
+        >
+          <td :colspan="columns.length">
+            <span
+              v-if="loading"
+              class="spinner"
+              aria-hidden="true"
+            />
+            <slot
+              v-else
+              name="empty"
+            >
+              {{ emptyLabel }}
+            </slot>
+          </td>
+        </tr>
         <tr
           v-if="virtual"
           ref="spacer"

@@ -9,12 +9,15 @@
 // to the ends.
 import { computed, ref } from 'vue'
 import { vTooltip } from '../composables/tooltip'
+import { nextEnabled } from '../utils/options'
 
 export interface SegmentedOption<V extends string = string> {
   value: V
   label: string
   /** Icon class, e.g. `i-jannchie-list`. */
   icon?: string
+  /** It cannot be chosen now, while the others can. */
+  disabled?: boolean
   /** On a narrow screen only the icon shows; the label still names the option. */
   compact?: boolean
   /** Only the icon shows at any width; the label names the option and is its tooltip. */
@@ -41,11 +44,14 @@ const model = defineModel<T | null>({ required: true })
 
 const buttons = ref<HTMLButtonElement[]>([])
 
-const tabStop = computed(() => Math.max(0, props.options.findIndex(option => option.value === model.value)))
+const tabStop = computed(() => {
+  const chosen = props.options.findIndex(option => option.value === model.value && !option.disabled)
+  return chosen === -1 ? Math.max(0, nextEnabled(props.options, -1, 1)) : chosen
+})
 
 function pick(index: number): void {
   const option = props.options[index]
-  if (!option) {
+  if (!option || option.disabled) {
     return
   }
   model.value = option.value
@@ -53,25 +59,24 @@ function pick(index: number): void {
 }
 
 function onKeydown(event: KeyboardEvent, index: number): void {
-  const count = props.options.length
   let next: number
   switch (event.key) {
     case 'ArrowLeft':
     case 'ArrowUp': {
-      next = (index - 1 + count) % count
+      next = nextEnabled(props.options, index, -1)
       break
     }
     case 'ArrowRight':
     case 'ArrowDown': {
-      next = (index + 1) % count
+      next = nextEnabled(props.options, index, 1)
       break
     }
     case 'Home': {
-      next = 0
+      next = nextEnabled(props.options, -1, 1)
       break
     }
     case 'End': {
-      next = count - 1
+      next = nextEnabled(props.options, 0, -1)
       break
     }
     default: {
@@ -102,7 +107,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       :aria-checked="model === option.value"
       :aria-label="option.compact || option.iconOnly ? option.label : undefined"
       :tabindex="index === tabStop ? 0 : -1"
-      :disabled="disabled"
+      :disabled="disabled || option.disabled"
       @click="pick(index)"
       @keydown="onKeydown($event, index)"
     >

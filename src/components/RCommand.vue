@@ -12,11 +12,10 @@
 // move through the list, Enter chooses, Esc closes. What was typed is kept,
 // and selected when it opens again.
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
-import { useFocusTrap } from '../composables/focus'
-import { useLayer } from '../composables/layers'
 import { matchParts, matchScore } from '../composables/match'
 import { vTooltip } from '../composables/tooltip'
 import { createCompositionGuard } from '../utils/ime'
+import { useModal } from '../utils/modal'
 import { groupStarts, nextEnabled, revealOption } from '../utils/options'
 
 export interface CommandItem {
@@ -115,8 +114,7 @@ const shown = computed<readonly T[]>(() => {
 })
 const starts = computed(() => groupStarts(shown.value))
 
-useLayer(isOpen)
-const { onKeydown: trapTab } = useFocusTrap(isOpen, panel, { initialFocus: () => field.value })
+const { onKeydown: trapTab } = useModal(isOpen, panel, { initialFocus: () => field.value })
 
 function toFirst(): void {
   active.value = nextEnabled(shown.value, -1, 1)

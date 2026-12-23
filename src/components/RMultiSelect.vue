@@ -35,6 +35,8 @@ const props = withDefaults(defineProps<{
   searchLabel?: string
   /** Puts an action under the list, while something is chosen, that chooses nothing again. Its text, in the user's language: "Clear". */
   clearLabel?: string
+  /** The options are on their way: a spinner in the list, after those that are here. */
+  loading?: boolean
   /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
   emptyLabel?: string
   /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
@@ -51,6 +53,11 @@ const props = withDefaults(defineProps<{
   size: 'md',
   align: 'start',
 })
+
+const emit = defineEmits<{
+  /** The list was opened: the time to load options that are fetched when they are needed. */
+  open: []
+}>()
 
 /** The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows. */
 const model = defineModel<T[]>({ required: true })
@@ -83,32 +90,28 @@ const text = computed(() => {
 const shown = computed(() => filterOptions(props.options, query.value))
 const starts = computed(() => groupStarts(shown.value))
 
-const { id, open, active, font, style, place, ime, optionId, groupId, show: drop, hide, highlight, move, next, step, typeAhead, onFocusout } = useListbox({
+const { id, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlightStart, move, step, typeAhead, onFocusout } = useListbox({
   root,
   list: layer,
   count: () => shown.value.length,
   disabled: index => Boolean(shown.value[index]?.disabled),
   label: index => shown.value[index]!.label,
+  start: () => query.value ? -1 : shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled),
   align: () => props.align,
   controlDisabled: () => props.disabled,
   trigger,
 })
 
-// The action under the list comes and goes.
-watch(() => model.value.length, () => void nextTick(place))
 // What was highlighted may be gone: start again from the first match.
-watch(query, () => {
-  active.value = -1
-  move(-1, 1)
-})
+watch(query, highlightStart)
 
 function show(): void {
   if (!drop()) {
     return
   }
+  emit('open')
   query.value = ''
-  const first = shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled)
-  highlight(first === -1 ? next(-1, 1) : first)
+  highlightStart()
   if (searchable.value) {
     void nextTick(() => search.value?.focus())
   }
@@ -301,6 +304,7 @@ function onKeydown(event: KeyboardEvent): void {
             role="listbox"
             aria-multiselectable="true"
             :aria-label="label"
+            :aria-busy="loading || undefined"
             @mousedown.prevent
           >
             <template
@@ -339,7 +343,16 @@ function onKeydown(event: KeyboardEvent): void {
             </template>
           </ul>
           <p
-            v-if="shown.length === 0 && emptyLabel"
+            v-if="loading"
+            class="multi-select__empty"
+          >
+            <span
+              class="spinner"
+              aria-hidden="true"
+            />
+          </p>
+          <p
+            v-else-if="shown.length === 0 && emptyLabel"
             class="multi-select__empty"
           >
             {{ emptyLabel }}

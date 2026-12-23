@@ -84,8 +84,12 @@ What this design does and what it never does. Read before writing interface code
 | Parts of a view, each with content of its own, one shown at a time | `RTabs`; where each is a page, links in a `.tabs__list` |
 | One of many options | `RSelect` (never a native `<select>`); `group` on the options puts them under headings |
 | Several of many options, as a filter | `RMultiSelect` |
-| Anything in the app, found by typing | `RCommand`, opened by Ctrl K and a button |
+| Anything in the app, found by typing | `RCommand`, opened by Ctrl K and a `.search-trigger` |
+| The places of a phone app, in place of the sidebar | `.tabbar` in the `.shell__bottom` |
+| An action and the menu of its variants, joined | `.btn-group` |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
+| A text with a fixed start or end: `https://`, a domain | `.input-group` |
+| A title or a name, edited where it stands | `REditable` |
 | A date, several days, a range of days | `RDatePicker` (never an `<input type="date">`); standing in the page, `RCalendar` |
 | A time of day | `RTimeField` (never an `<input type="time">`) |
 | Several values of any kind, typed: labels, addresses | `RTagField` |
@@ -100,7 +104,9 @@ What this design does and what it never does. Read before writing interface code
 | A key, or keys one after the other (`g i`), that does something anywhere on the page | `useHotkey` (never a `keydown` listener of one's own), and a button for it too |
 | A row of buttons, one Tab stop, the arrows between them | `useRovingFocus` on a `role="toolbar"` |
 | Put things in order by dragging them, in a list or a grid of tiles | `useSortable`, with a `.sort-handle` on each |
+| How a key is written on this device: `Ctrl+K`, `⌘K` | `hotkeyLabel` |
 | A few controls against a button | `RPopover` |
+| More about a name or a link, under the pointer | `RHoverCard` |
 | A task that needs focus | `RDialog` |
 | A picture or an editor over the whole window | `RDialog` with `size="full"` |
 | The detail of a row, with the list still in use | `.side-pane` after the list |
@@ -115,18 +121,27 @@ What this design does and what it never does. Read before writing interface code
 | A colour | `RColorField`; one of a few fixed ones, buttons with a `.swatch` |
 | A rating | `RRating` |
 | Name a control under the pointer | `v-tooltip` (never a `title`); `RButton` does it from its `label` |
-| Who a row is about | `.avatar` |
+| Who a row is about | `RAvatar`, or an `.avatar` with letters; several, `.avatar-group` |
+| How long ago | `RTime` |
+| The facts of one thing, a name and a value each | `.data-list` |
+| A long text, cut to a few lines | `RClamp` |
+| A text to copy: an address, a command | `.copy-field` |
 | Order a hand-written table by a column | `<button class="table__sort">` in a `<th aria-sort>` |
+| What to do with the selected rows | `.selection-bar` |
+| A line of text asked for: a new name | `prompt` of `useConfirm` (never `window.prompt`) |
+| Edits that would be lost on the way out | `useUnsavedGuard` |
 | A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |
 | Say that something happened | `useToast` (never `alert`) |
 | A part shown when asked for | `<details class="disclosure">` |
 | A part that another control shows and hides | `.fold` with `is-open` |
 | A text area that grows with its text | `<textarea class="input" rows="1">` with `useAutosize` |
 | Nothing to show yet | `.empty-state`; while loading, `.skeleton` |
-| How far a piece of work has got | `.progress`; with no known end, `.spinner` |
+| How far a piece of work has got | `.progress`, or `.progress-ring` in the room of an icon; with no known end, `.spinner` |
 | Things nested in things, opened a level at a time | `RTree` |
 | Where one is in a tree of folders, and the way back up | `.breadcrumb` |
 | Where one is in a task of several steps | `.steps` |
+| Where one is in a long page | `useScrollSpy` |
+| What happened to a thing, in order | `.timeline` |
 | A state at a glance, beside its word | `.dot` |
 | How many are waiting | `.badge`; on the corner of a button, in an `.indicator` |
 | Figures compared down columns | `.table`; with a current row, rows to select or rows that open, `RTable` |

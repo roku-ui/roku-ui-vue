@@ -118,6 +118,8 @@ function menu(event: MouseEvent | KeyboardEvent, row: File): void {
   siblings among siblings, so a row keeps the rows in it. A first press orders by the
   column (figures largest first), a second turns it round, a third sets `null`, the order
   given.
+- `loading` puts a spinner where the rows will be, or dims those that are fetched again;
+  `emptyLabel`, or the `empty` slot, says that there are none.
 - A row with `children`, even empty, can be opened. `v-model:expanded` holds the open ones;
   `expandAll` opens all of them without touching it, for a search.
 - A press makes a row current, and `activate` fires on Enter or a double click. To show the
@@ -200,6 +202,8 @@ Those that select need `selectable`.
 | `sticky` | `boolean` |  | The names of the columns stay in view while the rows scroll under them. |
 | `expandAll` | `boolean` |  | Every row open, whatever `expanded` says: while a search shows only what matches. |
 | `insertAt` | `string` |  | The key of the row whose rows the `insert` slot leads; `''` for the top of the table. The row is shown open. |
+| `loading` | `boolean` |  | The rows are being fetched: a spinner while there are none, and those there are step back. |
+| `emptyLabel` | `string` |  | Said in place of the rows when there are none: "No runs yet". |
 | `virtual` | `boolean` |  | Draw only the rows in view, for thousands of them. Every row must be as tall as the others; what scrolls is the nearest box around the table that does, or the page. |
 | `v-model:sort` | `TableSort \| null` | `null` | The column the rows are ordered by, or null for the order given. |
 | `v-model:expanded` | `string[]` | `[]` | The keys of the open rows. |
@@ -218,5 +222,6 @@ Those that select need `selectable`.
 | Slot | Props | Use |
 | --- | --- | --- |
 | `actions` | `{ row: T; depth: number; }` | Buttons for a row, at the end of its first column, shown when it is hovered or current. Use small icon buttons (`RButton size="sm"`). |
+| `empty` |  | What stands in place of the rows when there are none, for more than the words of `emptyLabel`: an `.empty-state`. |
 | `insert` | `{ depth: number; }` | A row of the app's own at the head of the row `insertAt` names: a field for a new one. |
 <!-- api:end -->

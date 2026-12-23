@@ -614,6 +614,14 @@
       "description": "A person, where the app tells people from things by shape."
     },
     {
+      "name": "avatar-group",
+      "kind": "block",
+      "block": "avatar-group",
+      "section": "Type",
+      "description": "The people of one thing, their .avatar overlapping: who edits it, who is in it. Say how many more there are in a last one, and name them all in its label.",
+      "example": "<span class=\"avatar-group\" role=\"img\" aria-label=\"Ana, Ben and 4 more\">\n  <span class=\"avatar avatar--round\">A</span>\n  <span class=\"avatar avatar--round\">B</span>\n  <span class=\"avatar avatar--round num\">+4</span>\n</span>"
+    },
+    {
       "name": "shell",
       "kind": "block",
       "block": "shell",
@@ -729,6 +737,37 @@
       "block": "page-header",
       "section": "Page layout",
       "description": "The title and what sits on its baseline."
+    },
+    {
+      "name": "tabbar",
+      "kind": "block",
+      "block": "tabbar",
+      "section": "App shell",
+      "description": "The tabs of a phone app, in a .shell__bottom: three to five places, each an icon over a word, in place of the sidebar on a narrow screen. Links, the current one with aria-current=\"page\"; a button for one that opens something.",
+      "example": "<nav class=\"tabbar\" aria-label=\"Navigation\" style=\"width: 22rem\">\n  <a class=\"tabbar__item\" href=\"#\" aria-current=\"page\"><span class=\"ri ri-star\" aria-hidden=\"true\"></span>Library</a>\n  <a class=\"tabbar__item\" href=\"#\"><span class=\"ri ri-search\" aria-hidden=\"true\"></span>Search</a>\n  <a class=\"tabbar__item\" href=\"#\"><span class=\"ri ri-clock\" aria-hidden=\"true\"></span>History</a>\n</nav>"
+    },
+    {
+      "name": "tabbar__item",
+      "kind": "part",
+      "block": "tabbar",
+      "section": "App shell",
+      "description": "One place of a .tabbar: an icon, then its name in a word."
+    },
+    {
+      "name": "ri",
+      "kind": "block",
+      "block": "ri",
+      "section": "Glyphs",
+      "description": "The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name.",
+      "example": "<span class=\"ri ri-check\" aria-hidden=\"true\"></span>"
+    },
+    {
+      "name": "skip-link",
+      "kind": "block",
+      "block": "skip-link",
+      "section": "App shell",
+      "description": "The first link of the page: past the sidebar to what the page is about, for the keyboard. Out of sight until Tab reaches it. Give the <main> an id and tabindex=\"-1\".",
+      "example": "<a class=\"skip-link\" href=\"#main\">Skip to content</a>"
     },
     {
       "name": "page",
@@ -881,14 +920,6 @@
       "example": "<button class=\"btn btn--primary\">Save</button>\n<button class=\"btn\">Import</button>\n<button class=\"btn btn--ghost\">Cancel</button>\n<button class=\"btn btn--danger\">Delete</button>\n<button class=\"btn btn--sm\">Small</button>\n<button class=\"btn\" disabled>Disabled</button>"
     },
     {
-      "name": "ri",
-      "kind": "block",
-      "block": "ri",
-      "section": "Glyphs",
-      "description": "The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name.",
-      "example": "<span class=\"ri ri-check\" aria-hidden=\"true\"></span>"
-    },
-    {
       "name": "btn--secondary",
       "kind": "variant",
       "block": "btn",
@@ -996,6 +1027,14 @@
       "description": "The play key."
     },
     {
+      "name": "btn-group",
+      "kind": "block",
+      "block": "btn-group",
+      "section": "Buttons",
+      "description": "Buttons that belong together, joined: an action and the menu of its variants (a split button), previous and next. To choose one of a few, use <RSegmented>.",
+      "example": "<div class=\"btn-group\" role=\"group\" aria-label=\"Export\">\n  <button type=\"button\" class=\"btn\">Export</button>\n  <button type=\"button\" class=\"icon-btn icon-btn--filled\" aria-label=\"Other formats\" aria-haspopup=\"menu\"><span class=\"ri ri-chevron-down\" aria-hidden=\"true\"></span></button>\n</div>"
+    },
+    {
       "name": "input",
       "kind": "block",
       "block": "input",
@@ -1031,6 +1070,28 @@
       "block": "search-field",
       "section": "Fields",
       "description": "The <input> inside a .search-field: no fill or ring of its own."
+    },
+    {
+      "name": "search-trigger",
+      "kind": "block",
+      "block": "search-trigger",
+      "section": "Fields",
+      "description": "A button that stands where a search field would and opens the search of the whole app (RCommand): in a page header or at the top of a sidebar. It says what can be found and which key opens it. To filter what is on the page, use a .search-field, which is typed in.",
+      "example": "<button type=\"button\" class=\"search-trigger\" aria-haspopup=\"dialog\" aria-keyshortcuts=\"Control+K Meta+K\">\n  <span class=\"i-jannchie-search\" aria-hidden=\"true\"></span>\n  <span class=\"search-trigger__text\">Search pages and people</span>\n  <kbd class=\"kbd\" aria-hidden=\"true\">Ctrl K</kbd>\n</button>"
+    },
+    {
+      "name": "search-trigger__text",
+      "kind": "part",
+      "block": "search-trigger",
+      "section": "Fields",
+      "description": "What can be found, as a placeholder says it. It is the name of the button too."
+    },
+    {
+      "name": "search-trigger--collapse",
+      "kind": "variant",
+      "block": "search-trigger",
+      "section": "Fields",
+      "description": "Out of sight, still the name of the button."
     },
     {
       "name": "field",
@@ -1318,7 +1379,7 @@
       "kind": "part",
       "block": "calendar",
       "section": "Fields",
-      "description": "A month among the twelve."
+      "description": "A month among the twelve; `is-between` while it lies between the ends of a range."
     },
     {
       "name": "calendar__months",
@@ -1328,11 +1389,83 @@
       "description": "The twelve months, in place of the days. As tall as they are, so nothing under the calendar moves."
     },
     {
+      "name": "calendar__presets",
+      "kind": "part",
+      "block": "calendar",
+      "section": "Fields",
+      "description": "Beside the calendar of a date picker: the choices made with one press, in a row over it where the window is narrow."
+    },
+    {
+      "name": "popover",
+      "kind": "block",
+      "block": "popover",
+      "section": "Floating layers",
+      "description": "A floating surface, drawn over the page: menus, select lists, popovers."
+    },
+    {
       "name": "calendar__footer",
       "kind": "part",
       "block": "calendar",
       "section": "Fields",
       "description": "Under the calendar of a date picker: the button that empties it."
+    },
+    {
+      "name": "input-group",
+      "kind": "block",
+      "block": "input-group",
+      "section": "Fields",
+      "description": "A field with fixed text at its start or end, or a button in it: https://, a domain, a currency. The text is not part of the value. A number with a unit is an",
+      "example": "<RNumberField>.\n<label class=\"input-group\" style=\"width: 18rem\">\n  <span class=\"input-group__text\">https://</span>\n  <input class=\"input\" aria-label=\"Address\" value=\"roku-ui.com\">\n</label>"
+    },
+    {
+      "name": "input-group__text",
+      "kind": "part",
+      "block": "input-group",
+      "section": "Fields",
+      "description": "What stands before or after what is typed."
+    },
+    {
+      "name": "copy-field",
+      "kind": "block",
+      "block": "copy-field",
+      "section": "Fields",
+      "description": "Text to take away, with the button that copies it: an address, a command, an id. It wraps, and one press selects all of it. A secret is an <RSecretField>.",
+      "example": "<div class=\"copy-field\" style=\"width: 20rem\">\n  <code class=\"copy-field__text\">pnpm add @roku-ui/vue</code>\n  <button type=\"button\" class=\"icon-btn icon-btn--sm\" aria-label=\"Copy\"><span class=\"ri ri-copy\" aria-hidden=\"true\"></span></button>\n</div>"
+    },
+    {
+      "name": "copy-field__text",
+      "kind": "part",
+      "block": "copy-field",
+      "section": "Fields",
+      "description": "The text itself."
+    },
+    {
+      "name": "editable",
+      "kind": "block",
+      "block": "editable",
+      "section": "Fields",
+      "description": "The box of an <REditable>."
+    },
+    {
+      "name": "editable__text",
+      "kind": "part",
+      "block": "editable",
+      "section": "Fields",
+      "description": "Its text while it is only read: a button that turns to a field. It looks like the text around it until the pointer or the keyboard is on it."
+    },
+    {
+      "name": "editable__input",
+      "kind": "part",
+      "block": "editable",
+      "section": "Fields",
+      "description": "The field, as wide as what is in it."
+    },
+    {
+      "name": "editable__text--empty",
+      "kind": "variant",
+      "block": "editable",
+      "section": "Fields",
+      "description": "Nothing in it yet: the placeholder stands there."
     },
     {
       "name": "segmented",
@@ -1801,6 +1934,13 @@
       "description": "A row of the app's own between rows: the field a new one is typed into."
     },
     {
+      "name": "table__blank",
+      "kind": "part",
+      "block": "table",
+      "section": "Lists and cards",
+      "description": "The row in place of the rows while there are none: a spinner, or what `emptyLabel` says."
+    },
+    {
       "name": "table__cell--sm",
       "kind": "variant",
       "block": "table",
@@ -1886,6 +2026,72 @@
       "description": "What it shows; it scrolls on its own."
     },
     {
+      "name": "data-list",
+      "kind": "block",
+      "block": "data-list",
+      "section": "Lists and cards",
+      "description": "The facts of one thing, a name and a value each: the detail of a row, what a file is. To compare the same facts of several things, use a .table.",
+      "example": "<dl class=\"data-list\" style=\"width: 18rem\">\n  <dt>Format</dt><dd>FLAC, 24 bit</dd>\n  <dt>Added</dt><dd class=\"num\">12 March 2026</dd>\n  <dt>Source</dt><dd><a class=\"text-link\" href=\"#\">Bandcamp</a></dd>\n</dl>"
+    },
+    {
+      "name": "timeline",
+      "kind": "block",
+      "block": "timeline",
+      "section": "Lists and cards",
+      "description": "What happened to a thing, in order: the history of an order, of a build. Steps one goes through oneself are .steps.",
+      "example": "<ol class=\"timeline\">\n  <li class=\"timeline__item\"><span class=\"timeline__mark\" aria-hidden=\"true\"><span class=\"dot dot--success\"></span></span><div class=\"timeline__body\"><span class=\"timeline__title\">Deployed</span><time class=\"timeline__time\">14:02</time></div></li>\n  <li class=\"timeline__item\"><span class=\"timeline__mark\" aria-hidden=\"true\"><span class=\"dot\"></span></span><div class=\"timeline__body\"><span class=\"timeline__title\">Built in 48 s</span><time class=\"timeline__time\">14:01</time></div></li>\n</ol>"
+    },
+    {
+      "name": "timeline__item",
+      "kind": "part",
+      "block": "timeline",
+      "section": "Lists and cards",
+      "description": "One thing that happened."
+    },
+    {
+      "name": "timeline__mark",
+      "kind": "part",
+      "block": "timeline",
+      "section": "Lists and cards",
+      "description": "What kind of thing it was: a .dot or an icon."
+    },
+    {
+      "name": "timeline__body",
+      "kind": "part",
+      "block": "timeline",
+      "section": "Lists and cards",
+      "description": "Its title and time in a row, and what more there is to say under them."
+    },
+    {
+      "name": "timeline__title",
+      "kind": "part",
+      "block": "timeline",
+      "section": "Lists and cards",
+      "description": "What happened, in a few words."
+    },
+    {
+      "name": "timeline__time",
+      "kind": "part",
+      "block": "timeline",
+      "section": "Lists and cards",
+      "description": "When: an <RTime>, or a <time>."
+    },
+    {
+      "name": "selection-bar",
+      "kind": "block",
+      "block": "selection-bar",
+      "section": "Lists and cards",
+      "description": "What can be done with the selected rows, over the foot of the list while there are any: how many, the actions, and a way to select none. The last child of what scrolls the list. Add .popover, whose box it takes, and announce the count.",
+      "example": "<div class=\"selection-bar popover\" role=\"toolbar\" aria-label=\"Selected rows\">\n  <span class=\"selection-bar__count\" role=\"status\">3 selected</span>\n  <button type=\"button\" class=\"btn btn--ghost btn--sm\">Add to playlist</button>\n  <button type=\"button\" class=\"btn btn--danger btn--sm\">Delete</button>\n  <button type=\"button\" class=\"icon-btn icon-btn--sm\" aria-label=\"Select none\"><span class=\"ri ri-x\" aria-hidden=\"true\"></span></button>\n</div>"
+    },
+    {
+      "name": "selection-bar__count",
+      "kind": "part",
+      "block": "selection-bar",
+      "section": "Lists and cards",
+      "description": "How many are selected."
+    },
+    {
       "name": "prose",
       "kind": "block",
       "block": "prose",
@@ -1936,6 +2142,27 @@
       "section": "Running text",
       "description": "A block of a long page that is out of view most of the time: a past turn of a conversation, a group of a hundred log rows. The browser skips its layout and paint until it comes near the view, so a session of thousands of blocks scrolls as lightly as a short one, while every block stays in the page: Ctrl F finds it, a selection crosses it, a screen reader reads it. Until a block is first drawn it takes --offscreen-size (40rem): set it to about the height of one, or the scrollbar guesses wrong. With useLazyMount() a block not mounted yet is a placeholder of that height.",
       "example": "<section class=\"offscreen\" style=\"--offscreen-size: 30rem\">…a turn…</section>"
+    },
+    {
+      "name": "clamp",
+      "kind": "block",
+      "block": "clamp",
+      "section": "Running text",
+      "description": "The box of an <RClamp>: a long text cut to a few lines, with a button that shows the rest."
+    },
+    {
+      "name": "clamp__text",
+      "kind": "part",
+      "block": "clamp",
+      "section": "Running text",
+      "description": "The text. --clamp-lines is how many lines of it show."
+    },
+    {
+      "name": "clamp__more",
+      "kind": "part",
+      "block": "clamp",
+      "section": "Running text",
+      "description": "Shows the rest, or cuts it again."
     },
     {
       "name": "chat",
@@ -2286,18 +2513,18 @@
       "description": "A paragraph of explanation in a dialog."
     },
     {
+      "name": "dialog__description",
+      "kind": "part",
+      "block": "dialog",
+      "section": "Floating layers",
+      "description": "The `description` of an <RDialog>, over what the dialog holds."
+    },
+    {
       "name": "dialog__footer",
       "kind": "part",
       "block": "dialog",
       "section": "Floating layers",
       "description": "The actions, right-aligned, the main one last."
-    },
-    {
-      "name": "popover",
-      "kind": "block",
-      "block": "popover",
-      "section": "Floating layers",
-      "description": "A floating surface, drawn over the page: menus, select lists, popovers."
     },
     {
       "name": "drag-select",
@@ -2545,6 +2772,13 @@
       "description": "The arrow of an item that opens a submenu."
     },
     {
+      "name": "menu__check",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The tick of the chosen item, pushed to the far edge."
+    },
+    {
       "name": "menu__group",
       "kind": "part",
       "block": "menu",
@@ -2572,13 +2806,6 @@
       "block": "menu",
       "section": "Floating layers",
       "description": "A menu placed in the window by its top-left corner."
-    },
-    {
-      "name": "menu__check",
-      "kind": "part",
-      "block": "menu",
-      "section": "Floating layers",
-      "description": "The tick of the chosen item, pushed to the far edge."
     },
     {
       "name": "menu__box",
@@ -2758,6 +2985,13 @@
       "description": "Something worked: the icon turns green."
     },
     {
+      "name": "toast--warning",
+      "kind": "variant",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "Something to know before it goes wrong: a quota nearly used up."
+    },
+    {
       "name": "toast--danger",
       "kind": "variant",
       "block": "toast",
@@ -2772,11 +3006,39 @@
       "description": "The text. One line, cut with an ellipsis."
     },
     {
+      "name": "toast__text",
+      "kind": "part",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "The message, and the line under it when there is one."
+    },
+    {
+      "name": "toast__description",
+      "kind": "part",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "The second line of a toast: which file, why. It wraps."
+    },
+    {
+      "name": "toast--tall",
+      "kind": "variant",
+      "block": "toast",
+      "section": "Floating layers",
+      "description": "A toast of two lines or more: a pill no longer."
+    },
+    {
       "name": "toast__action",
       "kind": "part",
       "block": "toast",
       "section": "Floating layers",
       "description": "What follows the message: undo, open."
+    },
+    {
+      "name": "hover-card",
+      "kind": "block",
+      "block": "hover-card",
+      "section": "Floating layers",
+      "description": "The box of an <RHoverCard>: more about a name or a link under the pointer."
     },
     {
       "name": "ri-check",
@@ -3046,6 +3308,14 @@
       "description": "Something is happening there now: a ring leaves the dot."
     },
     {
+      "name": "progress-ring",
+      "kind": "block",
+      "block": "progress-ring",
+      "section": "States",
+      "description": "How far a piece of work has got, in the room of an icon: in a row, in a button, beside a word. --value is the percentage; font-size sizes it. Where there is a line of room, use .progress.",
+      "example": "<span class=\"progress-ring\" role=\"progressbar\" aria-label=\"Uploading\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-valuenow=\"40\" style=\"--value: 40\"></span>"
+    },
+    {
       "name": "badge",
       "kind": "block",
       "block": "badge",
@@ -3248,6 +3518,47 @@
       ]
     },
     {
+      "name": "RAvatar",
+      "source": "src/components/RAvatar.vue",
+      "doc": "docs/components/RAvatar.md",
+      "description": "The picture of a person or a thing, with its first letter while there is no\npicture or when it fails to load. For letters or an icon alone, a bare\n.avatar is enough. Renders .avatar (components.css).",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "The name of the person or the thing: what a screen reader says, and where the letter comes from. With the name written beside it, add `aria-hidden=\"true\"`."
+        },
+        {
+          "name": "src",
+          "type": "string | null",
+          "required": false,
+          "description": "Address of the picture."
+        },
+        {
+          "name": "size",
+          "type": "\"sm\" | \"md\" | \"lg\"",
+          "required": false,
+          "default": "\"md\"",
+          "description": "`sm` in a row or beside small text, `lg` at the head of a page."
+        },
+        {
+          "name": "round",
+          "type": "boolean",
+          "required": false,
+          "description": "A circle: for a person, where the app tells people from things by shape."
+        }
+      ],
+      "events": [],
+      "slots": [
+        {
+          "name": "default",
+          "type": "",
+          "description": "What shows without a picture, in place of the letter: an icon."
+        }
+      ]
+    },
+    {
       "name": "RButton",
       "source": "src/components/RButton.vue",
       "doc": "docs/components/RButton.md",
@@ -3353,7 +3664,7 @@
       "name": "RCalendar",
       "source": "src/components/RCalendar.vue",
       "doc": "docs/components/RCalendar.md",
-      "description": "A month of days to choose from, standing in the page: one day, several, or\na range. For a date in a form or a filter use <RDatePicker>, a button that\nopens this. Renders .calendar (components.css).\n\nDates are `YYYY-MM-DD` strings: a day, with no time and no time zone. The\nnames of months and weekdays come from the browser, in the language of\n`locale` or of the page (`<html lang>`), so the calendar takes no text.\n\nKeyboard follows the ARIA date grid: the arrow keys move by a day and a\nweek, Home / End to the ends of the week, Page Up / Page Down by a month and\nwith Shift by a year, Enter / Space choose. The heading opens the months.",
+      "description": "A month of days to choose from, standing in the page: one day, several, or\na range. For a date in a form or a filter use <RDatePicker>, a button that\nopens this. Renders .calendar (components.css).\n\nDates are `YYYY-MM-DD` strings: a day, with no time and no time zone. The\nnames of months and weekdays come from the browser, in the language of\n`locale` or of the page (`<html lang>`), so the calendar takes no text.\n\nKeyboard follows the ARIA date grid: the arrow keys move by a day and a\nweek, Home / End to the ends of the week, Page Up / Page Down by a month and\nwith Shift by a year, Enter / Space choose. The heading opens the months. With\n`unit=\"month\"` there are only the months, and they are what is chosen.",
       "props": [
         {
           "name": "label",
@@ -3366,6 +3677,12 @@
           "type": "M",
           "required": false,
           "description": "One day (`single`, the default), several (`multiple`), or a first and a last (`range`). It decides what `v-model` holds."
+        },
+        {
+          "name": "unit",
+          "type": "\"day\" | \"month\"",
+          "required": false,
+          "description": "What is chosen: a `day` (the default), or a whole `month`. A month is given as its first day; a range of months ends on the last day of its last."
         },
         {
           "name": "min",
@@ -3413,6 +3730,49 @@
         }
       ],
       "slots": []
+    },
+    {
+      "name": "RClamp",
+      "source": "src/components/RClamp.vue",
+      "doc": "docs/components/RClamp.md",
+      "description": "A long text cut to a few lines, with a button that shows the rest: a\ndescription, a comment, a note. The button is there only when something is\ncut. For one line, cut it with an ellipsis. Renders .clamp (components.css).",
+      "props": [
+        {
+          "name": "moreLabel",
+          "type": "string",
+          "required": true,
+          "description": "Text of the button that shows the rest: \"Show more\"."
+        },
+        {
+          "name": "lessLabel",
+          "type": "string",
+          "required": false,
+          "description": "Text of the button that cuts it again: \"Show less\". Without it the text stays open."
+        },
+        {
+          "name": "lines",
+          "type": "number",
+          "required": false,
+          "default": "3",
+          "description": "How many lines show."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "model": "v-model:open",
+          "description": "Whether all of it shows. Optional: without it the text keeps its own state."
+        }
+      ],
+      "events": [],
+      "slots": [
+        {
+          "name": "default",
+          "type": "",
+          "description": "The text."
+        }
+      ]
     },
     {
       "name": "RColorField",
@@ -3493,6 +3853,18 @@
           "required": false,
           "default": "true",
           "description": "Narrow the list to the options containing what was typed. Turn it off when the app narrows them itself (a search on the server)."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "The options are on their way: a spinner at the foot of the list. For a search on the server, with `filter` off."
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Said in the list when nothing matches what was typed: \"No such model. It is used as typed.\" Without it the list closes."
         },
         {
           "name": "disabled",
@@ -3717,7 +4089,7 @@
       "name": "RConfirmHost",
       "source": "src/components/RConfirmHost.vue",
       "doc": "docs/components/RConfirmHost.md",
-      "description": "Renders the question asked through useConfirm(). Mount it once, near the\nroot of the app. The library carries no text of its own, so the two default\nbutton labels are given here, in the user's language.",
+      "description": "Renders the question asked through useConfirm(), and the field of its\nprompt(). Mount it once, near the\nroot of the app. The library carries no text of its own, so the two default\nbutton labels are given here, in the user's language.",
       "props": [
         {
           "name": "confirmLabel",
@@ -3760,6 +4132,12 @@
           "description": "Shown on the button while nothing is chosen."
         },
         {
+          "name": "unit",
+          "type": "\"day\" | \"month\"",
+          "required": false,
+          "description": "What is chosen: a `day` (the default), or a whole `month`. A month is given as its first day; a range of months ends on the last day of its last."
+        },
+        {
           "name": "min",
           "type": "string",
           "required": false,
@@ -3788,6 +4166,12 @@
           "type": "number",
           "required": false,
           "description": "First day of the week, from 0, Sunday. Defaults to what is usual where the language is spoken."
+        },
+        {
+          "name": "presets",
+          "type": "readonly DatePreset<M>[]",
+          "required": false,
+          "description": "Choices made with one press, beside the calendar: \"Today\", \"Last 7 days\"."
         },
         {
           "name": "clearLabel",
@@ -3843,6 +4227,12 @@
           "type": "string",
           "required": true,
           "description": "The dialog's name: its heading, and what a screen reader announces."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "required": false,
+          "description": "A sentence under the title that says what it is about; a screen reader reads it after the title."
         },
         {
           "name": "size",
@@ -3963,6 +4353,102 @@
       ]
     },
     {
+      "name": "REditable",
+      "source": "src/components/REditable.vue",
+      "doc": "docs/components/REditable.md",
+      "description": "Text that is edited where it stands: the title of a page, the name of a row.\nIt reads as text; a press turns it into a field. Enter or leaving the field\nkeeps what was typed, Esc puts the old text back. In a form, where a field is\nexpected, use an .input. Renders .editable (components.css).\n\nIt takes the type around it, so a heading wraps it: <h1><REditable …/></h1>.\nCall `edit()` on its ref to start from elsewhere, such as \"Rename\" in a menu.",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": true,
+          "description": "What the text is, for a screen reader: \"Title\", \"Name\"."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "required": false,
+          "description": "Shown while there is no text."
+        },
+        {
+          "name": "clearable",
+          "type": "boolean",
+          "required": false,
+          "description": "The text may be emptied. Without it, an emptied field puts the old text back."
+        },
+        {
+          "name": "maxlength",
+          "type": "number",
+          "required": false,
+          "description": "The most characters it takes."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "required": false,
+          "description": "It can only be read now."
+        },
+        {
+          "name": "modelValue",
+          "type": "string",
+          "required": true,
+          "model": "v-model",
+          "description": "The text. It changes when the edit is kept, not at each key."
+        }
+      ],
+      "events": [
+        {
+          "name": "cancel",
+          "type": "[]",
+          "description": "The field was left without a change: Esc, or the same text."
+        }
+      ],
+      "slots": []
+    },
+    {
+      "name": "RHoverCard",
+      "source": "src/components/RHoverCard.vue",
+      "doc": "docs/components/RHoverCard.md",
+      "description": "More about a name or a link, in a card that shows when the pointer rests on\nit or the keyboard reaches it: who a user is, what a model costs. The pointer\ncan go into the card. A finger has no hover, so the card holds nothing that\nis not also behind the link. For a few words use v-tooltip; for something to\npress or fill in, <RPopover>. Renders a .popover placed against the link\n(components.css).",
+      "props": [
+        {
+          "name": "align",
+          "type": "\"start\" | \"end\"",
+          "required": false,
+          "default": "\"start\"",
+          "description": "Which edge of the link the card lines up with."
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "required": false,
+          "default": "400",
+          "description": "Milliseconds the pointer rests on the link before the card shows."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "required": false,
+          "default": "false",
+          "model": "v-model:open",
+          "description": "Whether the card is showing. Optional: without it the card keeps its own state."
+        }
+      ],
+      "events": [],
+      "slots": [
+        {
+          "name": "default",
+          "type": "",
+          "description": "What the card is about: a link, a name."
+        },
+        {
+          "name": "card",
+          "type": "",
+          "description": "What the card holds. It is drawn only while it shows, so it can load what it needs then."
+        }
+      ]
+    },
+    {
       "name": "RMenuHost",
       "source": "src/components/RMenuHost.vue",
       "doc": "docs/components/RMenuHost.md",
@@ -4021,6 +4507,12 @@
           "description": "Puts an action under the list, while something is chosen, that chooses nothing again. Its text, in the user's language: \"Clear\"."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "The options are on their way: a spinner in the list, after those that are here."
+        },
+        {
           "name": "emptyLabel",
           "type": "string",
           "required": false,
@@ -4066,7 +4558,13 @@
           "description": "The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows."
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "name": "open",
+          "type": "[]",
+          "description": "The list was opened: the time to load options that are fetched when they are needed."
+        }
+      ],
       "slots": []
     },
     {
@@ -4275,6 +4773,12 @@
       "doc": "docs/components/RPopover.md",
       "description": "A box that opens against a button and holds anything: a few settings, a\nfilter form. Focus moves into it and Tab stays there; a press\noutside or Esc closes it and focus returns to the button. It starts on the\nelement marked `data-autofocus`, else on the first field or button. For a list of\nactions use useMenu(); for choosing one value use <RSelect>;\nfor a date, <RDatePicker>. Renders a\n.popover placed against the button (components.css).",
       "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "required": false,
+          "description": "What the box is, for a screen reader: \"Filters\"."
+        },
         {
           "name": "align",
           "type": "\"start\" | \"end\"",
@@ -4603,6 +5107,12 @@
           "description": "Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: \"Search models\"."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "The options are on their way: a spinner in the list, after those that are here."
+        },
+        {
           "name": "emptyLabel",
           "type": "string",
           "required": false,
@@ -4654,7 +5164,13 @@
           "description": "The chosen value. `null` means none is chosen: the placeholder shows."
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "name": "open",
+          "type": "[]",
+          "description": "The list was opened: the time to load options that are fetched when they are needed."
+        }
+      ],
       "slots": []
     },
     {
@@ -4855,6 +5371,18 @@
           "description": "The key of the row whose rows the `insert` slot leads; `''` for the top of the table. The row is shown open."
         },
         {
+          "name": "loading",
+          "type": "boolean",
+          "required": false,
+          "description": "The rows are being fetched: a spinner while there are none, and those there are step back."
+        },
+        {
+          "name": "emptyLabel",
+          "type": "string",
+          "required": false,
+          "description": "Said in place of the rows when there are none: \"No runs yet\"."
+        },
+        {
           "name": "virtual",
           "type": "boolean",
           "required": false,
@@ -4909,6 +5437,11 @@
           "name": "actions",
           "type": "{ row: T; depth: number; }",
           "description": "Buttons for a row, at the end of its first column, shown when it is hovered or current. Use small icon buttons (`RButton size=\"sm\"`)."
+        },
+        {
+          "name": "empty",
+          "type": "",
+          "description": "What stands in place of the rows when there are none, for more than the words of `emptyLabel`: an `.empty-state`."
         },
         {
           "name": "insert",
@@ -5019,6 +5552,41 @@
           "required": true,
           "model": "v-model",
           "description": "The tags, in the order they were added."
+        }
+      ],
+      "events": [],
+      "slots": []
+    },
+    {
+      "name": "RTime",
+      "source": "src/components/RTime.vue",
+      "doc": "docs/components/RTime.md",
+      "description": "How long ago something happened, or how soon it will: \"5 minutes ago\",\n\"yesterday\". It moves on by itself while the page is open, and the full date\nand time is its tooltip. After a week it is the date. Where the exact time is\nthe point (a log, an invoice), write it out in a <time>. Renders a <time>.\n\nThe words come from the browser, in the language of `locale` or of the page.\nA page drawn on a server says it a moment earlier, in the server's time zone:\n`data-allow-mismatch` tells Vue so.",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | number | Date",
+          "required": true,
+          "description": "The moment: a `Date`, milliseconds since 1970, or a string `new Date()` reads (ISO 8601)."
+        },
+        {
+          "name": "short",
+          "type": "boolean",
+          "required": false,
+          "description": "As few letters as the language allows, for a narrow column: \"5m ago\"."
+        },
+        {
+          "name": "days",
+          "type": "number",
+          "required": false,
+          "default": "7",
+          "description": "How many days away it is still said in words; further off it is the date."
+        },
+        {
+          "name": "locale",
+          "type": "string",
+          "required": false,
+          "description": "Language of the words, e.g. `zh-CN`. Defaults to the page's."
         }
       ],
       "events": [],
@@ -5225,6 +5793,13 @@
       "returns": []
     },
     {
+      "name": "hotkeyLabel",
+      "source": "src/composables/hotkey.ts",
+      "signature": "hotkeyLabel(keys: string): string",
+      "description": "A key as this device writes it, from what `useHotkey` takes: `mod+k` is\n`Ctrl+K`, and `⌘K` on a Mac. For the .kbd of a button, the `shortcut` of a menu\nitem. A page drawn on a server cannot know the device, and says Ctrl: draw\nthe key once mounted there.",
+      "returns": []
+    },
+    {
       "name": "matchParts",
       "source": "src/composables/match.ts",
       "signature": "matchParts(text: string, query: string): Array<{ text: string, hit: boolean }>",
@@ -5251,11 +5826,11 @@
       "name": "useAnchored",
       "source": "src/composables/anchored.ts",
       "signature": "useAnchored(\n  open: Ref<boolean>,\n  anchor: Ref<HTMLElement | null | undefined>,\n  layer: Ref<HTMLElement | null | undefined>,\n  options: AnchoredOptions = {},\n)",
-      "description": "Places a floating layer against the element that opened it: under it, or\nover it when there is more room there, kept inside the window, and at least\nas wide as the anchor. The layer must be `position: fixed` (the `.floating`\nclass) and should be teleported to <body>, so no scrolling box can clip it.\nIt follows the anchor while the page scrolls or resizes.\n\nBind the returned `style` to the layer. <RSelect> and <RPopover> already do\nthis; use it for a layer of your own (a date picker, a colour picker).",
+      "description": "Places a floating layer against the element that opened it: under it, or\nover it when there is more room there, kept inside the window, and at least\nas wide as the anchor. The layer must be `position: fixed` (the `.floating`\nclass) and should be teleported to <body>, so no scrolling box can clip it.\nIt follows the anchor while the page scrolls, and when either changes size.\n\nBind the returned `style` to the layer. <RSelect> and <RPopover> already do\nthis; use it for a layer of your own (a date picker, a colour picker).",
       "returns": [
         {
           "name": "place",
-          "description": "Recompute the position, after the layer's content changed size."
+          "description": "Recompute the position, after the anchor moved in some other way."
         },
         {
           "name": "style",
@@ -5280,7 +5855,7 @@
       "name": "useConfirm",
       "source": "src/composables/confirm.ts",
       "signature": "useConfirm()",
-      "description": "A question with two answers, as a promise:\n`if (await useConfirm().confirm({ title: 'Delete this?', danger: true })) …`.\nCallable anywhere, not only in setup. Mount one <RConfirmHost /> in the app\nto render it.",
+      "description": "A question with two answers, as a promise:\n`if (await useConfirm().confirm({ title: 'Delete this?', danger: true })) …`.\n`prompt` asks for a line of text the same way: a new name, the name of a new\nfolder. Callable anywhere, not only in setup. Mount one <RConfirmHost /> in\nthe app to render it.",
       "returns": [
         {
           "name": "accept",
@@ -5297,9 +5872,13 @@
         {
           "name": "confirm",
           "description": "Ask. Resolves true when confirmed, false when cancelled or replaced."
+        },
+        {
+          "name": "prompt",
+          "description": "Ask for a line of text. Resolves to it without the spaces around it, or to null when cancelled."
         }
       ],
-      "types": "interface ConfirmOptions {\n  title: string\n  message?: string\n  /** Label of the button that goes ahead. Defaults to <RConfirmHost>'s `confirmLabel`. */\n  confirmLabel?: string\n  /** Label of the button that backs out. Defaults to <RConfirmHost>'s `cancelLabel`. */\n  cancelLabel?: string\n  /** The action destroys something: the confirm button takes the danger tone and focus starts on cancel. */\n  danger?: boolean\n}"
+      "types": "interface ConfirmOptions {\n  title: string\n  message?: string\n  /** Label of the button that goes ahead. Defaults to <RConfirmHost>'s `confirmLabel`. */\n  confirmLabel?: string\n  /** Label of the button that backs out. Defaults to <RConfirmHost>'s `cancelLabel`. */\n  cancelLabel?: string\n  /** The action destroys something: the confirm button takes the danger tone and focus starts on cancel. */\n  danger?: boolean\n  /** The work itself, run when it is confirmed: the dialog stays, its button turning, until the promise settles. When it fails the dialog closes and `confirm` rejects with the error. */\n  action?: () => unknown\n}\n\ninterface PromptOptions extends Omit<ConfirmOptions, 'danger' | 'action'> {\n  /** What is asked for, over the field: \"Name\". */\n  label: string\n  /** What the field starts with, selected. */\n  value?: string\n  /** Shown while the field is empty. */\n  placeholder?: string\n  /** The most characters it takes. */\n  maxlength?: number\n  /** An empty answer is one too. Without it the button waits for some text. */\n  optional?: boolean\n}"
     },
     {
       "name": "useCopy",
@@ -5446,7 +6025,7 @@
           "description": "The menu showing now, or null."
         }
       ],
-      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** Icon class, e.g. `i-jannchie-trash`. */\n  icon?: string\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ntype MenuItem = MenuAction | MenuDivider\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
+      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** Icon class, e.g. `i-jannchie-trash`. */\n  icon?: string\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ninterface MenuHeading {\n  id: string\n  heading: string\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
     },
     {
       "name": "useOutsidePress",
@@ -5503,6 +6082,23 @@
       "signature": "useScheme(options: SchemeOptions = {}): SchemeState",
       "description": "Light and dark. The scheme is the `data-scheme` attribute of <html>, which\ntokens.css reads; this keeps it in step with the user's choice and with the\ndevice. One state for the whole app: the first call decides `storageKey`.\nThe change is instant: colours do not fade from one scheme to the other.\n\nTo avoid a flash of the wrong scheme before the app starts, put\n`schemeScript()` in an inline script in index.html.",
       "returns": []
+    },
+    {
+      "name": "useScrollSpy",
+      "source": "src/composables/scroll-spy.ts",
+      "signature": "useScrollSpy(ids: MaybeRefOrGetter<readonly string[]>, options: ScrollSpyOptions = {})",
+      "description": "Which section of a long page is being read: the last one whose heading has\npassed the top. For the contents beside an article or a long form: give it\nthe ids of the headings, in order, and mark the link of `current` with\n`aria-current=\"true\"`. It listens to whatever scrolls them, a panel or the\npage.",
+      "returns": [
+        {
+          "name": "current",
+          "description": "The id of the section being read, or `''` when none of them is on the page."
+        },
+        {
+          "name": "refresh",
+          "description": "Look again, after the headings were drawn later than their ids were known."
+        }
+      ],
+      "types": "interface ScrollSpyOptions {\n  /** How far under the top of the box a heading counts as reached, in pixels: the height of a sticky header, and a little. Defaults to 96. */\n  offset?: number\n}"
     },
     {
       "name": "useSidebar",
@@ -5565,6 +6161,14 @@
           "description": "Remove a toast now, by the id `show` returned."
         },
         {
+          "name": "hold",
+          "description": "Keep the toasts from leaving while one is read, by its id. <RToastHost> does this for the pointer and the focus."
+        },
+        {
+          "name": "release",
+          "description": "Undo `hold`."
+        },
+        {
           "name": "show",
           "description": "Show a toast. Returns its id."
         },
@@ -5573,7 +6177,19 @@
           "description": "The toasts showing now, oldest first."
         }
       ],
-      "types": "type ToastTone = 'neutral' | 'success' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** Icon class, e.g. `i-jannchie-check`. */\n  icon?: string\n  tone?: ToastTone\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  icon?: string\n  action?: ToastAction\n}"
+      "types": "type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** A second line under the message: which file, why. */\n  description?: string\n  /** Icon class, e.g. `i-jannchie-check`. */\n  icon?: string\n  tone?: ToastTone\n  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */\n  loading?: boolean\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  description?: string\n  loading: boolean\n  icon?: string\n  action?: ToastAction\n}"
+    },
+    {
+      "name": "useUnsavedGuard",
+      "source": "src/composables/unsaved.ts",
+      "signature": "useUnsavedGuard(dirty: MaybeRefOrGetter<boolean>, question: MaybeRefOrGetter<ConfirmOptions>)",
+      "description": "Asks before edits are lost. While `dirty` is true the browser asks before the\ntab is closed or reloaded, in its own words; for a way out inside the app,\n`leave()` asks the question given here and says whether to go. With\nvue-router: `onBeforeRouteLeave(leave)`. The same goes for the button that\ncloses the editor. Needs the <RConfirmHost /> of the app.",
+      "returns": [
+        {
+          "name": "leave",
+          "description": "Resolves true when there is nothing to lose, or the user lets it go."
+        }
+      ]
     },
     {
       "name": "vTooltip",

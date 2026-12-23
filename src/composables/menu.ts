@@ -10,6 +10,8 @@ export interface MenuAction {
   danger?: boolean
   /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */
   shortcut?: string
+  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */
+  checked?: boolean
   /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */
   submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])
   /** What the item does. The menu closes first; a returned promise is awaited. */
@@ -21,7 +23,13 @@ export interface MenuDivider {
   divider: true
 }
 
-export type MenuItem = MenuAction | MenuDivider
+/** A quiet name over the items after it. */
+export interface MenuHeading {
+  id: string
+  heading: string
+}
+
+export type MenuItem = MenuAction | MenuDivider | MenuHeading
 
 export interface MenuRequest {
   /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */

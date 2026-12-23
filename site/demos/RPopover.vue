@@ -7,7 +7,7 @@ const onlyLiked = ref(false)
 </script>
 
 <template>
-  <RPopover>
+  <RPopover label="Filters">
     <template #trigger="{ toggle, attrs }">
       <RButton icon="i-jannchie-filter" v-bind="attrs" @click="toggle">
         Filters

@@ -54,6 +54,8 @@ const model = ref<string | null>('claude-opus-5-5')
 
 ## Notes
 
+- Options fetched when they are needed: start on `open`, and set `loading` until they are
+  here.
 - `label` is read by a screen reader; it is not drawn. A visible label is a
   `.field__label` or `.form-row__label` beside it.
 - The value type follows the options: `SelectOption<Sort>[]` makes `v-model` a `Sort`.
@@ -83,6 +85,7 @@ const model = ref<string | null>('claude-opus-5-5')
 | `label` (required) | `string` |  | What is being chosen, for a screen reader: "Sort by", "Language". |
 | `placeholder` | `string` |  | Shown on the button when the value matches no option. |
 | `searchLabel` | `string` |  | Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search models". |
+| `loading` | `boolean` |  | The options are on their way: a spinner in the list, after those that are here. |
 | `emptyLabel` | `string` |  | Shown in place of the list when the filter matches nothing, in the user's language: "No match". |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. |
 | `wide` | `boolean` |  | Fills the row and reads like an input: for a form field. |
@@ -91,4 +94,10 @@ const model = ref<string | null>('claude-opus-5-5')
 | `align` | `"start" \| "end"` | `"start"` | Which edge of the button the list lines up with. |
 | `disabled` | `boolean` |  | It cannot be opened now. |
 | `v-model` (required) | `T \| null` |  | The chosen value. `null` means none is chosen: the placeholder shows. |
+
+### Events
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `open` | `[]` | The list was opened: the time to load options that are fetched when they are needed. |
 <!-- api:end -->

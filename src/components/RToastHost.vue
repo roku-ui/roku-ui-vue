@@ -10,7 +10,7 @@ withDefaults(defineProps<{
   position: 'top',
 })
 
-const { toasts, dismiss } = useToast()
+const { toasts, dismiss, hold, release } = useToast()
 </script>
 
 <template>
@@ -27,16 +27,32 @@ const { toasts, dismiss } = useToast()
           v-for="toast in toasts"
           :key="toast.id"
           class="toast"
-          :class="toast.tone === 'neutral' ? undefined : `toast--${toast.tone}`"
+          :class="[{ 'toast--tall': toast.description }, toast.tone === 'neutral' ? undefined : `toast--${toast.tone}`]"
+          :role="toast.tone === 'danger' ? 'alert' : undefined"
           @click="dismiss(toast.id)"
+          @pointerenter="hold(toast.id)"
+          @pointerleave="release(toast.id)"
+          @focusin="hold(toast.id)"
+          @focusout="release(toast.id)"
         >
           <span
-            v-if="toast.icon"
+            v-if="toast.loading"
+            class="spinner"
+            aria-hidden="true"
+          />
+          <span
+            v-else-if="toast.icon"
             class="toast__icon"
             :class="toast.icon"
             aria-hidden="true"
           />
-          <span class="toast__message">{{ toast.message }}</span>
+          <span class="toast__text">
+            <span class="toast__message">{{ toast.message }}</span>
+            <span
+              v-if="toast.description"
+              class="toast__description"
+            >{{ toast.description }}</span>
+          </span>
           <button
             v-if="toast.action"
             type="button"

@@ -38,6 +38,10 @@ const props = withDefaults(defineProps<{
   size?: 'sm' | 'md' | 'lg'
   /** Narrow the list to the options containing what was typed. Turn it off when the app narrows them itself (a search on the server). */
   filter?: boolean
+  /** The options are on their way: a spinner at the foot of the list. For a search on the server, with `filter` off. */
+  loading?: boolean
+  /** Said in the list when nothing matches what was typed: "No such model. It is used as typed." Without it the list closes. */
+  emptyLabel?: string
   /** Nothing can be entered now. */
   disabled?: boolean
 }>(), {
@@ -67,14 +71,15 @@ const shown = computed<ComboboxOption[]>(() => {
   return all.filter(option => `${option.value} ${option.group ?? ''}`.toLowerCase().includes(text))
 })
 const starts = computed(() => groupStarts(shown.value))
+const saysEmpty = computed(() => Boolean(props.emptyLabel) && !props.loading && typed.value && model.value.trim() !== '' && shown.value.length === 0)
 
 const { id, wanted, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlight, move, step, onFocusout } = useListbox({
   root,
   list,
   count: () => shown.value.length,
   disabled: index => Boolean(shown.value[index]?.disabled),
-  // With nothing to offer there is no list: the field is a plain text field.
-  when: () => shown.value.length > 0,
+  // With nothing to offer or to say there is no list: the field is a plain text field.
+  when: () => shown.value.length > 0 || props.loading || saysEmpty.value,
   controlDisabled: () => props.disabled,
 })
 
@@ -197,6 +202,7 @@ function onKeydown(event: KeyboardEvent): void {
           :style="[style, font]"
           role="listbox"
           :aria-label="label"
+          :aria-busy="loading || undefined"
           @mousedown.prevent
         >
           <template
@@ -234,6 +240,23 @@ function onKeydown(event: KeyboardEvent): void {
               />
             </li>
           </template>
+          <li
+            v-if="loading || saysEmpty"
+            class="menu__item"
+            role="option"
+            aria-selected="false"
+            aria-disabled="true"
+          >
+            <span
+              v-if="loading"
+              class="spinner"
+              aria-hidden="true"
+            />
+            <span
+              v-else
+              class="menu__label"
+            >{{ emptyLabel }}</span>
+          </li>
         </ul>
       </Transition>
     </Teleport>

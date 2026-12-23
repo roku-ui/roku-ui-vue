@@ -12,6 +12,8 @@ import { useFocusTrap } from '../composables/focus'
 import { useLayer, useOutsidePress } from '../composables/layers'
 
 const props = withDefaults(defineProps<{
+  /** What the box is, for a screen reader: "Filters". */
+  label?: string
   /** Which edge of the button the box lines up with. */
   align?: 'start' | 'end'
   /** The wrapper fills the row (when the button inside does). */
@@ -86,6 +88,7 @@ function onKeydown(event: KeyboardEvent): void {
           class="popover floating"
           :style="style"
           role="dialog"
+          :aria-label="label"
           tabindex="-1"
           @keydown="onKeydown"
         >

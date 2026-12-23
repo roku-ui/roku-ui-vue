@@ -23,7 +23,7 @@ Then ask from anywhere:
 <script setup lang="ts">
 import { RButton, useConfirm, useToast } from '@roku-ui/vue'
 
-const { confirm } = useConfirm()
+const { confirm, prompt } = useConfirm()
 const toast = useToast()
 
 async function publish(): Promise<void> {
@@ -43,9 +43,18 @@ async function remove(): Promise<void> {
     message: 'Its tracks stay in the library.',
     confirmLabel: 'Delete',
     danger: true,
+    // The dialog stays until it is done.
+    action: () => new Promise(resolve => setTimeout(resolve, 1000)),
   })
   if (yes) {
     toast.show('Deleted')
+  }
+}
+
+async function rename(): Promise<void> {
+  const name = await prompt({ title: 'Rename this playlist', label: 'Name', value: 'Road trip', confirmLabel: 'Rename' })
+  if (name !== null) {
+    toast.show(`Renamed to ${name}`)
   }
 }
 </script>
@@ -53,6 +62,9 @@ async function remove(): Promise<void> {
 <template>
   <RButton @click="publish">
     Publish
+  </RButton>
+  <RButton @click="rename">
+    Rename
   </RButton>
   <RButton variant="danger" @click="remove">
     Delete
@@ -65,6 +77,9 @@ async function remove(): Promise<void> {
 
 - With `danger: true` the confirm button takes the danger tone and focus starts on
   cancel, so a stray Enter destroys nothing.
+- With an `action` the dialog stays while it runs, its button turning, and cannot be left.
+  When the action fails the dialog closes and `confirm` rejects: catch it and say why.
+- `prompt` asks for a line of text and resolves to it, or to `null` when cancelled.
 - A second question replaces a pending one, which resolves `false`.
 
 ## API

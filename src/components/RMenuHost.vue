@@ -59,7 +59,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 const visible = computed(() => request.value !== null)
 
 function isAction(item: MenuItem | undefined): item is MenuAction {
-  return item !== undefined && !('divider' in item)
+  return item !== undefined && !('divider' in item) && !('heading' in item)
 }
 
 function isSelectable(item: MenuItem | undefined): item is MenuAction {
@@ -464,7 +464,14 @@ onBeforeUnmount(() => {
             :key="item.id"
           >
             <li
-              v-if="!isAction(item)"
+              v-if="'heading' in item"
+              class="menu__group"
+              role="presentation"
+            >
+              {{ item.heading }}
+            </li>
+            <li
+              v-else-if="!isAction(item)"
               class="menu__divider"
               role="separator"
             />
@@ -478,7 +485,8 @@ onBeforeUnmount(() => {
                 'is-parent': path[level] === index && path.length > level + 1,
               }"
               :data-index="index"
-              role="menuitem"
+              :role="item.checked === undefined ? 'menuitem' : 'menuitemcheckbox'"
+              :aria-checked="item.checked"
               :aria-disabled="item.disabled || undefined"
               :aria-haspopup="item.submenu ? 'menu' : undefined"
               :aria-expanded="item.submenu ? path[level] === index : undefined"
@@ -495,6 +503,11 @@ onBeforeUnmount(() => {
                 v-if="item.shortcut"
                 class="menu__shortcut"
               >{{ item.shortcut }}</span>
+              <span
+                v-if="item.checked"
+                class="menu__check ri ri-check"
+                aria-hidden="true"
+              />
               <span
                 v-if="item.submenu"
                 class="menu__caret ri ri-chevron-right"

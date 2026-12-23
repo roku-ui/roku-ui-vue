@@ -194,6 +194,26 @@
   border-radius: 50%;
 }
 
+/* The people of one thing, their .avatar overlapping: who edits it, who is in it.
+   Say how many more there are in a last one, and name them all in its label.
+   <span class="avatar-group" role="img" aria-label="Ana, Ben and 4 more">
+     <span class="avatar avatar--round">A</span>
+     <span class="avatar avatar--round">B</span>
+     <span class="avatar avatar--round num">+4</span>
+   </span> */
+.avatar-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.avatar-group > .avatar {
+  box-shadow: 0 0 0 2px var(--ground, var(--surface));
+}
+
+.avatar-group > .avatar + .avatar {
+  margin-inline-start: -0.375rem;
+}
+
 /* ==========================================================================
    App shell
    ========================================================================== */
@@ -571,6 +591,95 @@
     margin-top: -0.5rem;
     border-top: 0;
   }
+}
+
+/* The tabs of a phone app, in a .shell__bottom: three to five places, each an icon
+   over a word, in place of the sidebar on a narrow screen. Links, the current one with
+   aria-current="page"; a button for one that opens something.
+   <nav class="tabbar" aria-label="Navigation" style="width: 22rem">
+     <a class="tabbar__item" href="#" aria-current="page"><span class="ri ri-star" aria-hidden="true"></span>Library</a>
+     <a class="tabbar__item" href="#"><span class="ri ri-search" aria-hidden="true"></span>Search</a>
+     <a class="tabbar__item" href="#"><span class="ri ri-clock" aria-hidden="true"></span>History</a>
+   </nav> */
+.tabbar {
+  display: flex;
+  height: 3.5rem;
+}
+
+/* One place of a .tabbar: an icon, then its name in a word. */
+.tabbar__item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0.5625rem 0.25rem 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--text-3);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--duration-fast) var(--ease);
+}
+
+.tabbar__item > :is(.ri, [class^='i-'], [class*=' i-']) {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+}
+
+.tabbar__item:hover,
+.tabbar__item.is-active,
+.tabbar__item[aria-current='page'] {
+  color: var(--text);
+}
+
+.tabbar__item:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The place one is at: a filled block behind its icon. */
+.tabbar__item.is-active::before,
+.tabbar__item[aria-current='page']::before {
+  position: absolute;
+  top: 0.3125rem;
+  left: 50%;
+  z-index: -1;
+  width: 3rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--fill-active);
+  content: '';
+  transform: translateX(-50%);
+}
+
+/* The first link of the page: past the sidebar to what the page is about, for the
+   keyboard. Out of sight until Tab reaches it. Give the <main> an id and tabindex="-1".
+   <a class="skip-link" href="#main">Skip to content</a> */
+.skip-link {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: var(--z-toast);
+  padding: 0.4375rem 0.75rem;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-md);
+  background: var(--pop);
+  box-shadow: var(--shadow-pop);
+  font-weight: 500;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -1190,6 +1299,32 @@
   }
 }
 
+/* Buttons that belong together, joined: an action and the menu of its variants (a
+   split button), previous and next. To choose one of a few, use <RSegmented>.
+   <div class="btn-group" role="group" aria-label="Export">
+     <button type="button" class="btn">Export</button>
+     <button type="button" class="icon-btn icon-btn--filled" aria-label="Other formats" aria-haspopup="menu"><span class="ri ri-chevron-down" aria-hidden="true"></span></button>
+   </div> */
+.btn-group {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.btn-group > :is(.btn, .icon-btn):not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.btn-group > :is(.btn, .icon-btn):not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* The ring of the one with the focus lies over its neighbours. */
+.btn-group > :focus-visible {
+  z-index: 1;
+}
+
 /* ==========================================================================
    Fields
    ========================================================================== */
@@ -1312,13 +1447,105 @@ textarea.input {
   color: var(--text-3);
 }
 
+/* A button that stands where a search field would and opens the search of the
+   whole app (RCommand): in a page header or at the top of a sidebar. It says what
+   can be found and which key opens it. To filter what is on the page, use a
+   .search-field, which is typed in.
+   <button type="button" class="search-trigger" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+     <span class="i-jannchie-search" aria-hidden="true"></span>
+     <span class="search-trigger__text">Search pages and people</span>
+     <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+   </button> */
+.search-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 15rem;
+  min-width: 0;
+  max-width: 100%;
+  height: 2rem;
+  padding: 0 0.3125rem 0 0.625rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: inherit;
+  text-align: start;
+  color: var(--text-3);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease);
+}
+
+.search-trigger > :is(.ri, [class^='i-'], [class*=' i-']) {
+  flex-shrink: 0;
+  font-size: 1rem;
+}
+
+.search-trigger:hover {
+  background: var(--fill-hover);
+  color: var(--text-2);
+}
+
+/* The key sits on a fill already. */
+.search-trigger > .kbd {
+  flex-shrink: 0;
+  background: var(--fill-active);
+}
+
+/* What can be found, as a placeholder says it. It is the name of the button too. */
+.search-trigger__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In a header: below 768px only the icon is left, as wide as an icon button. */
+@media (max-width: 767.98px) {
+  .search-trigger--collapse {
+    justify-content: center;
+    width: 2rem;
+    padding: 0;
+    background: transparent;
+    color: var(--text-2);
+  }
+
+  /* Out of sight, still the name of the button. */
+  .search-trigger--collapse > .search-trigger__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .search-trigger--collapse > .kbd {
+    display: none;
+  }
+}
+
 @media (pointer: coarse) {
   .input {
     min-height: 2.5rem;
   }
 
-  .search-field {
+  .search-field,
+  .search-trigger {
     height: 2.5rem;
+  }
+
+  /* A phone has no keys to press. */
+  .search-trigger > .kbd {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) and (max-width: 767.98px) {
+  .search-trigger--collapse {
+    width: 2.5rem;
   }
 }
 
@@ -1890,6 +2117,8 @@ textarea.input {
 
 /* The name of the month. Pressed, it opens the months of the year. */
 .calendar__title {
+  display: inline-flex;
+  align-items: center;
   height: 1.75rem;
   padding: 0 0.5rem;
   border: none;
@@ -1898,10 +2127,13 @@ textarea.input {
   font: inherit;
   font-weight: 500;
   color: var(--text);
+}
+
+.calendar__title:where(button) {
   cursor: pointer;
 }
 
-.calendar__title:hover,
+.calendar__title:hover:where(button),
 .calendar__title[aria-expanded='true'] {
   background: var(--fill-hover);
 }
@@ -1987,6 +2219,10 @@ textarea.input {
   background: currentColor;
 }
 
+.calendar__month.is-between {
+  background: var(--fill-hover);
+}
+
 .calendar__day.is-selected,
 .calendar__month.is-selected {
   background: var(--accent);
@@ -2001,7 +2237,7 @@ textarea.input {
   height: calc(1.75rem + 6 * 2rem + 8px);
 }
 
-/* A month among the twelve. */
+/* A month among the twelve; `is-between` while it lies between the ends of a range. */
 .calendar__month {
   padding: 0;
   border: none;
@@ -2010,6 +2246,36 @@ textarea.input {
   font: inherit;
   color: var(--text);
   cursor: pointer;
+}
+
+/* Beside the calendar of a date picker: the choices made with one press, in a row
+   over it where the window is narrow. */
+.calendar__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  max-width: 17rem;
+  padding: 0.375rem 0.375rem 0;
+}
+
+.calendar__presets > .btn {
+  justify-content: flex-start;
+}
+
+@media (min-width: 640px) {
+  .popover:has(> .calendar__presets) {
+    display: grid;
+    grid-template-columns: auto auto;
+    max-width: calc(100vw - 1rem);
+  }
+
+  .calendar__presets {
+    flex-flow: column nowrap;
+    grid-row: 1 / span 2;
+    min-width: 7rem;
+    padding: 0.375rem;
+    border-inline-end: 1px solid var(--line);
+  }
 }
 
 /* Under the calendar of a date picker: the button that empties it. */
@@ -2052,6 +2318,181 @@ textarea.input {
 
   .number-field:has(> .number-field__unit):has(> .number-field__step) > .input {
     padding-right: 7rem;
+  }
+}
+
+/* A field with fixed text at its start or end, or a button in it: https://, a domain,
+   a currency. The text is not part of the value. A number with a unit is an
+   <RNumberField>.
+   <label class="input-group" style="width: 18rem">
+     <span class="input-group__text">https://</span>
+     <input class="input" aria-label="Address" value="roku-ui.com">
+   </label> */
+.input-group {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+  cursor: text;
+  transition:
+    background-color var(--duration-fast) var(--ease),
+    box-shadow var(--duration-fast) var(--ease);
+}
+
+.input-group:hover:not(:has(> .input:disabled)) {
+  background: var(--fill-hover);
+}
+
+.input-group:has(> .input:focus) {
+  background: var(--fill);
+  box-shadow: var(--focus-ring);
+}
+
+.input-group:has(> .input:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.input-group:has(> .input[aria-invalid='true']) {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+/* The group draws the fill and the ring. */
+.input-group > .input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.input-group > .icon-btn {
+  margin-inline: 0.125rem;
+}
+
+/* What stands before or after what is typed. */
+.input-group__text {
+  flex-shrink: 0;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.input-group__text:first-child {
+  padding-inline-start: 0.625rem;
+}
+
+.input-group__text:last-child {
+  padding-inline-end: 0.625rem;
+}
+
+.input-group__text + .input {
+  padding-inline-start: 0.125rem;
+}
+
+.input-group > .input:has(+ .input-group__text) {
+  padding-inline-end: 0.25rem;
+}
+
+/* Text to take away, with the button that copies it: an address, a command, an id. It
+   wraps, and one press selects all of it. A secret is an <RSecretField>.
+   <div class="copy-field" style="width: 20rem">
+     <code class="copy-field__text">pnpm add @roku-ui/vue</code>
+     <button type="button" class="icon-btn icon-btn--sm" aria-label="Copy"><span class="ri ri-copy" aria-hidden="true"></span></button>
+   </div> */
+.copy-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-height: 2rem;
+  padding: 0.125rem 0.125rem 0.125rem 0.625rem;
+  border-radius: var(--radius-md);
+  background: var(--fill);
+}
+
+/* The text itself. */
+.copy-field__text {
+  flex: 1;
+  min-width: 0;
+  padding-block: 0.3125rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* The box of an <REditable>. */
+.editable {
+  display: inline-flex;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* A heading that cuts its text would cut the field's edge too: the text cuts itself. */
+.page-title:has(> .editable) {
+  overflow: visible;
+}
+
+/* Its text while it is only read: a button that turns to a field. It looks like the
+   text around it until the pointer or the keyboard is on it. */
+.editable__text,
+.editable__input {
+  min-width: 0;
+  /* As far out as the margins below. */
+  max-width: calc(100% + 0.75rem);
+  margin: -0.125rem -0.375rem;
+  padding: 0.125rem 0.375rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  color: inherit;
+}
+
+.editable__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.editable__text:hover:where(:enabled) {
+  background: var(--fill-hover);
+}
+
+.editable__text:disabled {
+  cursor: default;
+}
+
+/* Nothing in it yet: the placeholder stands there. */
+.editable__text--empty {
+  color: var(--text-3);
+}
+
+/* The field, as wide as what is in it. */
+.editable__input {
+  width: 16rem;
+  field-sizing: content;
+  background: var(--fill);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+@supports (field-sizing: content) {
+  .editable__input {
+    width: auto;
+    min-width: 6rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .input-group {
+    min-height: 2.5rem;
   }
 }
 
@@ -3284,6 +3725,24 @@ td.table__name {
   padding-block: 0.125rem;
 }
 
+/* The row in place of the rows while there are none: a spinner, or what `emptyLabel` says. */
+.table__blank {
+  cursor: default;
+}
+
+.table tbody tr.table__blank > td {
+  height: 6rem;
+  background: transparent;
+  text-align: center;
+  vertical-align: middle;
+  color: var(--text-3);
+}
+
+/* Fetched again: the old rows stand back until the new ones are here. */
+.table[aria-busy='true'] > tbody:not(:has(> .table__blank)) {
+  opacity: 0.5;
+}
+
 @container table (width < 30rem) {
   /* A column left out where the table is narrower than 30rem. */
   .table__cell--sm {
@@ -3424,6 +3883,133 @@ td.table__name {
   min-height: 0;
   padding: 0.25rem 1rem 2rem;
   overflow-y: auto;
+}
+
+/* The facts of one thing, a name and a value each: the detail of a row, what a file is.
+   To compare the same facts of several things, use a .table.
+   <dl class="data-list" style="width: 18rem">
+     <dt>Format</dt><dd>FLAC, 24 bit</dd>
+     <dt>Added</dt><dd class="num">12 March 2026</dd>
+     <dt>Source</dt><dd><a class="text-link" href="#">Bandcamp</a></dd>
+   </dl> */
+.data-list {
+  display: grid;
+  grid-template-columns: fit-content(40%) minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.data-list > dt {
+  color: var(--text-3);
+}
+
+.data-list > dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* What happened to a thing, in order: the history of an order, of a build. Steps one
+   goes through oneself are .steps.
+   <ol class="timeline">
+     <li class="timeline__item"><span class="timeline__mark" aria-hidden="true"><span class="dot dot--success"></span></span><div class="timeline__body"><span class="timeline__title">Deployed</span><time class="timeline__time">14:02</time></div></li>
+     <li class="timeline__item"><span class="timeline__mark" aria-hidden="true"><span class="dot"></span></span><div class="timeline__body"><span class="timeline__title">Built in 48 s</span><time class="timeline__time">14:01</time></div></li>
+   </ol> */
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One thing that happened. */
+.timeline__item {
+  position: relative;
+  display: flex;
+  gap: 0.625rem;
+  padding-bottom: 1rem;
+}
+
+.timeline__item:last-child {
+  padding-bottom: 0;
+}
+
+.timeline__item:not(:last-child)::after {
+  position: absolute;
+  top: 1.375rem;
+  bottom: 0.0625rem;
+  left: calc(0.625rem - 0.5px);
+  width: 1px;
+  background: var(--line-2);
+  content: '';
+}
+
+/* What kind of thing it was: a .dot or an icon. */
+.timeline__mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.3125rem;
+  font-size: 1rem;
+  color: var(--text-3);
+}
+
+/* Its title and time in a row, and what more there is to say under them. */
+.timeline__body {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  min-width: 0;
+  color: var(--text-2);
+}
+
+/* What happened, in a few words. */
+.timeline__title {
+  color: var(--text);
+}
+
+/* When: an <RTime>, or a <time>. */
+.timeline__time {
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* What can be done with the selected rows, over the foot of the list while there are
+   any: how many, the actions, and a way to select none. The last child of what scrolls
+   the list. Add .popover, whose box it takes, and announce the count.
+   <div class="selection-bar popover" role="toolbar" aria-label="Selected rows">
+     <span class="selection-bar__count" role="status">3 selected</span>
+     <button type="button" class="btn btn--ghost btn--sm">Add to playlist</button>
+     <button type="button" class="btn btn--danger btn--sm">Delete</button>
+     <button type="button" class="icon-btn icon-btn--sm" aria-label="Select none"><span class="ri ri-x" aria-hidden="true"></span></button>
+   </div> */
+.selection-bar {
+  position: sticky;
+  bottom: 0.75rem;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: calc(100% - 1.5rem);
+  margin: 0.75rem auto 0;
+  padding: 0.3125rem 0.3125rem 0.3125rem 0.75rem;
+}
+
+/* How many are selected. */
+.selection-bar__count {
+  margin-inline-end: 0.5rem;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -3702,6 +4288,27 @@ td.table__name {
 .offscreen {
   content-visibility: auto;
   contain-intrinsic-size: auto var(--offscreen-size, 40rem);
+}
+
+/* The box of an <RClamp>: a long text cut to a few lines, with a button that shows the
+   rest. */
+.clamp {
+  min-width: 0;
+}
+
+/* The text. --clamp-lines is how many lines of it show. */
+.clamp__text {
+  max-height: calc(var(--clamp-lines) * 1lh);
+  overflow: hidden;
+}
+
+.clamp__text.is-open {
+  max-height: none;
+}
+
+/* Shows the rest, or cuts it again. */
+.clamp__more {
+  margin-top: 0.25rem;
 }
 
 /* ==========================================================================
@@ -4286,6 +4893,7 @@ button.activity[aria-expanded='true'] {
   min-height: 0;
   padding: 0.25rem 1.25rem 1.25rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* A dialog that is only a title and its actions. */
@@ -4299,6 +4907,15 @@ button.activity[aria-expanded='true'] {
   font-size: 0.875rem;
   line-height: 1.55;
   color: var(--text-2);
+}
+
+/* The `description` of an <RDialog>, over what the dialog holds. */
+.dialog__description {
+  margin-bottom: 1rem;
+}
+
+.dialog__description:last-child {
+  margin-bottom: 0;
 }
 
 /* The actions, right-aligned, the main one last. */
@@ -4889,7 +5506,8 @@ button.menu__item--danger:hover {
   color: var(--text-3);
 }
 
-.menu__shortcut + .menu__caret {
+.menu__shortcut + .menu__caret,
+.menu__shortcut + .menu__check {
   margin-left: 0;
 }
 
@@ -5288,6 +5906,11 @@ button.menu__item--danger:hover {
   color: var(--success);
 }
 
+/* Something to know before it goes wrong: a quota nearly used up. */
+.toast--warning > .toast__icon {
+  color: var(--warning);
+}
+
 /* Something failed: the icon turns red. */
 .toast--danger > .toast__icon {
   color: var(--danger);
@@ -5300,6 +5923,27 @@ button.menu__item--danger:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The message, and the line under it when there is one. */
+.toast__text {
+  display: grid;
+  min-width: 0;
+}
+
+/* The second line of a toast: which file, why. It wraps. */
+.toast__description {
+  max-width: 28rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+/* A toast of two lines or more: a pill no longer. */
+.toast--tall {
+  padding-block: 0.5rem;
+  border-radius: var(--radius-lg);
 }
 
 /* What follows the message: undo, open. */
@@ -5344,6 +5988,11 @@ button.menu__item--danger:hover {
 
 .toast-move {
   transition: transform var(--duration-base) var(--ease);
+}
+
+/* The box of an <RHoverCard>: more about a name or a link under the pointer. */
+.hover-card {
+  padding: 0.75rem;
 }
 
 /* ==========================================================================
@@ -5754,6 +6403,21 @@ button.menu__item--danger:hover {
   }
 }
 
+/* How far a piece of work has got, in the room of an icon: in a row, in a button, beside a
+   word. --value is the percentage; font-size sizes it. Where there is a line of room, use
+   .progress.
+   <span class="progress-ring" role="progressbar" aria-label="Uploading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" style="--value: 40"></span> */
+.progress-ring {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--value, 0) * 1%), var(--groove) 0);
+  font-size: 1rem;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 0.17em), #000 calc(100% - 0.14em));
+}
+
 /* How many are waiting: unread messages, open requests. Past 99 write "99+".
    <span class="badge">3</span>
    <span class="badge badge--danger">12</span> */
@@ -6018,4 +6682,152 @@ button.step__body:hover {
 
 .empty-state > .btn {
   margin-top: 1rem;
+}
+
+/* ==========================================================================
+   High contrast
+   ========================================================================== */
+
+/* With a contrast theme (Windows) the browser drops every background and shadow
+   and draws text and borders in the colours of the user. What only a fill told
+   apart gets a border, what is chosen gets the user's own highlight, and what is
+   drawn with a background (icons, dots, bars) keeps it. */
+@media (forced-colors: active) {
+  .ri,
+  .dot,
+  .swatch,
+  .spinner,
+  .stack-bar,
+  .progress-ring,
+  .checkbox:checked,
+  .checkbox:indeterminate,
+  .radio:checked,
+  span:is([class^='i-'], [class*=' i-']) {
+    forced-color-adjust: none;
+  }
+
+  .ri,
+  .spinner,
+  span:is([class^='i-'], [class*=' i-']) {
+    color: var(--ink, CanvasText);
+  }
+
+  .timeline__item::after,
+  .step::after,
+  .menu__divider {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .btn,
+  .icon-btn--filled,
+  .icon-btn--primary,
+  .icon-btn--danger,
+  .input,
+  .input-group,
+  .copy-field,
+  .select-trigger,
+  .search-trigger,
+  .search-field,
+  .tag-field,
+  .dropzone,
+  .menu__box,
+  .segmented,
+  .chip,
+  .switch,
+  .checkbox,
+  .radio,
+  .badge,
+  .kbd,
+  .avatar,
+  .progress,
+  .panel,
+  .editable__input,
+  .pin-field__box {
+    border: 1px solid ButtonBorder;
+  }
+
+  .btn--ghost,
+  .input-group > .input {
+    border-color: Canvas;
+  }
+
+  /* A focus ring that is a shadow is dropped with the shadows. */
+  :is(.input, .editable__input):focus,
+  :is(.search-field, .tag-field):focus-within,
+  .pin-field__box.is-active,
+  .dropzone:has(input:focus-visible),
+  .input-group:has(> .input:focus) {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+
+  .input-group > .input:focus {
+    outline: none;
+  }
+
+  /* What is chosen, or current. */
+  :is(.btn, .icon-btn, .chip, .segmented__option):is(.is-active, [aria-pressed='true'], [aria-selected='true'], [aria-current='page']),
+  .tabs__tab:is([aria-selected='true'], [aria-current='page']),
+  .pagination__item[aria-current='page'],
+  .menu__item.is-active,
+  .command__item.is-active,
+  .list-row:is(.is-selected, [aria-selected='true']),
+  .tree__row:is(.is-current, [aria-selected='true']),
+  .table tbody tr:is(.is-current, .is-selected, [aria-selected='true']) > td,
+  :is(.calendar__day, .calendar__month).is-selected,
+  .menu__item[aria-selected='true'] > .menu__box,
+  .switch[aria-checked='true'] {
+    --ink: HighlightText;
+
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .tabbar__item:is(.is-active, [aria-current='page'])::before {
+    border: 1px solid Highlight;
+  }
+
+  .slider {
+    --slider-fill: Highlight;
+  }
+
+  .menu__item[aria-selected='true'] > .menu__box::after {
+    background: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .switch__thumb,
+  .progress__fill,
+  .slider {
+    forced-color-adjust: none;
+  }
+
+  .switch__thumb {
+    background: ButtonText;
+  }
+
+  .switch[aria-checked='true'] .switch__thumb {
+    background: HighlightText;
+  }
+
+  .progress__fill {
+    background: Highlight;
+  }
+
+  .checkbox:checked,
+  .checkbox:indeterminate,
+  .radio:checked {
+    background: Highlight;
+  }
+
+  :is(.checkbox:checked, .checkbox:indeterminate)::after {
+    background: HighlightText;
+  }
+
+  :is(:disabled, [aria-disabled='true']) {
+    color: GrayText;
+    opacity: 1;
+  }
 }

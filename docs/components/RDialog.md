@@ -118,6 +118,7 @@ function create(): void {
 | Prop | Type | Default | Use |
 | --- | --- | --- | --- |
 | `title` (required) | `string` |  | The dialog's name: its heading, and what a screen reader announces. |
+| `description` | `string` |  | A sentence under the title that says what it is about; a screen reader reads it after the title. |
 | `size` | `"sm" \| "md" \| "lg" \| "xl" \| "full"` | `"md"` | `sm` for a short question, `lg` for a form with several fields, `xl` for something read at length: a preview, a table, a diff, `full` for the whole window. |
 | `placement` | `"center" \| "right" \| "left" \| "bottom"` | `"center"` | Where it sits: the middle of the window, a drawer the height of the window at its `right` or `left`, or a sheet at the `bottom`. |
 | `closeLabel` | `string` |  | Name of the close button in the header, in the user's language. Without it there is no close button. |

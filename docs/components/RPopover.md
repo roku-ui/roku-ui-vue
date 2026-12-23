@@ -20,7 +20,7 @@ const onlyLiked = ref(false)
 </script>
 
 <template>
-  <RPopover>
+  <RPopover label="Filters">
     <template #trigger="{ toggle, attrs }">
       <RButton icon="i-jannchie-filter" v-bind="attrs" @click="toggle">
         Filters
@@ -48,6 +48,7 @@ const onlyLiked = ref(false)
 
 ## Notes
 
+- Give it a `label`: a screen reader says it when the focus moves in.
 - Bind `attrs` to the trigger: it carries `aria-expanded` and `aria-controls`.
 - The box has no padding of its own: the content decides (a list goes edge to edge, a
   form takes `0.75rem`).
@@ -60,6 +61,7 @@ const onlyLiked = ref(false)
 
 | Prop | Type | Default | Use |
 | --- | --- | --- | --- |
+| `label` | `string` |  | What the box is, for a screen reader: "Filters". |
 | `align` | `"start" \| "end"` | `"start"` | Which edge of the button the box lines up with. |
 | `wide` | `boolean` |  | The wrapper fills the row (when the button inside does). |
 | `v-model:open` | `boolean` | `false` | Whether the box is showing. Optional: without it the popover keeps its own state. |

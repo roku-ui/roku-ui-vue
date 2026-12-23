@@ -13,11 +13,11 @@
 // .shell__scrim while the drawer is open (components.css). With a `header` or a
 // `footer` those rows stay, and what is between them scrolls.
 import { computed, ref, watch } from 'vue'
-import { focusableIn, useFocusTrap } from '../composables/focus'
-import { useLayer } from '../composables/layers'
+import { focusableIn } from '../composables/focus'
 import { useMediaQuery } from '../composables/media'
 import { useSidebar } from '../composables/sidebar'
 import { vTooltip } from '../composables/tooltip'
+import { useModal } from '../utils/modal'
 
 defineOptions({ inheritAttrs: false })
 
@@ -89,9 +89,7 @@ watch([open, wide], () => {
   }
 }, { immediate: true, flush: 'sync' })
 
-useLayer(drawer)
-
-const { onKeydown: trapTab } = useFocusTrap(drawer, side, {
+const { onKeydown: trapTab } = useModal(drawer, side, {
   initialFocus: () => side.value && firstStop(side.value),
 })
 

@@ -40,6 +40,8 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   /** Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search models". */
   searchLabel?: string
+  /** The options are on their way: a spinner in the list, after those that are here. */
+  loading?: boolean
   /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
   emptyLabel?: string
   /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
@@ -59,6 +61,11 @@ const props = withDefaults(defineProps<{
   align: 'start',
 })
 
+const emit = defineEmits<{
+  /** The list was opened: the time to load options that are fetched when they are needed. */
+  open: []
+}>()
+
 /** The chosen value. `null` means none is chosen: the placeholder shows. */
 const model = defineModel<T | null>({ required: true })
 
@@ -75,12 +82,14 @@ const shown = computed(() => filterOptions(props.options, query.value))
 const current = computed(() => props.options.find(option => option.value === model.value))
 const starts = computed(() => groupStarts(shown.value))
 
-const { id, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlight, move, next, typeAhead, onFocusout } = useListbox({
+const { id, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlightStart, move, typeAhead, onFocusout } = useListbox({
   root,
   list: layer,
   count: () => shown.value.length,
   disabled: index => Boolean(shown.value[index]?.disabled),
   label: index => shown.value[index]!.label,
+  // While a filter is typed, its best match.
+  start: () => query.value ? -1 : shown.value.findIndex(option => option.value === model.value),
   align: () => props.align,
   controlDisabled: () => props.disabled,
   trigger,
@@ -89,20 +98,14 @@ const { id, open, active, font, style, ime, optionId, groupId, show: drop, hide,
 const activeId = computed(() => open.value && active.value !== -1 ? optionId(active.value) : undefined)
 
 // What was highlighted may be gone: start again from the first match.
-watch(query, highlightChosen)
-
-/** Highlight the chosen option, or the first that can be chosen while a filter is typed or none is. */
-function highlightChosen(): void {
-  const chosen = query.value ? -1 : shown.value.findIndex(option => option.value === model.value)
-  highlight(chosen === -1 ? next(-1, 1) : chosen)
-}
-
+watch(query, highlightStart)
 function show(): void {
   if (!drop()) {
     return
   }
+  emit('open')
   query.value = ''
-  highlightChosen()
+  highlightStart()
   if (searchable.value) {
     void nextTick(() => search.value?.focus())
   }
@@ -259,6 +262,7 @@ function onKeydown(event: KeyboardEvent): void {
             :style="font"
             role="listbox"
             :aria-label="label"
+            :aria-busy="loading || undefined"
             @mousedown.prevent
           >
             <template
@@ -298,7 +302,16 @@ function onKeydown(event: KeyboardEvent): void {
             </template>
           </ul>
           <p
-            v-if="shown.length === 0 && emptyLabel"
+            v-if="loading"
+            class="select-list__empty"
+          >
+            <span
+              class="spinner"
+              aria-hidden="true"
+            />
+          </p>
+          <p
+            v-else-if="shown.length === 0 && emptyLabel"
             class="select-list__empty"
           >
             {{ emptyLabel }}

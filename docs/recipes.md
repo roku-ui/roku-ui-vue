@@ -84,22 +84,22 @@ const sidebar = ref(232)
 
 A bar across the bottom of the window (a player, the tabs of a phone app) is a
 `.shell__bottom`, the last child of the `.shell`. The sidebar and the panel end above it,
-and it keeps clear of the home indicator by itself. The library has no look for what is
-in it. Tabs that take the place of the sidebar below 768px:
+and it keeps clear of the home indicator by itself. The tabs that take the place of the
+sidebar below 768px are a `.tabbar`:
 
 ```vue
 <template>
   <div class="shell">
     <RSidebar label="Navigation">…</RSidebar>
     <main class="shell__panel">…</main>
-    <nav class="shell__bottom md:hidden" aria-label="Navigation">
-      <div class="h-14 flex">
-        <RouterLink v-for="item in nav" :key="item.to" :to="item.to" class="text-xs flex flex-1 flex-col gap-1 items-center justify-center">
+    <div class="shell__bottom md:hidden">
+      <nav class="tabbar" aria-label="Navigation">
+        <RouterLink v-for="item in nav" :key="item.to" :to="item.to" class="tabbar__item">
           <span :class="item.icon" aria-hidden="true" />
           {{ item.label }}
         </RouterLink>
-      </div>
-    </nav>
+      </nav>
+    </div>
   </div>
 </template>
 ```

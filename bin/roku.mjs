@@ -359,7 +359,7 @@ function closingParen(code, open) {
 const dialogUse = {
   confirm: 'Ask with `useConfirm`: `if (await useConfirm().confirm({ title: \'Delete this?\', danger: true })) …`, and mount one `<RConfirmHost />` (`roku docs composables`).',
   alert: 'Say it with `useToast`: `useToast().show(\'Saved\')`, and mount one `<RToastHost />` (`roku docs composables`).',
-  prompt: 'Ask in an `RDialog` that holds an `<input class="input">` (`roku docs RDialog`).',
+  prompt: 'Ask with `useConfirm`: `const name = await useConfirm().prompt({ title: \'Rename\', label: \'Name\' })`, and mount one `<RConfirmHost />` (`roku docs composables`).',
 }
 
 const legacyImportPattern = /\bimport\s*\{([^}]*)\}\s*from\s*["']@roku-ui\/(?:vue|preset)["']/g

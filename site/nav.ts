@@ -18,9 +18,10 @@ export interface NavGroup {
 const componentGroups: Array<{ label: string, names: string[] }> = [
   { label: 'Actions', names: ['RButton', 'RMenuHost'] },
   { label: 'Choosing', names: ['RSelect', 'RMultiSelect', 'RCombobox', 'RSegmented', 'RSwitch', 'RSlider', 'RRating'] },
-  { label: 'Entering', names: ['RNumberField', 'RTagField', 'RDatePicker', 'RTimeField', 'RCalendar', 'RColorField', 'RPinField', 'RSecretField', 'RDropzone'] },
-  { label: 'Layers and messages', names: ['RDialog', 'RPopover', 'RCommand', 'RConfirmHost', 'RToastHost'] },
+  { label: 'Entering', names: ['RNumberField', 'RTagField', 'RDatePicker', 'RTimeField', 'RCalendar', 'RColorField', 'RPinField', 'RSecretField', 'RDropzone', 'REditable'] },
+  { label: 'Layers and messages', names: ['RDialog', 'RPopover', 'RHoverCard', 'RCommand', 'RConfirmHost', 'RToastHost'] },
   { label: 'Structure', names: ['RSidebar', 'RResizeHandle', 'RTabs', 'RTable', 'RTree', 'RPagination'] },
+  { label: 'Showing', names: ['RAvatar', 'RTime', 'RClamp'] },
   { label: 'Conversation', names: ['RComposer', 'RActivity'] },
 ]
 
