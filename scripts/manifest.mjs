@@ -290,7 +290,7 @@ function unionType(type, source, name) {
 }
 
 function readComponents() {
-  const checker = createChecker(path('tsconfig.json'), { forceUseTs: true, noDeclarations: true })
+  const checker = createChecker(path('tsconfig.build.json'), { forceUseTs: true, noDeclarations: true })
   const files = readdirSync(path('src/components')).filter(file => file.endsWith('.vue')).sort()
   return files.map((file) => {
     const meta = checker.getComponentMeta(path(`src/components/${file}`))
