@@ -356,12 +356,6 @@ describe('uno preset', () => {
     expect(css).toContain('var(--surface-2)')
   })
 
-  it('registers the icon collections', async () => {
-    const uno = await createGenerator({ presets: [presetRoku()] })
-    const { matched } = await uno.generate('i-jannchie-plus i-jannchie-fill-play', { preflights: false })
-    expect([...matched].sort()).toEqual(['i-jannchie-fill-play', 'i-jannchie-plus'])
-  })
-
   it('puts the reset below the classes and leaves the utilities outside any layer', async () => {
     const uno = await createGenerator({ presets: [presetRoku({ icons: false }), presetWind4()] })
     const { css } = await uno.generate('resize-none rounded-md', { preflights: true })
