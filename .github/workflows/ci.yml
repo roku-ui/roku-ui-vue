@@ -24,8 +24,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
+      # Both at once.
+      - run: pnpm run '/^(lint|typecheck)$/'
 
   test:
     runs-on: ubuntu-latest
