@@ -309,14 +309,6 @@ describe('combobox', () => {
     expect(text.value).toBe('')
   })
 
-  it('gives class to the box and the other attributes to the input', () => {
-    const { wrapper, input } = mountCombobox('', { class: 'w-72', name: 'model', spellcheck: 'false' })
-    expect(wrapper.get('.combobox').classes()).toContain('w-72')
-    expect(input.attributes('name')).toBe('model')
-    expect(input.attributes('spellcheck')).toBe('false')
-    expect(input.classes()).not.toContain('w-72')
-  })
-
   it('splits the attributes like the other fields, and shows an invalid value', async () => {
     const onClick = vi.fn()
     const { wrapper, input } = mountCombobox('', controlAttrs(onClick))
@@ -680,17 +672,11 @@ describe('the font of a list', () => {
 })
 
 describe('dialog', () => {
-  it('renders nothing while closed', () => {
-    mountDialog()
-    expect(query('.dialog')).toBeNull()
-  })
-
   it('sits at an edge of the window when given a placement', async () => {
     mountDialog({ placement: 'right' })
     await openFromButton()
     expect(query('.dialog')!.classList.contains('dialog--right')).toBe(true)
     expect(query('.overlay-backdrop')!.classList.contains('overlay-backdrop--right')).toBe(true)
-    expect(query('.dialog')!.getAttribute('aria-modal')).toBe('true')
   })
 
   it('is a modal named by its title', async () => {

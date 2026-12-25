@@ -17,7 +17,8 @@ and check matters as much as the code.
 - `src/uno.ts`: the optional UnoCSS preset.
 - `scripts/manifest.mjs`: generates `manifest.json`, `docs/reference/*`,
   `docs/composables.md`, the API block of `docs/components/*.md`, and `llms.txt`.
-- `bin/roku.mjs`: `roku check` and `roku docs`, which read `manifest.json`.
+- `bin/cli.mjs`: `roku check`, `roku docs` and `roku theme`, which read `manifest.json`;
+  `bin/roku.mjs` starts it, and the tests call it without a process.
 - `playground/`: the demo app (`pnpm dev`).
 - `site/`: the documentation site (`pnpm docs:dev`), built with the library. It renders
   `docs/*.md` at build time (`site/markdown.ts`) and serves the same files as Markdown.

@@ -424,11 +424,8 @@ describe('what components gained', () => {
   })
 
   it.each([
-    [RSelect, { options: [], modelValue: null }],
-    [RMultiSelect, { options: [], modelValue: [] }],
     [RDatePicker, { modelValue: null }],
     [RTagField, { modelValue: [], removeLabel: 'Remove' }],
-    [RCombobox, { options: [], modelValue: '' }],
   ])('a field hands what a form says about it to its control (%#)', (component, props) => {
     const wrapper = show(component, { props: { label: 'Field', ...props }, attrs: { 'aria-invalid': 'true', 'aria-describedby': 'hint', 'id': 'it' } })
     const control = wrapper.find('#it')

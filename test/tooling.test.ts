@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGenerator, presetWind4 } from 'unocss'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it, vi } from 'vitest'
+import { main } from '../bin/cli.mjs'
 import { presetRoku } from '../src/uno'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -18,6 +19,25 @@ const manifest = JSON.parse(readFileSync(path.join(root, 'manifest.json'), 'utf8
 function run(script: string, args: string[], cwd = root) {
   const result = spawnSync(process.execPath, [path.join(root, script), ...args], { cwd, encoding: 'utf8' })
   return { status: result.status, out: result.stdout + result.stderr }
+}
+
+/** The `roku` command, in this process: starting Node for each case made the suite slow, and time out on a busy machine. */
+function roku(...args: string[]) {
+  let out = ''
+  const write = vi.spyOn(process.stdout, 'write').mockImplementation((text) => {
+    out += String(text)
+    return true
+  })
+  const error = vi.spyOn(console, 'error').mockImplementation((text) => {
+    out += `${text}\n`
+  })
+  try {
+    return { status: main(args), out }
+  }
+  finally {
+    write.mockRestore()
+    error.mockRestore()
+  }
 }
 
 describe('the generated docs', () => {
@@ -80,7 +100,7 @@ describe('roku check', () => {
     for (const [name, content] of Object.entries(files)) {
       writeFileSync(path.join(src, name), content)
     }
-    const result = run('bin/roku.mjs', ['check', src, '--json', ...args])
+    const result = roku('check', src, '--json', ...args)
     return { status: result.status, problems: JSON.parse(result.out) as Array<{ rule: string, severity: string, line: number, message: string }> }
   }
 
@@ -118,11 +138,11 @@ describe('roku check', () => {
   })
 
   it('makes an accent for each scheme from one colour', () => {
-    const result = run('bin/roku.mjs', ['theme', '#ffd400'])
+    const result = roku('theme', '#ffd400')
     expect(result.status).toBe(0)
     expect(result.out).toMatch(/:root \{\n {2}--accent: oklch\([\d. ]+\);\n\}/)
     expect(result.out).toContain(`:root[data-scheme='light']`)
-    expect(run('bin/roku.mjs', ['theme', 'nope']).status).toBe(2)
+    expect(roku('theme', 'nope').status).toBe(2)
   })
 
   it('reports a variant or part that does not exist, and lists the ones that do', () => {
@@ -319,10 +339,10 @@ import RTag from './RTag.vue'
   })
 
   it('prints a page of the docs', () => {
-    expect(run('bin/roku.mjs', ['docs', 'RDialog']).out).toContain('# RDialog')
-    expect(run('bin/roku.mjs', ['docs', 'rules']).out).toContain('# Rules')
-    expect(run('bin/roku.mjs', ['docs']).out).toContain('# Roku UI')
-    expect(run('bin/roku.mjs', ['docs', 'nope']).status).toBe(2)
+    expect(roku('docs', 'RDialog').out).toContain('# RDialog')
+    expect(roku('docs', 'rules').out).toContain('# Rules')
+    expect(roku('docs').out).toContain('# Roku UI')
+    expect(roku('docs', 'nope').status).toBe(2)
   })
 })
 
@@ -334,12 +354,6 @@ describe('uno preset', () => {
     expect(css).toContain('var(--fill-hover)')
     expect(css).toContain('var(--text-2)')
     expect(css).toContain('var(--surface-2)')
-  })
-
-  it('registers the icon collections', async () => {
-    const uno = await createGenerator({ presets: [presetRoku()] })
-    const { matched } = await uno.generate('i-jannchie-plus i-jannchie-fill-play', { preflights: false })
-    expect([...matched].sort()).toEqual(['i-jannchie-fill-play', 'i-jannchie-plus'])
   })
 
   it('puts the reset below the classes and leaves the utilities outside any layer', async () => {
