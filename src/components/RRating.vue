@@ -5,7 +5,9 @@
 // Keyboard follows the ARIA slider: the arrow keys change it by one (by half
 // with `half`), Home / End go to none and to the most. Pressing the mark that
 // is already given takes it back.
+import type { IconSource } from '../utils/icon'
 import { computed, ref } from 'vue'
+import { IconGlyph } from '../utils/icon'
 
 const props = withDefaults(defineProps<{
   /** What is rated, for a screen reader: "Your rating". */
@@ -14,8 +16,8 @@ const props = withDefaults(defineProps<{
   max?: number
   /** Half marks can be given. A `readonly` rating shows any fraction. */
   half?: boolean
-  /** Icon class drawn for a mark, in place of the star. */
-  icon?: string
+  /** An icon, a class or a component, drawn for a mark, in place of the star. */
+  icon?: IconSource
   /** Only shows the rating: an average, someone else's. */
   readonly?: boolean
   /** `sm` fits a row of a list. */
@@ -103,10 +105,10 @@ function onKeydown(event: KeyboardEvent): void {
       @mousemove="onMove($event, index)"
       @click="onClick($event, index)"
     >
-      <span :class="icon ?? 'ri ri-star'" />
-      <span
+      <IconGlyph :icon="icon ?? 'ri ri-star'" />
+      <IconGlyph
         class="rating__fill"
-        :class="icon ?? 'ri ri-star'"
+        :icon="icon ?? 'ri ri-star'"
       />
     </span>
   </div>

@@ -25,19 +25,24 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 ## Components
 
 - [RActivity](docs/components/RActivity.md): One line of what an agent is doing or did.
+- [RAvatar](docs/components/RAvatar.md): The picture of a person or a thing, with its first letter while there is no picture or when it fails to load.
 - [RButton](docs/components/RButton.md): The button.
 - [RCalendar](docs/components/RCalendar.md): A month of days to choose from, standing in the page.
+- [RClamp](docs/components/RClamp.md): A long text cut to a few lines, with a button that shows the rest.
 - [RColorField](docs/components/RColorField.md): A colour as text, with a swatch that opens the colour picker of the system.
 - [RCombobox](docs/components/RCombobox.md): A text field that offers values.
 - [RCommand](docs/components/RCommand.md): A search over the page, opened by a key.
 - [RComposer](docs/components/RComposer.md): Where the person writes to an assistant.
-- [RConfirmHost](docs/components/RConfirmHost.md): Renders the question asked through useConfirm().
+- [RConfirmHost](docs/components/RConfirmHost.md): Renders the question asked through useConfirm(), and the field of its prompt().
 - [RDatePicker](docs/components/RDatePicker.md): A date in a form or a filter.
 - [RDialog](docs/components/RDialog.md): A modal dialog.
 - [RDropzone](docs/components/RDropzone.md): Where files are dropped, or chosen.
+- [REditable](docs/components/REditable.md): Text that is edited where it stands.
+- [RHoverCard](docs/components/RHoverCard.md): More about a name or a link, in a card that shows when the pointer rests on it or the keyboard reaches it.
 - [RMenuHost](docs/components/RMenuHost.md): Renders the menu opened through useMenu().
 - [RMultiSelect](docs/components/RMultiSelect.md): Choose several values from a list.
 - [RNumberField](docs/components/RNumberField.md): A number typed or stepped.
+- [RPagination](docs/components/RPagination.md): The pages of a long list, one shown at a time.
 - [RPinField](docs/components/RPinField.md): A code of a known length, one box a character.
 - [RPopover](docs/components/RPopover.md): A box that opens against a button and holds anything.
 - [RRating](docs/components/RRating.md): A mark out of five.
@@ -46,8 +51,12 @@ All paths are relative to the package root (`node_modules/@roku-ui/vue/`). Read
 - [RSegmented](docs/components/RSegmented.md): A value with a few options, one chosen at a time.
 - [RSelect](docs/components/RSelect.md): Choose one value from a list.
 - [RSidebar](docs/components/RSidebar.md): The sidebar of a .shell.
+- [RSlider](docs/components/RSlider.md): An amount on a scale, or a range on one.
 - [RSwitch](docs/components/RSwitch.md): On or off, taking effect at once (a setting).
 - [RTable](docs/components/RTable.md): Rows compared down their columns, with a keyboard.
 - [RTabs](docs/components/RTabs.md): Parts of a view, one shown at a time.
+- [RTagField](docs/components/RTagField.md): Several short values typed into one field, each becoming a tag.
+- [RTime](docs/components/RTime.md): How long ago something happened, or how soon it will.
+- [RTimeField](docs/components/RTimeField.md): A time of day.
 - [RToastHost](docs/components/RToastHost.md): Renders the toasts shown through useToast().
 - [RTree](docs/components/RTree.md): Things nested in things, opened a level at a time.

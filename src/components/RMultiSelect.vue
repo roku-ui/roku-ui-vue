@@ -14,13 +14,13 @@
 // the filter and then closes. With a filter field the focus is in it;
 // otherwise it stays on the button and a letter jumps to the next option that
 // starts with it.
+import type { IconSource } from '../utils/icon'
 import type { SelectOption } from './RSelect.vue'
-import { computed, nextTick, ref, useId, watch } from 'vue'
-import { useAnchored } from '../composables/anchored'
-import { useLayer, useOutsidePress } from '../composables/layers'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
-import { createCompositionGuard } from '../utils/ime'
-import { controlFont, groupStarts, nextEnabled, revealOption } from '../utils/options'
+import { IconGlyph } from '../utils/icon'
+import { useListbox } from '../utils/listbox'
+import { filterOptions, groupStarts } from '../utils/options'
 
 defineOptions({ inheritAttrs: false })
 
@@ -37,14 +37,16 @@ const props = withDefaults(defineProps<{
   searchLabel?: string
   /** Puts an action under the list, while something is chosen, that chooses nothing again. Its text, in the user's language: "Clear". */
   clearLabel?: string
+  /** The options are on their way: a spinner in the list, after those that are here. */
+  loading?: boolean
   /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
   emptyLabel?: string
   /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
   size?: 'sm' | 'md' | 'lg'
   /** Fills the row and reads like an input: for a form field. */
   wide?: boolean
-  /** Icon class shown before the value. */
-  icon?: string
+  /** An icon before the value: a class or a component. */
+  icon?: IconSource
   /** Which edge of the button the list lines up with. */
   align?: 'start' | 'end'
   /** It cannot be opened now. */
@@ -54,22 +56,22 @@ const props = withDefaults(defineProps<{
   align: 'start',
 })
 
+const emit = defineEmits<{
+  /** The list was opened: the time to load options that are fetched when they are needed. */
+  open: []
+}>()
+
 /** The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows. */
 const model = defineModel<T[]>({ required: true })
 
-const id = useId()
 // `class` and `style` size the box; everything else (id, name, aria-*, listeners) is for the button.
 const { box: boxAttrs, control: triggerAttrs } = useControlAttrs()
 const root = ref<HTMLElement>()
-const font = ref<Record<string, string>>()
 const trigger = ref<HTMLButtonElement>()
 const layer = ref<HTMLElement>()
 const list = ref<HTMLElement>()
 const search = ref<HTMLInputElement>()
-const open = ref(false)
-const active = ref(-1)
 const query = ref('')
-const ime = createCompositionGuard()
 
 const searchable = computed(() => props.searchLabel !== undefined)
 const chosen = computed(() => new Set<string>(model.value))
@@ -87,63 +89,34 @@ const text = computed(() => {
   return all.length === 1 ? first.label : `${first.label} +${all.length - 1}`
 })
 
-const shown = computed(() => {
-  const words = query.value.trim().toLowerCase()
-  // The name of a group finds everything under it.
-  return words ? props.options.filter(option => `${option.label} ${option.group ?? ''}`.toLowerCase().includes(words)) : props.options
-})
+const shown = computed(() => filterOptions(props.options, query.value))
 const starts = computed(() => groupStarts(shown.value))
 
-const { style, place } = useAnchored(open, root, layer, { align: () => props.align })
-useLayer(open)
-useOutsidePress(open, () => [root.value, layer.value], () => hide())
-
-// A narrowed list is shorter, and the action under it comes and goes.
-watch([() => shown.value.length, () => model.value.length], () => void nextTick(place))
-// What was highlighted may be gone: start again from the first match.
-watch(query, () => {
-  active.value = -1
-  move(-1, 1)
+const { id, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlightStart, move, step, typeAhead, onFocusout } = useListbox({
+  root,
+  list: layer,
+  count: () => shown.value.length,
+  disabled: index => Boolean(shown.value[index]?.disabled),
+  label: index => shown.value[index]!.label,
+  start: () => query.value ? -1 : shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled),
+  align: () => props.align,
+  controlDisabled: () => props.disabled,
+  trigger,
 })
 
-function optionId(index: number): string {
-  return `${id}-${index}`
-}
-
-function groupId(index: number): string {
-  return `${id}-group-${index}`
-}
-
-function reveal(): void {
-  void nextTick(() => revealOption(optionId(active.value)))
-}
+// What was highlighted may be gone: start again from the first match.
+watch(query, highlightStart)
 
 function show(): void {
-  if (open.value || props.disabled) {
+  if (!drop()) {
     return
   }
+  emit('open')
   query.value = ''
-  active.value = shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled)
-  font.value = controlFont(root.value)
-  open.value = true
-  if (active.value === -1) {
-    move(-1, 1)
-  }
-  reveal()
+  highlightStart()
   if (searchable.value) {
     void nextTick(() => search.value?.focus())
   }
-}
-
-/** Close, taking the focus back to the button when it was inside the list. */
-function hide(): void {
-  if (!open.value) {
-    return
-  }
-  if (layer.value?.contains(document.activeElement)) {
-    trigger.value?.focus()
-  }
-  open.value = false
 }
 
 /** Written back in the order of the options, not the order they were pressed in. */
@@ -182,28 +155,6 @@ function clear(): void {
   model.value = []
 }
 
-/** Move the highlight by `step`, skipping options that cannot be chosen. */
-function move(from: number, step: 1 | -1): void {
-  const index = nextEnabled(shown.value, from, step)
-  if (index !== -1) {
-    active.value = index
-    reveal()
-  }
-}
-
-function typeAhead(char: string): void {
-  const count = shown.value.length
-  for (let step = 1; step <= count; step++) {
-    const index = (active.value + step) % count
-    const option = shown.value[index]
-    if (option && !option.disabled && option.label.toLowerCase().startsWith(char)) {
-      active.value = index
-      reveal()
-      return
-    }
-  }
-}
-
 /** The keys of the button (without a filter field) and of the filter field. */
 function onKeydown(event: KeyboardEvent): void {
   if (ime.composing(event)) {
@@ -225,7 +176,7 @@ function onKeydown(event: KeyboardEvent): void {
     }
     case 'ArrowUp': {
       event.preventDefault()
-      move(active.value === -1 ? 0 : active.value, -1)
+      step(false)
       break
     }
     case 'Home':
@@ -280,13 +231,6 @@ function onKeydown(event: KeyboardEvent): void {
     }
   }
 }
-
-function onFocusout(event: FocusEvent): void {
-  const next = event.relatedTarget as Node | null
-  if (!root.value?.contains(next) && !layer.value?.contains(next)) {
-    open.value = false
-  }
-}
 </script>
 
 <template>
@@ -313,11 +257,10 @@ function onFocusout(event: FocusEvent): void {
       @click="open ? hide() : show()"
       @keydown="onKeydown"
     >
-      <span
+      <IconGlyph
         v-if="icon"
         class="select-trigger__icon"
-        :class="icon"
-        aria-hidden="true"
+        :icon="icon"
       />
       <span class="select-trigger__value">{{ text }}</span>
       <span
@@ -362,6 +305,7 @@ function onFocusout(event: FocusEvent): void {
             role="listbox"
             aria-multiselectable="true"
             :aria-label="label"
+            :aria-busy="loading || undefined"
             @mousedown.prevent
           >
             <template
@@ -391,7 +335,17 @@ function onFocusout(event: FocusEvent): void {
                   class="menu__box"
                   aria-hidden="true"
                 />
-                <span class="menu__label">{{ option.label }}</span>
+                <span
+                  v-if="option.description"
+                  class="menu__text"
+                >
+                  <span class="menu__label">{{ option.label }}</span>
+                  <span class="menu__description">{{ option.description }}</span>
+                </span>
+                <span
+                  v-else
+                  class="menu__label"
+                >{{ option.label }}</span>
                 <span
                   v-if="option.note"
                   class="menu__note"
@@ -400,7 +354,16 @@ function onFocusout(event: FocusEvent): void {
             </template>
           </ul>
           <p
-            v-if="shown.length === 0 && emptyLabel"
+            v-if="loading"
+            class="multi-select__empty"
+          >
+            <span
+              class="spinner"
+              aria-hidden="true"
+            />
+          </p>
+          <p
+            v-else-if="shown.length === 0 && emptyLabel"
             class="multi-select__empty"
           >
             {{ emptyLabel }}

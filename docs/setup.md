@@ -71,6 +71,23 @@ lands outside any layer. A reset of the app's own goes in a stylesheet, into the
 as `i-jannchie-<name>` / `i-jannchie-fill-<name>`. The icons need
 `pnpm add -D @jannchie/iconify-json`; pass `presetRoku({ icons: false })` to bring your own.
 
+Without UnoCSS, or with icons that are imported one by one, an `icon` prop takes a Vue
+component that draws an `<svg>` in place of a class name. With `@jannchie/icons`:
+
+```ts
+import type { Icon } from '@jannchie/icons'
+import type { FunctionalComponent } from 'vue'
+import { JIcon } from '@jannchie/icons-vue'
+import { h } from 'vue'
+
+/** An icon of the set as a component: `<RButton :icon="drawn(IconPlay)" label="Play" />`. */
+export function drawn(icon: Icon<string>): FunctionalComponent {
+  return () => h(JIcon, { icon })
+}
+```
+
+It is drawn in a `.glyph`, which sizes it. Make it once, outside the template.
+
 Utilities are for layout (`flex`, `gap-2`, `min-w-0`, `mt-auto`). What a thing looks like
 comes from a class of this library.
 

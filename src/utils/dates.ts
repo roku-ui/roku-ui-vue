@@ -13,6 +13,14 @@ export interface DateRange {
 /** What a calendar holds: one `YYYY-MM-DD`, with `mode="multiple"` a list of them, with `mode="range"` a `{ start, end }`. */
 export type CalendarValue<M extends CalendarMode = 'single'> = M extends 'range' ? DateRange : M extends 'multiple' ? string[] : string
 
+/** A choice of `<RDatePicker>` made with one press. */
+export interface DatePreset<M extends CalendarMode = 'single'> {
+  /** "Today", "Last 7 days". */
+  label: string
+  /** What it sets, or a function that works it out at the press: today changes. */
+  value: CalendarValue<M> | (() => CalendarValue<M>)
+}
+
 const dayLength = 86_400_000
 
 export function toUtc(date: string): Date {
@@ -89,4 +97,59 @@ export function localeWeekStart(locale?: string): number {
 /** The language dates are written in: the one asked for, else the page's, else the browser's. */
 export function dateLocale(locale?: string): string | undefined {
   return locale ?? (globalThis.document?.documentElement.lang || undefined)
+}
+
+// Making a formatter costs a hundred times what using it does, and a list of
+// times would make one for each row at every tick.
+const formats = new Map<string, Intl.DateTimeFormat>()
+const agoFormats = new Map<string, Intl.RelativeTimeFormat>()
+
+function kept<F>(cache: Map<string, F>, key: string, make: () => F): F {
+  let format = cache.get(key)
+  if (!format) {
+    format = make()
+    cache.set(key, format)
+  }
+  return format
+}
+
+/** A date written out, by a formatter made once for a language and options. */
+export function writeDate(date: Date, locale: string | undefined, options: Intl.DateTimeFormatOptions): string {
+  return kept(formats, `${locale} ${JSON.stringify(options)}`, () => new Intl.DateTimeFormat(locale, options)).format(date)
+}
+
+export interface TimeAgoOptions {
+  short?: boolean
+  /** From how many days away the date is written instead. */
+  days: number
+  locale?: string
+}
+
+/** A moment as said at `now`: "5 minutes ago", "tomorrow"; the date once it is `days` away. */
+export function timeAgo(date: Date, now: number, { short, days, locale }: TimeAgoOptions): string {
+  const seconds = (date.getTime() - now) / 1000
+  // What is to come goes by whole minutes, rounded up: a day from now is tomorrow, not 23 hours a second later.
+  const far = seconds > 45 ? Math.ceil(seconds / 60) * 60 : Math.abs(seconds)
+  const style = short ? 'narrow' : 'long'
+  const words = kept(agoFormats, `${locale} ${style}`, () => new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style }))
+  if (far < 45) {
+    return words.format(0, 'second')
+  }
+  // Rounded down, as an age is said, and never "0 minutes".
+  const whole = (unit: number): number => Math.sign(seconds) * Math.max(1, Math.floor(far / unit))
+  if (far < 3600) {
+    return words.format(whole(60), 'minute')
+  }
+  if (far < 86_400) {
+    return words.format(whole(3600), 'hour')
+  }
+  // Days go by the calendar: yesterday is the day before, however many hours ago.
+  const today = new Date(now)
+  const apart = Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+    - Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())) / dayLength)
+  if (Math.abs(apart) < days) {
+    return words.format(apart, 'day')
+  }
+  const sameYear = date.getFullYear() === today.getFullYear()
+  return writeDate(date, locale, { year: sameYear ? undefined : 'numeric', month: 'short', day: 'numeric' })
 }

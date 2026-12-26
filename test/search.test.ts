@@ -24,15 +24,9 @@ function names(query: string, count = 3, filter?: SearchFilter): string[] {
 
 describe('the search of the site', () => {
   it.each([
-    // By name, however it is written
+    // By name, also with a wrong letter: the ways to write it are matchScore's, in match.test.ts
     ['RDialog', 'RDialog'],
     ['dialog', 'RDialog'],
-    ['date picker', 'RDatePicker'],
-    ['date-picker', 'RDatePicker'],
-    // Shortened, or with a wrong letter
-    ['dp', 'RDatePicker'],
-    ['dlg', 'RDialog'],
-    ['dailog', 'RDialog'],
     ['segmentd', 'RSegmented'],
     // By what it was called before, or is called elsewhere
     ['Btn', 'RButton'],

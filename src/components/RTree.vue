@@ -6,38 +6,52 @@
 //
 // The keyboard follows the WAI-ARIA tree: the tree is one Tab stop (the
 // current row), Up / Down move, Right opens a branch or goes into it, Left
-// closes it or goes out to its parent, Home / End go to the ends, `*` opens
+// closes it or goes out to its parent, Home / End go to the ends, Page Up /
+// Page Down a view's height up or down, `*` opens
 // every branch beside the current one. Enter opens a branch or activates a
-// leaf; with `selectable`, Space ticks the row (a branch ticks every leaf in
-// it). There is no type-ahead, so the app can give letters a meaning of its
+// leaf. There is no type-ahead, so the app can give letters a meaning of its
 // own: listen for keydown on the tree and read `v-model:current`.
+//
+// With `selectable`, leaves are selected as files are on a desktop: a press
+// takes one, with Ctrl (Cmd) it adds or leaves out one, with Shift it takes all
+// from the last one; a drag draws a box over them. Space is Ctrl and a press
+// (on a branch: every leaf in it); Shift with Up / Down, Home / End, Page Up /
+// Page Down selects on
+// the way; Ctrl+A takes every leaf drawn, Esc none. Going to another row
+// without Shift keeps the selection. On a touch screen each row has a box to
+// tick instead.
 //
 // The rows are drawn flat, each with its level, so a long tree stays cheap to
 // redraw. Slots add to a row: `meta` the columns at its end, `actions` buttons
 // shown when it is hovered or current, `label` a label of its own. `insertAt`
 // puts the `insert` slot at the head of a branch: the field a new child is
 // typed into.
+//
+// With `virtual`, only the rows in view are drawn, for a tree of thousands of
+// rows: every row has to be as tall as the others.
+import type { IconSource } from '../utils/icon'
 import type { TreeRow } from '../utils/tree-rows'
 import { ref } from 'vue'
+import { IconGlyph } from '../utils/icon'
 import { useTreeRows } from '../utils/tree-rows'
 
 export interface TreeNode {
   /** Unique in the whole tree. */
   key: string
   label: string
-  /** Icon class, e.g. `i-jannchie-folder`. */
-  icon?: string
-  /** Icon class while the branch is open, e.g. `i-jannchie-folder-open`. */
-  openIcon?: string
+  /** An icon: a class, e.g. `i-jannchie-folder`, or a component. */
+  icon?: IconSource
+  /** An icon, a class or a component, while the branch is open, e.g. `i-jannchie-folder-open`. */
+  openIcon?: IconSource
   /** Shown dimmed after the label: a count, a state. */
   note?: string
   /** The nodes one level in. Given, even empty, the node is a branch. */
   children?: readonly TreeNode[]
   /** Drawn dimmed, its label struck through: something that ended, kept for the record. */
   muted?: boolean
-  /** It cannot be ticked, and a branch's box leaves it out; it can still be activated. */
+  /** It cannot be selected, and the branch it is in leaves it out; it can still be activated. */
   unselectable?: boolean
-  /** It cannot be activated or ticked; it can still be moved to and opened. */
+  /** It cannot be activated or selected; it can still be moved to and opened. */
   disabled?: boolean
 }
 
@@ -46,12 +60,14 @@ const props = defineProps<{
   nodes: readonly TreeNode[]
   /** What the tree holds, for a screen reader: "Files", "Memories". */
   label: string
-  /** Show a box on every row to tick it; the ticked leaves are `v-model:selected`. */
+  /** Leaves can be selected, with the pointer, the keyboard or a box dragged over them: `v-model:selected`. */
   selectable?: boolean
   /** Every branch open, whatever `expanded` says: while a search shows only what matches. */
   expandAll?: boolean
   /** The key of the branch whose children the `insert` slot leads; `''` for the top of the tree. The branch is shown open. */
   insertAt?: string
+  /** Draw only the rows in view, for thousands of them. Every row must be as tall as the others; what scrolls is the nearest box around the tree that does, or the page. */
+  virtual?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -76,19 +92,24 @@ defineSlots<{
 const expanded = defineModel<string[]>('expanded', { default: () => [] })
 /** The key of the current row: where the keyboard is, and the row that stays filled. */
 const current = defineModel<string | undefined>('current')
-/** The keys of the ticked leaves, with `selectable`. */
+/** The keys of the selected leaves, with `selectable`. */
 const selected = defineModel<string[]>('selected', { default: () => [] })
 
 const root = ref<HTMLElement>()
+const spacer = ref<HTMLElement>()
 
-const { rows, insertBefore, tabStop, visibleKeys, rowId, toggle, tickState, tick, onRowKey, reveal, focus } = useTreeRows<TreeNode>({
+const { lines, before, after, insertBefore, tabStop, visibleKeys, rowId, toggle, focusRow, tickState, tick, onPointerdown, press, onSelectKey, onRowKey, dragging, dragStyle, reveal, focus } = useTreeRows<TreeNode>({
   nodes: () => props.nodes,
   root,
+  row: '.tree__row',
+  selectable: () => props.selectable,
   expanded,
   current,
   selected,
   expandAll: () => props.expandAll,
   insertAt: () => props.insertAt,
+  virtual: () => props.virtual,
+  spacer,
 })
 
 function activate(row: TreeRow<TreeNode>): void {
@@ -97,8 +118,10 @@ function activate(row: TreeRow<TreeNode>): void {
   }
 }
 
-function onClick(row: TreeRow<TreeNode>): void {
-  current.value = row.node.key
+function onClick(event: MouseEvent, row: TreeRow<TreeNode>): void {
+  if (press(event, row)) {
+    return
+  }
   if (row.node.children) {
     toggle(row)
   }
@@ -107,12 +130,20 @@ function onClick(row: TreeRow<TreeNode>): void {
   }
 }
 
+/** The arrow opens a branch and leaves the selection alone; on a leaf its place is part of the row. */
+function onToggle(event: MouseEvent, row: TreeRow<TreeNode>): void {
+  if (row.node.children) {
+    event.stopPropagation()
+    focusRow(row.node.key, false)
+    toggle(row)
+  }
+}
+
 function onKeydown(event: KeyboardEvent, at: number): void {
-  if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) {
+  if (event.target !== event.currentTarget || onSelectKey(event, at) || event.altKey || event.ctrlKey || event.metaKey) {
     return
   }
   onRowKey(event, at, {
-    selectable: props.selectable,
     activate,
     menu: (from, node) => emit('menu', from, node),
   })
@@ -128,16 +159,31 @@ defineExpose({ reveal, focus, visibleKeys })
     role="tree"
     :aria-label="label"
     :aria-multiselectable="selectable || undefined"
+    @pointerdown="onPointerdown"
   >
+    <div
+      v-if="virtual"
+      ref="spacer"
+      class="tree__spacer"
+      role="none"
+      :style="{ height: `${before}px` }"
+    />
     <template
-      v-for="(row, at) in rows"
-      :key="row.node.key"
+      v-for="{ key, row, at, gap } in lines"
+      :key="key"
     >
+      <!-- The rows between the current one, drawn where it is, and those in view. -->
       <div
-        v-if="insertBefore?.at === at"
+        v-if="gap !== undefined"
+        class="tree__spacer"
+        role="none"
+        :style="{ height: `${gap}px` }"
+      />
+      <div
+        v-else-if="!row"
         class="tree__insert"
         role="none"
-        :style="{ '--tree-depth': insertBefore.depth }"
+        :style="{ '--tree-depth': insertBefore!.depth }"
       >
         <span
           class="tree__indent"
@@ -145,10 +191,11 @@ defineExpose({ reveal, focus, visibleKeys })
         />
         <slot
           name="insert"
-          :depth="insertBefore.depth"
+          :depth="insertBefore!.depth"
         />
       </div>
       <div
+        v-else
         :id="rowId(row.node.key)"
         class="tree__row"
         :class="{ 'is-current': current === row.node.key, 'tree__row--muted': row.node.muted }"
@@ -161,7 +208,7 @@ defineExpose({ reveal, focus, visibleKeys })
         :aria-selected="selectable ? tickState(row.node).checked : undefined"
         :aria-disabled="row.node.disabled || undefined"
         :tabindex="tabStop === row.node.key ? 0 : -1"
-        @click="onClick(row)"
+        @click="onClick($event, row)"
         @dblclick="row.node.children && activate(row)"
         @keydown="onKeydown($event, at)"
         @focus="current = row.node.key"
@@ -174,7 +221,7 @@ defineExpose({ reveal, focus, visibleKeys })
         <span
           class="tree__toggle"
           aria-hidden="true"
-          @click.stop="onClick(row)"
+          @click="onToggle($event, row)"
           @dblclick.stop
         >
           <span
@@ -195,11 +242,10 @@ defineExpose({ reveal, focus, visibleKeys })
           @dblclick.stop
           @change="tick(row.node)"
         >
-        <span
+        <IconGlyph
           v-if="row.node.icon"
           class="tree__icon"
-          :class="row.open && row.node.openIcon ? row.node.openIcon : row.node.icon"
-          aria-hidden="true"
+          :icon="row.open && row.node.openIcon ? row.node.openIcon : row.node.icon"
         />
         <span class="tree__label">
           <slot
@@ -213,6 +259,11 @@ defineExpose({ reveal, focus, visibleKeys })
           v-if="row.node.note"
           class="tree__note"
         >{{ row.node.note }}</span>
+        <span
+          v-if="selectable && row.node.children && !row.open && tickState(row.node).ticked > 0"
+          class="badge"
+          aria-hidden="true"
+        >{{ tickState(row.node).ticked }}</span>
         <span
           v-if="$slots.actions"
           class="tree__actions"
@@ -238,19 +289,17 @@ defineExpose({ reveal, focus, visibleKeys })
       </div>
     </template>
     <div
-      v-if="insertBefore && insertBefore.at >= rows.length"
-      class="tree__insert"
+      v-if="virtual"
+      class="tree__spacer"
       role="none"
-      :style="{ '--tree-depth': insertBefore.depth }"
-    >
-      <span
-        class="tree__indent"
-        aria-hidden="true"
+      :style="{ height: `${after}px` }"
+    />
+    <Teleport to="body">
+      <div
+        v-if="dragging"
+        class="drag-select"
+        :style="dragStyle"
       />
-      <slot
-        name="insert"
-        :depth="insertBefore.depth"
-      />
-    </div>
+    </Teleport>
   </div>
 </template>

@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string">
+<script setup lang="ts" generic="T extends string | number">
 // A value with a few options, one chosen at a time: list or grid, a metric, a
 // time preset. It changes how the same content is drawn or counted, or fills a
 // field of a form. Where each option leads to content of its own, use <RTabs>.
@@ -7,14 +7,21 @@
 // Keyboard follows the WAI-ARIA radio group: the group is one Tab stop (the
 // chosen option, or the first), the arrow keys move and choose, Home / End go
 // to the ends.
+import type { IconSource } from '../utils/icon'
 import { computed, ref } from 'vue'
 import { vTooltip } from '../composables/tooltip'
+import { IconGlyph } from '../utils/icon'
+import { nextEnabled } from '../utils/options'
 
-export interface SegmentedOption<V extends string = string> {
+export interface SegmentedOption<V extends string | number = string> {
   value: V
   label: string
-  /** Icon class, e.g. `i-jannchie-list`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-list`, or a component. */
+  icon?: IconSource
+  /** It cannot be chosen now, while the others can. */
+  disabled?: boolean
+  /** What choosing it means, as its tooltip: for a name that does not say it. */
+  description?: string
   /** On a narrow screen only the icon shows; the label still names the option. */
   compact?: boolean
   /** Only the icon shows at any width; the label names the option and is its tooltip. */
@@ -22,7 +29,7 @@ export interface SegmentedOption<V extends string = string> {
 }
 
 const props = withDefaults(defineProps<{
-  /** The options, in order. Two to four. */
+  /** The options, in order. Two to four, or more with `columns`. */
   options: readonly SegmentedOption<T>[]
   /** What the group chooses, for a screen reader: "View", "Metric". */
   label: string
@@ -30,6 +37,8 @@ const props = withDefaults(defineProps<{
   size?: 'sm' | 'md'
   /** Fills the row, the options sharing its width. */
   wide?: boolean
+  /** Sets the options in a grid this many across, sharing the width: for five to eight short ones that are worth seeing at once. */
+  columns?: number
   /** None of the options can be chosen now. */
   disabled?: boolean
 }>(), {
@@ -41,11 +50,14 @@ const model = defineModel<T | null>({ required: true })
 
 const buttons = ref<HTMLButtonElement[]>([])
 
-const tabStop = computed(() => Math.max(0, props.options.findIndex(option => option.value === model.value)))
+const tabStop = computed(() => {
+  const chosen = props.options.findIndex(option => option.value === model.value && !option.disabled)
+  return chosen === -1 ? Math.max(0, nextEnabled(props.options, -1, 1)) : chosen
+})
 
 function pick(index: number): void {
   const option = props.options[index]
-  if (!option) {
+  if (!option || option.disabled) {
     return
   }
   model.value = option.value
@@ -53,25 +65,24 @@ function pick(index: number): void {
 }
 
 function onKeydown(event: KeyboardEvent, index: number): void {
-  const count = props.options.length
   let next: number
   switch (event.key) {
     case 'ArrowLeft':
     case 'ArrowUp': {
-      next = (index - 1 + count) % count
+      next = nextEnabled(props.options, index, -1)
       break
     }
     case 'ArrowRight':
     case 'ArrowDown': {
-      next = (index + 1) % count
+      next = nextEnabled(props.options, index, 1)
       break
     }
     case 'Home': {
-      next = 0
+      next = nextEnabled(props.options, -1, 1)
       break
     }
     case 'End': {
-      next = count - 1
+      next = nextEnabled(props.options, 0, -1)
       break
     }
     default: {
@@ -88,13 +99,14 @@ function onKeydown(event: KeyboardEvent, index: number): void {
     role="radiogroup"
     :aria-label="label"
     class="segmented"
-    :class="{ 'segmented--sm': size === 'sm', 'segmented--wide': wide }"
+    :class="{ 'segmented--sm': size === 'sm', 'segmented--wide': wide, 'segmented--grid': columns }"
+    :style="columns ? { '--columns': columns } : undefined"
   >
     <button
       v-for="(option, index) in options"
       :key="option.value"
       ref="buttons"
-      v-tooltip="option.compact || option.iconOnly ? option.label : undefined"
+      v-tooltip="option.description ?? (option.compact || option.iconOnly ? option.label : undefined)"
       type="button"
       role="radio"
       class="segmented__option"
@@ -102,15 +114,14 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       :aria-checked="model === option.value"
       :aria-label="option.compact || option.iconOnly ? option.label : undefined"
       :tabindex="index === tabStop ? 0 : -1"
-      :disabled="disabled"
+      :disabled="disabled || option.disabled"
       @click="pick(index)"
       @keydown="onKeydown($event, index)"
     >
-      <span
+      <IconGlyph
         v-if="option.icon"
         class="segmented__icon"
-        :class="option.icon"
-        aria-hidden="true"
+        :icon="option.icon"
       />
       <span
         v-if="!option.iconOnly"

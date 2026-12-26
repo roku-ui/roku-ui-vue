@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter, Ref } from 'vue'
 import { nextTick, onScopeDispose, ref, toValue, watch } from 'vue'
+import { useResize } from '../utils/resize'
 
 export interface AnchoredOptions {
   /** Which edge of the anchor the layer lines up with. Defaults to `start`. */
@@ -16,7 +17,7 @@ const edge = 8
  * over it when there is more room there, kept inside the window, and at least
  * as wide as the anchor. The layer must be `position: fixed` (the `.floating`
  * class) and should be teleported to <body>, so no scrolling box can clip it.
- * It follows the anchor while the page scrolls or resizes.
+ * It follows the anchor while the page scrolls, and when either changes size.
  *
  * Bind the returned `style` to the layer. <RSelect> and <RPopover> already do
  * this; use it for a layer of your own (a date picker, a colour picker).
@@ -68,9 +69,11 @@ export function useAnchored(
     }
   }, { immediate: true })
   onScopeDispose(() => listen(false))
+  // A filtered list, a card whose content arrives, a field that grows with its tags.
+  useResize(() => open.value ? [anchor.value, layer.value] : [], place)
 
   return {
-    /** Recompute the position, after the layer's content changed size. */
+    /** Recompute the position, after the anchor moved in some other way. */
     place,
     /** `left`, `top` and `min-width` for the layer. */
     style,

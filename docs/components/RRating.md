@@ -45,7 +45,7 @@ const exact = ref(3.5)
 | `label` (required) | `string` |  | What is rated, for a screen reader: "Your rating". |
 | `max` | `number` | `5` | How many marks there are. |
 | `half` | `boolean` |  | Half marks can be given. A `readonly` rating shows any fraction. |
-| `icon` | `string` |  | Icon class drawn for a mark, in place of the star. |
+| `icon` | `IconSource` |  | An icon, a class or a component, drawn for a mark, in place of the star. |
 | `readonly` | `boolean` |  | Only shows the rating: an average, someone else's. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a row of a list. |
 | `disabled` | `boolean` |  | It cannot be changed now. |

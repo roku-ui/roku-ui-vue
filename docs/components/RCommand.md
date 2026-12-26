@@ -10,11 +10,15 @@ To choose the value of a field, use [`RSelect`](RSelect.md) or
 ```vue
 <script setup lang="ts">
 import type { CommandItem } from '@roku-ui/vue'
-import { RButton, RCommand, useToast } from '@roku-ui/vue'
+import { hotkeyLabel, RCommand, useHotkey, useToast } from '@roku-ui/vue'
 import { ref } from 'vue'
 
 const open = ref(false)
 const toast = useToast()
+
+useHotkey('mod+k', () => {
+  open.value = true
+})
 
 const items: CommandItem[] = [
   { value: 'tracks', label: 'Tracks', icon: 'i-jannchie-music', group: 'Go to', keywords: ['songs'] },
@@ -25,9 +29,17 @@ const items: CommandItem[] = [
 </script>
 
 <template>
-  <RButton icon="i-jannchie-search" @click="open = true">
-    Search
-  </RButton>
+  <button
+    type="button"
+    class="search-trigger"
+    aria-haspopup="dialog"
+    aria-keyshortcuts="Control+K Meta+K"
+    @click="open = true"
+  >
+    <span class="i-jannchie-search" aria-hidden="true" />
+    <span class="search-trigger__text">Pages and actions</span>
+    <kbd class="kbd" aria-hidden="true">{{ hotkeyLabel('mod+k') }}</kbd>
+  </button>
 
   <RCommand
     v-model:open="open"
@@ -47,19 +59,18 @@ const items: CommandItem[] = [
 Put one at the root, and open it from anywhere but a layer that is already open:
 
 ```ts
-import { hasOpenLayer } from '@roku-ui/vue'
+import { useHotkey } from '@roku-ui/vue'
 
-function onKeydown(event: KeyboardEvent): void {
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k' && !hasOpenLayer()) {
-    event.preventDefault()
-    open.value = true
-  }
-}
-onMounted(() => document.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => document.removeEventListener('keydown', onKeydown))
+// Ctrl K, or ⌘ K on a Mac; `useHotkey` stays out of the way of a layer already open.
+useHotkey('mod+k', () => {
+  open.value = true
+})
 ```
 
-Give the same search a button too: a phone has no keys.
+Give the same search a button too: a phone has no keys. `.search-trigger`, as in the
+example, stands where a search field would and shows the key; add
+`.search-trigger--collapse` in a page header, where a narrow screen has room only for
+its icon. On a Mac write `⌘ K` in it.
 
 ## A search on a server
 

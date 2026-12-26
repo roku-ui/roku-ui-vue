@@ -12,22 +12,31 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Side by side: one after the other they took more than twice as long.
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
+      - uses: ./.github/actions/setup
+      # Both at once.
+      - run: pnpm run '/^(lint|typecheck)$/'
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
       # Also fails when manifest.json, llms.txt or the generated docs are stale.
       - run: pnpm test
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
       - run: pnpm build
       # The built package, loaded in Node the way an app loads it.
       - run: pnpm smoke
-      - run: pnpm docs:build
+      # The site without `pnpm docs:build`: the build above has just run `pnpm gen`.
+      - run: pnpm docs:bundle

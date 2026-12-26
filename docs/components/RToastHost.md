@@ -32,6 +32,12 @@ function louder(): void {
   toast.show({ message: `Volume ${volume.value}%`, key: 'volume' })
 }
 
+function upload(): void {
+  // It stays while it loads; the toast with the same key takes its place.
+  toast.show({ message: 'Uploading', loading: true, key: 'upload' })
+  setTimeout(() => toast.show({ message: 'Uploaded', description: 'night-drive.flac, 24 MB', tone: 'success', icon: 'i-jannchie-check', key: 'upload' }), 1500)
+}
+
 function remove(): void {
   toast.show({
     message: 'Moved to trash',
@@ -48,6 +54,9 @@ function remove(): void {
   <RButton @click="toast.show({ message: 'Upload failed', tone: 'danger', icon: 'i-jannchie-alert-circle' })">
     Failed
   </RButton>
+  <RButton @click="upload">
+    Upload
+  </RButton>
   <RButton @click="louder">
     Volume
   </RButton>
@@ -62,7 +71,10 @@ function remove(): void {
 
 - A toast says what just happened, in a few words. It is not for errors the user must
   act on (put those next to the control) or for questions (use `useConfirm`).
-- At most three show at once; a click dismisses one.
+- At most three show at once; a click dismisses one. None leaves while the pointer or the
+  focus is on one of them.
+- With `loading` it stays until a toast with the same `key` takes its place, or `dismiss`.
+- `tone: 'danger'` is read out at once, the others when the screen reader is done.
 
 ## API
 

@@ -11,6 +11,12 @@ function louder(): void {
   toast.show({ message: `Volume ${volume.value}%`, key: 'volume' })
 }
 
+function upload(): void {
+  // It stays while it loads; the toast with the same key takes its place.
+  toast.show({ message: 'Uploading', loading: true, key: 'upload' })
+  setTimeout(() => toast.show({ message: 'Uploaded', description: 'night-drive.flac, 24 MB', tone: 'success', icon: 'i-jannchie-check', key: 'upload' }), 1500)
+}
+
 function remove(): void {
   toast.show({
     message: 'Moved to trash',
@@ -26,6 +32,9 @@ function remove(): void {
   </RButton>
   <RButton @click="toast.show({ message: 'Upload failed', tone: 'danger', icon: 'i-jannchie-alert-circle' })">
     Failed
+  </RButton>
+  <RButton @click="upload">
+    Upload
   </RButton>
   <RButton @click="louder">
     Volume

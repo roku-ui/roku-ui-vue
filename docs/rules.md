@@ -46,9 +46,11 @@ What this design does and what it never does. Read before writing interface code
 
 ## Colour
 
-- The accent is neutral: near white in dark, near black in light. It is the fill of the
-  one primary action of a view (`btn btn--primary`) and of a chosen chip or switch. One
-  primary action per view.
+- The accent is neutral by default: near white in dark, near black in light. An app sets
+  its own with a preset (`data-accent="blue"`) or `--accent` ([theming](theming.md)).
+  It is the fill of the one primary action of a view (`btn btn--primary`) and of a
+  chosen chip or switch, the focus and selected text, and nothing else: chosen rows,
+  tabs and menus stay grey. One primary action per view.
 - Colour means status and nothing else: `--danger`, `--success`, `--warning`, `--info`,
   as text or icon over the matching `-soft` fill. Do not use colour to decorate.
 - Never write a colour by hand (`#fff`, `rgb(…)`). Read a token. An app that needs a
@@ -82,18 +84,29 @@ What this design does and what it never does. Read before writing interface code
 | Parts of a view, each with content of its own, one shown at a time | `RTabs`; where each is a page, links in a `.tabs__list` |
 | One of many options | `RSelect` (never a native `<select>`); `group` on the options puts them under headings |
 | Several of many options, as a filter | `RMultiSelect` |
-| Anything in the app, found by typing | `RCommand`, opened by Ctrl K and a button |
+| Anything in the app, found by typing | `RCommand`, opened by Ctrl K and a `.search-trigger` |
+| The places of a phone app, in place of the sidebar | `.tabbar` in the `.shell__bottom` |
+| An action and the menu of its variants, joined | `.btn-group` |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
+| A text with a fixed start or end: `https://`, a domain | `.input-group` |
+| A title or a name, edited where it stands | `REditable` |
 | A date, several days, a range of days | `RDatePicker` (never an `<input type="date">`); standing in the page, `RCalendar` |
+| A time of day | `RTimeField` (never an `<input type="time">`) |
+| Several values of any kind, typed: labels, addresses | `RTagField` |
 | Several things that can each be on, sent together | `<input class="checkbox" type="checkbox">` in a `.choice` label |
 | One of several, as a list down a form | `<input class="radio" type="radio">` in a `.choice` label |
-| An amount on a scale | `<input class="slider" type="range">` |
+| An amount on a scale | `<input class="slider" type="range">`; with marks under it, or a range from and to, `RSlider` |
 | A number that has to be exact | `RNumberField` (never an `<input type="number">`) |
 | A setting that applies at once | `RSwitch` |
 | Filter by a set of tags | `<button class="chip">` with `aria-pressed` |
-| Select things by dragging a box over them | `useDragSelect`, with a checkbox on each as well |
+| Select things by dragging a box over them | `useDragSelect`, with a checkbox on each as well; rows, `selectable` on `RTable` or `RTree` |
 | A list of actions on a thing | `useMenu` (and a "more" `RButton` that opens it) |
+| A key, or keys one after the other (`g i`), that does something anywhere on the page | `useHotkey` (never a `keydown` listener of one's own), and a button for it too |
+| A row of buttons, one Tab stop, the arrows between them | `useRovingFocus` on a `role="toolbar"` |
+| Put things in order by dragging them, in a list or a grid of tiles | `useSortable`, with a `.sort-handle` on each |
+| How a key is written on this device: `Ctrl+K`, `⌘K` | `hotkeyLabel` |
 | A few controls against a button | `RPopover` |
+| More about a name or a link, under the pointer | `RHoverCard` |
 | A task that needs focus | `RDialog` |
 | A picture or an editor over the whole window | `RDialog` with `size="full"` |
 | The detail of a row, with the list still in use | `.side-pane` after the list |
@@ -108,20 +121,34 @@ What this design does and what it never does. Read before writing interface code
 | A colour | `RColorField`; one of a few fixed ones, buttons with a `.swatch` |
 | A rating | `RRating` |
 | Name a control under the pointer | `v-tooltip` (never a `title`); `RButton` does it from its `label` |
-| Who a row is about | `.avatar` |
+| Who a row is about | `RAvatar`, or an `.avatar` with letters; several, `.avatar-group` |
+| How long ago | `RTime` |
+| The facts of one thing, a name and a value each | `.data-list` |
+| A long text, cut to a few lines | `RClamp` |
+| A text to copy: an address, a command | `.copy-field` |
 | Order a hand-written table by a column | `<button class="table__sort">` in a `<th aria-sort>` |
+| What to do with the selected rows | `.selection-bar` |
+| A line of text asked for: a new name | `prompt` of `useConfirm` (never `window.prompt`) |
+| Edits that would be lost on the way out | `useUnsavedGuard` |
 | A yes/no before something destructive | `useConfirm` (never `window.confirm`, never a hand-built dialog) |
 | Say that something happened | `useToast` (never `alert`) |
 | A part shown when asked for | `<details class="disclosure">` |
 | A part that another control shows and hides | `.fold` with `is-open` |
 | A text area that grows with its text | `<textarea class="input" rows="1">` with `useAutosize` |
 | Nothing to show yet | `.empty-state`; while loading, `.skeleton` |
-| How far a piece of work has got | `.progress`; with no known end, `.spinner` |
+| How far a piece of work has got | `.progress`, or `.progress-ring` in the room of an icon; with no known end, `.spinner` |
 | Things nested in things, opened a level at a time | `RTree` |
+| Where one is in a tree of folders, and the way back up | `.breadcrumb` |
 | Where one is in a task of several steps | `.steps` |
+| Where one is in a long page | `useScrollSpy` |
+| What happened to a thing, in order | `.timeline` |
 | A state at a glance, beside its word | `.dot` |
 | How many are waiting | `.badge`; on the corner of a button, in an `.indicator` |
-| Figures compared down columns | `.table`; with a current row, ticks or rows that open, `RTable` |
+| Figures compared down columns | `.table`; with a current row, rows to select or rows that open, `RTable` |
+| Thousands of rows in a table or a tree | `virtual` on `RTable` or `RTree` |
+| A long conversation or log, opened at once | `useProgressiveFill` (a turn at a time) or `useLazyMount` (groups of rows), with `.offscreen` on each block |
+| A conversation too long even for that, drawn by a virtualizer | `.chat__scroll--virtual`, `useListCursor` for the keys, `useStickToBottom` with the virtualizer's jump as `toEnd` |
+| The pages of a long list | `RPagination` |
 
 ## Conversations
 

@@ -10,19 +10,68 @@ later one wins: keep the app's rules outside a layer and after `tokens.css`.
 
 ## An accent colour
 
-The accent is neutral by default. A coloured one is three tokens per scheme:
+The accent is neutral by default: near white in dark, near black in light. It is the one
+colour of the design, and it goes to few places: the primary action of a view, a chosen
+chip, switch or checkbox, the keyboard focus and selected text. Chosen rows, tabs, menus
+and hover stay grey.
+
+**A preset** is the quickest, and each is tuned for both schemes:
+
+```html
+<html data-accent="blue">
+```
+
+`blue`, `violet`, `teal`, `green`, `orange`, `rose`. Text on each reads at 4.5:1 or
+more, and each stands out from the page at 3:1 or more, in dark and in light.
+
+**A colour of the app's own** is `--accent`, once for each scheme. What goes with it is
+drawn from it: `--accent-hover`, `--accent-contrast` (dark or light text, whichever
+reads), `--focus`, `--focus-ring`, `--selection`.
 
 ```css
 :root {
-  --accent: #7c9cff;
-  --accent-hover: #93aeff;
-  --accent-contrast: #0b1020; /* text on the accent: keep at least 4.5:1 */
+  --accent: oklch(0.72 0.15 255);
 }
 
 :root[data-scheme='light'] {
-  --accent: #2f4fd8;
-  --accent-hover: #2742b8;
-  --accent-contrast: #ffffff;
+  --accent: oklch(0.55 0.17 255);
+}
+```
+
+A brand colour seldom reads in both schemes as it is. `roku theme` keeps its hue and
+sets its lightness for each scheme, and says how well it reads:
+
+```sh
+npx roku theme '#7c3aed'
+```
+
+`roku check` warns of an `--accent` that does not read (`low-contrast`). Set
+`--accent-contrast` by hand only for an accent of middle lightness, where neither dark
+nor light text reads; `roku theme` never makes one.
+
+A region with an accent of its own carries `data-accent`, with a preset or with
+`--accent` beside it, so that what is drawn from the accent is drawn again there:
+
+```html
+<section data-accent="rose">…</section>
+<section data-accent style="--accent: oklch(0.7 0.12 160)">…</section>
+```
+
+The text on the accent is chosen by the accent's lightness where the browser can read
+it (relative colours: Chrome 119, Safari 18, Firefox 128). Elsewhere it stays the
+neutral accent's, so give `--accent-contrast` by hand if the app must work there.
+
+## Greys that lean to the accent
+
+The greys are a cool zinc: hue 286, with very little chroma. `--neutral-hue` turns them
+to another hue and `--neutral-chroma` sets how far they lean (1 as designed, 0 pure
+grey, 2 to 4 a tint that shows). An app with a coloured accent can lean the greys to its
+hue; `roku theme --tint` writes both.
+
+```css
+:root {
+  --neutral-hue: 255;
+  --neutral-chroma: 3;
 }
 ```
 

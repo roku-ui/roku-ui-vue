@@ -181,7 +181,7 @@ onBeforeUnmount(stop)
 | `disabled` | `boolean` |  | Nothing can be sent now. The text can still be written. |
 | `submitKey` | `"enter" \| "mod-enter"` | `"enter"` | Which key sends. `enter`: Enter sends and Shift+Enter breaks the line. `mod-enter`: Ctrl or ⌘ with Enter sends, Enter breaks the line (for long texts). |
 | `sendable` | `boolean` |  | There is something to send besides the text, such as files attached in `top`: the send key works with the text empty, and `submit` carries `''`. |
-| `sendIcon` | `string` | `"ri ri-arrow-up"` | Icon class of the send key, for a send that does something else while `running`: queue the message. |
+| `sendIcon` | `IconSource` | `"ri ri-arrow-up"` | An icon, a class or a component, of the send key, for a send that does something else while `running`: queue the message. |
 | `v-model` (required) | `string` |  | The text being written. |
 
 ### Events

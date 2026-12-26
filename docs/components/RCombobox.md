@@ -49,6 +49,8 @@ const folder = ref('')
   name of a group finds everything under it.
 - Nothing is highlighted until an arrow key is pressed, so Enter on typed text keeps the
   text and still sends the form the field is in.
+- For a search on the server, set `loading` while it runs: the list stays with a spinner.
+  `emptyLabel` says that nothing matched; without it the list closes.
 - The list narrows to the options containing what was typed. With `:filter="false"` it
   shows the options as given: narrow them in the app, for a search on the server.
 - The values in the list read in the font of the field: `class="font-mono"` on the
@@ -71,6 +73,8 @@ const folder = ref('')
 | `placeholder` | `string` |  | Shown while the field is empty. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. |
 | `filter` | `boolean` | `true` | Narrow the list to the options containing what was typed. Turn it off when the app narrows them itself (a search on the server). |
+| `loading` | `boolean` |  | The options are on their way: a spinner at the foot of the list. For a search on the server, with `filter` off. |
+| `emptyLabel` | `string` |  | Said in the list when nothing matches what was typed: "No such model. It is used as typed." Without it the list closes. |
 | `disabled` | `boolean` |  | Nothing can be entered now. |
 | `v-model` (required) | `string` |  | The text in the field. |
 <!-- api:end -->

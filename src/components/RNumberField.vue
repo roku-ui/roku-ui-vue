@@ -9,6 +9,7 @@
 // step, with Shift ten steps at a time; Page Up / Page Down do the same.
 import { computed, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
+import { stepDecimals } from '../utils/numbers'
 
 defineOptions({ inheritAttrs: false })
 
@@ -44,11 +45,7 @@ const model = defineModel<number | null>({ required: true })
 // `class` and `style` size the box; everything else (name, id, listeners) is for the <input>.
 const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
 
-const decimals = computed(() => {
-  const text = String(props.step)
-  const exponent = text.match(/e-(\d+)$/)
-  return exponent ? Number(exponent[1]) : (text.split('.')[1]?.length ?? 0)
-})
+const decimals = computed(() => stepDecimals(props.step))
 
 function written(value: number | null | undefined): string {
   return value === null || value === undefined || Number.isNaN(value) ? '' : String(value)

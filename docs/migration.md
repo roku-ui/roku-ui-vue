@@ -55,7 +55,7 @@ module registered (`<RBtn>`), each with what to write instead.
 | `Rating` | [`RRating`](components/RRating.md); `count` is `max`, `allowHalf` is `half` |
 | `SchemeSwitch` | `RButton` with [`useScheme`](theming.md#light-and-dark). The change is instant: there is no circle that grows |
 | `ScrollArea` | `overflow: auto`; scrollbars are thin and quiet everywhere |
-| `Select` | [`RSelect`](components/RSelect.md); with a search, [`RCombobox`](components/RCombobox.md) or [`RMultiSelect`](components/RMultiSelect.md) |
+| `Select` | [`RSelect`](components/RSelect.md); with a search, its `search-label` |
 | `SelectArea` | [`useDragSelect`](composables.md#usedragselect) |
 | `Slider` | `<input class="slider" type="range">`; set `step` for fixed stops. The marks under it are gone |
 | `Step` | `.steps` |
@@ -78,7 +78,7 @@ its own.
 | `useId()` | `useId` from `vue` |
 | `useThemeStyles()` | Tokens, redefined on `:root` or on a class |
 | `useScrollHeight()`, `useClientHeight()` | `useElementSize` or `useScroll` of `@vueuse/core` |
-| `generateColors()` and the other palette functions | An accent is three tokens, written by hand or with `color-mix()` ([theming](theming.md#an-accent-colour)). Categorical colours are `--chart-1` to `--chart-8` |
+| `generateColors()` and the other palette functions | A preset (`data-accent="blue"`), or `--accent` for each scheme, which `roku theme <colour>` makes from one colour; the rest is drawn from it ([theming](theming.md#an-accent-colour)). Categorical colours are `--chart-1` to `--chart-8` |
 
 ## Tokens and utilities
 
@@ -103,6 +103,20 @@ There is no `secondary` or `tertiary` colour: colour means status here
 ## Between prereleases
 
 What an app already on an earlier `1.0.0-alpha` has to look at.
+
+### After alpha.10
+
+- With `selectable`, `RTable` and `RTree` show no box on a row, except where the pointer is
+  coarse. Rows are selected with a press, Ctrl or Shift and a press, Shift and the arrow
+  keys, Ctrl+A, or a box dragged over them ([selecting](components/RTable.md#selecting)).
+  `v-model:selected` holds what it did, the keys of leaves, but a press on a row now
+  replaces it: show what can be done to the selection where it does not move the rows.
+- In those, Esc clears a selection and is stopped there; a listener on the window gets the
+  next one.
+- With `selectable`, `.is-current` is filled with `--fill-hover` and the selected rows with
+  `--fill-active`. The text of the rows cannot be selected.
+- `useDragSelect` scrolls at the edge, and Esc gives a drag up: put back what was selected
+  in the new `onCancel`.
 
 ### After alpha.8
 

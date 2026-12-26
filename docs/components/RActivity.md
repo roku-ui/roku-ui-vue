@@ -71,7 +71,7 @@ const command = ref(true)
 | Prop | Type | Default | Use |
 | --- | --- | --- | --- |
 | `label` (required) | `string` |  | What it is, in the user's language: the name of the tool, "Thinking". |
-| `icon` | `string` | `undefined` | Icon class, e.g. `i-jannchie-terminal`. |
+| `icon` | `IconSource` | `undefined` | An icon: a class, e.g. `i-jannchie-terminal`, or a component. |
 | `detail` | `string` | `undefined` | About it, cut when it does not fit: the command, the path, the first line. |
 | `meta` | `string` | `undefined` | The outcome at a glance, at the end of the row: "61 passed", "exit 1". |
 | `time` | `string` | `undefined` | How long it took or has been taking, as it is to be read: "4.2s". |

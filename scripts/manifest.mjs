@@ -290,7 +290,7 @@ function unionType(type, source, name) {
 }
 
 function readComponents() {
-  const checker = createChecker(path('tsconfig.json'), { forceUseTs: true, noDeclarations: true })
+  const checker = createChecker(path('tsconfig.build.json'), { forceUseTs: true, noDeclarations: true })
   const files = readdirSync(path('src/components')).filter(file => file.endsWith('.vue')).sort()
   return files.map((file) => {
     const meta = checker.getComponentMeta(path(`src/components/${file}`))
@@ -564,6 +564,15 @@ function componentDoc(component) {
   return current
 }
 
+// A page written by hand runs an example where it has the markers of one:
+// site/examples/<Name>.vue, copied in between them, as a component page runs its demo.
+const exampleBlock = /<!-- example:start (\w+) -->\n[\s\S]*?<!-- example:end -->/g
+
+function withExamples(page) {
+  return page.replaceAll(exampleBlock, (_block, name) =>
+    `<!-- example:start ${name} -->\n\`\`\`vue\n${read(`site/examples/${name}.vue`).trim()}\n\`\`\`\n<!-- example:end -->`)
+}
+
 function firstSentence(text) {
   const flat = text.replaceAll(/\s+/g, ' ').trim()
   const end = flat.search(/[.:](?: |$)/)
@@ -647,6 +656,11 @@ for (const component of manifest.components) {
   emit(component.doc, componentDoc(component))
 }
 emit('llms.txt', llms(manifest))
+for (const name of readdirSync(path('docs'))) {
+  if (name.endsWith('.md') && name !== 'composables.md') {
+    emit(`docs/${name}`, withExamples(read(`docs/${name}`)))
+  }
+}
 
 if (stale.length > 0) {
   console.error(`Out of date: ${stale.join(', ')}. Run \`pnpm gen\`.`)

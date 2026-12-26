@@ -44,6 +44,8 @@ function isWeekend(date: string): boolean {
 - `min` and `max` bound what can be chosen, and how far the arrows go; `disabledDate`
   rules out days between them.
 - The heading opens the months of the year, where the arrows move by a year.
+- `unit="month"` chooses whole months, each given as its first day (`2026-03-01`). A range
+  ends on the last day of its last month, so it can be used as a range of days as it is.
 - `pick` is emitted when a choice is complete. `focus()` on a template ref puts the
   keyboard on the current day.
 
@@ -56,6 +58,7 @@ function isWeekend(date: string): boolean {
 | --- | --- | --- | --- |
 | `label` (required) | `string` |  | What is being chosen, for a screen reader: "Due date". |
 | `mode` | `M` |  | One day (`single`, the default), several (`multiple`), or a first and a last (`range`). It decides what `v-model` holds. |
+| `unit` | `"day" \| "month"` |  | What is chosen: a `day` (the default), or a whole `month`. A month is given as its first day; a range of months ends on the last day of its last. |
 | `min` | `string` |  | The first day that can be chosen, `YYYY-MM-DD`. |
 | `max` | `string` |  | The last day that can be chosen, `YYYY-MM-DD`. |
 | `disabledDate` | `((date: string) => boolean)` |  | Days that cannot be chosen: return true for them. |

@@ -16,6 +16,9 @@ function fire(target: EventTarget, type: string, x: number, y: number, pointerTy
   return target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y, pointerType }))
 }
 
+/** Long enough for a few animation frames. */
+const frames = () => new Promise(resolve => setTimeout(resolve, 80))
+
 /** Mounts a component with a v-model that works. */
 function field(component: any, value: unknown, props: Record<string, unknown> = {}) {
   const wrapper: any = mount(component, {
@@ -227,5 +230,40 @@ describe('usedragselect', () => {
     expect((wrapper.vm as any).dragging).toBe(true)
     fire(globalThis, 'pointerup', 90, 90)
     expect((wrapper.vm as any).dragging).toBe(false)
+  })
+
+  it('scrolls the box around the items at its edge, and gives up on esc', async () => {
+    const onCancel = vi.fn()
+    const onEnd = vi.fn()
+    const wrapper = mount({
+      setup() {
+        const container = ref<HTMLElement>()
+        return { container, ...useDragSelect(container, { items: '.photo', onSelect: () => {}, onCancel, onEnd }) }
+      },
+      template: `<div class="around" style="overflow-y: auto"><div ref="container"><i class="photo" /></div></div>`,
+    }, { attachTo: document.body })
+    await nextTick()
+    const around = wrapper.element as HTMLElement
+    Object.defineProperties(around, { scrollHeight: { value: 900 }, clientHeight: { value: 100 } })
+    around.getBoundingClientRect = rect(0, 0, 100)
+    const inner = around.firstElementChild as HTMLElement
+    inner.getBoundingClientRect = rect(0, 0, 900)
+
+    fire(inner, 'pointerdown', 5, 40)
+    fire(globalThis, 'pointermove', 50, 60)
+    await frames()
+    expect(around.scrollTop).toBe(0)
+    fire(globalThis, 'pointermove', 50, 98)
+    await frames()
+    expect(around.scrollTop).toBeGreaterThan(0)
+
+    globalThis.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect((wrapper.vm as any).dragging).toBe(false)
+    expect(onCancel).toHaveBeenCalledOnce()
+    const at = around.scrollTop
+    await frames()
+    expect(around.scrollTop).toBe(at)
+    fire(globalThis, 'pointerup', 50, 98)
+    expect(onEnd).not.toHaveBeenCalled()
   })
 })

@@ -16,6 +16,17 @@ Whether a dialog, menu, select or popover is open anywhere. A page-level
 keyboard shortcut checks this first and stays out of the way:
 `if (hasOpenLayer()) return`.
 
+## hotkeyLabel
+
+```ts
+hotkeyLabel(keys: string): string
+```
+
+A key as this device writes it, from what `useHotkey` takes: `mod+k` is
+`Ctrl+K`, and `⌘K` on a Mac. For the .kbd of a button, the `shortcut` of a menu
+item. A page drawn on a server cannot know the device, and says Ctrl: draw
+the key once mounted there.
+
 ## matchParts
 
 ```ts
@@ -96,14 +107,14 @@ Places a floating layer against the element that opened it: under it, or
 over it when there is more room there, kept inside the window, and at least
 as wide as the anchor. The layer must be `position: fixed` (the `.floating`
 class) and should be teleported to `<body>`, so no scrolling box can clip it.
-It follows the anchor while the page scrolls or resizes.
+It follows the anchor while the page scrolls, and when either changes size.
 
 Bind the returned `style` to the layer. `<RSelect>` and `<RPopover>` already do
 this; use it for a layer of your own (a date picker, a colour picker).
 
 Returns:
 
-- `place`: Recompute the position, after the layer's content changed size.
+- `place`: Recompute the position, after the anchor moved in some other way.
 - `style`: `left`, `top` and `min-width` for the layer.
 
 ```ts
@@ -142,8 +153,9 @@ useConfirm()
 
 A question with two answers, as a promise:
 `if (await useConfirm().confirm({ title: 'Delete this?', danger: true })) …`.
-Callable anywhere, not only in setup. Mount one `<RConfirmHost />` in the app
-to render it.
+`prompt` asks for a line of text the same way: a new name, the name of a new
+folder. Callable anywhere, not only in setup. Mount one `<RConfirmHost />` in
+the app to render it.
 
 Returns:
 
@@ -151,6 +163,7 @@ Returns:
 - `active`: The pending question, or null.
 - `cancel`: Answer the pending question with no.
 - `confirm`: Ask. Resolves true when confirmed, false when cancelled or replaced.
+- `prompt`: Ask for a line of text. Resolves to it without the spaces around it, or to null when cancelled.
 
 ```ts
 interface ConfirmOptions {
@@ -162,6 +175,21 @@ interface ConfirmOptions {
   cancelLabel?: string
   /** The action destroys something: the confirm button takes the danger tone and focus starts on cancel. */
   danger?: boolean
+  /** The work itself, run when it is confirmed: the dialog stays, its button turning, until the promise settles. When it fails the dialog closes and `confirm` rejects with the error. */
+  action?: () => unknown
+}
+
+interface PromptOptions extends Omit<ConfirmOptions, 'danger' | 'action'> {
+  /** What is asked for, over the field: "Name". */
+  label: string
+  /** What the field starts with, selected. */
+  value?: string
+  /** Shown while the field is empty. */
+  placeholder?: string
+  /** The most characters it takes. */
+  maxlength?: number
+  /** An empty answer is one too. Without it the button waits for some text. */
+  optional?: boolean
 }
 ```
 
@@ -201,8 +229,11 @@ grid, files in a list. Give it the element that holds them and, inside that
 element, draw `<div v-if="dragging" class="drag-select" :style="style" />`.
 It starts with the main button of a mouse, not on a control, and never by
 touch, where the same gesture scrolls. A drag is no click: the click that
-would follow it is stopped. Selecting by dragging alone leaves out the
-keyboard: give each item a checkbox or a click of its own as well.
+would follow it is stopped. Near the top or bottom edge of what scrolls (the
+container or a box around it) the drag scrolls it; Esc gives the drag up.
+Selecting by dragging alone leaves out the keyboard: give each item a
+checkbox or a click of its own as well. `<RTable>` and `<RTree>` do all of
+this with `selectable`.
 
 Returns:
 
@@ -213,12 +244,14 @@ Returns:
 interface DragSelectOptions {
   /** Selector of the things that can be selected inside the container: `.photo`. */
   items: string
-  /** Called as the box grows, with the items it touches. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */
-  onSelect: (items: HTMLElement[], event: PointerEvent) => void
+  /** Called as the box grows, with the items it touches and the whole box, in the coordinates of the window. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */
+  onSelect: (items: HTMLElement[], event: PointerEvent, area: { left: number, top: number, right: number, bottom: number }) => void
   /** Called when the drag begins, before the first `onSelect`: keep what is selected now, to add to it. */
   onStart?: (event: PointerEvent) => void
   /** Called when the button is let go after a drag. */
   onEnd?: (event: PointerEvent) => void
+  /** Called when Esc gives the drag up: put back what was selected before it. */
+  onCancel?: () => void
 }
 ```
 
@@ -247,6 +280,38 @@ interface FocusTrapOptions {
 }
 ```
 
+## useHotkey
+
+```ts
+useHotkey(
+  keys: string | readonly string[],
+  handler: (event: KeyboardEvent) => void,
+  options: HotkeyOptions = {},
+)
+```
+
+Calls `handler` when a key is pressed anywhere on the page: `mod+k` (Ctrl,
+or ⌘ on a Mac), `/`, `shift+n`, `?`. Several keys may be given for one
+action. Keys separated by spaces are a sequence, pressed one after the
+other within a second: `g i` (go to the inbox), `g g`. Don't also give a
+sequence's first key an action of its own: both would happen. Out of the way by itself: not while a field is typed in (unless the
+key holds Ctrl, ⌘ or Alt), not while a dialog, a menu or a popover is open,
+not while an input method composes a word, and not on a key the page has
+already taken. The default of a key it handles is prevented. Listens for as
+long as the component that calls it lives. Give what a key does a button as
+well: a phone has no keys.
+
+```ts
+interface HotkeyOptions {
+  /** Whether it listens now: a getter or a ref. Defaults to always. */
+  when?: MaybeRefOrGetter<boolean>
+  /** It also works while a field is being typed in. A key with Ctrl, ⌘ or Alt always does. */
+  inFields?: boolean
+  /** It also works while a dialog, menu or popover is open. */
+  inLayers?: boolean
+}
+```
+
 ## useLayer
 
 ```ts
@@ -255,6 +320,88 @@ useLayer(open: Ref<boolean>): void
 
 Counts a layer of your own among the open ones while `open` is true, so
 `hasOpenLayer()` knows about it. The library's own layers already do this.
+
+## useLazyMount
+
+```ts
+useLazyMount(options: LazyMountOptions = {})
+```
+
+Mounts the groups of a long list only once they come near the view, and
+keeps them mounted after: tens of thousands of log rows, each a component,
+are hundreds of megabytes all at once, and a pause of a second on every
+garbage collection after. A group not mounted yet is a placeholder of about
+its height; a group mounted stays, so a row opened or scrolled back to is
+as it was left.
+
+Split the rows into groups of about a hundred, give each group a `:ref` of
+`observe(key)` and draw its rows only while `has(key)`; until then give it
+a height (rows times a row's height), or `.offscreen` with
+`--offscreen-size`. Call `reset()` when the list is replaced by another,
+and `mount(key)` before going to a row in a group not mounted yet.
+
+Returns:
+
+- `has`: Whether the group with this key is mounted: draw its rows only then.
+- `observe`: The `:ref` of the group with a key.
+- `mount`: Mount these groups now: before going to a row in one.
+- `reset`: Forget what was mounted: for a list replaced by another.
+
+```ts
+interface LazyMountOptions {
+  /** The element that scrolls the groups. Defaults to the page. */
+  root?: MaybeRefOrGetter<HTMLElement | null | undefined>
+  /** How far beyond the view a group is mounted ahead, as a CSS margin. Defaults to a screen and more: `1500px 0px`. */
+  margin?: string
+}
+```
+
+## useListCursor
+
+```ts
+useListCursor(options: ListCursorOptions)
+```
+
+The keyboard cursor of a virtualized list, held by the list rather than by
+a row. In a virtualized list a row cannot hold the focus: the one walked
+away from scrolls out, unmounts, and the focus falls to the page with it.
+So the list itself, which never unmounts, is the one thing that takes the
+focus, and the row the reader is on is named to it with
+`aria-activedescendant`: the ARIA pattern made for this. The name is handed
+over only once the row is drawn, since a name pointing at nothing is read
+as nothing.
+
+Put `tabindex="0"`, a role (`listbox`, `grid`, `feed`), `:aria-activedescendant`
+and `@keydown="onKeydown"` on the element that scrolls, give each row the id
+`idOf(key)`, and mark the row whose key is `active` (`aria-selected`, or a
+class) so the eye finds it too. Up / Down, Home / End and Page Up / Down
+move. Where the rows are all drawn, give each row the focus instead
+(`useRovingFocus`, or `RTable` and `RTree`, which keep theirs drawn).
+
+Returns:
+
+- `active`: The key of the row the cursor is on.
+- `activeDescendant`: The id to bind to the list's `aria-activedescendant`: set once the row is drawn.
+- `moveTo`: Put the cursor on the row at a position and bring it into view.
+- `moveToKey`: Put the cursor on the row with a key: for a press on it.
+- `onKeydown`: Bind to the list's `keydown`.
+
+```ts
+interface ListCursorOptions {
+  /** The keys of the rows the cursor can stand on, in reading order. */
+  keys: () => readonly string[]
+  /** The id of a row's element: what `aria-activedescendant` names. */
+  idOf: (key: string) => string
+  /** Bring the row at an index into view, and so mount it: a virtualizer's `scrollToIndex(index, { align: 'nearest' })`. Defaults to scrolling its element into view. */
+  scrollTo?: (index: number) => void
+  /** The first row in view, where a cursor with nowhere to be starts: from a virtualizer's `findItemIndex(scrollOffset)`. Defaults to the first row. */
+  firstInView?: () => number
+  /** How many rows Page Up and Page Down move by. Defaults to 10. */
+  page?: () => number
+  /** Where the cursor goes when its row leaves the list (filtered out, folded away), before the row now in its place. */
+  fallback?: (lost: string) => string | undefined
+}
+```
 
 ## useMediaQuery
 
@@ -291,13 +438,15 @@ Returns:
 interface MenuAction {
   id: string
   label: string
-  /** Icon class, e.g. `i-jannchie-trash`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */
+  icon?: IconSource
   disabled?: boolean
   /** The action destroys something. */
   danger?: boolean
   /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */
   shortcut?: string
+  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */
+  checked?: boolean
   /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */
   submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])
   /** What the item does. The menu closes first; a returned promise is awaited. */
@@ -309,7 +458,12 @@ interface MenuDivider {
   divider: true
 }
 
-type MenuItem = MenuAction | MenuDivider
+interface MenuHeading {
+  id: string
+  heading: string
+}
+
+type MenuItem = MenuAction | MenuDivider | MenuHeading
 
 interface MenuRequest {
   /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */
@@ -333,6 +487,73 @@ Calls `onOutside` for a pointer press that lands outside every element
 `inside` returns, while `open` is true. How a select, a popover or a menu
 closes when the page is clicked.
 
+## useProgressiveFill
+
+```ts
+useProgressiveFill(count: MaybeRefOrGetter<number>, options: ProgressiveFillOptions = {})
+```
+
+Draws a long list a few items at a time instead of all at once: a session
+of hundreds of turns, each of them Markdown, opens at once and fills in
+while the reader is already reading. Each batch is sized to `budget`, its
+layout included, and the page gets a frame between batches. Once drawn, an
+item stays: Ctrl F, a selection and a link to an anchor in it all work.
+
+Draw `items.slice(start, end)`. An item added once all are drawn is drawn at
+once; call `restart()` when the list is replaced by another (another
+session), and `reveal(index)` before going to an item that may not be drawn
+yet. Put `.offscreen` on each item, so what is drawn and out of view costs
+no layout. Over thousands of items that each stay heavy, use a virtualizer.
+
+Returns:
+
+- `start`: The first item to draw.
+- `end`: One past the last item to draw.
+- `done`: Whether every item is drawn.
+- `restart`: Draw again from nothing: for a list replaced by another.
+- `reveal`: Draw at least up to the item at an index, so the page can go to it.
+
+```ts
+interface ProgressiveFillOptions {
+  /** Milliseconds a batch may take, its layout included, before the page is given a frame. Defaults to 8. */
+  budget?: number
+  /** Fill from the end: the latest turns first, for a conversation opened at its end. */
+  fromEnd?: boolean
+}
+```
+
+## useRovingFocus
+
+```ts
+useRovingFocus(
+  container: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  options: RovingFocusOptions = {},
+)
+```
+
+One Tab stop for a row of controls, the arrow keys between them: a
+`role="toolbar"`, the formatting buttons over an editor, a row of filter
+chips. Tab goes into the group at the control last used and leaves it at
+the next; Home / End go to the ends. Controls added later join the group. A
+text field in the group keeps the arrows that move its caret. Give the
+element a `role="toolbar"` and an `aria-label`. `<RSegmented>` and `<RTabs>`
+do this already.
+
+Returns:
+
+- `focus`: Focus the control last used in the group, or the first.
+
+```ts
+interface RovingFocusOptions {
+  /** Selector of what the arrows move between. Defaults to the buttons, links and fields in it. */
+  items?: string
+  /** The arrows that move: Left / Right (`horizontal`, the default), Up / Down (`vertical`), or all four. */
+  orientation?: 'horizontal' | 'vertical' | 'both'
+  /** From the last one the arrow goes round to the first. Defaults to true. */
+  loop?: boolean
+}
+```
+
 ## useScheme
 
 ```ts
@@ -346,6 +567,30 @@ The change is instant: colours do not fade from one scheme to the other.
 
 To avoid a flash of the wrong scheme before the app starts, put
 `schemeScript()` in an inline script in index.html.
+
+## useScrollSpy
+
+```ts
+useScrollSpy(ids: MaybeRefOrGetter<readonly string[]>, options: ScrollSpyOptions = {})
+```
+
+Which section of a long page is being read: the last one whose heading has
+passed the top. For the contents beside an article or a long form: give it
+the ids of the headings, in order, and mark the link of `current` with
+`aria-current="true"`. It listens to whatever scrolls them, a panel or the
+page.
+
+Returns:
+
+- `current`: The id of the section being read, or `''` when none of them is on the page.
+- `refresh`: Look again, after the headings were drawn later than their ids were known.
+
+```ts
+interface ScrollSpyOptions {
+  /** How far under the top of the box a heading counts as reached, in pixels: the height of a sticky header, and a little. Defaults to 96. */
+  offset?: number
+}
+```
 
 ## useSidebar
 
@@ -364,6 +609,45 @@ Returns:
 - `open`: Whether the drawer is open.
 - `show`: Open the drawer.
 
+## useSortable
+
+```ts
+useSortable(
+  container: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  options: SortableOptions,
+)
+```
+
+Puts things in order by dragging them: the tracks of a playlist, the steps
+of a routine, the columns of a board. Each item moves out of the way of the
+one dragged, and the order changes only when it is let go: `onMove` says
+from where to where, and the app moves it in its array. Near the edge of
+what scrolls the drag scrolls it; Esc puts the item back. From the keyboard,
+Alt with an arrow key moves the focused item (or its grip) by one; in a
+grid, Up and Down move it by a row. Give each
+item a grip, a `<button class="sort-handle">` with a `label`, so that a
+finger and the keyboard can move it; `items` must be the elements the app
+draws in that order, with a `key` each.
+
+Returns:
+
+- `dragging`: Whether an item is being dragged.
+
+```ts
+interface SortableOptions {
+  /** Selector of the things that are put in order, inside the container: `.list-row`. */
+  items: string
+  /** Selector of the grip inside an item that drags it: `.sort-handle`. Without one the whole item drags, with a mouse only, since on a touch screen the same gesture scrolls. */
+  handle?: string
+  /** Down a column (`y`, the default), along a row (`x`), or in rows that wrap (`grid`): tiles, thumbnails, the cards of a board. */
+  axis?: 'x' | 'y' | 'grid'
+  /** No item can be moved now: while a search narrows the list, whose order is then not the list's. */
+  disabled?: MaybeRefOrGetter<boolean>
+  /** The item at `from` was put at `to`, both counted in the order before the move. Move it in the array the items are drawn from. */
+  onMove: (from: number, to: number) => void
+}
+```
+
 ## useStickToBottom
 
 ```ts
@@ -380,15 +664,24 @@ Pass the element that scrolls (`.chat__scroll`). Show a "latest" button while
 `following` is false, and call `toBottom()` from it and after the person
 sends a message.
 
+`toBottom()` goes on going to the end, frame after frame, until the height
+holds still: Markdown lays out after it parses, and a virtualizer only knows
+a row's height once it has drawn it, so the first jump can land short of an
+end that is still moving. With a virtualizer, pass its own jump as `toEnd`.
+A scroll the reader did not make (the box clamped as rows are measured) is
+not taken for the reader leaving.
+
 Returns:
 
 - `following`: False once the reader has scrolled away from the end.
-- `toBottom`: Go to the end and follow again.
+- `toBottom`: Go to the end and follow again, until what is drawn there has settled.
 
 ```ts
 interface StickToBottomOptions {
   /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */
   slack?: number
+  /** How to go to the end, for a list a virtualizer draws: `() => list.scrollToIndex(last, { align: 'end' })`. Defaults to the box's own end. */
+  toEnd?: () => void
 }
 ```
 
@@ -405,11 +698,13 @@ render them. At most three show at once.
 Returns:
 
 - `dismiss`: Remove a toast now, by the id `show` returned.
+- `hold`: Keep the toasts from leaving while one is read, by its id. <RToastHost> does this for the pointer and the focus.
+- `release`: Undo `hold`.
 - `show`: Show a toast. Returns its id.
 - `toasts`: The toasts showing now, oldest first.
 
 ```ts
-type ToastTone = 'neutral' | 'success' | 'danger'
+type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'
 
 interface ToastAction {
   label: string
@@ -418,12 +713,16 @@ interface ToastAction {
 
 interface ToastOptions {
   message: string
-  /** Icon class, e.g. `i-jannchie-check`. */
-  icon?: string
+  /** A second line under the message: which file, why. */
+  description?: string
+  /** An icon: a class, e.g. `i-jannchie-check`, or a component. */
+  icon?: IconSource
   tone?: ToastTone
+  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */
+  loading?: boolean
   /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */
   key?: string
-  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action. */
+  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */
   duration?: number
   /** One thing to do about the message: undo, open. */
   action?: ToastAction
@@ -435,10 +734,28 @@ interface Toast {
   message: string
   tone: ToastTone
   duration: number
-  icon?: string
+  description?: string
+  loading: boolean
+  icon?: IconSource
   action?: ToastAction
 }
 ```
+
+## useUnsavedGuard
+
+```ts
+useUnsavedGuard(dirty: MaybeRefOrGetter<boolean>, question: MaybeRefOrGetter<ConfirmOptions>)
+```
+
+Asks before edits are lost. While `dirty` is true the browser asks before the
+tab is closed or reloaded, in its own words; for a way out inside the app,
+`leave()` asks the question given here and says whether to go. With
+vue-router: `onBeforeRouteLeave(leave)`. The same goes for the button that
+closes the editor. Needs the `<RConfirmHost />` of the app.
+
+Returns:
+
+- `leave`: Resolves true when there is nothing to lose, or the user lets it go.
 
 ## vTooltip
 

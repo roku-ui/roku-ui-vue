@@ -101,6 +101,8 @@ function actions(track: Track): MenuItem[] {
 
 - Every action a context menu offers must also be reachable without a right click: give
   the row a "more" button that opens the same items.
+- `checked` makes an item an option that is on or off, with a tick while on; `{ id, heading }`
+  is a quiet name over the items after it.
 - `submenu` is an array, or a function that loads the items when the item is reached;
   a spinner shows while it loads. Its items may have submenus of their own; keep it
   to two or three levels, and use a dialog for more.

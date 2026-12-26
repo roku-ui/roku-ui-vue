@@ -2,8 +2,8 @@
 // The frame of every page of the site: the sticky header with the title, and
 // below 768px (where the sidebar is a drawer) the button that opens it.
 import type { DocHeading } from './markdown'
-import { RButton, useSidebar, vTooltip } from '@roku-ui/vue'
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { RButton, useScrollSpy, useSidebar, vTooltip } from '@roku-ui/vue'
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { pages } from './nav'
 import { searchKey, searchOpen } from './search-state'
@@ -24,37 +24,8 @@ const index = computed(() => pages.findIndex(page => page.to === route.path))
 const previous = computed(() => index.value > 0 ? pages[index.value - 1] : undefined)
 const next = computed(() => index.value === -1 ? undefined : pages[index.value + 1])
 
-// The section being read: the last one whose heading has passed under the header.
-const current = ref('')
-let scroller: Element | null = null
-
-function readPlace(): void {
-  if (!scroller) {
-    return
-  }
-  const line = scroller.getBoundingClientRect().top + 96
-  let found = props.headings?.[0]?.id ?? ''
-  for (const heading of props.headings ?? []) {
-    const el = document.querySelector(`[id="${CSS.escape(heading.id)}"]`)
-    if (el && el.getBoundingClientRect().top <= line) {
-      found = heading.id
-    }
-  }
-  // At the end of the page a short section never reaches the line: the one asked for counts.
-  const atEnd = scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2
-  const asked = decodeURIComponent(route.hash.slice(1))
-  current.value = atEnd && props.headings?.some(heading => heading.id === asked) ? asked : found
-}
-
-watch(() => props.headings, async () => {
-  await nextTick()
-  if (!scroller) {
-    scroller = document.querySelector('.shell__panel')
-    scroller?.addEventListener('scroll', readPlace, { passive: true })
-  }
-  readPlace()
-}, { immediate: true })
-onBeforeUnmount(() => scroller?.removeEventListener('scroll', readPlace))
+// The section being read, marked in the contents.
+const { current } = useScrollSpy(() => (props.headings ?? []).map(heading => heading.id))
 </script>
 
 <template>
@@ -75,7 +46,8 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', readPlace))
       <div class="page-header__actions">
         <button
           type="button"
-          class="btn btn--sm"
+          class="search-trigger search-trigger--collapse"
+          aria-haspopup="dialog"
           aria-keyshortcuts="Control+K Meta+K"
           @click="searchOpen = true"
         >
@@ -83,8 +55,8 @@ onBeforeUnmount(() => scroller?.removeEventListener('scroll', readPlace))
             class="i-jannchie-search"
             aria-hidden="true"
           />
-          <span class="max-md:sr-only">Search</span>
-          <span class="text-text-3 text-xs max-md:hidden" aria-hidden="true">{{ searchKey }}</span>
+          <span class="search-trigger__text">Search the docs</span>
+          <kbd class="kbd" aria-hidden="true">{{ searchKey }}</kbd>
         </button>
         <slot name="actions" />
         <a
