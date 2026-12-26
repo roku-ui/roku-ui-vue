@@ -659,6 +659,13 @@ describe('option groups', () => {
     expect(queryAll('.menu__group').map(heading => heading.textContent!.trim())).toEqual(['Anthropic'])
   })
 
+  it('says what an option of a multi-select means under its label', async () => {
+    const options = [{ value: 'a', label: 'Organic', description: 'Streets follow the ground' }, { value: 'b', label: 'Grid' }]
+    const wrapper = track(mount(RMultiSelect, { attachTo: document.body, props: { options, label: 'Layout', modelValue: [] } }))
+    await wrapper.get('button').trigger('click')
+    expect(queryAll('.menu__description').map(line => line.textContent)).toEqual(['Streets follow the ground'])
+  })
+
   it('finds a group by its name in a multi-select', async () => {
     const wrapper = track(mount(RMultiSelect, { attachTo: document.body, props: { options: grouped, label: 'Models', modelValue: [], searchLabel: 'Filter' } }))
     await wrapper.get('button').trigger('click')

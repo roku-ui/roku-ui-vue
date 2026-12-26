@@ -335,7 +335,17 @@ function onKeydown(event: KeyboardEvent): void {
                   class="menu__box"
                   aria-hidden="true"
                 />
-                <span class="menu__label">{{ option.label }}</span>
+                <span
+                  v-if="option.description"
+                  class="menu__text"
+                >
+                  <span class="menu__label">{{ option.label }}</span>
+                  <span class="menu__description">{{ option.description }}</span>
+                </span>
+                <span
+                  v-else
+                  class="menu__label"
+                >{{ option.label }}</span>
                 <span
                   v-if="option.note"
                   class="menu__note"
