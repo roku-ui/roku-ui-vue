@@ -69,6 +69,8 @@ const held = ref<number>()
 /** Where the held thumb is, as a share of the track: finer than a step, so that a slow drag adds up. */
 let at = 0
 let lastX = 0
+/** Where the press came down and what the value was: a press that has not moved may be the first of two. */
+let press = { x: 0, value: model.value, moved: false }
 /** A finger that came down and has not said yet whether it drags or scrolls. */
 let finger: { id: number, x: number, y: number } | undefined
 /** The value the last `change` left, or the one a drag started from. */
@@ -167,13 +169,17 @@ function settle(): void {
   }
 }
 
-/** The keys are finished with once they rest: a held key is one change. */
-function settleSoon(): void {
+/** Says so once nothing follows for a moment: a held key is one change, and so are the two presses that reset. */
+function settleSoon(delay: number): void {
   clearTimeout(restTimer)
-  restTimer = setTimeout(settle, 350)
+  restTimer = setTimeout(settle, delay)
 }
 
-onBeforeUnmount(() => clearTimeout(restTimer))
+onBeforeUnmount(() => {
+  if (restTimer !== undefined) {
+    settle()
+  }
+})
 
 function reset(): void {
   if (props.disabled || props.resetTo === undefined) {
@@ -191,21 +197,30 @@ function shareAt(x: number): number {
   return box.width === 0 ? 0 : (x - box.left) / box.width
 }
 
+/** How near the usual value a drag is caught: less than a step, or a pixel where steps are finer, so that the values beside it can still be reached. */
+function reach(usual: number): number {
+  const beside = usual + props.step <= props.max ? usual + props.step : usual - props.step
+  const pixel = 1 / (track.value!.getBoundingClientRect().width || 1)
+  return Math.min(0.012, 0.75 * Math.max(Math.abs(place(beside) - place(usual)), pixel))
+}
+
 /** Moves the held thumb to `at`, caught by the usual value when it is close and the drag is not a fine one. */
 function follow(fine: boolean): void {
   const index = held.value!
   const usual = Array.isArray(props.resetTo) ? props.resetTo[index] : props.resetTo
-  const caught = !fine && usual !== undefined && Math.abs(place(usual) - at) < 0.012
+  const caught = !fine && usual !== undefined && Math.abs(place(usual) - at) < reach(usual)
   set(index, caught ? usual : valueOf(Math.min(1, Math.max(0, at))))
 }
 
 /** Takes the thumb nearest to `x`; where the two of a range stand together, the one on the side pressed. */
 function grab(event: PointerEvent, x: number): void {
-  // What the keys left unsaid belongs to the change before this one.
-  if (restTimer !== undefined) {
-    settle()
+  // Close after the keys or another press, it is part of the same change.
+  if (restTimer === undefined) {
+    settled = latest
   }
-  settled = latest
+  clearTimeout(restTimer)
+  restTimer = undefined
+  press = { x, value: latest, moved: false }
   lastX = x
   // Picked up by the thumb, it stays where it is until the pointer moves.
   const picked = !range.value && thumbs.value[0]?.contains(event.target as Node)
@@ -246,6 +261,7 @@ function onPointermove(event: PointerEvent): void {
   if (held.value === undefined) {
     return
   }
+  press.moved ||= Math.abs(event.clientX - press.x) > 3
   const width = track.value!.getBoundingClientRect().width
   at += width === 0 ? 0 : (event.clientX - lastX) / width * (event.shiftKey ? 0.1 : 1)
   lastX = event.clientX
@@ -263,7 +279,13 @@ function onPointerup(event: PointerEvent): void {
   }
   held.value = undefined
   track.value?.releasePointerCapture?.(event.pointerId)
-  settle()
+  if (press.moved || props.resetTo === undefined) {
+    settle()
+  }
+  else {
+    // As long as a second press can still make it a double one.
+    settleSoon(500)
+  }
 }
 
 /** The browser took the gesture for its own: the value goes back to where the drag found it. */
@@ -271,7 +293,8 @@ function onPointercancel(): void {
   finger = undefined
   if (held.value !== undefined) {
     held.value = undefined
-    give(settled)
+    give(press.value)
+    settle()
   }
 }
 
@@ -314,7 +337,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       settled = latest
     }
     set(index, to[event.key]!)
-    settleSoon()
+    settleSoon(350)
   }
 }
 </script>

@@ -68,7 +68,8 @@ const warmth = ref(-3)
 - `change` says that a change is finished: the drag was let go, or the keys came to rest.
   Follow `v-model` to show the value, and do heavy work (a query, a new layout) on `change`.
 - `reset-to` is the usual value: a double press, Delete or Backspace puts it back, and a
-  drag catches on it. Give the same value in `marks` so that it shows.
+  drag catches on it. With it, `change` waits half a second after a press that did not
+  move, in case a second one follows. Give the same value in `marks` so that it shows.
 - Holding Shift while dragging goes at a tenth of the speed.
 - `scale="log"` is for an amount over several orders of magnitude (1 to 100,000): each
   doubling has the same room. `origin` fills from a value inside the scale, for one that

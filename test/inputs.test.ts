@@ -150,7 +150,7 @@ describe('rslider', () => {
   })
 
   it('puts the usual value back, and catches a drag on it unless it is a fine one', async () => {
-    const wrapper = field(RSlider, 80, { step: 0.1, resetTo: 50 })
+    const wrapper = field(RSlider, 80, { resetTo: 50 })
     await wrapper.find('[role=slider]').trigger('keydown', { key: 'Delete' })
     expect(wrapper.props('modelValue')).toBe(50)
     expect(wrapper.emitted('change')).toEqual([[50]])
@@ -176,6 +176,45 @@ describe('rslider', () => {
     point(thumb, 'pointermove', 114)
     await nextTick()
     expect(wrapper.props('modelValue')).toBe(55)
+  })
+
+  it('lets a drag reach the values beside the usual one', async () => {
+    const wrapper = field(RSlider, 80, { resetTo: 50 })
+    const el = track(wrapper)
+    point(el, 'pointerdown', 160)
+    const seen = []
+    for (const x of [102, 100, 98]) {
+      point(el, 'pointermove', x)
+      await nextTick()
+      seen.push(wrapper.props('modelValue'))
+    }
+    expect(seen).toEqual([51, 50, 49])
+  })
+
+  it('counts a double press as one change, or none where nothing changed', async () => {
+    vi.useFakeTimers()
+    const wrapper = field(RSlider, 80, { resetTo: 50 })
+    const el = track(wrapper)
+    const twice = async () => {
+      for (let i = 0; i < 2; i++) {
+        point(el, 'pointerdown', 20)
+        point(el, 'pointerup', 20)
+        await nextTick()
+        vi.advanceTimersByTime(200)
+      }
+      el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+      await nextTick()
+      vi.advanceTimersByTime(1000)
+    }
+    await twice()
+    expect(wrapper.emitted('change')).toEqual([[50]])
+    await twice()
+    expect(wrapper.emitted('change')).toEqual([[50]])
+    point(el, 'pointerdown', 20)
+    point(el, 'pointerup', 20)
+    vi.advanceTimersByTime(1000)
+    expect(wrapper.emitted('change')).toEqual([[50], [10]])
+    vi.useRealTimers()
   })
 
   it('leaves a finger that scrolls alone, and takes one that taps or moves along', async () => {
