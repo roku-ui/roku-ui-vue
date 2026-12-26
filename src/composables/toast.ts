@@ -1,6 +1,5 @@
-import type { Ref } from 'vue'
 import type { IconSource } from '../utils/icon'
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 
 export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'
 
@@ -42,7 +41,7 @@ const maxToasts = 3
 const defaultDuration = 1800
 const longDuration = 6000
 
-const toasts: Ref<Toast[]> = ref([])
+const toasts = shallowRef<Toast[]>([])
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
 /** The toast under the pointer or with the focus: none leaves meanwhile. */
 let held: number | undefined

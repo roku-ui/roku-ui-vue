@@ -1,6 +1,5 @@
-import type { Ref } from 'vue'
 import type { IconSource } from '../utils/icon'
-import { ref } from 'vue'
+import { shallowRef } from 'vue'
 
 export interface MenuAction {
   id: string
@@ -40,7 +39,7 @@ export interface MenuRequest {
   items: MenuItem[]
 }
 
-const request: Ref<MenuRequest | null> = ref(null)
+const request = shallowRef<MenuRequest | null>(null)
 
 function open(input: MenuRequest): void {
   request.value = input
