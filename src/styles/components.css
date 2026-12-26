@@ -2590,6 +2590,30 @@ textarea.input {
   flex: 1;
 }
 
+/* More options than fit in one row: a grid of --columns equal ones. */
+.segmented--grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+
+/* A long name wraps, and an icon stands over the name. */
+.segmented--grid > .segmented__option {
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  height: auto;
+  min-height: 1.75rem;
+  padding: 0.3125rem 0.25rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+.segmented--grid.segmented--sm > .segmented__option {
+  min-height: 1.375rem;
+  padding-block: 0.1875rem;
+}
+
 /* The icon of an option. */
 .segmented__icon {
   flex-shrink: 0;
@@ -5487,6 +5511,21 @@ button.menu__item--danger:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* The label and the line under it, of an item that has a .menu__description. */
+.menu__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  max-width: 20rem;
+}
+
+/* What choosing the item means, under its label. Wraps. */
+.menu__description {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-3);
 }
 
 /* A quiet note after the label. */

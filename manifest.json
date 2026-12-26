@@ -1505,6 +1505,13 @@
       "description": "Stretches over the row, options sharing the width."
     },
     {
+      "name": "segmented--grid",
+      "kind": "variant",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "More options than fit in one row: a grid of --columns equal ones."
+    },
+    {
       "name": "segmented__icon",
       "kind": "part",
       "block": "segmented",
@@ -2757,6 +2764,20 @@
       "block": "menu",
       "section": "Floating layers",
       "description": "The text of an item. Cut with an ellipsis."
+    },
+    {
+      "name": "menu__text",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The label and the line under it, of an item that has a .menu__description."
+    },
+    {
+      "name": "menu__description",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "What choosing the item means, under its label. Wraps."
     },
     {
       "name": "menu__note",
@@ -5046,7 +5067,7 @@
           "name": "options",
           "type": "readonly SegmentedOption<T>[]",
           "required": true,
-          "description": "The options, in order. Two to four."
+          "description": "The options, in order. Two to four, or more with `columns`."
         },
         {
           "name": "label",
@@ -5066,6 +5087,12 @@
           "type": "boolean",
           "required": false,
           "description": "Fills the row, the options sharing its width."
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "description": "Sets the options in a grid this many across, sharing the width: for five to eight short ones that are worth seeing at once."
         },
         {
           "name": "disabled",

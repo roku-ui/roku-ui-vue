@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string">
+<script setup lang="ts" generic="T extends string | number">
 // A value with a few options, one chosen at a time: list or grid, a metric, a
 // time preset. It changes how the same content is drawn or counted, or fills a
 // field of a form. Where each option leads to content of its own, use <RTabs>.
@@ -13,13 +13,15 @@ import { vTooltip } from '../composables/tooltip'
 import { IconGlyph } from '../utils/icon'
 import { nextEnabled } from '../utils/options'
 
-export interface SegmentedOption<V extends string = string> {
+export interface SegmentedOption<V extends string | number = string> {
   value: V
   label: string
   /** An icon: a class, e.g. `i-jannchie-list`, or a component. */
   icon?: IconSource
   /** It cannot be chosen now, while the others can. */
   disabled?: boolean
+  /** What choosing it means, as its tooltip: for a name that does not say it. */
+  description?: string
   /** On a narrow screen only the icon shows; the label still names the option. */
   compact?: boolean
   /** Only the icon shows at any width; the label names the option and is its tooltip. */
@@ -27,7 +29,7 @@ export interface SegmentedOption<V extends string = string> {
 }
 
 const props = withDefaults(defineProps<{
-  /** The options, in order. Two to four. */
+  /** The options, in order. Two to four, or more with `columns`. */
   options: readonly SegmentedOption<T>[]
   /** What the group chooses, for a screen reader: "View", "Metric". */
   label: string
@@ -35,6 +37,8 @@ const props = withDefaults(defineProps<{
   size?: 'sm' | 'md'
   /** Fills the row, the options sharing its width. */
   wide?: boolean
+  /** Sets the options in a grid this many across, sharing the width: for five to eight short ones that are worth seeing at once. */
+  columns?: number
   /** None of the options can be chosen now. */
   disabled?: boolean
 }>(), {
@@ -95,13 +99,14 @@ function onKeydown(event: KeyboardEvent, index: number): void {
     role="radiogroup"
     :aria-label="label"
     class="segmented"
-    :class="{ 'segmented--sm': size === 'sm', 'segmented--wide': wide }"
+    :class="{ 'segmented--sm': size === 'sm', 'segmented--wide': wide, 'segmented--grid': columns }"
+    :style="columns ? { '--columns': columns } : undefined"
   >
     <button
       v-for="(option, index) in options"
       :key="option.value"
       ref="buttons"
-      v-tooltip="option.compact || option.iconOnly ? option.label : undefined"
+      v-tooltip="option.description ?? (option.compact || option.iconOnly ? option.label : undefined)"
       type="button"
       role="radio"
       class="segmented__option"

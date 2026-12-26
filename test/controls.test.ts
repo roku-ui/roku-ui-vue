@@ -51,6 +51,14 @@ describe('segmented', () => {
     expect(document.activeElement).toBe(radios[2]!.element)
     wrapper.unmount()
   })
+
+  it('takes numbers, and sets many options in a grid', async () => {
+    const options = [1, 2, 3, 4, 5, 6].map(value => ({ value, label: `×${value}` }))
+    const wrapper = mount(RSegmented<number>, { props: { options, label: 'Speed', modelValue: 1, columns: 3 } })
+    expect(wrapper.attributes('style')).toContain('--columns: 3')
+    await wrapper.findAll('[role=radio]')[4]!.trigger('click')
+    expect(wrapper.emitted('update:modelValue')).toEqual([[5]])
+  })
 })
 
 describe('icons', () => {

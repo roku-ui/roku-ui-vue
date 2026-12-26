@@ -1201,6 +1201,8 @@ The list inside a .popover. useMenu() and `<RSelect>` render it.
 | `.menu__item--danger` | variant | An action that destroys something. |
 | `.menu__icon` | part | A leading icon; takes the item's colour when the item is disabled or dangerous. |
 | `.menu__label` | part | The text of an item. Cut with an ellipsis. |
+| `.menu__text` | part | The label and the line under it, of an item that has a .menu__description. |
+| `.menu__description` | part | What choosing the item means, under its label. Wraps. |
 | `.menu__note` | part | A quiet note after the label. |
 | `.menu__shortcut` | part | Trailing facts pushed to the far edge: a keyboard shortcut, the arrow of a submenu. |
 | `.menu__caret` | part | The arrow of an item that opens a submenu. |
@@ -1325,6 +1327,7 @@ The few options of a value, one chosen: a filled block in a groove. For the part
 | `.segmented__option` | part | One option, a `<button>`. The chosen one carries aria-pressed, aria-checked, aria-selected or aria-current. |
 | `.segmented--sm` | variant | Beside a label, inside a row. |
 | `.segmented--wide` | variant | Stretches over the row, options sharing the width. |
+| `.segmented--grid` | variant | More options than fit in one row: a grid of --columns equal ones. |
 | `.segmented__icon` | part | The icon of an option. |
 | `.segmented__option--icon` | variant | Icon only: a square. |
 | `.segmented__label--wide` | variant | A label that gives way to its icon on a narrow screen. |

@@ -479,6 +479,16 @@ describe('multi-select', () => {
 })
 
 describe('select', () => {
+  it('says what an option means under its label', async () => {
+    const options = [{ value: 1, label: 'Organic', description: 'Streets follow the ground' }, { value: 2, label: 'Grid' }]
+    const wrapper = mount(RSelect<number>, { attachTo: document.body, props: { options, label: 'Layout', modelValue: 1 } })
+    await wrapper.find('button').trigger('click')
+    expect([...document.querySelectorAll('.menu__description')].map(line => line.textContent)).toEqual(['Streets follow the ground'])
+    document.querySelectorAll<HTMLElement>('[role=option]')[1]!.click()
+    expect(wrapper.emitted('update:modelValue')).toEqual([[2]])
+    wrapper.unmount()
+  })
+
   it('gives class and style to the box and every other attribute to the button', async () => {
     const onClick = vi.fn()
     const wrapper = mountSelect('recent', controlAttrs(onClick))

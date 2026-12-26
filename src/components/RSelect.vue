@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends string">
+<script setup lang="ts" generic="T extends string | number">
 // Choose one value from a list: a button showing the current value, which
 // opens a list with the chosen item ticked. Use it instead of a native
 // <select>, whose list is drawn by the system and ignores the design. For a
@@ -19,11 +19,13 @@ import { IconGlyph } from '../utils/icon'
 import { useListbox } from '../utils/listbox'
 import { filterOptions, groupStarts } from '../utils/options'
 
-export interface SelectOption<V extends string = string> {
+export interface SelectOption<V extends string | number = string> {
   value: V
   label: string
   /** A quiet note after the label. */
   note?: string
+  /** A line under the label that says what choosing it means. For options whose names do not say it; a fact beside the name is a `note`. */
+  description?: string
   /** The heading it stands under: neighbours naming the same group share one. */
   group?: string
   /** Other words a filter field finds it by, which are not shown: the id of a model, the code of a currency. */
@@ -289,7 +291,17 @@ function onKeydown(event: KeyboardEvent): void {
                 @pointermove="active = index"
                 @click="choose(option)"
               >
-                <span class="menu__label">{{ option.label }}</span>
+                <span
+                  v-if="option.description"
+                  class="menu__text"
+                >
+                  <span class="menu__label">{{ option.label }}</span>
+                  <span class="menu__description">{{ option.description }}</span>
+                </span>
+                <span
+                  v-else
+                  class="menu__label"
+                >{{ option.label }}</span>
                 <span
                   v-if="option.note"
                   class="menu__note"

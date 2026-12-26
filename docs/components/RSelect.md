@@ -58,7 +58,10 @@ const model = ref<string | null>('claude-opus-5-5')
   here.
 - `label` is read by a screen reader; it is not drawn. A visible label is a
   `.field__label` or `.form-row__label` beside it.
-- The value type follows the options: `SelectOption<Sort>[]` makes `v-model` a `Sort`.
+- `description` puts a line under an option that says what choosing it means; `note` is a
+  fact beside its name. A list where most options need one is read, not glanced at: keep it
+  short.
+- The value type follows the options, strings or numbers: `SelectOption<Sort>[]` makes `v-model` a `Sort`.
 - An option with a `group` stands under a heading of that name; neighbours naming the same
   group share one. Give the options in the order of their groups: the models of each provider, the
   zones of each region.
