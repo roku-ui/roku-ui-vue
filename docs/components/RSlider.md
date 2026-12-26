@@ -69,7 +69,7 @@ const warmth = ref(-3)
   Follow `v-model` to show the value, and do heavy work (a query, a new layout) on `change`.
 - `reset-to` is the usual value: a double press, Delete or Backspace puts it back, and a
   drag catches on it. With it, `change` waits half a second after a press that did not
-  move, in case a second one follows. Give the same value in `marks` so that it shows.
+  move, in case a second one follows. A range takes a pair. Give the same value in `marks` so that it shows.
 - Holding Shift while dragging goes at a tenth of the speed.
 - `scale="log"` is for an amount over several orders of magnitude (1 to 100,000): each
   doubling has the same room. `origin` fills from a value inside the scale, for one that
@@ -92,9 +92,9 @@ const warmth = ref(-3)
 | `max` | `number` | `100` | The value at the end of the scale. |
 | `step` | `number` | `1` | What a value is a multiple of, from `min`; its decimals are how many the value keeps. |
 | `marks` | `readonly (number \| SliderMark)[]` |  | Ticks on the track, with labels under it where they are given: usual values, the default, units. |
-| `scale` | `"linear" \| "log"` | `"linear"` | `log` gives every doubling the same room, for an amount that runs over several orders of magnitude: a population, a file size. `min` must be above 0. A value still lands on multiples of `step`. |
+| `scale` | `"linear" \| "log"` | `"linear"` | `log` gives every doubling the same room, for an amount that runs over several orders of magnitude: a population, a file size. `min` must be above 0: the scale is linear otherwise. A value still lands on multiples of `step`. |
 | `origin` | `number` |  | Where the fill starts, for an amount that goes both ways: 0 on a scale from -10 to 10. It starts at `min` when left out. |
-| `resetTo` | `number \| [number, number]` |  | The usual value, which a double press, Delete or Backspace puts back: of a range, both ends. A drag catches on it. Mark it with `marks`. |
+| `resetTo` | `number \| [number, number]` |  | The usual value, which a double press, Delete or Backspace puts back: of a range, a pair as well. A drag catches on it. Mark it with `marks`. |
 | `format` | `((value: number) => string)` |  | The value as it is read out: `(value) => \`${value} %\``. |
 | `startLabel` | `string` |  | Names the thumb at the start of a range: "Lowest price". Without it, `label` names both. |
 | `endLabel` | `string` |  | Names the thumb at the end of a range: "Highest price". |

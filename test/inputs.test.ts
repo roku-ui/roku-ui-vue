@@ -122,11 +122,13 @@ describe('rslider', () => {
     await nextTick()
     expect(wrapper.emitted('change')).toBeUndefined()
     point(el, 'pointerup', 140)
+    await nextTick()
     expect(wrapper.emitted('change')).toEqual([[70]])
     const thumb = wrapper.find('[role=slider]')
     await thumb.trigger('keydown', { key: 'ArrowRight' })
     await thumb.trigger('keydown', { key: 'ArrowRight', shiftKey: true })
     vi.advanceTimersByTime(1000)
+    await nextTick()
     expect(wrapper.emitted('change')).toEqual([[70], [81]])
     vi.useRealTimers()
   })
@@ -178,6 +180,79 @@ describe('rslider', () => {
     expect(wrapper.props('modelValue')).toBe(55)
   })
 
+  it('is not changed by a press on the thumb that does not move', async () => {
+    const wrapper = field(RSlider, 50.4, { resetTo: 50 })
+    track(wrapper)
+    const thumb = wrapper.find('.scale__thumb').element
+    point(thumb, 'pointerdown', 101)
+    point(thumb, 'pointermove', 101)
+    point(thumb, 'pointerup', 101)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(50.4)
+  })
+
+  it('tells of a change the keys made when it goes away before they rest', async () => {
+    const onChange = vi.fn()
+    const wrapper = field(RSlider, 50, { onChange })
+    await wrapper.find('[role=slider]').trigger('keydown', { key: 'ArrowRight' })
+    expect(onChange).not.toHaveBeenCalled()
+    wrapper.unmount()
+    expect(onChange.mock.calls).toEqual([[51]])
+  })
+
+  it('tells of the value the parent kept, not the one it refused', async () => {
+    const wrapper: any = mount(RSlider, {
+      attachTo: document.body,
+      props: { 'label': 'Field', 'modelValue': 50, 'onUpdate:modelValue': (value: any) => wrapper.setProps({ modelValue: Math.min(60, value) }) },
+    })
+    const el = track(wrapper)
+    for (const x of [180, 190]) {
+      point(el, 'pointerdown', x)
+      point(el, 'pointerup', x)
+      await nextTick()
+      await nextTick()
+    }
+    expect(wrapper.emitted('change')).toEqual([[60]])
+    wrapper.unmount()
+  })
+
+  it('resets a range to a pair of its own, and not to a number', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const pair = [10, 90]
+    const wrapper = field(RSlider, [20, 40], { resetTo: pair })
+    await wrapper.find('[role=slider]').trigger('keydown', { key: 'Delete' })
+    expect(wrapper.props('modelValue')).toEqual([10, 90])
+    expect(wrapper.props('modelValue')).not.toBe(pair)
+    expect(warn).not.toHaveBeenCalled()
+    const wrong = field(RSlider, [20, 40], { resetTo: 50 })
+    await wrong.find('[role=slider]').trigger('keydown', { key: 'Delete' })
+    expect(wrong.props('modelValue')).toEqual([20, 40])
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
+  })
+
+  it('is linear, and says so, on a log scale that starts at 0', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const wrapper = field(RSlider, 20, { scale: 'log' })
+    point(track(wrapper), 'pointerdown', 100)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(50)
+    expect(warn).toHaveBeenCalledTimes(1)
+    warn.mockRestore()
+  })
+
+  it('comes back from past the end at once in a fine drag', async () => {
+    const wrapper = field(RSlider, 50)
+    const el = track(wrapper)
+    point(el, 'pointerdown', 180)
+    point(el, 'pointermove', 300)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(100)
+    point(el, 'pointermove', 260, { shiftKey: true })
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(98)
+  })
+
   it('lets a drag reach the values beside the usual one', async () => {
     const wrapper = field(RSlider, 80, { resetTo: 50 })
     const el = track(wrapper)
@@ -205,6 +280,7 @@ describe('rslider', () => {
       el.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
       await nextTick()
       vi.advanceTimersByTime(1000)
+      await nextTick()
     }
     await twice()
     expect(wrapper.emitted('change')).toEqual([[50]])
@@ -213,6 +289,7 @@ describe('rslider', () => {
     point(el, 'pointerdown', 20)
     point(el, 'pointerup', 20)
     vi.advanceTimersByTime(1000)
+    await nextTick()
     expect(wrapper.emitted('change')).toEqual([[50], [10]])
     vi.useRealTimers()
   })

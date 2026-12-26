@@ -13,7 +13,7 @@
 //
 // A finger that moves up or down scrolls the page: the value follows only one
 // that moves along the track, or that lifts where it came down.
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, warn, watch } from 'vue'
 import { stepDecimals } from '../utils/numbers'
 
 export interface SliderMark {
@@ -33,11 +33,11 @@ const props = withDefaults(defineProps<{
   step?: number
   /** Ticks on the track, with labels under it where they are given: usual values, the default, units. */
   marks?: readonly (number | SliderMark)[]
-  /** `log` gives every doubling the same room, for an amount that runs over several orders of magnitude: a population, a file size. `min` must be above 0. A value still lands on multiples of `step`. */
+  /** `log` gives every doubling the same room, for an amount that runs over several orders of magnitude: a population, a file size. `min` must be above 0: the scale is linear otherwise. A value still lands on multiples of `step`. */
   scale?: 'linear' | 'log'
   /** Where the fill starts, for an amount that goes both ways: 0 on a scale from -10 to 10. It starts at `min` when left out. */
   origin?: number
-  /** The usual value, which a double press, Delete or Backspace puts back: of a range, both ends. A drag catches on it. Mark it with `marks`. */
+  /** The usual value, which a double press, Delete or Backspace puts back: of a range, a pair as well. A drag catches on it. Mark it with `marks`. */
   resetTo?: number | [number, number]
   /** The value as it is read out: `(value) => \`${value} %\``. */
   format?: (value: number) => string
@@ -79,23 +79,39 @@ let settled = model.value
 let latest = model.value
 watch(model, value => latest = value, { flush: 'sync' })
 let restTimer: ReturnType<typeof setTimeout> | undefined
+/** A change has started and `change` has not told of it yet. */
+let changing = false
 
 const range = computed(() => Array.isArray(model.value))
 const values = computed<number[]>(() => Array.isArray(model.value) ? [...model.value] : [model.value])
+
+/** A logarithm needs a scale that starts above 0. */
+const log = computed(() => props.scale === 'log' && props.min > 0)
+/** `resetTo`, where it has the shape of the value. */
+const usual = computed(() => Array.isArray(props.resetTo) === range.value ? props.resetTo : undefined)
+
+onMounted(() => {
+  if (props.scale === 'log' && !log.value) {
+    warn('<RSlider scale="log"> needs a `min` above 0: the scale is linear without it.')
+  }
+  if (props.resetTo !== undefined && usual.value === undefined) {
+    warn('<RSlider> needs a `resetTo` of the shape of its value: a number, or a pair for a range.')
+  }
+})
 
 const decimals = computed(() => stepDecimals(props.step))
 
 /** Where a value is on the track, from 0 to 1. */
 function place(value: number): number {
   const { min, max } = props
-  const share = props.scale === 'log' ? Math.log(value / min) / Math.log(max / min) : (value - min) / (max - min)
-  return Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0
+  const share = log.value ? Math.log(value / min) / Math.log(max / min) : (value - min) / (max - min)
+  return Number.isFinite(share) ? clamp(share) : 0
 }
 
 /** The value at a place on the track. */
 function valueOf(share: number): number {
   const { min, max } = props
-  return props.scale === 'log' ? min * (max / min) ** share : min + share * (max - min)
+  return log.value ? min * (max / min) ** share : min + share * (max - min)
 }
 
 /** Where a value is on the track, as a CSS length. */
@@ -122,6 +138,8 @@ function give(value: number | [number, number]): void {
   if (String(value) !== String(latest)) {
     latest = value
     model.value = value
+    // The parent may have kept its own value: a limit, a refusal.
+    void nextTick(() => latest = model.value)
   }
 }
 
@@ -162,7 +180,8 @@ function thumbLabel(index: number): string {
 
 /** Notes where a change starts. Close after the keys or another press, it is part of the same change. */
 function begin(): void {
-  if (restTimer === undefined) {
+  if (!changing) {
+    changing = true
     settled = latest
   }
   clearTimeout(restTimer)
@@ -170,13 +189,24 @@ function begin(): void {
 }
 
 /** Says that a change is finished, unless it came back to where it was. */
-function settle(): void {
+function finish(): void {
   clearTimeout(restTimer)
   restTimer = undefined
-  if (String(settled) !== String(latest)) {
-    settled = latest
-    emit('change', latest)
+  if (changing) {
+    changing = false
+    if (String(settled) !== String(latest)) {
+      emit('change', latest)
+    }
   }
+}
+
+/** Finishes a change once the parent has taken the value or not. What the keys do during a drag is part of the drag. */
+function settle(): void {
+  void nextTick(() => {
+    if (held.value === undefined) {
+      finish()
+    }
+  })
 }
 
 /** Says so once nothing follows for a moment: a held key is one change, and so are the two presses that reset. */
@@ -185,19 +215,19 @@ function settleSoon(delay: number): void {
   restTimer = setTimeout(settle, delay)
 }
 
-onBeforeUnmount(() => {
-  if (restTimer !== undefined) {
-    settle()
-  }
-})
+onBeforeUnmount(finish)
 
 function reset(): void {
-  if (props.disabled || props.resetTo === undefined) {
+  if (props.disabled || usual.value === undefined) {
     return
   }
   begin()
-  give(props.resetTo)
+  give(Array.isArray(usual.value) ? [...usual.value] : usual.value)
   settle()
+}
+
+function clamp(share: number): number {
+  return Math.min(1, Math.max(0, share))
 }
 
 function shareAt(x: number): number {
@@ -206,18 +236,18 @@ function shareAt(x: number): number {
 }
 
 /** How near the usual value a drag is caught: less than a step, or a pixel where steps are finer, so that the values beside it can still be reached. */
-function reach(usual: number): number {
-  const beside = usual + props.step <= props.max ? usual + props.step : usual - props.step
+function reach(value: number): number {
+  const beside = value + props.step <= props.max ? value + props.step : value - props.step
   const pixel = 1 / (track.value!.getBoundingClientRect().width || 1)
-  return Math.min(0.012, 0.75 * Math.max(Math.abs(place(beside) - place(usual)), pixel))
+  return Math.min(0.012, 0.75 * Math.max(Math.abs(place(beside) - place(value)), pixel))
 }
 
 /** Moves the held thumb to `at`, caught by the usual value when it is close and the drag is not a fine one. */
 function follow(fine: boolean): void {
   const index = held.value!
-  const usual = Array.isArray(props.resetTo) ? props.resetTo[index] : props.resetTo
-  const caught = !fine && usual !== undefined && Math.abs(place(usual) - at) < reach(usual)
-  set(index, caught ? usual : valueOf(Math.min(1, Math.max(0, at))))
+  const target = Array.isArray(usual.value) ? usual.value[index] : usual.value
+  const caught = !fine && target !== undefined && Math.abs(place(target) - at) < reach(target)
+  set(index, caught ? target : valueOf(clamp(at)))
 }
 
 /** Takes the thumb nearest to `x`; where the two of a range stand together, the one on the side pressed. */
@@ -227,7 +257,7 @@ function grab(event: PointerEvent, x: number): void {
   lastX = x
   // Picked up by the thumb, it stays where it is until the pointer moves.
   const picked = !range.value && thumbs.value[0]?.contains(event.target as Node)
-  at = picked ? place(values.value[0]!) : Math.min(1, Math.max(0, shareAt(x)))
+  at = picked ? place(values.value[0]!) : clamp(shareAt(x))
   let index = 0
   if (range.value) {
     const [from, to] = values.value.map(place) as [number, number]
@@ -236,7 +266,9 @@ function grab(event: PointerEvent, x: number): void {
   held.value = index
   thumbs.value[index]?.focus({ preventScroll: true })
   track.value!.setPointerCapture?.(event.pointerId)
-  follow(event.shiftKey)
+  if (!picked) {
+    follow(event.shiftKey)
+  }
 }
 
 function onPointerdown(event: PointerEvent): void {
@@ -261,12 +293,14 @@ function onPointermove(event: PointerEvent): void {
     finger = undefined
     grab(event, x)
   }
-  if (held.value === undefined) {
+  if (held.value === undefined || event.clientX === lastX) {
     return
   }
   press.moved ||= Math.abs(event.clientX - press.x) > 3
   const width = track.value!.getBoundingClientRect().width
-  at += width === 0 ? 0 : (event.clientX - lastX) / width * (event.shiftKey ? 0.1 : 1)
+  const moved = width === 0 ? 0 : (event.clientX - lastX) / width
+  // A fine drag starts from where the thumb is, not from how far past the end the pointer went.
+  at = event.shiftKey ? clamp(at) + moved * 0.1 : at + moved
   lastX = event.clientX
   follow(event.shiftKey)
 }
@@ -282,7 +316,7 @@ function onPointerup(event: PointerEvent): void {
   }
   held.value = undefined
   track.value?.releasePointerCapture?.(event.pointerId)
-  if (press.moved || props.resetTo === undefined) {
+  if (press.moved || usual.value === undefined) {
     settle()
   }
   else {
@@ -306,7 +340,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
     return
   }
   if (event.key === 'Delete' || event.key === 'Backspace') {
-    if (props.resetTo !== undefined) {
+    if (usual.value !== undefined) {
       event.preventDefault()
       reset()
     }
@@ -316,14 +350,14 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   /** The value `by` steps on, or on a log scale hundredths of the track; always at least a step away. */
   const stepped = (by: number): number => {
     const step = by * props.step
-    if (props.scale === 'linear') {
+    if (!log.value) {
       return value + step
     }
     const next = valueOf(place(value) + by / 100)
     return Math.abs(next - value) < props.step ? value + Math.sign(by) * props.step : next
   }
   const small = event.shiftKey ? 10 : 1
-  const big = props.scale === 'log' ? 10 : Math.max(1, Math.round((props.max - props.min) / props.step / 10))
+  const big = log.value ? 10 : Math.max(1, Math.round((props.max - props.min) / props.step / 10))
   const to: Record<string, number> = {
     ArrowRight: stepped(small),
     ArrowUp: stepped(small),
