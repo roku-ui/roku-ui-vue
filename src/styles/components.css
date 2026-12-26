@@ -2571,7 +2571,7 @@ textarea.input {
 
 /* Beside a label, inside a row. */
 .segmented--sm {
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--radius-sm) + 2px);
 }
 
 .segmented--sm > .segmented__option {
