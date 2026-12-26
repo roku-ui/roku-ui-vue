@@ -1737,7 +1737,15 @@ textarea.input {
   border-radius: var(--radius-full);
   background: var(--groove);
   cursor: pointer;
-  touch-action: none;
+  /* A finger that moves up or down on it scrolls the page. */
+  touch-action: pan-y;
+}
+
+/* The track is thin: a press a little over or under it counts. */
+.scale__track::before {
+  position: absolute;
+  inset: -0.5rem 0;
+  content: '';
 }
 
 .scale[aria-disabled='true'] > .scale__track {

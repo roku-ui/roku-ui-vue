@@ -5223,7 +5223,7 @@
       "name": "RSlider",
       "source": "src/components/RSlider.vue",
       "doc": "docs/components/RSlider.md",
-      "description": "An amount on a scale, or a range on one: a price from and to, the hours a\njob may run in, a threshold with the values it usually takes marked under\nit. For one amount with no marks, a plain .slider is enough. Where the exact\nfigure matters, use <RNumberField>. Renders .scale (components.css).\n\n`v-model` is a number, or a pair `[from, to]` for a range, which draws two\nthumbs that cannot pass each other. A press on the track moves the nearest\nthumb there. Each thumb is an ARIA slider: the arrow keys move it a step,\nPage Up / Page Down a tenth of the scale, Home / End to the ends.",
+      "description": "An amount on a scale, or a range on one: a price from and to, the hours a\njob may run in, a threshold with the values it usually takes marked under\nit. For one amount with no marks, a plain .slider is enough. Where the exact\nfigure matters, use <RNumberField>. Renders .scale (components.css).\n\n`v-model` is a number, or a pair `[from, to]` for a range, which draws two\nthumbs that cannot pass each other. A press on the track moves the nearest\nthumb there; holding Shift, the drag goes at a tenth of the speed. Each thumb\nis an ARIA slider: the arrow keys move it a step, with Shift ten steps, Page\nUp / Page Down a tenth of the scale, Home / End to the ends. With `resetTo`,\na double press, Delete or Backspace puts the usual value back.\n\nA finger that moves up or down scrolls the page: the value follows only one\nthat moves along the track, or that lifts where it came down.",
       "props": [
         {
           "name": "label",
@@ -5259,6 +5259,25 @@
           "description": "Ticks on the track, with labels under it where they are given: usual values, the default, units."
         },
         {
+          "name": "scale",
+          "type": "\"linear\" | \"log\"",
+          "required": false,
+          "default": "\"linear\"",
+          "description": "`log` gives every doubling the same room, for an amount that runs over several orders of magnitude: a population, a file size. `min` must be above 0. A value still lands on multiples of `step`."
+        },
+        {
+          "name": "origin",
+          "type": "number",
+          "required": false,
+          "description": "Where the fill starts, for an amount that goes both ways: 0 on a scale from -10 to 10. It starts at `min` when left out."
+        },
+        {
+          "name": "resetTo",
+          "type": "number | [number, number]",
+          "required": false,
+          "description": "The usual value, which a double press, Delete or Backspace puts back: of a range, both ends. A drag catches on it. Mark it with `marks`."
+        },
+        {
           "name": "format",
           "type": "((value: number) => string)",
           "required": false,
@@ -5290,7 +5309,13 @@
           "description": "The amount, or `[from, to]` for a range."
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "name": "change",
+          "type": "[value: number | [number, number]]",
+          "description": "A change was finished: the drag was let go, or the keys were at rest for a moment. For work too heavy to do at every step of a drag."
+        }
+      ],
       "slots": []
     },
     {

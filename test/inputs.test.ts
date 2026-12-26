@@ -68,6 +68,10 @@ function track(wrapper: any): HTMLElement {
   return el
 }
 
+function point(el: Element, type: string, clientX: number, init: PointerEventInit = {}): void {
+  el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, ...init }))
+}
+
 describe('rslider', () => {
   it('steps with the keys and stays within the bounds', async () => {
     const wrapper = field(RSlider, 50, { step: 5 })
@@ -106,6 +110,94 @@ describe('rslider', () => {
     const wrapper = field(RSlider, 1, { max: 2, marks: [0, { value: 1, label: 'Default' }] })
     expect(wrapper.findAll('.scale__tick')).toHaveLength(2)
     expect(wrapper.find('.scale__marks').text()).toBe('Default')
+  })
+
+  it('says once that a drag is finished, and a run of keys once they rest', async () => {
+    vi.useFakeTimers()
+    const wrapper = field(RSlider, 50)
+    const el = track(wrapper)
+    point(el, 'pointerdown', 100)
+    point(el, 'pointermove', 120)
+    point(el, 'pointermove', 140)
+    await nextTick()
+    expect(wrapper.emitted('change')).toBeUndefined()
+    point(el, 'pointerup', 140)
+    expect(wrapper.emitted('change')).toEqual([[70]])
+    const thumb = wrapper.find('[role=slider]')
+    await thumb.trigger('keydown', { key: 'ArrowRight' })
+    await thumb.trigger('keydown', { key: 'ArrowRight', shiftKey: true })
+    vi.advanceTimersByTime(1000)
+    expect(wrapper.emitted('change')).toEqual([[70], [81]])
+    vi.useRealTimers()
+  })
+
+  it('gives every doubling the same room on a log scale', async () => {
+    const wrapper = field(RSlider, 100, { min: 1, max: 10_000, scale: 'log' })
+    expect(wrapper.find('.scale__thumb').attributes('style')).toContain('left: 50%')
+    point(track(wrapper), 'pointerdown', 150)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(1000)
+    await wrapper.setProps({ modelValue: 2 })
+    await wrapper.find('[role=slider]').trigger('keydown', { key: 'ArrowRight' })
+    expect(wrapper.props('modelValue')).toBe(3)
+  })
+
+  it('fills from the origin, to either side', async () => {
+    const wrapper = field(RSlider, -5, { min: -10, max: 10, origin: 0 })
+    expect(wrapper.find('.scale__fill').attributes('style')).toBe('left: 25%; right: 50%;')
+    await wrapper.setProps({ modelValue: 5 })
+    expect(wrapper.find('.scale__fill').attributes('style')).toBe('left: 50%; right: 25%;')
+  })
+
+  it('puts the usual value back, and catches a drag on it unless it is a fine one', async () => {
+    const wrapper = field(RSlider, 80, { step: 0.1, resetTo: 50 })
+    await wrapper.find('[role=slider]').trigger('keydown', { key: 'Delete' })
+    expect(wrapper.props('modelValue')).toBe(50)
+    expect(wrapper.emitted('change')).toEqual([[50]])
+    const el = track(wrapper)
+    point(el, 'pointerdown', 101)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(50)
+    point(el, 'pointermove', 111, { shiftKey: true })
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(51)
+    point(el, 'pointerup', 111)
+    await wrapper.find('.scale__track').trigger('dblclick')
+    expect(wrapper.props('modelValue')).toBe(50)
+  })
+
+  it('stays where it is when it is picked up by the thumb', async () => {
+    const wrapper = field(RSlider, 50)
+    track(wrapper)
+    const thumb = wrapper.find('.scale__thumb').element
+    point(thumb, 'pointerdown', 104)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(50)
+    point(thumb, 'pointermove', 114)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(55)
+  })
+
+  it('leaves a finger that scrolls alone, and takes one that taps or moves along', async () => {
+    const wrapper = field(RSlider, 50)
+    const el = track(wrapper)
+    const touch = { pointerType: 'touch', pointerId: 7 }
+    point(el, 'pointerdown', 150, { ...touch, clientY: 0 })
+    point(el, 'pointermove', 152, { ...touch, clientY: 40 })
+    point(el, 'pointercancel', 152, touch)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(50)
+    point(el, 'pointerdown', 150, touch)
+    point(el, 'pointerup', 150, touch)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(75)
+    point(el, 'pointerdown', 150, touch)
+    point(el, 'pointermove', 180, touch)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(90)
+    point(el, 'pointercancel', 180, touch)
+    await nextTick()
+    expect(wrapper.props('modelValue')).toBe(75)
   })
 })
 
