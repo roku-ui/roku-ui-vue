@@ -2519,7 +2519,7 @@ textarea.input {
   gap: 2px;
   max-width: 100%;
   padding: 2px;
-  border-radius: 10px;
+  border-radius: calc(var(--radius-md) + 2px);
   background: var(--fill);
 }
 
@@ -4964,7 +4964,7 @@ button.activity[aria-expanded='true'] {
 /* A floating surface, drawn over the page: menus, select lists, popovers. */
 .popover {
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: calc(var(--radius-sm) + 4px);
   background: var(--pop);
   box-shadow: var(--shadow-pop);
 }
@@ -6716,7 +6716,7 @@ button.step__body:hover {
   width: 2.5rem;
   height: 2.5rem;
   margin-bottom: 0.875rem;
-  border-radius: 10px;
+  border-radius: calc(var(--radius-md) + 2px);
   background: var(--fill);
   font-size: 1.125rem;
   color: var(--text-2);
