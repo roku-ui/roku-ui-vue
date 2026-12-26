@@ -758,8 +758,16 @@
       "kind": "block",
       "block": "ri",
       "section": "Glyphs",
-      "description": "The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name.",
+      "description": "The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name, or as a component (.glyph).",
       "example": "<span class=\"ri ri-check\" aria-hidden=\"true\"></span>"
+    },
+    {
+      "name": "glyph",
+      "kind": "block",
+      "block": "glyph",
+      "section": "Glyphs",
+      "description": "An icon drawn by a component, around its <svg>: what a component given one as its `icon` renders. Sized by font-size, like .ri.",
+      "example": "<span class=\"glyph\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"M5 12h14\"/></svg></span>"
     },
     {
       "name": "skip-link",
@@ -3466,10 +3474,10 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
           "default": "undefined",
-          "description": "Icon class, e.g. `i-jannchie-terminal`."
+          "description": "An icon: a class, e.g. `i-jannchie-terminal`, or a component."
         },
         {
           "name": "detail",
@@ -3580,10 +3588,10 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
           "default": "undefined",
-          "description": "Icon class, e.g. `i-jannchie-play`. Before the text; without text it is the whole button."
+          "description": "An icon: a class, e.g. `i-jannchie-play`, or a component. Before the text; without text it is the whole button."
         },
         {
           "name": "label",
@@ -4032,10 +4040,10 @@
         },
         {
           "name": "sendIcon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
           "default": "\"ri ri-arrow-up\"",
-          "description": "Icon class of the send key, for a send that does something else while `running`: queue the message."
+          "description": "An icon, a class or a component, of the send key, for a send that does something else while `running`: queue the message."
         },
         {
           "name": "modelValue",
@@ -4533,9 +4541,9 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
-          "description": "Icon class shown before the value."
+          "description": "An icon before the value: a class or a component."
         },
         {
           "name": "align",
@@ -4842,9 +4850,9 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
-          "description": "Icon class drawn for a mark, in place of the star."
+          "description": "An icon, a class or a component, drawn for a mark, in place of the star."
         },
         {
           "name": "readonly",
@@ -5133,9 +5141,9 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
-          "description": "Icon class shown before the value."
+          "description": "An icon before the value: a class or a component."
         },
         {
           "name": "set",
@@ -6050,7 +6058,7 @@
           "description": "The menu showing now, or null."
         }
       ],
-      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** Icon class, e.g. `i-jannchie-trash`. */\n  icon?: string\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ninterface MenuHeading {\n  id: string\n  heading: string\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
+      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */\n  icon?: IconSource\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ninterface MenuHeading {\n  id: string\n  heading: string\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
     },
     {
       "name": "useOutsidePress",
@@ -6202,7 +6210,7 @@
           "description": "The toasts showing now, oldest first."
         }
       ],
-      "types": "type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** A second line under the message: which file, why. */\n  description?: string\n  /** Icon class, e.g. `i-jannchie-check`. */\n  icon?: string\n  tone?: ToastTone\n  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */\n  loading?: boolean\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  description?: string\n  loading: boolean\n  icon?: string\n  action?: ToastAction\n}"
+      "types": "type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** A second line under the message: which file, why. */\n  description?: string\n  /** An icon: a class, e.g. `i-jannchie-check`, or a component. */\n  icon?: IconSource\n  tone?: ToastTone\n  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */\n  loading?: boolean\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  description?: string\n  loading: boolean\n  icon?: IconSource\n  action?: ToastAction\n}"
     },
     {
       "name": "useUnsavedGuard",

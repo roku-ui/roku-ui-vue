@@ -12,8 +12,10 @@
 // keys move the highlight, Enter / Space choose, Esc closes, a letter jumps to
 // the next option that starts with it. With a filter field the focus is in it:
 // letters and Space are typed there, and Esc empties it and then closes.
+import type { IconSource } from '../utils/icon'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
+import { IconGlyph } from '../utils/icon'
 import { useListbox } from '../utils/listbox'
 import { filterOptions, groupStarts } from '../utils/options'
 
@@ -48,8 +50,8 @@ const props = withDefaults(defineProps<{
   size?: 'sm' | 'md' | 'lg'
   /** Fills the row and reads like an input: for a form field. */
   wide?: boolean
-  /** Icon class shown before the value. */
-  icon?: string
+  /** An icon before the value: a class or a component. */
+  icon?: IconSource
   /** The value is a filter in effect: the button takes the fill of a chosen option. */
   set?: boolean
   /** Which edge of the button the list lines up with. */
@@ -215,11 +217,10 @@ function onKeydown(event: KeyboardEvent): void {
       @click="open ? hide() : show()"
       @keydown="onKeydown"
     >
-      <span
+      <IconGlyph
         v-if="icon"
         class="select-trigger__icon"
-        :class="icon"
-        aria-hidden="true"
+        :icon="icon"
       />
       <span class="select-trigger__value">{{ current?.label ?? placeholder ?? model }}</span>
       <span

@@ -88,3 +88,4 @@ export { vTooltip } from './composables/tooltip'
 export { useUnsavedGuard } from './composables/unsaved'
 
 export type { CalendarMode, CalendarValue, DatePreset, DateRange } from './utils/dates'
+export type { IconSource } from './utils/icon'

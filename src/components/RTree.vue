@@ -29,18 +29,20 @@
 //
 // With `virtual`, only the rows in view are drawn, for a tree of thousands of
 // rows: every row has to be as tall as the others.
+import type { IconSource } from '../utils/icon'
 import type { TreeRow } from '../utils/tree-rows'
 import { ref } from 'vue'
+import { IconGlyph } from '../utils/icon'
 import { useTreeRows } from '../utils/tree-rows'
 
 export interface TreeNode {
   /** Unique in the whole tree. */
   key: string
   label: string
-  /** Icon class, e.g. `i-jannchie-folder`. */
-  icon?: string
-  /** Icon class while the branch is open, e.g. `i-jannchie-folder-open`. */
-  openIcon?: string
+  /** An icon: a class, e.g. `i-jannchie-folder`, or a component. */
+  icon?: IconSource
+  /** An icon, a class or a component, while the branch is open, e.g. `i-jannchie-folder-open`. */
+  openIcon?: IconSource
   /** Shown dimmed after the label: a count, a state. */
   note?: string
   /** The nodes one level in. Given, even empty, the node is a branch. */
@@ -240,11 +242,10 @@ defineExpose({ reveal, focus, visibleKeys })
           @dblclick.stop
           @change="tick(row.node)"
         >
-        <span
+        <IconGlyph
           v-if="row.node.icon"
           class="tree__icon"
-          :class="row.open && row.node.openIcon ? row.node.openIcon : row.node.icon"
-          aria-hidden="true"
+          :icon="row.open && row.node.openIcon ? row.node.openIcon : row.node.icon"
         />
         <span class="tree__label">
           <slot

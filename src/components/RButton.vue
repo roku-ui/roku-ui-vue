@@ -8,17 +8,19 @@
 // of the icon and stops the press.
 // Renders .btn, or .icon-btn when there is no text (components.css). A link
 // that looks like a button is not this: write `<a class="btn">`.
+import type { IconSource } from '../utils/icon'
 import { computed, onMounted, warn } from 'vue'
 import { useCopy } from '../composables/copy'
 import { vTooltip } from '../composables/tooltip'
+import { IconGlyph } from '../utils/icon'
 
 const props = withDefaults(defineProps<{
   /** `primary` is the main action of a view, one per view. `secondary` is a quiet filled button, `ghost` has no fill until hovered, `danger` destroys something. Left out: `secondary` with text, `ghost` for an icon alone. */
   variant?: 'secondary' | 'primary' | 'ghost' | 'danger'
   /** `sm` inside a row or beside small text, `lg` for a main control. */
   size?: 'sm' | 'md' | 'lg'
-  /** Icon class, e.g. `i-jannchie-play`. Before the text; without text it is the whole button. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-play`, or a component. Before the text; without text it is the whole button. */
+  icon?: IconSource
   /** What the button does, in the user's language: its accessible name and tooltip. Required when there is no text. */
   label?: string
   /** The press copies this text, and the icon turns to a tick for a moment. A function is called at the press, for text that is costly to build. */
@@ -123,10 +125,9 @@ onMounted(() => {
       class="spinner"
       aria-hidden="true"
     />
-    <span
+    <IconGlyph
       v-else-if="glyph"
-      :class="glyph"
-      aria-hidden="true"
+      :icon="glyph"
     />
     <slot />
   </button>

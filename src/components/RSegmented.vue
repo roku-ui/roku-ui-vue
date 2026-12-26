@@ -7,15 +7,17 @@
 // Keyboard follows the WAI-ARIA radio group: the group is one Tab stop (the
 // chosen option, or the first), the arrow keys move and choose, Home / End go
 // to the ends.
+import type { IconSource } from '../utils/icon'
 import { computed, ref } from 'vue'
 import { vTooltip } from '../composables/tooltip'
+import { IconGlyph } from '../utils/icon'
 import { nextEnabled } from '../utils/options'
 
 export interface SegmentedOption<V extends string = string> {
   value: V
   label: string
-  /** Icon class, e.g. `i-jannchie-list`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-list`, or a component. */
+  icon?: IconSource
   /** It cannot be chosen now, while the others can. */
   disabled?: boolean
   /** On a narrow screen only the icon shows; the label still names the option. */
@@ -111,11 +113,10 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       @click="pick(index)"
       @keydown="onKeydown($event, index)"
     >
-      <span
+      <IconGlyph
         v-if="option.icon"
         class="segmented__icon"
-        :class="option.icon"
-        aria-hidden="true"
+        :icon="option.icon"
       />
       <span
         v-if="!option.iconOnly"

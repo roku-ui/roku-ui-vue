@@ -629,7 +629,7 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.tabbar__item > :is(.ri, [class^='i-'], [class*=' i-']) {
+.tabbar__item > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1.25rem;
 }
@@ -1087,7 +1087,7 @@
 }
 
 /* Icons inside a button are 16px. */
-.btn > :is(.ri, [class^='i-'], [class*=' i-']) {
+.btn > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -1414,7 +1414,7 @@ textarea.input {
     box-shadow var(--duration-fast) var(--ease);
 }
 
-.search-field > :is(.ri, [class^='i-'], [class*=' i-']) {
+.search-field > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -1479,7 +1479,7 @@ textarea.input {
     color var(--duration-fast) var(--ease);
 }
 
-.search-trigger > :is(.ri, [class^='i-'], [class*=' i-']) {
+.search-trigger > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -2660,7 +2660,7 @@ textarea.input {
     color var(--duration-fast) var(--ease);
 }
 
-.tabs__tab > :is(.ri, [class^='i-'], [class*=' i-']) {
+.tabs__tab > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -6009,7 +6009,8 @@ button.menu__item--danger:hover {
 
 /* The few icons the components draw themselves, so they need no icon set.
    Sized by font-size, coloured by the text colour. An app's own icons come
-   from its icon set and are passed to components as a class name.
+   from its icon set and are passed to components as a class name, or as a
+   component (.glyph).
    <span class="ri ri-check" aria-hidden="true"></span> */
 .ri {
   display: inline-block;
@@ -6019,6 +6020,23 @@ button.menu__item--danger:hover {
   background-color: currentColor;
   vertical-align: middle;
   mask: var(--ri) center / 100% 100% no-repeat;
+}
+
+/* An icon drawn by a component, around its <svg>: what a component given one as
+   its `icon` renders. Sized by font-size, like .ri.
+   <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 12h14"/></svg></span> */
+.glyph {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.glyph > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* A tick: the chosen item of a list. */
@@ -6134,7 +6152,7 @@ button.menu__item--danger:hover {
 }
 
 /* Its icon sits on the first line. */
-.callout > :where([class*='i-'], .ri, .spinner):first-child {
+.callout > :where([class*='i-'], .ri, .glyph, .spinner):first-child {
   flex-shrink: 0;
   margin-top: 0.1875rem;
   font-size: 0.875rem;
@@ -6176,7 +6194,7 @@ button.menu__item--danger:hover {
     color var(--duration-fast) var(--ease);
 }
 
-.dropzone > :is(.ri, [class^='i-'], [class*=' i-']) {
+.dropzone > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   font-size: 1.25rem;
   color: var(--text-3);
 }

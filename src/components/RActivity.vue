@@ -2,13 +2,15 @@
 // One line of what an agent is doing or did: thinking, a tool call, a notice.
 // With a body it is a button that opens it: the reasoning, the input and
 // output of the tool. Renders .activity (components.css).
+import type { IconSource } from '../utils/icon'
 import { useId } from 'vue'
+import { IconGlyph } from '../utils/icon'
 
 withDefaults(defineProps<{
   /** What it is, in the user's language: the name of the tool, "Thinking". */
   label: string
-  /** Icon class, e.g. `i-jannchie-terminal`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-terminal`, or a component. */
+  icon?: IconSource
   /** About it, cut when it does not fit: the command, the path, the first line. */
   detail?: string
   /** The outcome at a glance, at the end of the row: "61 passed", "exit 1". */
@@ -56,11 +58,10 @@ const bodyId = useId()
         class="activity__icon spinner"
         aria-hidden="true"
       />
-      <span
+      <IconGlyph
         v-else-if="icon"
         class="activity__icon"
-        :class="icon"
-        aria-hidden="true"
+        :icon="icon"
       />
       <span class="activity__label">{{ label }}</span>
       <span

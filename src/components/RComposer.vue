@@ -3,10 +3,12 @@
 // text, Enter to send, a send key, and a stop key while an answer is on its
 // way. It guards the keys of an input method, so the Enter that picks a word
 // in Chinese or Japanese does not send. Renders .composer (components.css).
+import type { IconSource } from '../utils/icon'
 import { useTemplateRef } from 'vue'
 import { useAutosize } from '../composables/autosize'
 import { vTooltip } from '../composables/tooltip'
 import { useControlAttrs } from '../utils/attrs'
+import { IconGlyph } from '../utils/icon'
 import { createCompositionGuard } from '../utils/ime'
 
 defineOptions({ inheritAttrs: false })
@@ -28,8 +30,8 @@ const props = withDefaults(defineProps<{
   submitKey?: 'enter' | 'mod-enter'
   /** There is something to send besides the text, such as files attached in `top`: the send key works with the text empty, and `submit` carries `''`. */
   sendable?: boolean
-  /** Icon class of the send key, for a send that does something else while `running`: queue the message. */
-  sendIcon?: string
+  /** An icon, a class or a component, of the send key, for a send that does something else while `running`: queue the message. */
+  sendIcon?: IconSource
 }>(), {
   stopLabel: undefined,
   placeholder: undefined,
@@ -177,10 +179,7 @@ defineExpose({
         :aria-disabled="!canSend()"
         @click="send"
       >
-        <span
-          :class="sendIcon"
-          aria-hidden="true"
-        />
+        <IconGlyph :icon="sendIcon" />
       </button>
     </div>
   </div>

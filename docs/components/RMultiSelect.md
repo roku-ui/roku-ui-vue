@@ -93,7 +93,7 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
 | `emptyLabel` | `string` |  | Shown in place of the list when the filter matches nothing, in the user's language: "No match". |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. |
 | `wide` | `boolean` |  | Fills the row and reads like an input: for a form field. |
-| `icon` | `string` |  | Icon class shown before the value. |
+| `icon` | `IconSource` |  | An icon before the value: a class or a component. |
 | `align` | `"start" \| "end"` | `"start"` | Which edge of the button the list lines up with. |
 | `disabled` | `boolean` |  | It cannot be opened now. |
 | `v-model` (required) | `T[]` |  | The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows. |

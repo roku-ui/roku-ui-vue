@@ -84,7 +84,7 @@ function save(): void {
 | --- | --- | --- | --- |
 | `variant` | `"secondary" \| "primary" \| "ghost" \| "danger"` | `undefined` | `primary` is the main action of a view, one per view. `secondary` is a quiet filled button, `ghost` has no fill until hovered, `danger` destroys something. Left out: `secondary` with text, `ghost` for an icon alone. |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` inside a row or beside small text, `lg` for a main control. |
-| `icon` | `string` | `undefined` | Icon class, e.g. `i-jannchie-play`. Before the text; without text it is the whole button. |
+| `icon` | `IconSource` | `undefined` | An icon: a class, e.g. `i-jannchie-play`, or a component. Before the text; without text it is the whole button. |
 | `label` | `string` | `undefined` | What the button does, in the user's language: its accessible name and tooltip. Required when there is no text. |
 | `copy` | `string \| (() => string)` | `undefined` | The press copies this text, and the icon turns to a tick for a moment. A function is called at the press, for text that is costly to build. |
 | `copiedLabel` | `string` | `undefined` | Said in place of `label` for a moment after copying: "Copied". |

@@ -2,6 +2,7 @@
 // Renders the toasts shown through useToast(). Mount it once, near the root
 // of the app. Renders .toast-host and .toast (components.css).
 import { useToast } from '../composables/toast'
+import { IconGlyph } from '../utils/icon'
 
 withDefaults(defineProps<{
   /** Which edge of the window the toasts appear at. */
@@ -40,11 +41,10 @@ const { toasts, dismiss, hold, release } = useToast()
             class="spinner"
             aria-hidden="true"
           />
-          <span
+          <IconGlyph
             v-else-if="toast.icon"
             class="toast__icon"
-            :class="toast.icon"
-            aria-hidden="true"
+            :icon="toast.icon"
           />
           <span class="toast__text">
             <span class="toast__message">{{ toast.message }}</span>

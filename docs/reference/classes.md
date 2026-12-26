@@ -454,10 +454,18 @@ Structure only: between groups, never around a control.
 
 ### `.ri`
 
-The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name.
+The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name, or as a component (.glyph).
 
 ```html
 <span class="ri ri-check" aria-hidden="true"></span>
+```
+
+### `.glyph`
+
+An icon drawn by a component, around its `<svg>`: what a component given one as its `icon` renders. Sized by font-size, like .ri.
+
+```html
+<span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 12h14"/></svg></span>
 ```
 
 ### `.ri-check`

@@ -53,6 +53,24 @@ describe('segmented', () => {
   })
 })
 
+describe('icons', () => {
+  it('draws a class as a span and a component as itself, both hidden from a screen reader', async () => {
+    const wrapper = mount(RButton, { props: { label: 'Play', icon: 'i-play' } })
+    expect(wrapper.find('span.i-play').attributes('aria-hidden')).toBe('true')
+    await wrapper.setProps({ icon: () => h('svg', { viewBox: '0 0 24 24' }) })
+    expect(wrapper.find('.glyph[aria-hidden=true] > svg').exists()).toBe(true)
+  })
+
+  it('draws a component kept in a reactive list without a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const options = ref([{ value: 'map', label: 'Map', icon: defineComponent({ render: () => h('svg') }) }])
+    const wrapper = mount(RSegmented, { props: { options: options.value as any, label: 'View', modelValue: 'map' } })
+    expect(wrapper.find('.segmented__icon.glyph > svg').exists()).toBe(true)
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+  })
+})
+
 describe('switch', () => {
   it('is a switch that flips its model', async () => {
     const wrapper = mount(RSwitch, { props: { modelValue: false, label: 'Notifications' } })
