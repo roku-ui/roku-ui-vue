@@ -98,8 +98,9 @@ function valueOf(share: number): number {
   return props.scale === 'log' ? min * (max / min) ** share : min + share * (max - min)
 }
 
-function share(value: number): number {
-  return place(value) * 100
+/** Where a value is on the track, as a CSS length. */
+function percent(value: number): string {
+  return `${place(value) * 100}%`
 }
 
 /** The nearest value a step lands on, between the bounds. */
@@ -139,15 +140,15 @@ function set(index: number, value: number): void {
 
 const fill = computed(() => {
   const [from, to] = range.value
-    ? values.value.map(share)
-    : [share(props.origin ?? props.min), share(values.value[0]!)].toSorted((a, b) => a - b)
-  return { left: `${from}%`, right: `${100 - to!}%` }
+    ? values.value.map(place)
+    : [place(props.origin ?? props.min), place(values.value[0]!)].toSorted((a, b) => a - b)
+  return { left: `${from! * 100}%`, right: `${100 - to! * 100}%` }
 })
 
 const ticks = computed(() => (props.marks ?? [])
   .map(mark => typeof mark === 'number' ? { value: mark } : mark)
   .filter(mark => mark.value >= props.min && mark.value <= props.max)
-  .map(mark => ({ ...mark, at: `${share(mark.value)}%` })))
+  .map(mark => ({ ...mark, at: percent(mark.value) })))
 
 /** The marks written under the track. */
 const labelled = computed(() => ticks.value.filter(tick => tick.label))
@@ -157,6 +158,15 @@ function thumbLabel(index: number): string {
     return props.label
   }
   return (index === 0 ? props.startLabel : props.endLabel) ?? props.label
+}
+
+/** Notes where a change starts. Close after the keys or another press, it is part of the same change. */
+function begin(): void {
+  if (restTimer === undefined) {
+    settled = latest
+  }
+  clearTimeout(restTimer)
+  restTimer = undefined
 }
 
 /** Says that a change is finished, unless it came back to where it was. */
@@ -185,9 +195,7 @@ function reset(): void {
   if (props.disabled || props.resetTo === undefined) {
     return
   }
-  if (restTimer === undefined) {
-    settled = latest
-  }
+  begin()
   give(props.resetTo)
   settle()
 }
@@ -214,12 +222,7 @@ function follow(fine: boolean): void {
 
 /** Takes the thumb nearest to `x`; where the two of a range stand together, the one on the side pressed. */
 function grab(event: PointerEvent, x: number): void {
-  // Close after the keys or another press, it is part of the same change.
-  if (restTimer === undefined) {
-    settled = latest
-  }
-  clearTimeout(restTimer)
-  restTimer = undefined
+  begin()
   press = { x, value: latest, moved: false }
   lastX = x
   // Picked up by the thumb, it stays where it is until the pointer moves.
@@ -333,9 +336,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   }
   if (to[event.key] !== undefined) {
     event.preventDefault()
-    if (restTimer === undefined) {
-      settled = latest
-    }
+    begin()
     set(index, to[event.key]!)
     settleSoon(350)
   }
@@ -374,7 +375,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
         class="scale__thumb"
         role="slider"
         :tabindex="disabled ? -1 : 0"
-        :style="{ left: `${share(value)}%` }"
+        :style="{ left: percent(value) }"
         :aria-label="thumbLabel(index)"
         :aria-valuemin="bounds(index)[0]"
         :aria-valuemax="bounds(index)[1]"

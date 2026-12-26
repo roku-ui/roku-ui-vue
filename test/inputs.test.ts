@@ -68,8 +68,8 @@ function track(wrapper: any): HTMLElement {
   return el
 }
 
-function point(el: Element, type: string, clientX: number, init: PointerEventInit = {}): void {
-  el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, ...init }))
+function point(target: EventTarget, type: string, clientX: number, init: PointerEventInit = {}): void {
+  target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, ...init }))
 }
 
 describe('rslider', () => {
@@ -94,11 +94,11 @@ describe('rslider', () => {
   it('moves the nearest thumb of a range to a press, and never past the other', async () => {
     const wrapper = field(RSlider, [20, 80], { startLabel: 'From', endLabel: 'To' })
     const el = track(wrapper)
-    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0, clientX: 150 }))
+    point(el, 'pointerdown', 150)
     await nextTick()
     expect(wrapper.props('modelValue')).toEqual([20, 75])
-    el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10 }))
-    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+    point(el, 'pointermove', 10)
+    point(el, 'pointerup', 10)
     await nextTick()
     expect(wrapper.props('modelValue')).toEqual([20, 20])
     const [from, to] = wrapper.findAll('[role=slider]')
@@ -566,7 +566,7 @@ async function list(handle?: string, axis?: 'grid') {
   return { items, moves, wrapper }
 }
 function pointer(target: EventTarget, type: string, y: number, x = 10) {
-  target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y, pointerType: 'mouse' }))
+  point(target, type, x, { clientY: y, pointerType: 'mouse' })
 }
 
 describe('usesortable', () => {
