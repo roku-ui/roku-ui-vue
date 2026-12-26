@@ -15,6 +15,7 @@ import type { Point } from '../utils/safe-triangle'
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useLayer, useOutsidePress } from '../composables/layers'
 import { useMenu } from '../composables/menu'
+import { IconGlyph } from '../utils/icon'
 import { isHeadingFor } from '../utils/safe-triangle'
 
 defineProps<{
@@ -492,11 +493,10 @@ onBeforeUnmount(() => {
               :aria-expanded="item.submenu ? path[level] === index : undefined"
               @click="onClick(level, index, item, $event)"
             >
-              <span
+              <IconGlyph
                 v-if="item.icon"
                 class="menu__icon"
-                :class="item.icon"
-                aria-hidden="true"
+                :icon="item.icon"
               />
               <span class="menu__label">{{ item.label }}</span>
               <span

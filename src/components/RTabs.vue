@@ -10,14 +10,16 @@
 //
 // Keyboard follows the WAI-ARIA tabs: the list is one Tab stop (the chosen
 // tab), the arrow keys move and choose, Home / End go to the ends.
+import type { IconSource } from '../utils/icon'
 import { computed, ref, useId } from 'vue'
+import { IconGlyph } from '../utils/icon'
 import { nextEnabled } from '../utils/options'
 
 export interface TabOption<V extends string = string> {
   value: V
   label: string
-  /** Icon class, e.g. `i-jannchie-settings`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-settings`, or a component. */
+  icon?: IconSource
   /** Shown dimmed after the label: a count, a state. */
   note?: string
   /** It cannot be chosen now. */
@@ -123,10 +125,9 @@ function onKeydown(event: KeyboardEvent, index: number): void {
         @click="pick(index)"
         @keydown="onKeydown($event, index)"
       >
-        <span
+        <IconGlyph
           v-if="tab.icon"
-          :class="tab.icon"
-          aria-hidden="true"
+          :icon="tab.icon"
         />
         <span class="tabs__label">{{ tab.label }}</span>
         <span

@@ -11,9 +11,11 @@
 // Keyboard follows the ARIA combobox: focus stays in the field, the arrow keys
 // move through the list, Enter chooses, Esc closes. What was typed is kept,
 // and selected when it opens again.
+import type { IconSource } from '../utils/icon'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { matchParts, matchScore } from '../composables/match'
 import { vTooltip } from '../composables/tooltip'
+import { IconGlyph } from '../utils/icon'
 import { createCompositionGuard } from '../utils/ime'
 import { useModal } from '../utils/modal'
 import { groupStarts, nextEnabled, revealOption } from '../utils/options'
@@ -28,8 +30,8 @@ export interface CommandItem {
   note?: string
   /** At the far edge: what kind of thing it is, its shortcut. */
   hint?: string
-  /** Icon class shown before the label. */
-  icon?: string
+  /** An icon, a class or a component, shown before the label. */
+  icon?: IconSource
   /** The heading it stands under. */
   group?: string
   /** Other words it is found by. */
@@ -299,11 +301,10 @@ function onBackdropPress(event: MouseEvent): void {
                   :query="query"
                   :active="index === active"
                 >
-                  <span
+                  <IconGlyph
                     v-if="item.icon"
                     class="command__icon"
-                    :class="item.icon"
-                    aria-hidden="true"
+                    :icon="item.icon"
                   />
                   <span class="command__main">
                     <span

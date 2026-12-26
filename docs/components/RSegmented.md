@@ -47,6 +47,9 @@ const range = ref<Range | null>('30')
   [`RTabs`](RTabs.md).
 - The model may be `null`: no option is chosen (a custom date range that matches no
   preset). Declare the ref as `T | null`.
+- Five to eight short options that are worth seeing at once go in a grid: `columns`. More,
+  or longer ones, are an [`RSelect`](RSelect.md).
+- `description` on an option is its tooltip, for a name that does not say what it means.
 - The chosen option is a filled block. Nothing in this design is marked as selected by
   an underline.
 
@@ -57,10 +60,11 @@ const range = ref<Range | null>('30')
 
 | Prop | Type | Default | Use |
 | --- | --- | --- | --- |
-| `options` (required) | `readonly SegmentedOption<T>[]` |  | The options, in order. Two to four. |
+| `options` (required) | `readonly SegmentedOption<T>[]` |  | The options, in order. Two to four, or more with `columns`. |
 | `label` (required) | `string` |  | What the group chooses, for a screen reader: "View", "Metric". |
 | `size` | `"sm" \| "md"` | `"md"` | `sm` sits beside a label inside a row. |
 | `wide` | `boolean` |  | Fills the row, the options sharing its width. |
+| `columns` | `number` |  | Sets the options in a grid this many across, sharing the width: for five to eight short ones that are worth seeing at once. |
 | `disabled` | `boolean` |  | None of the options can be chosen now. |
 | `v-model` (required) | `T \| null` |  | The chosen value. `null` means none is chosen (a custom range that matches no preset). |
 <!-- api:end -->

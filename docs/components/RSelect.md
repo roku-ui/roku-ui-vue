@@ -58,7 +58,10 @@ const model = ref<string | null>('claude-opus-5-5')
   here.
 - `label` is read by a screen reader; it is not drawn. A visible label is a
   `.field__label` or `.form-row__label` beside it.
-- The value type follows the options: `SelectOption<Sort>[]` makes `v-model` a `Sort`.
+- `description` puts a line under an option that says what choosing it means; `note` is a
+  fact beside its name. A list where most options need one is read, not glanced at: keep it
+  short.
+- The value type follows the options, strings or numbers: `SelectOption<Sort>[]` makes `v-model` a `Sort`.
 - An option with a `group` stands under a heading of that name; neighbours naming the same
   group share one. Give the options in the order of their groups: the models of each provider, the
   zones of each region.
@@ -89,7 +92,7 @@ const model = ref<string | null>('claude-opus-5-5')
 | `emptyLabel` | `string` |  | Shown in place of the list when the filter matches nothing, in the user's language: "No match". |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. |
 | `wide` | `boolean` |  | Fills the row and reads like an input: for a form field. |
-| `icon` | `string` |  | Icon class shown before the value. |
+| `icon` | `IconSource` |  | An icon before the value: a class or a component. |
 | `set` | `boolean` |  | The value is a filter in effect: the button takes the fill of a chosen option. |
 | `align` | `"start" \| "end"` | `"start"` | Which edge of the button the list lines up with. |
 | `disabled` | `boolean` |  | It cannot be opened now. |

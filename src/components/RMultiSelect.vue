@@ -14,9 +14,11 @@
 // the filter and then closes. With a filter field the focus is in it;
 // otherwise it stays on the button and a letter jumps to the next option that
 // starts with it.
+import type { IconSource } from '../utils/icon'
 import type { SelectOption } from './RSelect.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
+import { IconGlyph } from '../utils/icon'
 import { useListbox } from '../utils/listbox'
 import { filterOptions, groupStarts } from '../utils/options'
 
@@ -43,8 +45,8 @@ const props = withDefaults(defineProps<{
   size?: 'sm' | 'md' | 'lg'
   /** Fills the row and reads like an input: for a form field. */
   wide?: boolean
-  /** Icon class shown before the value. */
-  icon?: string
+  /** An icon before the value: a class or a component. */
+  icon?: IconSource
   /** Which edge of the button the list lines up with. */
   align?: 'start' | 'end'
   /** It cannot be opened now. */
@@ -255,11 +257,10 @@ function onKeydown(event: KeyboardEvent): void {
       @click="open ? hide() : show()"
       @keydown="onKeydown"
     >
-      <span
+      <IconGlyph
         v-if="icon"
         class="select-trigger__icon"
-        :class="icon"
-        aria-hidden="true"
+        :icon="icon"
       />
       <span class="select-trigger__value">{{ text }}</span>
       <span
@@ -334,7 +335,17 @@ function onKeydown(event: KeyboardEvent): void {
                   class="menu__box"
                   aria-hidden="true"
                 />
-                <span class="menu__label">{{ option.label }}</span>
+                <span
+                  v-if="option.description"
+                  class="menu__text"
+                >
+                  <span class="menu__label">{{ option.label }}</span>
+                  <span class="menu__description">{{ option.description }}</span>
+                </span>
+                <span
+                  v-else
+                  class="menu__label"
+                >{{ option.label }}</span>
                 <span
                   v-if="option.note"
                   class="menu__note"

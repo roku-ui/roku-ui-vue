@@ -26,8 +26,10 @@
 //
 // With `virtual`, only the rows in view are drawn, for a table of thousands of
 // rows: every row has to be as tall as the others.
+import type { IconSource } from '../utils/icon'
 import type { TreeRow } from '../utils/tree-rows'
 import { computed, nextTick, ref } from 'vue'
+import { IconGlyph } from '../utils/icon'
 import { useTreeRows } from '../utils/tree-rows'
 
 export interface TableRow {
@@ -35,10 +37,10 @@ export interface TableRow {
   key: string
   /** The name of the row: what the first column shows. */
   label: string
-  /** Icon class before the label. */
-  icon?: string
-  /** Icon class while the row is open. */
-  openIcon?: string
+  /** An icon, a class or a component, before the label. */
+  icon?: IconSource
+  /** An icon, a class or a component, while the row is open. */
+  openIcon?: IconSource
   /** Shown dimmed after the label: a count, a state. */
   note?: string
   /** The rows in it, one level in. Given, even empty, the row can be opened. */
@@ -490,11 +492,10 @@ defineExpose({ reveal, focus, visibleKeys })
                   :indeterminate="tickState(row.node).mixed"
                   @change="tick(row.node)"
                 >
-                <span
+                <IconGlyph
                   v-if="row.node.icon"
                   class="tree__icon"
-                  :class="row.open && row.node.openIcon ? row.node.openIcon : row.node.icon"
-                  aria-hidden="true"
+                  :icon="row.open && row.node.openIcon ? row.node.openIcon : row.node.icon"
                 />
                 <span class="tree__label">
                   <slot

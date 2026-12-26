@@ -438,8 +438,8 @@ Returns:
 interface MenuAction {
   id: string
   label: string
-  /** Icon class, e.g. `i-jannchie-trash`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */
+  icon?: IconSource
   disabled?: boolean
   /** The action destroys something. */
   danger?: boolean
@@ -715,8 +715,8 @@ interface ToastOptions {
   message: string
   /** A second line under the message: which file, why. */
   description?: string
-  /** Icon class, e.g. `i-jannchie-check`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-check`, or a component. */
+  icon?: IconSource
   tone?: ToastTone
   /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */
   loading?: boolean
@@ -736,7 +736,7 @@ interface Toast {
   duration: number
   description?: string
   loading: boolean
-  icon?: string
+  icon?: IconSource
   action?: ToastAction
 }
 ```

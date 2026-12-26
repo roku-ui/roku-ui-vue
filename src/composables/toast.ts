@@ -1,4 +1,5 @@
-import { ref } from 'vue'
+import type { IconSource } from '../utils/icon'
+import { shallowRef } from 'vue'
 
 export type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'
 
@@ -11,8 +12,8 @@ export interface ToastOptions {
   message: string
   /** A second line under the message: which file, why. */
   description?: string
-  /** Icon class, e.g. `i-jannchie-check`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-check`, or a component. */
+  icon?: IconSource
   tone?: ToastTone
   /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */
   loading?: boolean
@@ -32,7 +33,7 @@ export interface Toast {
   duration: number
   description?: string
   loading: boolean
-  icon?: string
+  icon?: IconSource
   action?: ToastAction
 }
 
@@ -40,7 +41,7 @@ const maxToasts = 3
 const defaultDuration = 1800
 const longDuration = 6000
 
-const toasts = ref<Toast[]>([])
+const toasts = shallowRef<Toast[]>([])
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
 /** The toast under the pointer or with the focus: none leaves meanwhile. */
 let held: number | undefined

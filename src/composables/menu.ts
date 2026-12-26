@@ -1,10 +1,11 @@
-import { ref } from 'vue'
+import type { IconSource } from '../utils/icon'
+import { shallowRef } from 'vue'
 
 export interface MenuAction {
   id: string
   label: string
-  /** Icon class, e.g. `i-jannchie-trash`. */
-  icon?: string
+  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */
+  icon?: IconSource
   disabled?: boolean
   /** The action destroys something. */
   danger?: boolean
@@ -38,7 +39,7 @@ export interface MenuRequest {
   items: MenuItem[]
 }
 
-const request = ref<MenuRequest | null>(null)
+const request = shallowRef<MenuRequest | null>(null)
 
 function open(input: MenuRequest): void {
   request.value = input

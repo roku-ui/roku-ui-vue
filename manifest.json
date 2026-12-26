@@ -758,8 +758,16 @@
       "kind": "block",
       "block": "ri",
       "section": "Glyphs",
-      "description": "The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name.",
+      "description": "The few icons the components draw themselves, so they need no icon set. Sized by font-size, coloured by the text colour. An app's own icons come from its icon set and are passed to components as a class name, or as a component (.glyph).",
       "example": "<span class=\"ri ri-check\" aria-hidden=\"true\"></span>"
+    },
+    {
+      "name": "glyph",
+      "kind": "block",
+      "block": "glyph",
+      "section": "Glyphs",
+      "description": "An icon drawn by a component, around its <svg>: what a component given one as its `icon` renders. Sized by font-size, like .ri.",
+      "example": "<span class=\"glyph\" aria-hidden=\"true\"><svg viewBox=\"0 0 24 24\"><path fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" d=\"M5 12h14\"/></svg></span>"
     },
     {
       "name": "skip-link",
@@ -1495,6 +1503,13 @@
       "block": "segmented",
       "section": "Choice controls",
       "description": "Stretches over the row, options sharing the width."
+    },
+    {
+      "name": "segmented--grid",
+      "kind": "variant",
+      "block": "segmented",
+      "section": "Choice controls",
+      "description": "More options than fit in one row: a grid of --columns equal ones."
     },
     {
       "name": "segmented__icon",
@@ -2751,6 +2766,20 @@
       "description": "The text of an item. Cut with an ellipsis."
     },
     {
+      "name": "menu__text",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "The label and the line under it, of an item that has a .menu__description."
+    },
+    {
+      "name": "menu__description",
+      "kind": "part",
+      "block": "menu",
+      "section": "Floating layers",
+      "description": "What choosing the item means, under its label. Wraps."
+    },
+    {
       "name": "menu__note",
       "kind": "part",
       "block": "menu",
@@ -3466,10 +3495,10 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
           "default": "undefined",
-          "description": "Icon class, e.g. `i-jannchie-terminal`."
+          "description": "An icon: a class, e.g. `i-jannchie-terminal`, or a component."
         },
         {
           "name": "detail",
@@ -3580,10 +3609,10 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
           "default": "undefined",
-          "description": "Icon class, e.g. `i-jannchie-play`. Before the text; without text it is the whole button."
+          "description": "An icon: a class, e.g. `i-jannchie-play`, or a component. Before the text; without text it is the whole button."
         },
         {
           "name": "label",
@@ -4032,10 +4061,10 @@
         },
         {
           "name": "sendIcon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
           "default": "\"ri ri-arrow-up\"",
-          "description": "Icon class of the send key, for a send that does something else while `running`: queue the message."
+          "description": "An icon, a class or a component, of the send key, for a send that does something else while `running`: queue the message."
         },
         {
           "name": "modelValue",
@@ -4533,9 +4562,9 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
-          "description": "Icon class shown before the value."
+          "description": "An icon before the value: a class or a component."
         },
         {
           "name": "align",
@@ -4842,9 +4871,9 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
-          "description": "Icon class drawn for a mark, in place of the star."
+          "description": "An icon, a class or a component, drawn for a mark, in place of the star."
         },
         {
           "name": "readonly",
@@ -5038,7 +5067,7 @@
           "name": "options",
           "type": "readonly SegmentedOption<T>[]",
           "required": true,
-          "description": "The options, in order. Two to four."
+          "description": "The options, in order. Two to four, or more with `columns`."
         },
         {
           "name": "label",
@@ -5058,6 +5087,12 @@
           "type": "boolean",
           "required": false,
           "description": "Fills the row, the options sharing its width."
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "required": false,
+          "description": "Sets the options in a grid this many across, sharing the width: for five to eight short ones that are worth seeing at once."
         },
         {
           "name": "disabled",
@@ -5133,9 +5168,9 @@
         },
         {
           "name": "icon",
-          "type": "string",
+          "type": "IconSource",
           "required": false,
-          "description": "Icon class shown before the value."
+          "description": "An icon before the value: a class or a component."
         },
         {
           "name": "set",
@@ -5223,7 +5258,7 @@
       "name": "RSlider",
       "source": "src/components/RSlider.vue",
       "doc": "docs/components/RSlider.md",
-      "description": "An amount on a scale, or a range on one: a price from and to, the hours a\njob may run in, a threshold with the values it usually takes marked under\nit. For one amount with no marks, a plain .slider is enough. Where the exact\nfigure matters, use <RNumberField>. Renders .scale (components.css).\n\n`v-model` is a number, or a pair `[from, to]` for a range, which draws two\nthumbs that cannot pass each other. A press on the track moves the nearest\nthumb there. Each thumb is an ARIA slider: the arrow keys move it a step,\nPage Up / Page Down a tenth of the scale, Home / End to the ends.",
+      "description": "An amount on a scale, or a range on one: a price from and to, the hours a\njob may run in, a threshold with the values it usually takes marked under\nit. For one amount with no marks, a plain .slider is enough. Where the exact\nfigure matters, use <RNumberField>. Renders .scale (components.css).\n\n`v-model` is a number, or a pair `[from, to]` for a range, which draws two\nthumbs that cannot pass each other. A press on the track moves the nearest\nthumb there; holding Shift, the drag goes at a tenth of the speed. Each thumb\nis an ARIA slider: the arrow keys move it a step, with Shift ten steps, Page\nUp / Page Down a tenth of the scale, Home / End to the ends. With `resetTo`,\na double press, Delete or Backspace puts the usual value back.\n\nA finger that moves up or down scrolls the page: the value follows only one\nthat moves along the track, or that lifts where it came down.",
       "props": [
         {
           "name": "label",
@@ -5259,6 +5294,25 @@
           "description": "Ticks on the track, with labels under it where they are given: usual values, the default, units."
         },
         {
+          "name": "scale",
+          "type": "\"linear\" | \"log\"",
+          "required": false,
+          "default": "\"linear\"",
+          "description": "`log` gives every doubling the same room, for an amount that runs over several orders of magnitude: a population, a file size. `min` must be above 0: the scale is linear otherwise. A value still lands on multiples of `step`."
+        },
+        {
+          "name": "origin",
+          "type": "number",
+          "required": false,
+          "description": "Where the fill starts, for an amount that goes both ways: 0 on a scale from -10 to 10. It starts at `min` when left out."
+        },
+        {
+          "name": "resetTo",
+          "type": "number | [number, number]",
+          "required": false,
+          "description": "The usual value, which a double press, Delete or Backspace puts back: of a range, a pair as well. A drag catches on it. Mark it with `marks`."
+        },
+        {
           "name": "format",
           "type": "((value: number) => string)",
           "required": false,
@@ -5290,7 +5344,13 @@
           "description": "The amount, or `[from, to]` for a range."
         }
       ],
-      "events": [],
+      "events": [
+        {
+          "name": "change",
+          "type": "[value: number | [number, number]]",
+          "description": "A change was finished: the drag was let go, or the keys were at rest for a moment. For work too heavy to do at every step of a drag."
+        }
+      ],
       "slots": []
     },
     {
@@ -6025,7 +6085,7 @@
           "description": "The menu showing now, or null."
         }
       ],
-      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** Icon class, e.g. `i-jannchie-trash`. */\n  icon?: string\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ninterface MenuHeading {\n  id: string\n  heading: string\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
+      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */\n  icon?: IconSource\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ninterface MenuHeading {\n  id: string\n  heading: string\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
     },
     {
       "name": "useOutsidePress",
@@ -6177,7 +6237,7 @@
           "description": "The toasts showing now, oldest first."
         }
       ],
-      "types": "type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** A second line under the message: which file, why. */\n  description?: string\n  /** Icon class, e.g. `i-jannchie-check`. */\n  icon?: string\n  tone?: ToastTone\n  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */\n  loading?: boolean\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  description?: string\n  loading: boolean\n  icon?: string\n  action?: ToastAction\n}"
+      "types": "type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** A second line under the message: which file, why. */\n  description?: string\n  /** An icon: a class, e.g. `i-jannchie-check`, or a component. */\n  icon?: IconSource\n  tone?: ToastTone\n  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */\n  loading?: boolean\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  description?: string\n  loading: boolean\n  icon?: IconSource\n  action?: ToastAction\n}"
     },
     {
       "name": "useUnsavedGuard",

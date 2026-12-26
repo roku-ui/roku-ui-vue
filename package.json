@@ -57,7 +57,8 @@
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",
     "docs:dev": "vite --config site/vite.config.ts",
-    "docs:build": "pnpm gen && vite build --config site/vite.config.ts",
+    "docs:build": "pnpm gen && pnpm docs:bundle",
+    "docs:bundle": "vite build --config site/vite.config.ts",
     "build": "pnpm gen && vite build && vue-tsc -p tsconfig.build.json && node scripts/build-css.mjs",
     "gen": "node scripts/manifest.mjs",
     "gen:check": "node scripts/manifest.mjs --check",

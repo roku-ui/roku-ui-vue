@@ -65,6 +65,8 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
 - It draws no text of its own. `searchLabel` puts a field over the list that narrows it
   (give it for a long list), `emptyLabel` is what that field says when nothing matches,
   and `clearLabel` puts an action under the list that chooses nothing again.
+- `description` puts a line under an option that says what choosing it means; `note` is a
+  fact beside its name.
 - An option with a `group` stands under a heading of that name; neighbours naming the same
   group share one. Give the options in the order of their groups. The filter field finds a group by its
   name, with everything under it.
@@ -93,7 +95,7 @@ const model = ref<string[]>(['claude-opus-5-5', 'gpt-5.2'])
 | `emptyLabel` | `string` |  | Shown in place of the list when the filter matches nothing, in the user's language: "No match". |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. |
 | `wide` | `boolean` |  | Fills the row and reads like an input: for a form field. |
-| `icon` | `string` |  | Icon class shown before the value. |
+| `icon` | `IconSource` |  | An icon before the value: a class or a component. |
 | `align` | `"start" \| "end"` | `"start"` | Which edge of the button the list lines up with. |
 | `disabled` | `boolean` |  | It cannot be opened now. |
 | `v-model` (required) | `T[]` |  | The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows. |

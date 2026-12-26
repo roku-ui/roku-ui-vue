@@ -629,7 +629,7 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.tabbar__item > :is(.ri, [class^='i-'], [class*=' i-']) {
+.tabbar__item > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1.25rem;
 }
@@ -1087,7 +1087,7 @@
 }
 
 /* Icons inside a button are 16px. */
-.btn > :is(.ri, [class^='i-'], [class*=' i-']) {
+.btn > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -1414,7 +1414,7 @@ textarea.input {
     box-shadow var(--duration-fast) var(--ease);
 }
 
-.search-field > :is(.ri, [class^='i-'], [class*=' i-']) {
+.search-field > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -1479,7 +1479,7 @@ textarea.input {
     color var(--duration-fast) var(--ease);
 }
 
-.search-trigger > :is(.ri, [class^='i-'], [class*=' i-']) {
+.search-trigger > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -1737,7 +1737,15 @@ textarea.input {
   border-radius: var(--radius-full);
   background: var(--groove);
   cursor: pointer;
-  touch-action: none;
+  /* A finger that moves up or down on it scrolls the page. */
+  touch-action: pan-y;
+}
+
+/* The track is thin: a press a little over or under it counts. */
+.scale__track::before {
+  position: absolute;
+  inset: -0.5rem 0;
+  content: '';
 }
 
 .scale[aria-disabled='true'] > .scale__track {
@@ -2511,7 +2519,7 @@ textarea.input {
   gap: 2px;
   max-width: 100%;
   padding: 2px;
-  border-radius: 10px;
+  border-radius: calc(var(--radius-md) + 2px);
   background: var(--fill);
 }
 
@@ -2563,7 +2571,7 @@ textarea.input {
 
 /* Beside a label, inside a row. */
 .segmented--sm {
-  border-radius: var(--radius-md);
+  border-radius: calc(var(--radius-sm) + 2px);
 }
 
 .segmented--sm > .segmented__option {
@@ -2580,6 +2588,30 @@ textarea.input {
 
 .segmented--wide > .segmented__option {
   flex: 1;
+}
+
+/* More options than fit in one row: a grid of --columns equal ones. */
+.segmented--grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+}
+
+/* A long name wraps, and an icon stands over the name. */
+.segmented--grid > .segmented__option {
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  height: auto;
+  min-height: 1.75rem;
+  padding: 0.3125rem 0.25rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+
+.segmented--grid.segmented--sm > .segmented__option {
+  min-height: 1.375rem;
+  padding-block: 0.1875rem;
 }
 
 /* The icon of an option. */
@@ -2652,7 +2684,7 @@ textarea.input {
     color var(--duration-fast) var(--ease);
 }
 
-.tabs__tab > :is(.ri, [class^='i-'], [class*=' i-']) {
+.tabs__tab > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -4932,7 +4964,7 @@ button.activity[aria-expanded='true'] {
 /* A floating surface, drawn over the page: menus, select lists, popovers. */
 .popover {
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: calc(var(--radius-sm) + 4px);
   background: var(--pop);
   box-shadow: var(--shadow-pop);
 }
@@ -5481,6 +5513,21 @@ button.menu__item--danger:hover {
   white-space: nowrap;
 }
 
+/* The label and the line under it, of an item that has a .menu__description. */
+.menu__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  max-width: 20rem;
+}
+
+/* What choosing the item means, under its label. Wraps. */
+.menu__description {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+
 /* A quiet note after the label. */
 .menu__note {
   flex-shrink: 0;
@@ -6001,7 +6048,8 @@ button.menu__item--danger:hover {
 
 /* The few icons the components draw themselves, so they need no icon set.
    Sized by font-size, coloured by the text colour. An app's own icons come
-   from its icon set and are passed to components as a class name.
+   from its icon set and are passed to components as a class name, or as a
+   component (.glyph).
    <span class="ri ri-check" aria-hidden="true"></span> */
 .ri {
   display: inline-block;
@@ -6011,6 +6059,23 @@ button.menu__item--danger:hover {
   background-color: currentColor;
   vertical-align: middle;
   mask: var(--ri) center / 100% 100% no-repeat;
+}
+
+/* An icon drawn by a component, around its <svg>: what a component given one as
+   its `icon` renders. Sized by font-size, like .ri.
+   <span class="glyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 12h14"/></svg></span> */
+.glyph {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.glyph > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* A tick: the chosen item of a list. */
@@ -6126,7 +6191,7 @@ button.menu__item--danger:hover {
 }
 
 /* Its icon sits on the first line. */
-.callout > :where([class*='i-'], .ri, .spinner):first-child {
+.callout > :where([class*='i-'], .ri, .glyph, .spinner):first-child {
   flex-shrink: 0;
   margin-top: 0.1875rem;
   font-size: 0.875rem;
@@ -6168,7 +6233,7 @@ button.menu__item--danger:hover {
     color var(--duration-fast) var(--ease);
 }
 
-.dropzone > :is(.ri, [class^='i-'], [class*=' i-']) {
+.dropzone > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
   font-size: 1.25rem;
   color: var(--text-3);
 }
@@ -6651,7 +6716,7 @@ button.step__body:hover {
   width: 2.5rem;
   height: 2.5rem;
   margin-bottom: 0.875rem;
-  border-radius: 10px;
+  border-radius: calc(var(--radius-md) + 2px);
   background: var(--fill);
   font-size: 1.125rem;
   color: var(--text-2);
