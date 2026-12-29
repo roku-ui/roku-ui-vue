@@ -59,7 +59,6 @@ watch(() => route.hash, showHash)
       class="prose"
       @click="onClick"
     >
-      <!-- eslint-disable vue/no-v-html -- rendered at build time from the Markdown of this repository -->
       <div v-html="doc.lead" />
       <div
         v-if="demo"
@@ -68,7 +67,6 @@ watch(() => route.hash, showHash)
         <component :is="demo" />
       </div>
       <div v-html="doc.body" />
-      <!-- eslint-enable vue/no-v-html -->
       <Teleport
         v-for="example in examples"
         :key="example.name"

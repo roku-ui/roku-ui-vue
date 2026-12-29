@@ -14,13 +14,11 @@ document.title = 'Roku UI'
       class="prose"
       @click="onClick"
     >
-      <!-- eslint-disable vue/no-v-html -- rendered at build time from the Markdown of this repository -->
       <div v-html="home.lead" />
       <div class="demo not-prose">
         <HomeShowcase />
       </div>
       <div v-html="home.body" />
-      <!-- eslint-enable vue/no-v-html -->
     </article>
   </SitePage>
 </template>

@@ -60,8 +60,8 @@ At the root:
 
 ## Commands
 
-Run at the root: `pnpm gen`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build`. Formatting is
-eslint's (`pnpm lint:fix`); no other formatter.
+Run at the root: `pnpm gen`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build`. Linting is
+oxlint's with its default rules; there is no formatter: keep to the style of the code around.
 
 ## Releasing
 
