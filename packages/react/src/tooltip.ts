@@ -1,7 +1,7 @@
-import type { Tooltip } from '@roku-ui/core'
-import type { RefCallback } from 'react'
-import { attachTooltip } from '@roku-ui/core'
-import { useCallback, useLayoutEffect, useRef } from 'react'
+import type { Tooltip } from "@roku-ui/core";
+import type { RefCallback } from "react";
+import { attachTooltip } from "@roku-ui/core";
+import { useCallback, useLayoutEffect, useRef } from "react";
 
 /**
  * A ref for a control: `<button ref={useTooltip('Refresh')}>` shows a small
@@ -11,18 +11,18 @@ import { useCallback, useLayoutEffect, useRef } from 'react'
  * already uses it for its `label`.
  */
 export function useTooltip(text: string | null | undefined): RefCallback<HTMLElement> {
-  const tooltip = useRef<Tooltip>(undefined)
-  const latest = useRef(text)
+  const tooltip = useRef<Tooltip>(undefined);
+  const latest = useRef(text);
   useLayoutEffect(() => {
-    latest.current = text
-    tooltip.current?.update(text)
-  }, [text])
+    latest.current = text;
+    tooltip.current?.update(text);
+  }, [text]);
   return useCallback((el: HTMLElement) => {
-    const attached = attachTooltip(el, latest.current)
-    tooltip.current = attached
+    const attached = attachTooltip(el, latest.current);
+    tooltip.current = attached;
     return () => {
-      attached.destroy()
-      tooltip.current = undefined
-    }
-  }, [])
+      attached.destroy();
+      tooltip.current = undefined;
+    };
+  }, []);
 }

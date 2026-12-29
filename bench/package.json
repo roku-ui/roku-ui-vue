@@ -1,10 +1,10 @@
 {
   "name": "@roku-ui/bench",
-  "type": "module",
   "version": "0.0.0",
   "private": true,
   "description": "The same work done by the components of each framework package, timed in Chrome.",
   "license": "ISC",
+  "type": "module",
   "scripts": {
     "bench": "node run.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.solid.json"

@@ -8,18 +8,18 @@ the file picker on a press. It hands the files over and keeps none.
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RDropzone, useToast } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RDropzone, useToast } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const toast = useToast()
-const names = ref<string[]>([])
+const toast = useToast();
+const names = ref<string[]>([]);
 
 function add(files: File[]): void {
-  names.value.push(...files.map(file => file.name))
+  names.value.push(...files.map((file) => file.name));
 }
 
 function refuse(files: File[]): void {
-  toast.show({ message: `${files.length} skipped: not an image`, tone: 'danger' })
+  toast.show({ message: `${files.length} skipped: not an image`, tone: "danger" });
 }
 </script>
 
@@ -34,7 +34,7 @@ function refuse(files: File[]): void {
     @rejected="refuse"
   >
     <span class="i-jannchie-upload" aria-hidden="true" />
-    {{ over ? 'Drop to add' : 'Drop images here, or press to choose' }}
+    {{ over ? "Drop to add" : "Drop images here, or press to choose" }}
   </RDropzone>
   <ul v-if="names.length > 0" class="list w-full">
     <li v-for="name in names" :key="name" class="list-row">

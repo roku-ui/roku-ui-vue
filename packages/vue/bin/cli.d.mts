@@ -1,1 +1,1 @@
-export function main(args: readonly string[]): number
+export function main(args: readonly string[]): number;

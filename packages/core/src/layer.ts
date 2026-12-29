@@ -1,127 +1,141 @@
 // What a floating layer (a list, a popover, a menu) needs while it is open: to
 // be counted among the open ones, to hear a press outside it, and to stand
 // against the element that opened it.
-import type { Store } from './store'
-import { createStore } from './store'
+import type { Store } from "./store";
+import { createStore } from "./store";
 
-type MaybeElement = HTMLElement | null | undefined
+type MaybeElement = HTMLElement | null | undefined;
 
-const count = createStore(0)
+const count = createStore(0);
 
 /** How many layers are open on the page. */
-export const openLayers: Pick<Store<number>, 'get' | 'subscribe'> = count
+export const openLayers: Pick<Store<number>, "get" | "subscribe"> = count;
 
 /** Counts a layer among the open ones. Returns what takes it off again, once. */
 export function countLayer(): () => void {
-  let counted = true
-  count.set(count.get() + 1)
+  let counted = true;
+  count.set(count.get() + 1);
   return () => {
     if (counted) {
-      counted = false
-      count.set(count.get() - 1)
+      counted = false;
+      count.set(count.get() - 1);
     }
-  }
+  };
 }
 
 /** Calls `onOutside` for a press outside every element `inside` returns. Returns what stops it. */
 export function listenOutside(inside: () => MaybeElement[], onOutside: () => void): () => void {
   function handle(event: PointerEvent): void {
-    const target = event.target as Node | null
-    if (!inside().some(el => el?.contains(target))) {
-      onOutside()
+    const target = event.target as Node | null;
+    if (!inside().some((el) => el?.contains(target))) {
+      onOutside();
     }
   }
-  document.addEventListener('pointerdown', handle, true)
-  return () => document.removeEventListener('pointerdown', handle, true)
+  document.addEventListener("pointerdown", handle, true);
+  return () => document.removeEventListener("pointerdown", handle, true);
 }
 
 export interface LayerPosition {
-  left: string
-  top: string
-  minWidth: string
+  left: string;
+  top: string;
+  minWidth: string;
 }
 
 export interface PlaceOptions {
   /** Which edge of the anchor the layer lines up with. */
-  align?: 'start' | 'end'
+  align?: "start" | "end";
   /** Pixels between the anchor and the layer. Defaults to 4. */
-  gap?: number
+  gap?: number;
 }
 
 /** A layer that has not been placed yet. */
-export const unplaced: LayerPosition = { left: '0px', top: '0px', minWidth: '0px' }
+export const unplaced: LayerPosition = { left: "0px", top: "0px", minWidth: "0px" };
 
 /** Pixels kept between the layer and the edge of the window. */
-const edge = 8
+const edge = 8;
 
 /**
  * Where a `position: fixed` layer goes: under its anchor, or over it when there
  * is more room there, kept inside the window, and at least as wide.
  */
-export function placeLayer(anchor: HTMLElement, layer: HTMLElement, { align, gap = 4 }: PlaceOptions = {}): LayerPosition {
-  const box = anchor.getBoundingClientRect()
+export function placeLayer(
+  anchor: HTMLElement,
+  layer: HTMLElement,
+  { align, gap = 4 }: PlaceOptions = {},
+): LayerPosition {
+  const box = anchor.getBoundingClientRect();
   // Written straight to the element so the size read below already includes it.
-  layer.style.minWidth = `${box.width}px`
-  const width = layer.offsetWidth
-  const height = layer.offsetHeight
-  const below = window.innerHeight - box.bottom - gap - edge
-  const above = box.top - gap - edge
-  const up = height > below && above > below
-  const top = up ? box.top - gap - height : box.bottom + gap
-  const left = align === 'end' ? box.right - width : box.left
+  layer.style.minWidth = `${box.width}px`;
+  const width = layer.offsetWidth;
+  const height = layer.offsetHeight;
+  const below = window.innerHeight - box.bottom - gap - edge;
+  const above = box.top - gap - edge;
+  const up = height > below && above > below;
+  const top = up ? box.top - gap - height : box.bottom + gap;
+  const left = align === "end" ? box.right - width : box.left;
   return {
     left: `${Math.max(edge, Math.min(left, window.innerWidth - width - edge))}px`,
     top: `${Math.max(edge, Math.min(top, window.innerHeight - height - edge))}px`,
     minWidth: `${box.width}px`,
-  }
+  };
 }
 
 /** Calls `place` now, while the page scrolls, and when the window or either element changes size. Returns what stops it. */
-export function followAnchor(anchor: HTMLElement, layer: HTMLElement, place: () => void): () => void {
-  window.addEventListener('scroll', place, true)
-  window.addEventListener('resize', place)
+export function followAnchor(
+  anchor: HTMLElement,
+  layer: HTMLElement,
+  place: () => void,
+): () => void {
+  window.addEventListener("scroll", place, true);
+  window.addEventListener("resize", place);
   // A filtered list, a card whose content arrives, a field that grows with its tags.
-  const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(place)
-  observer?.observe(anchor)
-  observer?.observe(layer)
-  place()
+  const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(place);
+  observer?.observe(anchor);
+  observer?.observe(layer);
+  place();
   return () => {
-    window.removeEventListener('scroll', place, true)
-    window.removeEventListener('resize', place)
-    observer?.disconnect()
-  }
+    window.removeEventListener("scroll", place, true);
+    window.removeEventListener("resize", place);
+    observer?.disconnect();
+  };
 }
 
 export interface AttachOptions {
-  anchor: HTMLElement
-  layer: HTMLElement
+  anchor: HTMLElement;
+  layer: HTMLElement;
   /** Read at each placing. */
-  place?: () => PlaceOptions
+  place?: () => PlaceOptions;
   /** Each time it goes elsewhere. It starts at `unplaced`. */
-  onPlace: (position: LayerPosition) => void
-  onOutside: () => void
+  onPlace: (position: LayerPosition) => void;
+  onOutside: () => void;
 }
 
 /** All three, for a layer that has just been drawn. Returns what lets go of it, for when it closes. */
-export function attachLayer({ anchor, layer, place, onPlace, onOutside }: AttachOptions): () => void {
-  let last = unplaced
+export function attachLayer({
+  anchor,
+  layer,
+  place,
+  onPlace,
+  onOutside,
+}: AttachOptions): () => void {
+  let last = unplaced;
   function follow(): void {
-    const next = placeLayer(anchor, layer, place?.())
+    const next = placeLayer(anchor, layer, place?.());
     if (next.left !== last.left || next.top !== last.top || next.minWidth !== last.minWidth) {
-      last = next
-      onPlace(next)
+      last = next;
+      onPlace(next);
     }
   }
   const stops = [
     countLayer(),
     listenOutside(() => [anchor, layer], onOutside),
     followAnchor(anchor, layer, follow),
-  ]
+  ];
   return () => {
     for (const stop of stops) {
-      stop()
+      stop();
     }
-  }
+  };
 }
 
 /**
@@ -130,5 +144,5 @@ export function attachLayer({ anchor, layer, place, onPlace, onOutside }: Attach
  * `if (hasOpenLayer()) return`.
  */
 export function hasOpenLayer(): boolean {
-  return count.get() > 0
+  return count.get() > 0;
 }

@@ -237,10 +237,7 @@
   position: fixed;
   inset: 0;
   display: flex;
-  padding:
-    env(safe-area-inset-top, 0px)
-    env(safe-area-inset-right, 0px)
-    0
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0
     env(safe-area-inset-left, 0px);
   background: var(--bg);
 }
@@ -381,8 +378,8 @@
 .shell:has(> .shell__bottom) {
   display: grid;
   grid-template:
-    'side handle panel pane' minmax(0, 1fr)
-    'bottom bottom bottom bottom' auto / auto auto minmax(0, 1fr) auto;
+    "side handle panel pane" minmax(0, 1fr)
+    "bottom bottom bottom bottom" auto / auto auto minmax(0, 1fr) auto;
 }
 
 /* :where() so that the drawer below 768px still sets its own width. */
@@ -425,7 +422,7 @@
 .resize-handle::before {
   position: absolute;
   inset: 0 -0.25rem;
-  content: '';
+  content: "";
 }
 
 .resize-handle::after {
@@ -435,7 +432,7 @@
   left: -1px;
   width: 2px;
   border-radius: var(--radius-full);
-  content: '';
+  content: "";
   transition: background-color var(--duration-fast) var(--ease);
 }
 
@@ -629,14 +626,14 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.tabbar__item > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
+.tabbar__item > :is(.ri, .glyph, [class^="i-"], [class*=" i-"]) {
   flex-shrink: 0;
   font-size: 1.25rem;
 }
 
 .tabbar__item:hover,
 .tabbar__item.is-active,
-.tabbar__item[aria-current='page'] {
+.tabbar__item[aria-current="page"] {
   color: var(--text);
 }
 
@@ -646,7 +643,7 @@
 
 /* The place one is at: a filled block behind its icon. */
 .tabbar__item.is-active::before,
-.tabbar__item[aria-current='page']::before {
+.tabbar__item[aria-current="page"]::before {
   position: absolute;
   top: 0.3125rem;
   left: 50%;
@@ -655,7 +652,7 @@
   height: 1.75rem;
   border-radius: var(--radius-full);
   background: var(--fill-active);
-  content: '';
+  content: "";
   transform: translateX(-50%);
 }
 
@@ -885,9 +882,9 @@
   flex-shrink: 0;
   padding: 0 0.375rem;
   color: var(--text-3);
-  content: '/';
+  content: "/";
   /* Not read out. */
-  content: '/' / '';
+  content: "/" / "";
 }
 
 /* The title would cut off the fill of the item in it, which shortens by itself. */
@@ -931,7 +928,7 @@
   color: var(--text);
 }
 
-.breadcrumb__item[aria-current='page'] {
+.breadcrumb__item[aria-current="page"] {
   color: var(--text);
 }
 
@@ -998,7 +995,7 @@
   color: var(--text);
 }
 
-.pagination__item[aria-current='page'] {
+.pagination__item[aria-current="page"] {
   background: var(--fill-active);
   color: var(--text);
   font-weight: 500;
@@ -1087,7 +1084,7 @@
 }
 
 /* Icons inside a button are 16px. */
-.btn > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
+.btn > :is(.ri, .glyph, [class^="i-"], [class*=" i-"]) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -1098,13 +1095,13 @@
 
 .btn:active,
 .btn.is-active,
-.btn[aria-pressed='true'],
-.btn[aria-current='page'] {
+.btn[aria-pressed="true"],
+.btn[aria-current="page"] {
   background: var(--fill-active);
 }
 
 .btn:disabled,
-.btn[aria-disabled='true'] {
+.btn[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
   pointer-events: none;
@@ -1203,13 +1200,13 @@
 
 .icon-btn:active,
 .icon-btn.is-active,
-.icon-btn[aria-pressed='true'] {
+.icon-btn[aria-pressed="true"] {
   background: var(--fill-active);
   color: var(--text);
 }
 
 .icon-btn:disabled,
-.icon-btn[aria-disabled='true'] {
+.icon-btn[aria-disabled="true"] {
   background: transparent;
   color: var(--text-disabled);
   cursor: not-allowed;
@@ -1253,7 +1250,7 @@
 }
 
 .icon-btn--primary:disabled,
-.icon-btn--primary[aria-disabled='true'] {
+.icon-btn--primary[aria-disabled="true"] {
   background: var(--fill-hover);
   color: var(--text-3);
 }
@@ -1370,7 +1367,7 @@
   cursor: not-allowed;
 }
 
-.input[aria-invalid='true'] {
+.input[aria-invalid="true"] {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
@@ -1414,7 +1411,7 @@ textarea.input {
     box-shadow var(--duration-fast) var(--ease);
 }
 
-.search-field > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
+.search-field > :is(.ri, .glyph, [class^="i-"], [class*=" i-"]) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -1479,7 +1476,7 @@ textarea.input {
     color var(--duration-fast) var(--ease);
 }
 
-.search-trigger > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
+.search-trigger > :is(.ri, .glyph, [class^="i-"], [class*=" i-"]) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -1643,7 +1640,11 @@ textarea.input {
   height: 0.25rem;
   margin: 0.375rem 0;
   border-radius: var(--radius-full);
-  background: linear-gradient(to right, var(--slider-fill) var(--value, 0%), var(--groove) var(--value, 0%));
+  background: linear-gradient(
+    to right,
+    var(--slider-fill) var(--value, 0%),
+    var(--groove) var(--value, 0%)
+  );
   outline: none;
   cursor: pointer;
   appearance: none;
@@ -1720,12 +1721,12 @@ textarea.input {
   padding: 0.375rem 0.375rem;
 }
 
-.scale:hover:not([aria-disabled='true']),
+.scale:hover:not([aria-disabled="true"]),
 .scale:focus-within {
   --scale-fill: var(--text);
 }
 
-.scale[aria-disabled='true'] {
+.scale[aria-disabled="true"] {
   opacity: 0.45;
   cursor: not-allowed;
 }
@@ -1745,10 +1746,10 @@ textarea.input {
 .scale__track::before {
   position: absolute;
   inset: -0.5rem 0;
-  content: '';
+  content: "";
 }
 
-.scale[aria-disabled='true'] > .scale__track {
+.scale[aria-disabled="true"] > .scale__track {
   pointer-events: none;
 }
 
@@ -1790,7 +1791,7 @@ textarea.input {
   position: absolute;
   inset: -0.375rem;
   border-radius: 50%;
-  content: '';
+  content: "";
 }
 
 .scale__thumb:focus-visible {
@@ -2033,7 +2034,7 @@ textarea.input {
 
 /* The caret of the field, drawn in the box that is written to next. */
 .pin-field__box.is-active:empty::after {
-  content: '';
+  content: "";
   width: 1px;
   height: 1.125rem;
   background: var(--text);
@@ -2046,7 +2047,7 @@ textarea.input {
   }
 }
 
-.pin-field__input[aria-invalid='true'] ~ .pin-field__box {
+.pin-field__input[aria-invalid="true"] ~ .pin-field__box {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
@@ -2102,7 +2103,7 @@ textarea.input {
   cursor: default;
 }
 
-.rating[aria-disabled='true'] {
+.rating[aria-disabled="true"] {
   opacity: 0.5;
 }
 
@@ -2142,7 +2143,7 @@ textarea.input {
 }
 
 .calendar__title:hover:where(button),
-.calendar__title[aria-expanded='true'] {
+.calendar__title[aria-expanded="true"] {
   background: var(--fill-hover);
 }
 
@@ -2208,7 +2209,7 @@ textarea.input {
   color: var(--text-3);
 }
 
-.calendar__day[aria-disabled='true'],
+.calendar__day[aria-disabled="true"],
 .calendar__month:disabled {
   background: transparent;
   color: var(--text-disabled);
@@ -2216,8 +2217,8 @@ textarea.input {
 }
 
 /* Today: a dot under the figure, which a chosen day can carry as well. */
-.calendar__day[aria-current='date']::after {
-  content: '';
+.calendar__day[aria-current="date"]::after {
+  content: "";
   position: absolute;
   bottom: 0.25rem;
   left: calc(50% - 0.125rem);
@@ -2363,7 +2364,7 @@ textarea.input {
   cursor: not-allowed;
 }
 
-.input-group:has(> .input[aria-invalid='true']) {
+.input-group:has(> .input[aria-invalid="true"]) {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
@@ -2552,9 +2553,9 @@ textarea.input {
 }
 
 .segmented__option.is-active,
-.segmented__option[aria-pressed='true'],
-.segmented__option[aria-selected='true'],
-.segmented__option[aria-current='page'] {
+.segmented__option[aria-pressed="true"],
+.segmented__option[aria-selected="true"],
+.segmented__option[aria-current="page"] {
   background: var(--fill-active);
   color: var(--text);
 }
@@ -2565,7 +2566,12 @@ textarea.input {
 }
 
 /* The choice still shows while the control is locked, a step quieter. */
-.segmented__option:is(.is-active, [aria-pressed='true'], [aria-selected='true'], [aria-current='page']):disabled {
+.segmented__option:is(
+    .is-active,
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-current="page"]
+  ):disabled {
   background: var(--fill-hover);
 }
 
@@ -2684,7 +2690,7 @@ textarea.input {
     color var(--duration-fast) var(--ease);
 }
 
-.tabs__tab > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
+.tabs__tab > :is(.ri, .glyph, [class^="i-"], [class*=" i-"]) {
   flex-shrink: 0;
   font-size: 1rem;
 }
@@ -2694,8 +2700,8 @@ textarea.input {
   color: var(--text);
 }
 
-.tabs__tab[aria-selected='true'],
-.tabs__tab[aria-current='page'] {
+.tabs__tab[aria-selected="true"],
+.tabs__tab[aria-current="page"] {
   background: var(--fill-active);
   color: var(--text);
 }
@@ -2794,9 +2800,10 @@ textarea.input {
   width: 0.875rem;
   height: 0.875rem;
   background: var(--text-3);
-  content: '';
+  content: "";
   transition: transform var(--duration-fast) var(--ease);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M8.7 5.4l6.25 6.25a.5.5 0 010 .7L8.7 18.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M8.7 5.4l6.25 6.25a.5.5 0 010 .7L8.7 18.6'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
 
 .disclosure[open] > summary::before {
@@ -2888,11 +2895,11 @@ a.chip:hover {
 }
 
 .chip.is-active,
-.chip[aria-pressed='true'],
-.chip[aria-selected='true'],
+.chip[aria-pressed="true"],
+.chip[aria-selected="true"],
 .chip.is-active:hover,
-.chip[aria-pressed='true']:hover,
-.chip[aria-selected='true']:hover {
+.chip[aria-pressed="true"]:hover,
+.chip[aria-selected="true"]:hover {
   background: var(--accent);
   color: var(--accent-contrast);
 }
@@ -2952,7 +2959,7 @@ a.chip:hover {
 .switch::before {
   position: absolute;
   inset: -0.75rem -0.25rem;
-  content: '';
+  content: "";
 }
 
 /* The knob. An empty <span>. */
@@ -2969,11 +2976,11 @@ a.chip:hover {
     background-color var(--duration-base) var(--ease);
 }
 
-.switch[aria-checked='true'] {
+.switch[aria-checked="true"] {
   background: var(--accent);
 }
 
-.switch[aria-checked='true'] .switch__thumb {
+.switch[aria-checked="true"] .switch__thumb {
   background: var(--accent-contrast);
   transform: translateX(1rem);
 }
@@ -3040,8 +3047,9 @@ a.chip:hover {
   position: absolute;
   inset: 0.125rem;
   background: var(--accent-contrast);
-  content: '';
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4.8 12l4.8 4.8 9.6-9.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  content: "";
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4.8 12l4.8 4.8 9.6-9.6'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
 
 .checkbox:indeterminate::after {
@@ -3160,7 +3168,7 @@ a.chip:hover {
 }
 
 .list-row.is-selected,
-.list-row[aria-selected='true'] {
+.list-row[aria-selected="true"] {
   background: var(--fill-active);
 }
 
@@ -3359,20 +3367,20 @@ a.chip:hover {
 /* Where rows can be selected, the selected ones are filled, and the current one
    a step less; a row that is both, a step more. Dragging over them selects
    them, not their text. */
-[aria-multiselectable='true'] .tree__row.is-current {
+[aria-multiselectable="true"] .tree__row.is-current {
   background: var(--fill-hover);
 }
 
-[aria-multiselectable='true'] .tree__row[aria-selected='true'] {
+[aria-multiselectable="true"] .tree__row[aria-selected="true"] {
   background: var(--fill-active);
   color: var(--text);
 }
 
-[aria-multiselectable='true'] .tree__row.is-current[aria-selected='true'] {
+[aria-multiselectable="true"] .tree__row.is-current[aria-selected="true"] {
   background: color-mix(in srgb, var(--text) 10%, var(--fill-active));
 }
 
-.table[aria-multiselectable='true'] .table__row {
+.table[aria-multiselectable="true"] .table__row {
   user-select: none;
 }
 
@@ -3399,7 +3407,8 @@ a.chip:hover {
   background: repeating-linear-gradient(
     to right,
     transparent 0 calc(var(--tree-step, 1.25rem) / 2 - 0.5px),
-    var(--line) calc(var(--tree-step, 1.25rem) / 2 - 0.5px) calc(var(--tree-step, 1.25rem) / 2 + 0.5px),
+    var(--line) calc(var(--tree-step, 1.25rem) / 2 - 0.5px)
+      calc(var(--tree-step, 1.25rem) / 2 + 0.5px),
     transparent calc(var(--tree-step, 1.25rem) / 2 + 0.5px) var(--tree-step, 1.25rem)
   );
 }
@@ -3421,7 +3430,7 @@ a.chip:hover {
   transition: transform var(--duration-fast) var(--ease);
 }
 
-:is(.tree__row, .table__row)[aria-expanded='true'] .tree__toggle .ri {
+:is(.tree__row, .table__row)[aria-expanded="true"] .tree__toggle .ri {
   transform: rotate(90deg);
 }
 
@@ -3574,22 +3583,22 @@ a.chip:hover {
 }
 
 .table tbody tr.is-selected > td,
-.table tbody tr[aria-selected='true']:not(.table__row) > td,
+.table tbody tr[aria-selected="true"]:not(.table__row) > td,
 .table tbody tr.is-current > td {
   /* The row that is chosen, or whose detail is open beside the table, stays filled. */
   background: var(--fill-active);
 }
 
 /* As in a tree: selected, current, and both. */
-.table[aria-multiselectable='true'] tbody tr.is-current > td {
+.table[aria-multiselectable="true"] tbody tr.is-current > td {
   background: var(--fill-hover);
 }
 
-.table[aria-multiselectable='true'] tbody tr[aria-selected='true'] > td {
+.table[aria-multiselectable="true"] tbody tr[aria-selected="true"] > td {
   background: var(--fill-active);
 }
 
-.table[aria-multiselectable='true'] tbody tr.is-current[aria-selected='true'] > td {
+.table[aria-multiselectable="true"] tbody tr.is-current[aria-selected="true"] > td {
   background: color-mix(in srgb, var(--text) 10%, var(--fill-active));
 }
 
@@ -3623,7 +3632,7 @@ a.chip:hover {
 }
 
 .table__sort:hover,
-:is([aria-sort='ascending'], [aria-sort='descending']) > .table__sort {
+:is([aria-sort="ascending"], [aria-sort="descending"]) > .table__sort {
   color: var(--text);
 }
 
@@ -3632,20 +3641,21 @@ a.chip:hover {
   width: 0.75rem;
   height: 0.75rem;
   background: currentColor;
-  content: '';
+  content: "";
   opacity: 0;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 19V5.5M6 11.25l5.65-5.65a.5.5 0 01.7 0L18 11.25'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 19V5.5M6 11.25l5.65-5.65a.5.5 0 01.7 0L18 11.25'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
 
 .table__sort:hover::after {
   opacity: 0.4;
 }
 
-[aria-sort='ascending'] > .table__sort::after {
+[aria-sort="ascending"] > .table__sort::after {
   opacity: 1;
 }
 
-[aria-sort='descending'] > .table__sort::after {
+[aria-sort="descending"] > .table__sort::after {
   opacity: 1;
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M12 5v13.5M6 12.75l5.65 5.65a.5.5 0 00.7 0L18 12.75'/%3E%3C/svg%3E");
 }
@@ -3771,7 +3781,7 @@ td.table__name {
 }
 
 /* Fetched again: the old rows stand back until the new ones are here. */
-.table[aria-busy='true'] > tbody:not(:has(> .table__blank)) {
+.table[aria-busy="true"] > tbody:not(:has(> .table__blank)) {
   opacity: 0.5;
 }
 
@@ -3975,7 +3985,7 @@ td.table__name {
   left: calc(0.625rem - 0.5px);
   width: 1px;
   background: var(--line-2);
-  content: '';
+  content: "";
 }
 
 /* What kind of thing it was: a .dot or an icon. */
@@ -4550,7 +4560,7 @@ button.activity:hover {
   background: var(--fill-hover);
 }
 
-button.activity[aria-expanded='true'] {
+button.activity[aria-expanded="true"] {
   background: var(--fill);
 }
 
@@ -4611,7 +4621,7 @@ button.activity[aria-expanded='true'] {
   margin-left: auto;
 }
 
-.activity[aria-expanded='true'] > .activity__caret {
+.activity[aria-expanded="true"] > .activity__caret {
   transform: rotate(180deg);
 }
 
@@ -5009,7 +5019,7 @@ button.activity[aria-expanded='true'] {
 }
 
 .select-trigger:hover:where(:enabled),
-.select-trigger[aria-expanded='true'] {
+.select-trigger[aria-expanded="true"] {
   background: var(--fill-hover);
   color: var(--text);
 }
@@ -5047,7 +5057,7 @@ button.activity[aria-expanded='true'] {
   font-size: 0.75rem;
 }
 
-.select-trigger[aria-invalid='true'] {
+.select-trigger[aria-invalid="true"] {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
@@ -5075,7 +5085,7 @@ button.activity[aria-expanded='true'] {
   transition: transform var(--duration-fast) var(--ease);
 }
 
-.select-trigger[aria-expanded='true'] > .select-trigger__chevron {
+.select-trigger[aria-expanded="true"] > .select-trigger__chevron {
   transform: rotate(180deg);
 }
 
@@ -5132,7 +5142,7 @@ button.activity[aria-expanded='true'] {
   color: var(--text);
 }
 
-.secret-field__action[aria-pressed='true'] {
+.secret-field__action[aria-pressed="true"] {
   color: var(--text);
 }
 
@@ -5169,7 +5179,7 @@ button.activity[aria-expanded='true'] {
   transition: transform var(--duration-fast) var(--ease);
 }
 
-.combobox:has(> [aria-expanded='true']) > .combobox__chevron {
+.combobox:has(> [aria-expanded="true"]) > .combobox__chevron {
   transform: rotate(180deg);
 }
 
@@ -5228,7 +5238,7 @@ button.activity[aria-expanded='true'] {
     box-shadow var(--duration-fast) var(--ease);
 }
 
-.tag-field:hover:not([aria-disabled='true']) {
+.tag-field:hover:not([aria-disabled="true"]) {
   background: var(--fill-hover);
 }
 
@@ -5237,11 +5247,11 @@ button.activity[aria-expanded='true'] {
   box-shadow: var(--focus-ring);
 }
 
-.tag-field:has(> .tag-field__input[aria-invalid='true']) {
+.tag-field:has(> .tag-field__input[aria-invalid="true"]) {
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 45%, transparent);
 }
 
-.tag-field[aria-disabled='true'] {
+.tag-field[aria-disabled="true"] {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -5461,8 +5471,8 @@ button.menu__item:hover {
 /* The chosen one reads in the body colour. Its weight stays: a tick or a box
    marks it, and a heavier label would shift as options are turned on and off. */
 .menu__item.is-selected,
-.menu__item[aria-selected='true'],
-.menu__item[aria-checked='true'] {
+.menu__item[aria-selected="true"],
+.menu__item[aria-checked="true"] {
   color: var(--text);
 }
 
@@ -5478,7 +5488,7 @@ button.menu__item--danger:hover {
 }
 
 .menu__item:disabled,
-.menu__item[aria-disabled='true'] {
+.menu__item[aria-disabled="true"] {
   background: transparent;
   color: var(--text-disabled);
   cursor: default;
@@ -5499,7 +5509,7 @@ button.menu__item--danger:hover {
 
 .menu__item--danger > .menu__icon,
 .menu__item:disabled > .menu__icon,
-.menu__item[aria-disabled='true'] > .menu__icon {
+.menu__item[aria-disabled="true"] > .menu__icon {
   color: currentColor;
 }
 
@@ -5618,16 +5628,17 @@ button.menu__item--danger:hover {
   transition: background-color var(--duration-fast) var(--ease);
 }
 
-.menu__item[aria-selected='true'] > .menu__box {
+.menu__item[aria-selected="true"] > .menu__box {
   background: var(--accent);
 }
 
-.menu__item[aria-selected='true'] > .menu__box::after {
+.menu__item[aria-selected="true"] > .menu__box::after {
   position: absolute;
   inset: 0.0625rem;
   background: var(--accent-contrast);
-  content: '';
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4.8 12l4.8 4.8 9.6-9.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  content: "";
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='1.25 1.25 21.5 21.5'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4.8 12l4.8 4.8 9.6-9.6'/%3E%3C/svg%3E")
+    center / 100% 100% no-repeat;
 }
 
 /* The layer of a list where several options are chosen: an optional filter
@@ -5761,7 +5772,7 @@ button.menu__item--danger:hover {
   background: var(--fill);
 }
 
-.command__item[aria-disabled='true'] {
+.command__item[aria-disabled="true"] {
   opacity: 0.45;
   cursor: default;
 }
@@ -6191,7 +6202,7 @@ button.menu__item--danger:hover {
 }
 
 /* Its icon sits on the first line. */
-.callout > :where([class*='i-'], .ri, .glyph, .spinner):first-child {
+.callout > :where([class*="i-"], .ri, .glyph, .spinner):first-child {
   flex-shrink: 0;
   margin-top: 0.1875rem;
   font-size: 0.875rem;
@@ -6233,7 +6244,7 @@ button.menu__item--danger:hover {
     color var(--duration-fast) var(--ease);
 }
 
-.dropzone > :is(.ri, .glyph, [class^='i-'], [class*=' i-']) {
+.dropzone > :is(.ri, .glyph, [class^="i-"], [class*=" i-"]) {
   font-size: 1.25rem;
   color: var(--text-3);
 }
@@ -6313,8 +6324,13 @@ button.menu__item--danger:hover {
 }
 
 @keyframes skeleton-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 /* A grey block where content is still loading. Give it a width and a height.
@@ -6453,7 +6469,7 @@ button.menu__item--danger:hover {
 }
 
 .dot--live::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   border-radius: 50%;
@@ -6566,7 +6582,7 @@ button.menu__item--danger:hover {
 }
 
 .step:not(:last-child)::after {
-  content: '';
+  content: "";
   flex: 1;
   min-width: 0.75rem;
   height: 1px;
@@ -6621,16 +6637,16 @@ button.step__body:hover {
 }
 
 .step.is-done > .step__body::before {
-  content: '✓';
+  content: "✓";
   background: var(--fill-active);
   color: var(--text);
 }
 
-.step[aria-current='step'] > .step__body {
+.step[aria-current="step"] > .step__body {
   color: var(--text);
 }
 
-.step[aria-current='step'] > .step__body::before {
+.step[aria-current="step"] > .step__body::before {
   background: var(--accent);
   color: var(--accent-contrast);
 }
@@ -6641,7 +6657,7 @@ button.step__body:hover {
 }
 
 .step.is-failed > .step__body::before {
-  content: '!';
+  content: "!";
   background: var(--danger-soft);
 }
 
@@ -6767,13 +6783,13 @@ button.step__body:hover {
   .checkbox:checked,
   .checkbox:indeterminate,
   .radio:checked,
-  span:is([class^='i-'], [class*=' i-']) {
+  span:is([class^="i-"], [class*=" i-"]) {
     forced-color-adjust: none;
   }
 
   .ri,
   .spinner,
-  span:is([class^='i-'], [class*=' i-']) {
+  span:is([class^="i-"], [class*=" i-"]) {
     color: var(--ink, CanvasText);
   }
 
@@ -6832,17 +6848,22 @@ button.step__body:hover {
   }
 
   /* What is chosen, or current. */
-  :is(.btn, .icon-btn, .chip, .segmented__option):is(.is-active, [aria-pressed='true'], [aria-selected='true'], [aria-current='page']),
-  .tabs__tab:is([aria-selected='true'], [aria-current='page']),
-  .pagination__item[aria-current='page'],
+  :is(.btn, .icon-btn, .chip, .segmented__option):is(
+    .is-active,
+    [aria-pressed="true"],
+    [aria-selected="true"],
+    [aria-current="page"]
+  ),
+  .tabs__tab:is([aria-selected="true"], [aria-current="page"]),
+  .pagination__item[aria-current="page"],
   .menu__item.is-active,
   .command__item.is-active,
-  .list-row:is(.is-selected, [aria-selected='true']),
-  .tree__row:is(.is-current, [aria-selected='true']),
-  .table tbody tr:is(.is-current, .is-selected, [aria-selected='true']) > td,
+  .list-row:is(.is-selected, [aria-selected="true"]),
+  .tree__row:is(.is-current, [aria-selected="true"]),
+  .table tbody tr:is(.is-current, .is-selected, [aria-selected="true"]) > td,
   :is(.calendar__day, .calendar__month).is-selected,
-  .menu__item[aria-selected='true'] > .menu__box,
-  .switch[aria-checked='true'] {
+  .menu__item[aria-selected="true"] > .menu__box,
+  .switch[aria-checked="true"] {
     --ink: HighlightText;
 
     background: Highlight;
@@ -6850,7 +6871,7 @@ button.step__body:hover {
     forced-color-adjust: none;
   }
 
-  .tabbar__item:is(.is-active, [aria-current='page'])::before {
+  .tabbar__item:is(.is-active, [aria-current="page"])::before {
     border: 1px solid Highlight;
   }
 
@@ -6858,7 +6879,7 @@ button.step__body:hover {
     --slider-fill: Highlight;
   }
 
-  .menu__item[aria-selected='true'] > .menu__box::after {
+  .menu__item[aria-selected="true"] > .menu__box::after {
     background: HighlightText;
     forced-color-adjust: none;
   }
@@ -6873,7 +6894,7 @@ button.step__body:hover {
     background: ButtonText;
   }
 
-  .switch[aria-checked='true'] .switch__thumb {
+  .switch[aria-checked="true"] .switch__thumb {
     background: HighlightText;
   }
 
@@ -6891,7 +6912,7 @@ button.step__body:hover {
     background: HighlightText;
   }
 
-  :is(:disabled, [aria-disabled='true']) {
+  :is(:disabled, [aria-disabled="true"]) {
     color: GrayText;
     opacity: 1;
   }

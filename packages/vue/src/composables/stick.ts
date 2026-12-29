@@ -1,15 +1,15 @@
-import type { MaybeRefOrGetter } from 'vue'
-import { onScopeDispose, ref, toValue, watch } from 'vue'
+import type { MaybeRefOrGetter } from "vue";
+import { onScopeDispose, ref, toValue, watch } from "vue";
 
 export interface StickToBottomOptions {
   /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */
-  slack?: number
+  slack?: number;
   /** How to go to the end, for a list a virtualizer draws: `() => list.scrollToIndex(last, { align: 'end' })`. Defaults to the box's own end. */
-  toEnd?: () => void
+  toEnd?: () => void;
 }
 
 /** What only the reader's hand does to the box: a wheel, a touch, a key, a press on its scrollbar. */
-const touches = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
+const touches = ["wheel", "touchstart", "keydown", "pointerdown"] as const;
 
 /**
  * Keeps a scrolling box at its end while its content grows: the list of a
@@ -29,130 +29,136 @@ const touches = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
  * A scroll the reader did not make (the box clamped as rows are measured) is
  * not taken for the reader leaving.
  */
-export function useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | undefined>, options: StickToBottomOptions = {}) {
-  const slack = options.slack ?? 48
-  const following = ref(true)
-  let last = 0
-  let frame = 0
+export function useStickToBottom(
+  target: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  options: StickToBottomOptions = {},
+) {
+  const slack = options.slack ?? 48;
+  const following = ref(true);
+  let last = 0;
+  let frame = 0;
   /** When the reader last touched the box. */
-  let touched = Number.NEGATIVE_INFINITY
+  let touched = Number.NEGATIVE_INFINITY;
   /** The frame of a landing on the end under way, or 0. */
-  let landingFrame = 0
+  let landingFrame = 0;
 
   /** Go to the end now, while following. */
   function toEnd(el: HTMLElement): void {
-    options.toEnd?.()
-    el.scrollTop = el.scrollHeight
-    last = el.scrollTop
+    options.toEnd?.();
+    el.scrollTop = el.scrollHeight;
+    last = el.scrollTop;
   }
 
   function pin(): void {
-    frame = 0
-    const el = toValue(target)
+    frame = 0;
+    const el = toValue(target);
     if (el && following.value) {
-      toEnd(el)
+      toEnd(el);
     }
   }
 
   function schedule(): void {
     if (following.value && frame === 0) {
-      frame = requestAnimationFrame(pin)
+      frame = requestAnimationFrame(pin);
     }
   }
 
   function onTouch(): void {
-    touched = performance.now()
+    touched = performance.now();
   }
 
   function onScroll(event: Event): void {
-    const el = event.currentTarget as HTMLElement
-    const top = el.scrollTop
-    const gap = el.scrollHeight - top - el.clientHeight
+    const el = event.currentTarget as HTMLElement;
+    const top = el.scrollTop;
+    const gap = el.scrollHeight - top - el.clientHeight;
     // While landing, only the reader's own hand moves it away from the end.
-    const theirs = landingFrame === 0 || performance.now() - touched < 500
+    const theirs = landingFrame === 0 || performance.now() - touched < 500;
     if (gap <= 1) {
-      following.value = true
+      following.value = true;
+    } else if (top < last - 1 && theirs) {
+      following.value = false;
+      stopLanding();
+    } else if (top > last && gap <= slack) {
+      following.value = true;
     }
-    else if (top < last - 1 && theirs) {
-      following.value = false
-      stopLanding()
-    }
-    else if (top > last && gap <= slack) {
-      following.value = true
-    }
-    last = top
+    last = top;
   }
 
   function stopLanding(): void {
-    cancelAnimationFrame(landingFrame)
-    landingFrame = 0
+    cancelAnimationFrame(landingFrame);
+    landingFrame = 0;
   }
 
   function toBottom(): void {
-    stopLanding()
-    following.value = true
-    let height = -1
-    let still = 0
-    let passes = 0
+    stopLanding();
+    following.value = true;
+    let height = -1;
+    let still = 0;
+    let passes = 0;
     const pass = (): void => {
-      landingFrame = 0
-      const el = toValue(target)
+      landingFrame = 0;
+      const el = toValue(target);
       if (!el || !following.value) {
-        return
+        return;
       }
-      toEnd(el)
+      toEnd(el);
       // Two frames of the same height, or thirty: what is drawn has settled.
-      still = el.scrollHeight === height ? still + 1 : 0
-      height = el.scrollHeight
+      still = el.scrollHeight === height ? still + 1 : 0;
+      height = el.scrollHeight;
       if (still < 2 && ++passes < 30) {
-        landingFrame = requestAnimationFrame(pass)
+        landingFrame = requestAnimationFrame(pass);
       }
-    }
-    pass()
+    };
+    pass();
   }
 
-  const stop = watch(() => toValue(target), (el, _old, onCleanup) => {
-    if (!el) {
-      return
-    }
-    const sizes = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule)
-    function observeChildren(): void {
-      for (const child of el!.children) {
-        sizes?.observe(child)
+  const stop = watch(
+    () => toValue(target),
+    (el, _old, onCleanup) => {
+      if (!el) {
+        return;
       }
-    }
-    const changes = new MutationObserver(() => {
-      observeChildren()
-      schedule()
-    })
-    changes.observe(el, { childList: true, subtree: true, characterData: true })
-    sizes?.observe(el)
-    observeChildren()
-    el.addEventListener('scroll', onScroll, { passive: true })
-    for (const type of touches) {
-      el.addEventListener(type, onTouch, { passive: true })
-    }
-    pin()
-    onCleanup(() => {
-      changes.disconnect()
-      sizes?.disconnect()
-      el.removeEventListener('scroll', onScroll)
+      const sizes =
+        typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(schedule);
+      function observeChildren(): void {
+        for (const child of el!.children) {
+          sizes?.observe(child);
+        }
+      }
+      const changes = new MutationObserver(() => {
+        observeChildren();
+        schedule();
+      });
+      changes.observe(el, { childList: true, subtree: true, characterData: true });
+      sizes?.observe(el);
+      observeChildren();
+      el.addEventListener("scroll", onScroll, { passive: true });
       for (const type of touches) {
-        el.removeEventListener(type, onTouch)
+        el.addEventListener(type, onTouch, { passive: true });
       }
-    })
-  }, { immediate: true, flush: 'post' })
+      pin();
+      onCleanup(() => {
+        changes.disconnect();
+        sizes?.disconnect();
+        el.removeEventListener("scroll", onScroll);
+        for (const type of touches) {
+          el.removeEventListener(type, onTouch);
+        }
+      });
+    },
+    { immediate: true, flush: "post" },
+  );
 
   onScopeDispose(() => {
-    stop()
-    cancelAnimationFrame(frame)
-    stopLanding()
-  })
+    stop();
+    cancelAnimationFrame(frame);
+    stopLanding();
+  });
 
   return {
     /** False once the reader has scrolled away from the end. */
     following,
     /** Go to the end and follow again, until what is drawn there has settled. */
     toBottom,
-  }
+  };
 }

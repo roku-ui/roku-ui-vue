@@ -10,17 +10,17 @@ pnpm add @roku-ui/vue@alpha
 
 ```ts
 // main.ts
-import '@roku-ui/vue/style.css'
+import "@roku-ui/vue/style.css";
 ```
 
 ```vue
 <script setup lang="ts">
-import { RDialog, RSwitch, RToastHost, useToast } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RDialog, RSwitch, RToastHost, useToast } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const open = ref(false)
-const shuffle = ref(true)
-const toast = useToast()
+const open = ref(false);
+const shuffle = ref(true);
+const toast = useToast();
 </script>
 
 <template>
@@ -29,7 +29,7 @@ const toast = useToast()
   <RDialog v-model:open="open" title="New playlist" close-label="Close">
     <label class="field">
       <span class="field__label">Name</span>
-      <input class="input">
+      <input class="input" />
     </label>
     <div class="form-row">
       <span class="form-row__label">Shuffle</span>
@@ -37,7 +37,16 @@ const toast = useToast()
     </div>
     <template #footer>
       <button type="button" class="btn btn--ghost" @click="open = false">Cancel</button>
-      <button type="button" class="btn btn--primary" @click="open = false; toast.show('Created')">Create</button>
+      <button
+        type="button"
+        class="btn btn--primary"
+        @click="
+          open = false;
+          toast.show('Created');
+        "
+      >
+        Create
+      </button>
     </template>
   </RDialog>
 

@@ -1,13 +1,13 @@
-import { ref } from 'vue'
+import { ref } from "vue";
 
-const open = ref(false)
+const open = ref(false);
 
 function show(): void {
-  open.value = true
+  open.value = true;
 }
 
 function close(): void {
-  open.value = false
+  open.value = false;
 }
 
 /**
@@ -24,5 +24,5 @@ export function useSidebar() {
     open,
     /** Open the drawer. */
     show,
-  }
+  };
 }

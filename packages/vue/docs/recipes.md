@@ -547,35 +547,39 @@ of view; `--offscreen-size` is about the height of one, for the scrollbar.
 <!-- example:start LongConversation -->
 ```vue
 <script setup lang="ts">
-import { RButton, useProgressiveFill, useStickToBottom } from '@roku-ui/vue'
-import { computed, ref, useTemplateRef } from 'vue'
+import { RButton, useProgressiveFill, useStickToBottom } from "@roku-ui/vue";
+import { computed, ref, useTemplateRef } from "vue";
 
 interface Turn {
-  id: number
-  prompt: string
-  answer: string[]
+  id: number;
+  prompt: string;
+  answer: string[];
 }
 
 // A session of 400 turns, answers of one to six paragraphs.
-const sentence = 'The step reads the config, checks each path it names and writes what it found to the log before the next one starts.'
+const sentence =
+  "The step reads the config, checks each path it names and writes what it found to the log before the next one starts.";
 function makeTurn(id: number): Turn {
   return {
     id,
     prompt: `Question ${id + 1}: what does step ${id + 1} do?`,
-    answer: Array.from({ length: 1 + (id * 7) % 6 }, (_, n) => `${n === 0 ? `Step ${id + 1}. ` : ''}${sentence.repeat(1 + (id + n) % 3)}`),
-  }
+    answer: Array.from(
+      { length: 1 + ((id * 7) % 6) },
+      (_, n) => `${n === 0 ? `Step ${id + 1}. ` : ""}${sentence.repeat(1 + ((id + n) % 3))}`,
+    ),
+  };
 }
-const turns = ref(Array.from({ length: 400 }, (_, id) => makeTurn(id)))
+const turns = ref(Array.from({ length: 400 }, (_, id) => makeTurn(id)));
 
-const scroller = useTemplateRef<HTMLElement>('scroller')
-const { following, toBottom } = useStickToBottom(scroller)
+const scroller = useTemplateRef<HTMLElement>("scroller");
+const { following, toBottom } = useStickToBottom(scroller);
 // The latest turns first: the session opens at its end.
-const { start, end } = useProgressiveFill(() => turns.value.length, { fromEnd: true })
-const drawn = computed(() => turns.value.slice(start.value, end.value))
+const { start, end } = useProgressiveFill(() => turns.value.length, { fromEnd: true });
+const drawn = computed(() => turns.value.slice(start.value, end.value));
 
 function add(): void {
-  turns.value.push(makeTurn(turns.value.length))
-  toBottom()
+  turns.value.push(makeTurn(turns.value.length));
+  toBottom();
 }
 </script>
 
@@ -583,7 +587,9 @@ function add(): void {
   <div class="w-full flex flex-col gap-2">
     <div class="flex items-center gap-2">
       <RButton label="Add a turn" size="sm" @click="add" />
-      <span class="text-sm text-text-3 tabular-nums">{{ end - start }} of {{ turns.length }} turns drawn</span>
+      <span class="text-sm text-text-3 tabular-nums"
+        >{{ end - start }} of {{ turns.length }} turns drawn</span
+      >
     </div>
     <div class="chat" style="height: 26rem">
       <div ref="scroller" class="chat__scroll">
@@ -629,31 +635,36 @@ height (rows times a row's height); a group mounted stays.
 <!-- example:start LongLog -->
 ```vue
 <script setup lang="ts">
-import { useLazyMount } from '@roku-ui/vue'
-import { computed, useTemplateRef } from 'vue'
+import { useLazyMount } from "@roku-ui/vue";
+import { computed, useTemplateRef } from "vue";
 
 interface Row {
-  seq: number
-  level: 'info' | 'warn'
-  text: string
+  seq: number;
+  level: "info" | "warn";
+  text: string;
 }
 
 // 20,000 rows in groups of 100: a group is drawn only once it nears the view.
 const rows: Row[] = Array.from({ length: 20_000 }, (_, seq) => ({
   seq,
-  level: seq % 37 === 0 ? 'warn' : 'info',
-  text: seq % 37 === 0 ? `retrying request ${seq}` : `fetched page ${seq} in ${10 + seq % 90} ms`,
-}))
-const groups = Array.from({ length: rows.length / 100 }, (_, n) => ({ start: n * 100, rows: rows.slice(n * 100, n * 100 + 100) }))
+  level: seq % 37 === 0 ? "warn" : "info",
+  text: seq % 37 === 0 ? `retrying request ${seq}` : `fetched page ${seq} in ${10 + (seq % 90)} ms`,
+}));
+const groups = Array.from({ length: rows.length / 100 }, (_, n) => ({
+  start: n * 100,
+  rows: rows.slice(n * 100, n * 100 + 100),
+}));
 
-const scroller = useTemplateRef<HTMLElement>('scroller')
-const lazy = useLazyMount({ root: scroller })
-const mounted = computed(() => groups.filter(group => lazy.has(group.start)).length)
+const scroller = useTemplateRef<HTMLElement>("scroller");
+const lazy = useLazyMount({ root: scroller });
+const mounted = computed(() => groups.filter((group) => lazy.has(group.start)).length);
 </script>
 
 <template>
   <div class="w-full flex flex-col gap-2">
-    <span class="text-sm text-text-3 tabular-nums">{{ mounted }} of {{ groups.length }} groups mounted</span>
+    <span class="text-sm text-text-3 tabular-nums"
+      >{{ mounted }} of {{ groups.length }} groups mounted</span
+    >
     <div ref="scroller" class="panel overflow-auto font-mono text-sm" style="height: 20rem">
       <div
         v-for="group in groups"
@@ -670,7 +681,9 @@ const mounted = computed(() => groups.filter(group => lazy.has(group.start)).len
             style="height: 1.5rem; line-height: 1.5rem"
           >
             <span class="text-text-3">{{ row.seq }}</span>
-            <span :class="row.level === 'warn' ? 'text-warning' : 'text-text-2'">{{ row.text }}</span>
+            <span :class="row.level === 'warn' ? 'text-warning' : 'text-text-2'">{{
+              row.text
+            }}</span>
           </div>
         </template>
       </div>

@@ -12,7 +12,7 @@ pnpm add @roku-ui/vue@alpha
 
 ```ts
 // main.ts
-import '@roku-ui/vue/style.css'
+import "@roku-ui/vue/style.css";
 ```
 
 That is all of it: no provider, no plugin, no build step. UnoCSS and Tailwind are

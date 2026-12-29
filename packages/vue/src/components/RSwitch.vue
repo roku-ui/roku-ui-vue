@@ -3,13 +3,13 @@
 // with a form, use a checkbox. Renders .switch (components.css).
 defineProps<{
   /** The accessible name. Leave out only when the switch sits inside a <label> that names it. */
-  label?: string
+  label?: string;
   /** It cannot be changed now. */
-  disabled?: boolean
-}>()
+  disabled?: boolean;
+}>();
 
 /** Whether it is on. */
-const model = defineModel<boolean>({ required: true })
+const model = defineModel<boolean>({ required: true });
 </script>
 
 <template>

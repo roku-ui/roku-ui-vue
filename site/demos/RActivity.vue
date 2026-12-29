@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { RActivity } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RActivity } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const thinking = ref(false)
-const command = ref(true)
+const thinking = ref(false);
+const command = ref(true);
 </script>
 
 <template>
@@ -16,7 +16,10 @@ const command = ref(true)
       time="3.1s"
     >
       <div class="prose prose--sm">
-        <p>The clean step is the only one that shells out. Everything after it is a Node script, so replacing that one command is enough.</p>
+        <p>
+          The clean step is the only one that shells out. Everything after it is a Node script, so
+          replacing that one command is enough.
+        </p>
       </div>
     </RActivity>
 

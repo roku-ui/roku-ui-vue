@@ -3,29 +3,29 @@
 // the Solid package mirror it in a ref or a signal.
 
 export interface Store<T> {
-  get: () => T
-  set: (value: T) => void
+  get: () => T;
+  set: (value: T) => void;
   /** Calls `listener` after each change. Returns what stops it. */
-  subscribe: (listener: () => void) => () => void
+  subscribe: (listener: () => void) => () => void;
 }
 
 export function createStore<T>(initial: T): Store<T> {
-  let current = initial
-  const listeners = new Set<() => void>()
+  let current = initial;
+  const listeners = new Set<() => void>();
   return {
     get: () => current,
     set(value) {
       if (Object.is(value, current)) {
-        return
+        return;
       }
-      current = value
+      current = value;
       for (const listener of listeners) {
-        listener()
+        listener();
       }
     },
     subscribe(listener) {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
+      listeners.add(listener);
+      return () => listeners.delete(listener);
     },
-  }
+  };
 }

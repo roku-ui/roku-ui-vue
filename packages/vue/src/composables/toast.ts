@@ -1,18 +1,18 @@
-import type { Toast as CoreToast, ToastOptions as CoreToastOptions } from '@roku-ui/core'
-import type { IconSource } from '../utils/icon'
-import { createToaster } from '@roku-ui/core'
-import { shallowRef } from 'vue'
+import type { Toast as CoreToast, ToastOptions as CoreToastOptions } from "@roku-ui/core";
+import type { IconSource } from "../utils/icon";
+import { createToaster } from "@roku-ui/core";
+import { shallowRef } from "vue";
 
-export type { ToastAction, ToastTone } from '@roku-ui/core'
-export type ToastOptions = CoreToastOptions<IconSource>
-export type Toast = CoreToast<IconSource>
+export type { ToastAction, ToastTone } from "@roku-ui/core";
+export type ToastOptions = CoreToastOptions<IconSource>;
+export type Toast = CoreToast<IconSource>;
 
-const toaster = createToaster<IconSource>()
-const { dismiss, hold, release, show } = toaster
-const toasts = shallowRef<Toast[]>([])
+const toaster = createToaster<IconSource>();
+const { dismiss, hold, release, show } = toaster;
+const toasts = shallowRef<Toast[]>([]);
 toaster.toasts.subscribe(() => {
-  toasts.value = toaster.toasts.get()
-})
+  toasts.value = toaster.toasts.get();
+});
 
 /**
  * Short messages that leave by themselves. Callable anywhere, not only in
@@ -31,5 +31,5 @@ export function useToast() {
     show,
     /** The toasts showing now, oldest first. */
     toasts,
-  }
+  };
 }

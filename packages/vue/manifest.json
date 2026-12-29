@@ -6,13 +6,13 @@
       "name": "--font-sans",
       "group": "Type",
       "description": "Inter covers Latin only; CJK falls through to the system faces.",
-      "dark": "'Inter', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
+      "dark": "\"Inter\", \"HarmonyOS Sans SC\", \"HarmonyOS Sans\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", \"Noto Sans SC\", \"Noto Sans JP\", system-ui, -apple-system, BlinkMacSystemFont, sans-serif"
     },
     {
       "name": "--font-mono",
       "group": "Type",
       "description": "Code, IDs, hashes, key caps: text that must line up by character. Not for labels or changing figures (those use .num).",
-      "dark": "'Berkeley Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', 'Source Han Mono SC', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace"
+      "dark": "\"Berkeley Mono\", \"Sarasa Mono SC\", \"Noto Sans Mono CJK SC\", \"Source Han Mono SC\", \"SFMono-Regular\", ui-monospace, Menlo, Consolas, monospace"
     },
     {
       "name": "--neutral-hue",
@@ -31,7 +31,7 @@
       "group": "Surfaces",
       "description": "The app base: the window behind everything, and the sidebar.",
       "dark": "oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue))",
-      "light": "oklch(0.980 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.98 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--surface",
@@ -44,7 +44,7 @@
       "name": "--surface-2",
       "group": "Surfaces",
       "description": "A card or box on the page (.panel).",
-      "dark": "oklch(0.270 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue))",
+      "dark": "oklch(0.27 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue))",
       "light": "oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
@@ -65,7 +65,7 @@
       "name": "--pop",
       "group": "Surfaces",
       "description": "Menus, dialogs, toasts: with a --line-2 border and --shadow-pop.",
-      "dark": "oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue))",
+      "dark": "oklch(0.287 calc(0.009 * var(--neutral-chroma)) var(--neutral-hue))",
       "light": "#ffffff"
     },
     {
@@ -100,14 +100,14 @@
       "group": "Roles",
       "description": "Two steps up: pressed, chosen, selected. Also what sits on top of a fill.",
       "dark": "var(--surface-4)",
-      "light": "oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--groove",
       "group": "Roles",
       "description": "The empty part of a switch, a slider or a progress bar.",
       "dark": "var(--surface-4)",
-      "light": "oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--placeholder",
@@ -128,20 +128,20 @@
       "group": "Roles",
       "description": "--fill-hover on a raised box.",
       "dark": "var(--line-2)",
-      "light": "oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--raised-fill-active",
       "group": "Roles",
       "description": "--fill-active on a raised box.",
       "dark": "var(--line-3)",
-      "light": "oklch(0.880 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))"
+      "light": "oklch(0.88 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--line",
       "group": "Lines",
       "description": "Between regions and groups: the edge of the page panel, a divider.",
-      "dark": "oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue))",
+      "dark": "oklch(0.287 calc(0.009 * var(--neutral-chroma)) var(--neutral-hue))",
       "light": "oklch(0.914 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
@@ -162,8 +162,8 @@
       "name": "--text",
       "group": "Text",
       "description": "Titles, values, whatever is read first.",
-      "dark": "oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))",
-      "light": "oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))"
+      "dark": "oklch(0.947 calc(0.004 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.21 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--text-2",
@@ -176,22 +176,22 @@
       "name": "--text-3",
       "group": "Text",
       "description": "Captions, hints, placeholders, secondary figures.",
-      "dark": "oklch(0.650 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue))",
+      "dark": "oklch(0.65 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue))",
       "light": "oklch(0.499 calc(0.0142 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--text-disabled",
       "group": "Text",
       "description": "The text of a control that cannot be used. Never for content.",
-      "dark": "oklch(0.470 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue))",
+      "dark": "oklch(0.47 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue))",
       "light": "oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--accent",
       "group": "Accent",
       "description": "The fill of the one primary action of a view and of a chosen chip or switch, and the colour focus and selected text are drawn from. Neutral by default. An app's own colour is this token for each scheme, or a preset: data-accent=\"blue\" on <html> or on a region (see theming).",
-      "dark": "oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))",
-      "light": "oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))"
+      "dark": "oklch(0.947 calc(0.004 * var(--neutral-chroma)) var(--neutral-hue))",
+      "light": "oklch(0.21 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))"
     },
     {
       "name": "--accent-hover",
@@ -4834,7 +4834,7 @@
       "slots": [
         {
           "name": "trigger",
-          "type": "{ open: boolean; toggle: () => void; attrs: { 'aria-expanded': boolean; 'aria-controls': string; 'aria-haspopup': \"dialog\"; }; }",
+          "type": "{ open: boolean; toggle: () => void; attrs: { \"aria-expanded\": boolean; \"aria-controls\": string; \"aria-haspopup\": \"dialog\"; }; }",
           "description": "The button that opens the box. Bind `attrs` to it and call `toggle` when it is pressed."
         },
         {
@@ -5862,10 +5862,10 @@
     {
       "name": "matchParts",
       "source": "src/composables/match.ts",
-      "signature": "matchParts(text: string, query: string): Array<{ text: string, hit: boolean }>",
+      "signature": "matchParts(text: string, query: string): Array<{ text: string; hit: boolean }>",
       "description": "A text cut where a word of the query is found, for showing what matched:\ndraw each piece, the ones that `hit` in a `<mark>`. The text is compared as\nwritten: what `matchScore` found by an abbreviation has nothing to mark.",
       "returns": [],
-      "types": "interface MatchFields {\n  /** What it is called. `date picker`, `DatePicker` and `date-picker` are one name. */\n  name: string\n  /** Other words for it, each found as a whole or from its start: an abbreviation, its name in another language. */\n  keywords?: readonly string[]\n  /** What it belongs to: the album of a track, the component of a prop. It narrows a query (`dialog size`), and finds nothing on its own. */\n  in?: string\n  /** Running text about it, found last. */\n  text?: string\n}"
+      "types": "interface MatchFields {\n  /** What it is called. `date picker`, `DatePicker` and `date-picker` are one name. */\n  name: string;\n  /** Other words for it, each found as a whole or from its start: an abbreviation, its name in another language. */\n  keywords?: readonly string[];\n  /** What it belongs to: the album of a track, the component of a prop. It narrows a query (`dialog size`), and finds nothing on its own. */\n  in?: string;\n  /** Running text about it, found last. */\n  text?: string;\n}"
     },
     {
       "name": "matchScore",
@@ -5880,7 +5880,7 @@
       "signature": "schemeScript(options: SchemeOptions = {}): string",
       "description": "The body of an inline script for index.html that sets `data-scheme` before\nthe first paint, from the same storage key `useScheme` uses:\n`<script>${schemeScript()}</script>`.",
       "returns": [],
-      "types": "type SchemeMode = 'system' | 'light' | 'dark'\n\ntype Scheme = 'light' | 'dark'\n\ninterface SchemeOptions {\n  /** localStorage key the choice is kept under. Defaults to `roku:scheme`. */\n  storageKey?: string\n}\n\ninterface SchemeState {\n  /** What the user chose. Assign to change it; `system` follows the device. */\n  mode: Ref<SchemeMode>\n  /** What is showing now. */\n  scheme: Ref<Scheme>\n  /** system -> light -> dark -> system */\n  cycle: () => void\n}"
+      "types": "type SchemeMode = \"system\" | \"light\" | \"dark\";\n\ntype Scheme = \"light\" | \"dark\";\n\ninterface SchemeOptions {\n  /** localStorage key the choice is kept under. Defaults to `roku:scheme`. */\n  storageKey?: string;\n}\n\ninterface SchemeState {\n  /** What the user chose. Assign to change it; `system` follows the device. */\n  mode: Ref<SchemeMode>;\n  /** What is showing now. */\n  scheme: Ref<Scheme>;\n  /** system -> light -> dark -> system */\n  cycle: () => void;\n}"
     },
     {
       "name": "useAnchored",
@@ -5897,7 +5897,7 @@
           "description": "`left`, `top` and `min-width` for the layer."
         }
       ],
-      "types": "interface AnchoredOptions {\n  /** Which edge of the anchor the layer lines up with. Defaults to `start`. */\n  align?: MaybeRefOrGetter<'start' | 'end'>\n  /** Pixels between the anchor and the layer. Defaults to 4. */\n  gap?: number\n}"
+      "types": "interface AnchoredOptions {\n  /** Which edge of the anchor the layer lines up with. Defaults to `start`. */\n  align?: MaybeRefOrGetter<\"start\" | \"end\">;\n  /** Pixels between the anchor and the layer. Defaults to 4. */\n  gap?: number;\n}"
     },
     {
       "name": "useAutosize",
@@ -5938,7 +5938,7 @@
           "description": "Ask for a line of text. Resolves to it without the spaces around it, or to null when cancelled."
         }
       ],
-      "types": "interface ConfirmOptions {\n  title: string\n  message?: string\n  /** Label of the button that goes ahead. Defaults to <RConfirmHost>'s `confirmLabel`. */\n  confirmLabel?: string\n  /** Label of the button that backs out. Defaults to <RConfirmHost>'s `cancelLabel`. */\n  cancelLabel?: string\n  /** The action destroys something: the confirm button takes the danger tone and focus starts on cancel. */\n  danger?: boolean\n  /** The work itself, run when it is confirmed: the dialog stays, its button turning, until the promise settles. When it fails the dialog closes and `confirm` rejects with the error. */\n  action?: () => unknown\n}\n\ninterface PromptOptions extends Omit<ConfirmOptions, 'danger' | 'action'> {\n  /** What is asked for, over the field: \"Name\". */\n  label: string\n  /** What the field starts with, selected. */\n  value?: string\n  /** Shown while the field is empty. */\n  placeholder?: string\n  /** The most characters it takes. */\n  maxlength?: number\n  /** An empty answer is one too. Without it the button waits for some text. */\n  optional?: boolean\n}"
+      "types": "interface ConfirmOptions {\n  title: string;\n  message?: string;\n  /** Label of the button that goes ahead. Defaults to <RConfirmHost>'s `confirmLabel`. */\n  confirmLabel?: string;\n  /** Label of the button that backs out. Defaults to <RConfirmHost>'s `cancelLabel`. */\n  cancelLabel?: string;\n  /** The action destroys something: the confirm button takes the danger tone and focus starts on cancel. */\n  danger?: boolean;\n  /** The work itself, run when it is confirmed: the dialog stays, its button turning, until the promise settles. When it fails the dialog closes and `confirm` rejects with the error. */\n  action?: () => unknown;\n}\n\ninterface PromptOptions extends Omit<ConfirmOptions, \"danger\" | \"action\"> {\n  /** What is asked for, over the field: \"Name\". */\n  label: string;\n  /** What the field starts with, selected. */\n  value?: string;\n  /** Shown while the field is empty. */\n  placeholder?: string;\n  /** The most characters it takes. */\n  maxlength?: number;\n  /** An empty answer is one too. Without it the button waits for some text. */\n  optional?: boolean;\n}"
     },
     {
       "name": "useCopy",
@@ -5955,7 +5955,7 @@
           "description": "Copy the text. Resolves to false when the browser refused."
         }
       ],
-      "types": "interface CopyOptions {\n  /** Milliseconds `copied` stays true. Defaults to 1500. */\n  duration?: number\n}"
+      "types": "interface CopyOptions {\n  /** Milliseconds `copied` stays true. Defaults to 1500. */\n  duration?: number;\n}"
     },
     {
       "name": "useDragSelect",
@@ -5972,7 +5972,7 @@
           "description": "`left`, `top`, `width` and `height` of the box, for the `.drag-select`."
         }
       ],
-      "types": "interface DragSelectOptions {\n  /** Selector of the things that can be selected inside the container: `.photo`. */\n  items: string\n  /** Called as the box grows, with the items it touches and the whole box, in the coordinates of the window. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */\n  onSelect: (items: HTMLElement[], event: PointerEvent, area: { left: number, top: number, right: number, bottom: number }) => void\n  /** Called when the drag begins, before the first `onSelect`: keep what is selected now, to add to it. */\n  onStart?: (event: PointerEvent) => void\n  /** Called when the button is let go after a drag. */\n  onEnd?: (event: PointerEvent) => void\n  /** Called when Esc gives the drag up: put back what was selected before it. */\n  onCancel?: () => void\n}"
+      "types": "interface DragSelectOptions {\n  /** Selector of the things that can be selected inside the container: `.photo`. */\n  items: string;\n  /** Called as the box grows, with the items it touches and the whole box, in the coordinates of the window. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */\n  onSelect: (\n    items: HTMLElement[],\n    event: PointerEvent,\n    area: { left: number; top: number; right: number; bottom: number },\n  ) => void;\n  /** Called when the drag begins, before the first `onSelect`: keep what is selected now, to add to it. */\n  onStart?: (event: PointerEvent) => void;\n  /** Called when the button is let go after a drag. */\n  onEnd?: (event: PointerEvent) => void;\n  /** Called when Esc gives the drag up: put back what was selected before it. */\n  onCancel?: () => void;\n}"
     },
     {
       "name": "useFocusTrap",
@@ -5980,7 +5980,7 @@
       "signature": "useFocusTrap(\n  isOpen: Ref<boolean>,\n  container: Ref<HTMLElement | null | undefined>,\n  options: FocusTrapOptions = {},\n)",
       "description": "Focus for a layer that opens over the page: moves focus into `container`\nwhen `isOpen` turns true, keeps Tab cycling inside it, and gives focus back\nto where it was when the layer closes. Bind the returned `onKeydown` to the\ncontainer. <RDialog> does all of this already; use this for a layer of your\nown (a drawer, a sheet).",
       "returns": [],
-      "types": "interface FocusTrapOptions {\n  /** Element to focus when the container opens. Defaults to the first focusable inside it. */\n  initialFocus?: () => HTMLElement | null | undefined\n  /** Keep Tab inside the container. Defaults to true. */\n  trap?: boolean\n}"
+      "types": "interface FocusTrapOptions {\n  /** Element to focus when the container opens. Defaults to the first focusable inside it. */\n  initialFocus?: () => HTMLElement | null | undefined;\n  /** Keep Tab inside the container. Defaults to true. */\n  trap?: boolean;\n}"
     },
     {
       "name": "useHotkey",
@@ -5988,7 +5988,7 @@
       "signature": "useHotkey(\n  keys: string | readonly string[],\n  handler: (event: KeyboardEvent) => void,\n  options: HotkeyOptions = {},\n)",
       "description": "Calls `handler` when a key is pressed anywhere on the page: `mod+k` (Ctrl,\nor ⌘ on a Mac), `/`, `shift+n`, `?`. Several keys may be given for one\naction. Keys separated by spaces are a sequence, pressed one after the\nother within a second: `g i` (go to the inbox), `g g`. Don't also give a\nsequence's first key an action of its own: both would happen. Out of the way by itself: not while a field is typed in (unless the\nkey holds Ctrl, ⌘ or Alt), not while a dialog, a menu or a popover is open,\nnot while an input method composes a word, and not on a key the page has\nalready taken. The default of a key it handles is prevented. Listens for as\nlong as the component that calls it lives. Give what a key does a button as\nwell: a phone has no keys.",
       "returns": [],
-      "types": "interface HotkeyOptions {\n  /** Whether it listens now: a getter or a ref. Defaults to always. */\n  when?: MaybeRefOrGetter<boolean>\n  /** It also works while a field is being typed in. A key with Ctrl, ⌘ or Alt always does. */\n  inFields?: boolean\n  /** It also works while a dialog, menu or popover is open. */\n  inLayers?: boolean\n}"
+      "types": "interface HotkeyOptions {\n  /** Whether it listens now: a getter or a ref. Defaults to always. */\n  when?: MaybeRefOrGetter<boolean>;\n  /** It also works while a field is being typed in. A key with Ctrl, ⌘ or Alt always does. */\n  inFields?: boolean;\n  /** It also works while a dialog, menu or popover is open. */\n  inLayers?: boolean;\n}"
     },
     {
       "name": "useLayer",
@@ -6020,7 +6020,7 @@
           "description": "Forget what was mounted: for a list replaced by another."
         }
       ],
-      "types": "interface LazyMountOptions {\n  /** The element that scrolls the groups. Defaults to the page. */\n  root?: MaybeRefOrGetter<HTMLElement | null | undefined>\n  /** How far beyond the view a group is mounted ahead, as a CSS margin. Defaults to a screen and more: `1500px 0px`. */\n  margin?: string\n}"
+      "types": "interface LazyMountOptions {\n  /** The element that scrolls the groups. Defaults to the page. */\n  root?: MaybeRefOrGetter<HTMLElement | null | undefined>;\n  /** How far beyond the view a group is mounted ahead, as a CSS margin. Defaults to a screen and more: `1500px 0px`. */\n  margin?: string;\n}"
     },
     {
       "name": "useListCursor",
@@ -6049,7 +6049,7 @@
           "description": "Bind to the list's `keydown`."
         }
       ],
-      "types": "interface ListCursorOptions {\n  /** The keys of the rows the cursor can stand on, in reading order. */\n  keys: () => readonly string[]\n  /** The id of a row's element: what `aria-activedescendant` names. */\n  idOf: (key: string) => string\n  /** Bring the row at an index into view, and so mount it: a virtualizer's `scrollToIndex(index, { align: 'nearest' })`. Defaults to scrolling its element into view. */\n  scrollTo?: (index: number) => void\n  /** The first row in view, where a cursor with nowhere to be starts: from a virtualizer's `findItemIndex(scrollOffset)`. Defaults to the first row. */\n  firstInView?: () => number\n  /** How many rows Page Up and Page Down move by. Defaults to 10. */\n  page?: () => number\n  /** Where the cursor goes when its row leaves the list (filtered out, folded away), before the row now in its place. */\n  fallback?: (lost: string) => string | undefined\n}"
+      "types": "interface ListCursorOptions {\n  /** The keys of the rows the cursor can stand on, in reading order. */\n  keys: () => readonly string[];\n  /** The id of a row's element: what `aria-activedescendant` names. */\n  idOf: (key: string) => string;\n  /** Bring the row at an index into view, and so mount it: a virtualizer's `scrollToIndex(index, { align: 'nearest' })`. Defaults to scrolling its element into view. */\n  scrollTo?: (index: number) => void;\n  /** The first row in view, where a cursor with nowhere to be starts: from a virtualizer's `findItemIndex(scrollOffset)`. Defaults to the first row. */\n  firstInView?: () => number;\n  /** How many rows Page Up and Page Down move by. Defaults to 10. */\n  page?: () => number;\n  /** Where the cursor goes when its row leaves the list (filtered out, folded away), before the row now in its place. */\n  fallback?: (lost: string) => string | undefined;\n}"
     },
     {
       "name": "useMediaQuery",
@@ -6085,7 +6085,7 @@
           "description": "The menu showing now, or null."
         }
       ],
-      "types": "interface MenuAction {\n  id: string\n  label: string\n  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */\n  icon?: IconSource\n  disabled?: boolean\n  /** The action destroys something. */\n  danger?: boolean\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown\n}\n\ninterface MenuDivider {\n  id: string\n  divider: true\n}\n\ninterface MenuHeading {\n  id: string\n  heading: string\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number\n  y: number\n  items: MenuItem[]\n}"
+      "types": "interface MenuAction {\n  id: string;\n  label: string;\n  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */\n  icon?: IconSource;\n  disabled?: boolean;\n  /** The action destroys something. */\n  danger?: boolean;\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string;\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean;\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[]);\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown;\n}\n\ninterface MenuDivider {\n  id: string;\n  divider: true;\n}\n\ninterface MenuHeading {\n  id: string;\n  heading: string;\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading;\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number;\n  y: number;\n  items: MenuItem[];\n}"
     },
     {
       "name": "useOutsidePress",
@@ -6097,7 +6097,7 @@
     {
       "name": "useProgressiveFill",
       "source": "src/composables/fill.ts",
-      "signature": "useProgressiveFill(count: MaybeRefOrGetter<number>, options: ProgressiveFillOptions = {})",
+      "signature": "useProgressiveFill(\n  count: MaybeRefOrGetter<number>,\n  options: ProgressiveFillOptions = {},\n)",
       "description": "Draws a long list a few items at a time instead of all at once: a session\nof hundreds of turns, each of them Markdown, opens at once and fills in\nwhile the reader is already reading. Each batch is sized to `budget`, its\nlayout included, and the page gets a frame between batches. Once drawn, an\nitem stays: Ctrl F, a selection and a link to an anchor in it all work.\n\nDraw `items.slice(start, end)`. An item added once all are drawn is drawn at\nonce; call `restart()` when the list is replaced by another (another\nsession), and `reveal(index)` before going to an item that may not be drawn\nyet. Put `.offscreen` on each item, so what is drawn and out of view costs\nno layout. Over thousands of items that each stay heavy, use a virtualizer.",
       "returns": [
         {
@@ -6121,7 +6121,7 @@
           "description": "Draw at least up to the item at an index, so the page can go to it."
         }
       ],
-      "types": "interface ProgressiveFillOptions {\n  /** Milliseconds a batch may take, its layout included, before the page is given a frame. Defaults to 8. */\n  budget?: number\n  /** Fill from the end: the latest turns first, for a conversation opened at its end. */\n  fromEnd?: boolean\n}"
+      "types": "interface ProgressiveFillOptions {\n  /** Milliseconds a batch may take, its layout included, before the page is given a frame. Defaults to 8. */\n  budget?: number;\n  /** Fill from the end: the latest turns first, for a conversation opened at its end. */\n  fromEnd?: boolean;\n}"
     },
     {
       "name": "useRovingFocus",
@@ -6134,7 +6134,7 @@
           "description": "Focus the control last used in the group, or the first."
         }
       ],
-      "types": "interface RovingFocusOptions {\n  /** Selector of what the arrows move between. Defaults to the buttons, links and fields in it. */\n  items?: string\n  /** The arrows that move: Left / Right (`horizontal`, the default), Up / Down (`vertical`), or all four. */\n  orientation?: 'horizontal' | 'vertical' | 'both'\n  /** From the last one the arrow goes round to the first. Defaults to true. */\n  loop?: boolean\n}"
+      "types": "interface RovingFocusOptions {\n  /** Selector of what the arrows move between. Defaults to the buttons, links and fields in it. */\n  items?: string;\n  /** The arrows that move: Left / Right (`horizontal`, the default), Up / Down (`vertical`), or all four. */\n  orientation?: \"horizontal\" | \"vertical\" | \"both\";\n  /** From the last one the arrow goes round to the first. Defaults to true. */\n  loop?: boolean;\n}"
     },
     {
       "name": "useScheme",
@@ -6146,7 +6146,7 @@
     {
       "name": "useScrollSpy",
       "source": "src/composables/scroll-spy.ts",
-      "signature": "useScrollSpy(ids: MaybeRefOrGetter<readonly string[]>, options: ScrollSpyOptions = {})",
+      "signature": "useScrollSpy(\n  ids: MaybeRefOrGetter<readonly string[]>,\n  options: ScrollSpyOptions = {},\n)",
       "description": "Which section of a long page is being read: the last one whose heading has\npassed the top. For the contents beside an article or a long form: give it\nthe ids of the headings, in order, and mark the link of `current` with\n`aria-current=\"true\"`. It listens to whatever scrolls them, a panel or the\npage.",
       "returns": [
         {
@@ -6158,7 +6158,7 @@
           "description": "Look again, after the headings were drawn later than their ids were known."
         }
       ],
-      "types": "interface ScrollSpyOptions {\n  /** How far under the top of the box a heading counts as reached, in pixels: the height of a sticky header, and a little. Defaults to 96. */\n  offset?: number\n}"
+      "types": "interface ScrollSpyOptions {\n  /** How far under the top of the box a heading counts as reached, in pixels: the height of a sticky header, and a little. Defaults to 96. */\n  offset?: number;\n}"
     },
     {
       "name": "useSidebar",
@@ -6191,12 +6191,12 @@
           "description": "Whether an item is being dragged."
         }
       ],
-      "types": "interface SortableOptions {\n  /** Selector of the things that are put in order, inside the container: `.list-row`. */\n  items: string\n  /** Selector of the grip inside an item that drags it: `.sort-handle`. Without one the whole item drags, with a mouse only, since on a touch screen the same gesture scrolls. */\n  handle?: string\n  /** Down a column (`y`, the default), along a row (`x`), or in rows that wrap (`grid`): tiles, thumbnails, the cards of a board. */\n  axis?: 'x' | 'y' | 'grid'\n  /** No item can be moved now: while a search narrows the list, whose order is then not the list's. */\n  disabled?: MaybeRefOrGetter<boolean>\n  /** The item at `from` was put at `to`, both counted in the order before the move. Move it in the array the items are drawn from. */\n  onMove: (from: number, to: number) => void\n}"
+      "types": "interface SortableOptions {\n  /** Selector of the things that are put in order, inside the container: `.list-row`. */\n  items: string;\n  /** Selector of the grip inside an item that drags it: `.sort-handle`. Without one the whole item drags, with a mouse only, since on a touch screen the same gesture scrolls. */\n  handle?: string;\n  /** Down a column (`y`, the default), along a row (`x`), or in rows that wrap (`grid`): tiles, thumbnails, the cards of a board. */\n  axis?: \"x\" | \"y\" | \"grid\";\n  /** No item can be moved now: while a search narrows the list, whose order is then not the list's. */\n  disabled?: MaybeRefOrGetter<boolean>;\n  /** The item at `from` was put at `to`, both counted in the order before the move. Move it in the array the items are drawn from. */\n  onMove: (from: number, to: number) => void;\n}"
     },
     {
       "name": "useStickToBottom",
       "source": "src/composables/stick.ts",
-      "signature": "useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | undefined>, options: StickToBottomOptions = {})",
+      "signature": "useStickToBottom(\n  target: MaybeRefOrGetter<HTMLElement | null | undefined>,\n  options: StickToBottomOptions = {},\n)",
       "description": "Keeps a scrolling box at its end while its content grows: the list of a\nconversation while an answer streams in. It follows until the reader scrolls\nup, and follows again once they are back at the end. The reader's own\nscrolling decides, never how far the end has moved away, so a long answer\ndoes not pull the page out of their hands and does not stop being followed.\n\nPass the element that scrolls (`.chat__scroll`). Show a \"latest\" button while\n`following` is false, and call `toBottom()` from it and after the person\nsends a message.\n\n`toBottom()` goes on going to the end, frame after frame, until the height\nholds still: Markdown lays out after it parses, and a virtualizer only knows\na row's height once it has drawn it, so the first jump can land short of an\nend that is still moving. With a virtualizer, pass its own jump as `toEnd`.\nA scroll the reader did not make (the box clamped as rows are measured) is\nnot taken for the reader leaving.",
       "returns": [
         {
@@ -6208,7 +6208,7 @@
           "description": "Go to the end and follow again, until what is drawn there has settled."
         }
       ],
-      "types": "interface StickToBottomOptions {\n  /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */\n  slack?: number\n  /** How to go to the end, for a list a virtualizer draws: `() => list.scrollToIndex(last, { align: 'end' })`. Defaults to the box's own end. */\n  toEnd?: () => void\n}"
+      "types": "interface StickToBottomOptions {\n  /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */\n  slack?: number;\n  /** How to go to the end, for a list a virtualizer draws: `() => list.scrollToIndex(last, { align: 'end' })`. Defaults to the box's own end. */\n  toEnd?: () => void;\n}"
     },
     {
       "name": "useToast",
@@ -6237,12 +6237,12 @@
           "description": "The toasts showing now, oldest first."
         }
       ],
-      "types": "type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'\n\ninterface ToastAction {\n  label: string\n  onSelect: () => void\n}\n\ninterface ToastOptions {\n  message: string\n  /** A second line under the message: which file, why. */\n  description?: string\n  /** An icon: a class, e.g. `i-jannchie-check`, or a component. */\n  icon?: IconSource\n  tone?: ToastTone\n  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */\n  loading?: boolean\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */\n  duration?: number\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction\n}\n\ninterface Toast {\n  id: number\n  key: string\n  message: string\n  tone: ToastTone\n  duration: number\n  description?: string\n  loading: boolean\n  icon?: IconSource\n  action?: ToastAction\n}"
+      "types": "type ToastTone = \"neutral\" | \"success\" | \"warning\" | \"danger\";\n\ninterface ToastAction {\n  label: string;\n  onSelect: () => void;\n}\n\ninterface ToastOptions {\n  message: string;\n  /** A second line under the message: which file, why. */\n  description?: string;\n  /** An icon: a class, e.g. `i-jannchie-check`, or a component. */\n  icon?: IconSource;\n  tone?: ToastTone;\n  /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */\n  loading?: boolean;\n  /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */\n  key?: string;\n  /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */\n  duration?: number;\n  /** One thing to do about the message: undo, open. */\n  action?: ToastAction;\n}\n\ninterface Toast {\n  id: number;\n  key: string;\n  message: string;\n  tone: ToastTone;\n  duration: number;\n  description?: string;\n  loading: boolean;\n  icon?: IconSource;\n  action?: ToastAction;\n}"
     },
     {
       "name": "useUnsavedGuard",
       "source": "src/composables/unsaved.ts",
-      "signature": "useUnsavedGuard(dirty: MaybeRefOrGetter<boolean>, question: MaybeRefOrGetter<ConfirmOptions>)",
+      "signature": "useUnsavedGuard(\n  dirty: MaybeRefOrGetter<boolean>,\n  question: MaybeRefOrGetter<ConfirmOptions>,\n)",
       "description": "Asks before edits are lost. While `dirty` is true the browser asks before the\ntab is closed or reloaded, in its own words; for a way out inside the app,\n`leave()` asks the question given here and says whether to go. With\nvue-router: `onBeforeRouteLeave(leave)`. The same goes for the button that\ncloses the editor. Needs the <RConfirmHost /> of the app.",
       "returns": [
         {

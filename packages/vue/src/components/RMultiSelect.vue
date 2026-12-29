@@ -14,218 +14,240 @@
 // the filter and then closes. With a filter field the focus is in it;
 // otherwise it stays on the button and a letter jumps to the next option that
 // starts with it.
-import type { IconSource } from '../utils/icon'
-import type { SelectOption } from './RSelect.vue'
-import { filterOptions, groupStarts } from '@roku-ui/core'
-import { computed, nextTick, ref, watch } from 'vue'
-import { useControlAttrs } from '../utils/attrs'
-import { IconGlyph } from '../utils/icon'
-import { useListbox } from '../utils/listbox'
+import type { IconSource } from "../utils/icon";
+import type { SelectOption } from "./RSelect.vue";
+import { filterOptions, groupStarts } from "@roku-ui/core";
+import { computed, nextTick, ref, watch } from "vue";
+import { useControlAttrs } from "../utils/attrs";
+import { IconGlyph } from "../utils/icon";
+import { useListbox } from "../utils/listbox";
 
-defineOptions({ inheritAttrs: false })
+defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<{
-  /** What can be chosen, in order. */
-  options: readonly SelectOption<T>[]
-  /** What is being chosen, for a screen reader: "Agent", "Model". */
-  label: string
-  /** Shown on the button while nothing is chosen: the name of the filter, or what none means ("All agents"). */
-  placeholder?: string
-  /** What the button says for the chosen options. Left out, it is the first label and how many more: "Claude +2". */
-  summary?: (chosen: SelectOption<T>[]) => string
-  /** Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search agents". */
-  searchLabel?: string
-  /** Puts an action under the list, while something is chosen, that chooses nothing again. Its text, in the user's language: "Clear". */
-  clearLabel?: string
-  /** The options are on their way: a spinner in the list, after those that are here. */
-  loading?: boolean
-  /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
-  emptyLabel?: string
-  /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
-  size?: 'sm' | 'md' | 'lg'
-  /** Fills the row and reads like an input: for a form field. */
-  wide?: boolean
-  /** An icon before the value: a class or a component. */
-  icon?: IconSource
-  /** Which edge of the button the list lines up with. */
-  align?: 'start' | 'end'
-  /** It cannot be opened now. */
-  disabled?: boolean
-}>(), {
-  size: 'md',
-  align: 'start',
-})
+const props = withDefaults(
+  defineProps<{
+    /** What can be chosen, in order. */
+    options: readonly SelectOption<T>[];
+    /** What is being chosen, for a screen reader: "Agent", "Model". */
+    label: string;
+    /** Shown on the button while nothing is chosen: the name of the filter, or what none means ("All agents"). */
+    placeholder?: string;
+    /** What the button says for the chosen options. Left out, it is the first label and how many more: "Claude +2". */
+    summary?: (chosen: SelectOption<T>[]) => string;
+    /** Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search agents". */
+    searchLabel?: string;
+    /** Puts an action under the list, while something is chosen, that chooses nothing again. Its text, in the user's language: "Clear". */
+    clearLabel?: string;
+    /** The options are on their way: a spinner in the list, after those that are here. */
+    loading?: boolean;
+    /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
+    emptyLabel?: string;
+    /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
+    size?: "sm" | "md" | "lg";
+    /** Fills the row and reads like an input: for a form field. */
+    wide?: boolean;
+    /** An icon before the value: a class or a component. */
+    icon?: IconSource;
+    /** Which edge of the button the list lines up with. */
+    align?: "start" | "end";
+    /** It cannot be opened now. */
+    disabled?: boolean;
+  }>(),
+  {
+    size: "md",
+    align: "start",
+  },
+);
 
 const emit = defineEmits<{
   /** The list was opened: the time to load options that are fetched when they are needed. */
-  open: []
-}>()
+  open: [];
+}>();
 
 /** The chosen values, in the order of the options. Empty means none is chosen: the placeholder shows. */
-const model = defineModel<T[]>({ required: true })
+const model = defineModel<T[]>({ required: true });
 
 // `class` and `style` size the box; everything else (id, name, aria-*, listeners) is for the button.
-const { box: boxAttrs, control: triggerAttrs } = useControlAttrs()
-const root = ref<HTMLElement>()
-const trigger = ref<HTMLButtonElement>()
-const layer = ref<HTMLElement>()
-const list = ref<HTMLElement>()
-const search = ref<HTMLInputElement>()
-const query = ref('')
+const { box: boxAttrs, control: triggerAttrs } = useControlAttrs();
+const root = ref<HTMLElement>();
+const trigger = ref<HTMLButtonElement>();
+const layer = ref<HTMLElement>();
+const list = ref<HTMLElement>();
+const search = ref<HTMLInputElement>();
+const query = ref("");
 
-const searchable = computed(() => props.searchLabel !== undefined)
-const chosen = computed(() => new Set<string>(model.value))
-const chosenOptions = computed(() => props.options.filter(option => chosen.value.has(option.value)))
+const searchable = computed(() => props.searchLabel !== undefined);
+const chosen = computed(() => new Set<string>(model.value));
+const chosenOptions = computed(() =>
+  props.options.filter((option) => chosen.value.has(option.value)),
+);
 
 const text = computed(() => {
-  const all = chosenOptions.value
-  const first = all[0]
+  const all = chosenOptions.value;
+  const first = all[0];
   if (!first) {
-    return props.placeholder ?? ''
+    return props.placeholder ?? "";
   }
   if (props.summary) {
-    return props.summary(all)
+    return props.summary(all);
   }
-  return all.length === 1 ? first.label : `${first.label} +${all.length - 1}`
-})
+  return all.length === 1 ? first.label : `${first.label} +${all.length - 1}`;
+});
 
-const shown = computed(() => filterOptions(props.options, query.value))
-const starts = computed(() => groupStarts(shown.value))
+const shown = computed(() => filterOptions(props.options, query.value));
+const starts = computed(() => groupStarts(shown.value));
 
-const { id, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlightStart, move, step, typeAhead, onFocusout } = useListbox({
+const {
+  id,
+  open,
+  active,
+  font,
+  style,
+  ime,
+  optionId,
+  groupId,
+  show: drop,
+  hide,
+  highlightStart,
+  move,
+  step,
+  typeAhead,
+  onFocusout,
+} = useListbox({
   root,
   list: layer,
   count: () => shown.value.length,
-  disabled: index => Boolean(shown.value[index]?.disabled),
-  label: index => shown.value[index]!.label,
-  start: () => query.value ? -1 : shown.value.findIndex(option => chosen.value.has(option.value) && !option.disabled),
+  disabled: (index) => Boolean(shown.value[index]?.disabled),
+  label: (index) => shown.value[index]!.label,
+  start: () =>
+    query.value
+      ? -1
+      : shown.value.findIndex((option) => chosen.value.has(option.value) && !option.disabled),
   align: () => props.align,
   controlDisabled: () => props.disabled,
   trigger,
-})
+});
 
 // What was highlighted may be gone: start again from the first match.
-watch(query, highlightStart)
+watch(query, highlightStart);
 
 function show(): void {
   if (!drop()) {
-    return
+    return;
   }
-  emit('open')
-  query.value = ''
-  highlightStart()
+  emit("open");
+  query.value = "";
+  highlightStart();
   if (searchable.value) {
-    void nextTick(() => search.value?.focus())
+    void nextTick(() => search.value?.focus());
   }
 }
 
 /** Written back in the order of the options, not the order they were pressed in. */
 function commit(next: Set<string>): void {
-  model.value = props.options.filter(option => next.has(option.value)).map(option => option.value)
+  model.value = props.options
+    .filter((option) => next.has(option.value))
+    .map((option) => option.value);
 }
 
 function toggle(option: SelectOption<T> | undefined): void {
   if (!option || option.disabled) {
-    return
+    return;
   }
-  const next = new Set(chosen.value)
+  const next = new Set(chosen.value);
   if (!next.delete(option.value)) {
-    next.add(option.value)
+    next.add(option.value);
   }
-  commit(next)
+  commit(next);
 }
 
 /** Every option in view on; or, when they all are, off. */
 function toggleAll(): void {
-  const values = shown.value.filter(option => !option.disabled).map(option => option.value)
-  const next = new Set(chosen.value)
-  const all = values.every(value => next.has(value))
+  const values = shown.value.filter((option) => !option.disabled).map((option) => option.value);
+  const next = new Set(chosen.value);
+  const all = values.every((value) => next.has(value));
   for (const value of values) {
     if (all) {
-      next.delete(value)
-    }
-    else {
-      next.add(value)
+      next.delete(value);
+    } else {
+      next.add(value);
     }
   }
-  commit(next)
+  commit(next);
 }
 
 function clear(): void {
-  model.value = []
+  model.value = [];
 }
 
 /** The keys of the button (without a filter field) and of the filter field. */
 function onKeydown(event: KeyboardEvent): void {
   if (ime.composing(event)) {
-    return
+    return;
   }
   if (!open.value) {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      show()
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      show();
     }
-    return
+    return;
   }
-  const typing = searchable.value
+  const typing = searchable.value;
   switch (event.key) {
-    case 'ArrowDown': {
-      event.preventDefault()
-      move(active.value, 1)
-      break
+    case "ArrowDown": {
+      event.preventDefault();
+      move(active.value, 1);
+      break;
     }
-    case 'ArrowUp': {
-      event.preventDefault()
-      step(false)
-      break
+    case "ArrowUp": {
+      event.preventDefault();
+      step(false);
+      break;
     }
-    case 'Home':
-    case 'End': {
+    case "Home":
+    case "End": {
       // In the field these move the caret.
       if (!typing) {
-        event.preventDefault()
-        move(event.key === 'Home' ? -1 : shown.value.length, event.key === 'Home' ? 1 : -1)
+        event.preventDefault();
+        move(event.key === "Home" ? -1 : shown.value.length, event.key === "Home" ? 1 : -1);
       }
-      break
+      break;
     }
-    case 'Enter': {
-      event.preventDefault()
-      toggle(shown.value[active.value])
-      break
+    case "Enter": {
+      event.preventDefault();
+      toggle(shown.value[active.value]);
+      break;
     }
-    case 'Escape': {
-      event.preventDefault()
-      event.stopPropagation()
+    case "Escape": {
+      event.preventDefault();
+      event.stopPropagation();
       if (typing && query.value) {
-        query.value = ''
+        query.value = "";
+      } else {
+        hide();
       }
-      else {
-        hide()
-      }
-      break
+      break;
     }
-    case 'Tab': {
+    case "Tab": {
       // The list is at the end of <body>: go on from the button instead.
-      hide()
-      break
+      hide();
+      break;
     }
     default: {
-      const command = event.ctrlKey || event.metaKey
-      if (command && event.key.toLowerCase() === 'a') {
+      const command = event.ctrlKey || event.metaKey;
+      if (command && event.key.toLowerCase() === "a") {
         // With text in the field, this selects the text.
         if (!typing || !query.value) {
-          event.preventDefault()
-          toggleAll()
+          event.preventDefault();
+          toggleAll();
         }
-      }
-      else if (!typing && !command && !event.altKey) {
-        if (event.key === ' ') {
+      } else if (!typing && !command && !event.altKey) {
+        if (event.key === " ") {
           // The button's own click would close the list.
-          event.preventDefault()
-          toggle(shown.value[active.value])
-        }
-        else if (event.key.length === 1) {
-          typeAhead(event.key.toLowerCase())
+          event.preventDefault();
+          toggle(shown.value[active.value]);
+        } else if (event.key.length === 1) {
+          typeAhead(event.key.toLowerCase());
         }
       }
     }
@@ -246,7 +268,12 @@ function onKeydown(event: KeyboardEvent): void {
       ref="trigger"
       type="button"
       class="select-trigger"
-      :class="{ 'is-set': model.length > 0, 'select-trigger--field': wide, 'select-trigger--sm': size === 'sm', 'select-trigger--lg': size === 'lg' }"
+      :class="{
+        'is-set': model.length > 0,
+        'select-trigger--field': wide,
+        'select-trigger--sm': size === 'sm',
+        'select-trigger--lg': size === 'lg',
+      }"
       role="combobox"
       aria-haspopup="listbox"
       :aria-expanded="open"
@@ -257,16 +284,9 @@ function onKeydown(event: KeyboardEvent): void {
       @click="open ? hide() : show()"
       @keydown="onKeydown"
     >
-      <IconGlyph
-        v-if="icon"
-        class="select-trigger__icon"
-        :icon="icon"
-      />
+      <IconGlyph v-if="icon" class="select-trigger__icon" :icon="icon" />
       <span class="select-trigger__value">{{ text }}</span>
-      <span
-        class="select-trigger__chevron ri ri-chevron-down"
-        aria-hidden="true"
-      />
+      <span class="select-trigger__chevron ri ri-chevron-down" aria-hidden="true" />
     </button>
     <Teleport to="body">
       <Transition name="menu">
@@ -295,7 +315,7 @@ function onKeydown(event: KeyboardEvent): void {
             @keydown="onKeydown"
             @compositionstart="ime.start"
             @compositionend="ime.end"
-          >
+          />
           <!-- mousedown.prevent keeps focus where the keys are read: the button, or the filter field. -->
           <ul
             :id="id"
@@ -308,10 +328,7 @@ function onKeydown(event: KeyboardEvent): void {
             :aria-busy="loading || undefined"
             @mousedown.prevent
           >
-            <template
-              v-for="(option, index) in shown"
-              :key="option.value"
-            >
+            <template v-for="(option, index) in shown" :key="option.value">
               <li
                 v-if="starts[index] === index"
                 :id="groupId(index)"
@@ -331,54 +348,24 @@ function onKeydown(event: KeyboardEvent): void {
                 @pointermove="active = index"
                 @click="toggle(option)"
               >
-                <span
-                  class="menu__box"
-                  aria-hidden="true"
-                />
-                <span
-                  v-if="option.description"
-                  class="menu__text"
-                >
+                <span class="menu__box" aria-hidden="true" />
+                <span v-if="option.description" class="menu__text">
                   <span class="menu__label">{{ option.label }}</span>
                   <span class="menu__description">{{ option.description }}</span>
                 </span>
-                <span
-                  v-else
-                  class="menu__label"
-                >{{ option.label }}</span>
-                <span
-                  v-if="option.note"
-                  class="menu__note"
-                >{{ option.note }}</span>
+                <span v-else class="menu__label">{{ option.label }}</span>
+                <span v-if="option.note" class="menu__note">{{ option.note }}</span>
               </li>
             </template>
           </ul>
-          <p
-            v-if="loading"
-            class="multi-select__empty"
-          >
-            <span
-              class="spinner"
-              aria-hidden="true"
-            />
+          <p v-if="loading" class="multi-select__empty">
+            <span class="spinner" aria-hidden="true" />
           </p>
-          <p
-            v-else-if="shown.length === 0 && emptyLabel"
-            class="multi-select__empty"
-          >
+          <p v-else-if="shown.length === 0 && emptyLabel" class="multi-select__empty">
             {{ emptyLabel }}
           </p>
-          <div
-            v-if="clearLabel && model.length > 0"
-            class="multi-select__foot"
-            @mousedown.prevent
-          >
-            <button
-              type="button"
-              class="menu__item"
-              tabindex="-1"
-              @click="clear"
-            >
+          <div v-if="clearLabel && model.length > 0" class="multi-select__foot" @mousedown.prevent>
+            <button type="button" class="menu__item" tabindex="-1" @click="clear">
               {{ clearLabel }}
             </button>
           </div>

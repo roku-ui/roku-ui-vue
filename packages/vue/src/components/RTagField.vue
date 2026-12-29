@@ -10,53 +10,58 @@
 // becomes several. Backspace in the empty field takes the last tag back into
 // it; each tag has its own button to remove it. A value already there, or one
 // `validate` refuses, is not added and stays in the field to be corrected.
-import { computed, nextTick, ref, watch } from 'vue'
-import { useControlAttrs } from '../utils/attrs'
-import { useListbox } from '../utils/listbox'
+import { computed, nextTick, ref, watch } from "vue";
+import { useControlAttrs } from "../utils/attrs";
+import { useListbox } from "../utils/listbox";
 
-defineOptions({ inheritAttrs: false })
+defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<{
-  /** What the tags are, for a screen reader: "Labels", "Recipients". */
-  label: string
-  /** Names the button on each tag that removes it: "Remove". The tag says which. */
-  removeLabel: string
-  /** Shown while there is no tag and no text. */
-  placeholder?: string
-  /** Values offered under the field as they are typed. Any other value can still be added. */
-  options?: readonly string[]
-  /** The most tags it takes; the field is hidden once they are there. */
-  max?: number
-  /** Whether a value may become a tag: `(value) => value.includes('@')`. One refused stays in the field, marked invalid. */
-  validate?: (value: string) => boolean
-  /** `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. */
-  size?: 'sm' | 'md' | 'lg'
-  /** Nothing can be added or removed now. */
-  disabled?: boolean
-}>(), {
-  size: 'md',
-})
+const props = withDefaults(
+  defineProps<{
+    /** What the tags are, for a screen reader: "Labels", "Recipients". */
+    label: string;
+    /** Names the button on each tag that removes it: "Remove". The tag says which. */
+    removeLabel: string;
+    /** Shown while there is no tag and no text. */
+    placeholder?: string;
+    /** Values offered under the field as they are typed. Any other value can still be added. */
+    options?: readonly string[];
+    /** The most tags it takes; the field is hidden once they are there. */
+    max?: number;
+    /** Whether a value may become a tag: `(value) => value.includes('@')`. One refused stays in the field, marked invalid. */
+    validate?: (value: string) => boolean;
+    /** `sm` fits a toolbar or the heading row of a card; `lg` a form that stands alone. */
+    size?: "sm" | "md" | "lg";
+    /** Nothing can be added or removed now. */
+    disabled?: boolean;
+  }>(),
+  {
+    size: "md",
+  },
+);
 
 /** The tags, in the order they were added. */
-const model = defineModel<string[]>({ required: true })
+const model = defineModel<string[]>({ required: true });
 
-const root = ref<HTMLElement>()
-const input = ref<HTMLInputElement>()
-const list = ref<HTMLElement>()
-const text = ref('')
-const invalid = ref(false)
+const root = ref<HTMLElement>();
+const input = ref<HTMLInputElement>();
+const list = ref<HTMLElement>();
+const text = ref("");
+const invalid = ref(false);
 
 // `class` and `style` size the box; everything else (name, id, listeners) is for the <input>.
-const { box: boxAttrs, control: inputAttrs } = useControlAttrs()
+const { box: boxAttrs, control: inputAttrs } = useControlAttrs();
 
-const full = computed(() => props.max !== undefined && model.value.length >= props.max)
+const full = computed(() => props.max !== undefined && model.value.length >= props.max);
 
 /** The options not taken yet that hold what is typed. */
 const shown = computed(() => {
-  const typed = text.value.trim().toLowerCase()
-  const taken = new Set(model.value)
-  return (props.options ?? []).filter(option => !taken.has(option) && option.toLowerCase().includes(typed))
-})
+  const typed = text.value.trim().toLowerCase();
+  const taken = new Set(model.value);
+  return (props.options ?? []).filter(
+    (option) => !taken.has(option) && option.toLowerCase().includes(typed),
+  );
+});
 
 const { id, open, active, font, style, ime, optionId, show, hide, step, onFocusout } = useListbox({
   root,
@@ -64,137 +69,138 @@ const { id, open, active, font, style, ime, optionId, show, hide, step, onFocuso
   count: () => shown.value.length,
   when: () => !full.value && shown.value.length > 0,
   onLeave: () => commit(),
-})
+});
 
 watch(text, () => {
-  invalid.value = false
-})
+  invalid.value = false;
+});
 
 function tagId(index: number): string {
-  return `${id}-tag-${index}`
+  return `${id}-tag-${index}`;
 }
 
 /** Make tags of these values. True when every one was taken. */
 function add(values: string[]): boolean {
-  const next = [...model.value]
-  let refused = false
+  const next = [...model.value];
+  let refused = false;
   for (const raw of values) {
-    const value = raw.trim()
+    const value = raw.trim();
     if (!value) {
-      continue
+      continue;
     }
-    if (next.includes(value) || (props.max !== undefined && next.length >= props.max) || props.validate?.(value) === false) {
-      refused = true
-      continue
+    if (
+      next.includes(value) ||
+      (props.max !== undefined && next.length >= props.max) ||
+      props.validate?.(value) === false
+    ) {
+      refused = true;
+      continue;
     }
-    next.push(value)
+    next.push(value);
   }
   if (next.length !== model.value.length) {
-    model.value = next
+    model.value = next;
   }
-  return !refused
+  return !refused;
 }
 
 /** What stands in the field becomes a tag, or stays there marked. */
 function commit(): void {
   if (add([text.value])) {
-    text.value = ''
-  }
-  else {
-    invalid.value = true
+    text.value = "";
+  } else {
+    invalid.value = true;
   }
 }
 
 function remove(index: number): void {
   if (props.disabled) {
-    return
+    return;
   }
-  model.value = model.value.filter((_, at) => at !== index)
-  void nextTick(() => input.value?.focus())
+  model.value = model.value.filter((_, at) => at !== index);
+  void nextTick(() => input.value?.focus());
 }
 
 function choose(option: string): void {
-  add([option])
-  text.value = ''
-  active.value = -1
-  input.value?.focus()
+  add([option]);
+  text.value = "";
+  active.value = -1;
+  input.value?.focus();
 }
 
 function onInput(event: Event): void {
-  const value = (event.target as HTMLInputElement).value
+  const value = (event.target as HTMLInputElement).value;
   // A comma typed ends a tag; the text after it starts the next.
-  if (value.includes(',') && !ime.composing(event as KeyboardEvent)) {
-    const parts = value.split(',')
-    const rest = parts.pop()!
-    const done = add(parts)
-    text.value = done ? rest : value
-    invalid.value = !done
+  if (value.includes(",") && !ime.composing(event as KeyboardEvent)) {
+    const parts = value.split(",");
+    const rest = parts.pop()!;
+    const done = add(parts);
+    text.value = done ? rest : value;
+    invalid.value = !done;
+  } else {
+    text.value = value;
   }
-  else {
-    text.value = value
-  }
-  active.value = -1
+  active.value = -1;
   if (!props.disabled) {
-    show()
+    show();
   }
 }
 
 function onPaste(event: ClipboardEvent): void {
-  const pasted = event.clipboardData?.getData('text') ?? ''
+  const pasted = event.clipboardData?.getData("text") ?? "";
   if (!/[,\n]/.test(pasted)) {
-    return
+    return;
   }
-  event.preventDefault()
-  const parts = pasted.split(/[,\n]/)
+  event.preventDefault();
+  const parts = pasted.split(/[,\n]/);
   if (!add(parts)) {
-    invalid.value = true
+    invalid.value = true;
   }
 }
 
 function onKeydown(event: KeyboardEvent): void {
   if (ime.composing(event)) {
-    return
+    return;
   }
   switch (event.key) {
-    case 'Enter': {
-      const option = open.value ? shown.value[active.value] : undefined
+    case "Enter": {
+      const option = open.value ? shown.value[active.value] : undefined;
       // Making a tag is not sending the form.
       if (option !== undefined) {
-        event.preventDefault()
-        choose(option)
+        event.preventDefault();
+        choose(option);
+      } else if (text.value.trim()) {
+        event.preventDefault();
+        commit();
       }
-      else if (text.value.trim()) {
-        event.preventDefault()
-        commit()
-      }
-      break
+      break;
     }
-    case 'Backspace': {
-      if (text.value === '' && model.value.length > 0 && !props.disabled) {
-        event.preventDefault()
+    case "Backspace": {
+      if (text.value === "" && model.value.length > 0 && !props.disabled) {
+        event.preventDefault();
         // The last tag comes back to be corrected.
-        text.value = model.value.at(-1)!
-        model.value = model.value.slice(0, -1)
+        text.value = model.value.at(-1)!;
+        model.value = model.value.slice(0, -1);
       }
-      break
+      break;
     }
-    case 'ArrowDown':
-    case 'ArrowUp': {
+    case "ArrowDown":
+    case "ArrowUp": {
       if (!props.options?.length) {
-        break
+        break;
       }
-      event.preventDefault()
-      show()
-      step(event.key === 'ArrowDown')
-      break
+      event.preventDefault();
+      show();
+      step(event.key === "ArrowDown");
+      break;
     }
-    case 'Escape': {
+    case "Escape": {
       if (open.value) {
-        event.preventDefault()
-        event.stopPropagation()
-        hide()
+        event.preventDefault();
+        event.stopPropagation();
+        hide();
       }
-      break
+      break;
     }
   }
 }
@@ -202,8 +208,8 @@ function onKeydown(event: KeyboardEvent): void {
 /** A press on the box, between the tags, goes to the field. */
 function onBoxDown(event: MouseEvent): void {
   if (event.target === root.value) {
-    event.preventDefault()
-    input.value?.focus()
+    event.preventDefault();
+    input.value?.focus();
   }
 }
 </script>
@@ -218,11 +224,7 @@ function onBoxDown(event: MouseEvent): void {
     @mousedown="onBoxDown"
     @focusout="onFocusout"
   >
-    <span
-      v-for="(tag, index) in model"
-      :key="tag"
-      class="tag-field__tag"
-    >
+    <span v-for="(tag, index) in model" :key="tag" class="tag-field__tag">
       <span :id="tagId(index)">{{ tag }}</span>
       <button
         type="button"
@@ -232,10 +234,7 @@ function onBoxDown(event: MouseEvent): void {
         :disabled="disabled"
         @click="remove(index)"
       >
-        <span
-          class="ri ri-x"
-          aria-hidden="true"
-        />
+        <span class="ri ri-x" aria-hidden="true" />
       </button>
     </span>
     <input
@@ -261,7 +260,7 @@ function onBoxDown(event: MouseEvent): void {
       @paste="onPaste"
       @compositionstart="ime.start"
       @compositionend="ime.end"
-    >
+    />
     <Teleport to="body">
       <Transition name="menu">
         <!-- mousedown.prevent keeps focus in the field, so typing goes on. -->

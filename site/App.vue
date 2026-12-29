@@ -1,74 +1,89 @@
 <script setup lang="ts">
-import type { SelectOption } from '@roku-ui/vue'
-import { RButton, RConfirmHost, RMenuHost, RResizeHandle, RSelect, RSidebar, RToastHost, useHotkey, useScheme } from '@roku-ui/vue'
-import { computed, nextTick, ref, watch } from 'vue'
-import { RouterLink, RouterView, useRouter } from 'vue-router'
-import { nav, version } from './nav'
-import { searchOpen } from './search-state'
-import SearchDialog from './SearchDialog.vue'
+import type { SelectOption } from "@roku-ui/vue";
+import {
+  RButton,
+  RConfirmHost,
+  RMenuHost,
+  RResizeHandle,
+  RSelect,
+  RSidebar,
+  RToastHost,
+  useHotkey,
+  useScheme,
+} from "@roku-ui/vue";
+import { computed, nextTick, ref, watch } from "vue";
+import { RouterLink, RouterView, useRouter } from "vue-router";
+import { nav, version } from "./nav";
+import { searchOpen } from "./search-state";
+import SearchDialog from "./SearchDialog.vue";
 
-const { mode, cycle } = useScheme()
-const sidebar = ref(232)
-const panel = ref<HTMLElement | null>(null)
+const { mode, cycle } = useScheme();
+const sidebar = ref(232);
+const panel = ref<HTMLElement | null>(null);
 
-const schemeIcon = computed(() => ({
-  system: 'i-jannchie-monitor',
-  light: 'i-jannchie-sun',
-  dark: 'i-jannchie-moon',
-})[mode.value])
+const schemeIcon = computed(
+  () =>
+    ({
+      system: "i-jannchie-monitor",
+      light: "i-jannchie-sun",
+      dark: "i-jannchie-moon",
+    })[mode.value],
+);
 
 // The accent of the site, to see the presets on every page.
-const accents: SelectOption<string>[] = ['neutral', 'blue', 'violet', 'teal', 'green', 'orange', 'rose'].map(name => ({ value: name, label: name }))
-const accentKey = 'roku:docs:accent'
-const accent = ref<string | null>(localStorage.getItem(accentKey) ?? 'neutral')
-watch(accent, (name) => {
-  if (name && name !== 'neutral') {
-    document.documentElement.dataset.accent = name
-    localStorage.setItem(accentKey, name)
-  }
-  else {
-    delete document.documentElement.dataset.accent
-    localStorage.removeItem(accentKey)
-  }
-}, { immediate: true })
+const accents: SelectOption<string>[] = [
+  "neutral",
+  "blue",
+  "violet",
+  "teal",
+  "green",
+  "orange",
+  "rose",
+].map((name) => ({ value: name, label: name }));
+const accentKey = "roku:docs:accent";
+const accent = ref<string | null>(localStorage.getItem(accentKey) ?? "neutral");
+watch(
+  accent,
+  (name) => {
+    if (name && name !== "neutral") {
+      document.documentElement.dataset.accent = name;
+      localStorage.setItem(accentKey, name);
+    } else {
+      delete document.documentElement.dataset.accent;
+      localStorage.removeItem(accentKey);
+    }
+  },
+  { immediate: true },
+);
 
 // The panel is what scrolls: a new page starts at its top.
 /** The sidebar scrolls on its own: the page that shows is brought into view there. */
 function showPlace(): void {
-  document.querySelector('.shell__scroll [aria-current="page"]')?.scrollIntoView({ block: 'nearest' })
+  document
+    .querySelector('.shell__scroll [aria-current="page"]')
+    ?.scrollIntoView({ block: "nearest" });
 }
 
-const router = useRouter()
+const router = useRouter();
 router.afterEach(async (to, from) => {
   if (to.path !== from.path && !to.hash) {
-    panel.value?.scrollTo({ top: 0 })
+    panel.value?.scrollTo({ top: 0 });
   }
-  await nextTick()
-  showPlace()
-})
+  await nextTick();
+  showPlace();
+});
 
 // Ctrl K or ⌘ K from anywhere, `/` where nothing is being typed.
-useHotkey(['mod+k', '/'], () => {
-  searchOpen.value = true
-})
+useHotkey(["mod+k", "/"], () => {
+  searchOpen.value = true;
+});
 </script>
 
 <template>
-  <div
-    class="shell shell--flush"
-    :style="{ '--sidebar-w': `${sidebar}px` }"
-  >
-    <RSidebar
-      label="Pages"
-      close-label="Close"
-    >
+  <div class="shell shell--flush" :style="{ '--sidebar-w': `${sidebar}px` }">
+    <RSidebar label="Pages" close-label="Close">
       <template #header>
-        <RouterLink
-          to="/"
-          class="font-medium"
-        >
-          Roku UI
-        </RouterLink>
+        <RouterLink to="/" class="font-medium"> Roku UI </RouterLink>
         <span class="chip chip--sm num">{{ version }}</span>
       </template>
       <nav
@@ -96,10 +111,7 @@ useHotkey(['mod+k', '/'], () => {
           target="_blank"
           rel="noreferrer"
         >
-          <span
-            class="i-jannchie-github"
-            aria-hidden="true"
-          />
+          <span class="i-jannchie-github" aria-hidden="true" />
           GitHub
         </a>
         <RSelect
@@ -109,12 +121,7 @@ useHotkey(['mod+k', '/'], () => {
           size="sm"
           class="min-w-0 flex-1"
         />
-        <RButton
-          :icon="schemeIcon"
-          :label="`Scheme: ${mode}`"
-          size="sm"
-          @click="cycle"
-        />
+        <RButton :icon="schemeIcon" :label="`Scheme: ${mode}`" size="sm" @click="cycle" />
       </template>
     </RSidebar>
     <RResizeHandle
@@ -124,10 +131,7 @@ useHotkey(['mod+k', '/'], () => {
       :max="360"
       storage-key="roku:docs:sidebar"
     />
-    <main
-      ref="panel"
-      class="shell__panel"
-    >
+    <main ref="panel" class="shell__panel">
       <RouterView />
     </main>
   </div>
@@ -135,8 +139,5 @@ useHotkey(['mod+k', '/'], () => {
   <SearchDialog v-model:open="searchOpen" />
   <RToastHost />
   <RMenuHost empty-label="Nothing here" />
-  <RConfirmHost
-    confirm-label="Confirm"
-    cancel-label="Cancel"
-  />
+  <RConfirmHost confirm-label="Confirm" cancel-label="Cancel" />
 </template>

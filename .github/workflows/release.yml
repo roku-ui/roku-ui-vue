@@ -9,7 +9,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -32,6 +32,7 @@ jobs:
       - run: npm install --global npm@latest
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      - run: pnpm fmt:check
       - run: pnpm typecheck
       - name: Publish
         working-directory: packages/vue

@@ -8,9 +8,10 @@ when it fails to load. For letters or an icon alone, a bare `.avatar` is enough.
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RAvatar } from '@roku-ui/vue'
+import { RAvatar } from "@roku-ui/vue";
 
-const picture = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23708090%22/%3E%3Ccircle cx=%2216%22 cy=%2212%22 r=%226%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2216%22 cy=%2230%22 r=%2211%22 fill=%22%23fff%22/%3E%3C/svg%3E'
+const picture =
+  "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 fill=%22%23708090%22/%3E%3Ccircle cx=%2216%22 cy=%2212%22 r=%226%22 fill=%22%23fff%22/%3E%3Ccircle cx=%2216%22 cy=%2230%22 r=%2211%22 fill=%22%23fff%22/%3E%3C/svg%3E";
 </script>
 
 <template>

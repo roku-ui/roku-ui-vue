@@ -82,8 +82,9 @@ At the root:
 ## Commands
 
 Run at the root: `pnpm gen`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build`,
-`pnpm dev:react`, `pnpm dev:solid`, `pnpm bench` (after a build). Linting is
-oxlint's with its default rules; there is no formatter: keep to the style of the code around.
+`pnpm dev:react`, `pnpm dev:solid`, `pnpm bench` (after a build). Formatting is
+oxfmt's with its defaults (`pnpm fmt`), apart from what `pnpm gen` writes. Linting is oxlint's
+default rules.
 
 ## Releasing
 

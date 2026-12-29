@@ -1,8 +1,8 @@
-import type { Tooltip } from '@roku-ui/core'
-import type { ObjectDirective } from 'vue'
-import { attachTooltip } from '@roku-ui/core'
+import type { Tooltip } from "@roku-ui/core";
+import type { ObjectDirective } from "vue";
+import { attachTooltip } from "@roku-ui/core";
 
-const tooltips = new WeakMap<HTMLElement, Tooltip>()
+const tooltips = new WeakMap<HTMLElement, Tooltip>();
 
 /**
  * A directive: `v-tooltip="'Refresh'"` shows a small label by a control when
@@ -14,14 +14,14 @@ const tooltips = new WeakMap<HTMLElement, Tooltip>()
  */
 export const vTooltip: ObjectDirective<HTMLElement, string | null | undefined> = {
   mounted(el, { value }) {
-    tooltips.set(el, attachTooltip(el, value))
+    tooltips.set(el, attachTooltip(el, value));
   },
   updated(el, { value }) {
-    tooltips.get(el)?.update(value)
+    tooltips.get(el)?.update(value);
   },
   beforeUnmount(el) {
-    tooltips.get(el)?.destroy()
-    tooltips.delete(el)
+    tooltips.get(el)?.destroy();
+    tooltips.delete(el);
   },
   getSSRProps: () => ({}),
-}
+};

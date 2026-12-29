@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { RTagField } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RTagField } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const labels = ref(['design', 'review'])
-const recipients = ref<string[]>([])
+const labels = ref(["design", "review"]);
+const recipients = ref<string[]>([]);
 </script>
 
 <template>
@@ -20,7 +20,7 @@ const recipients = ref<string[]>([])
       label="Recipients"
       remove-label="Remove"
       placeholder="Addresses, separated by commas"
-      :validate="value => value.includes('@')"
+      :validate="(value) => value.includes('@')"
     />
   </div>
 </template>

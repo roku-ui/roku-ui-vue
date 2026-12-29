@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { RRating } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RRating } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const mine = ref(3)
-const exact = ref(3.5)
+const mine = ref(3);
+const exact = ref(3.5);
 </script>
 
 <template>

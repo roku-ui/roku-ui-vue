@@ -1,31 +1,31 @@
 <script setup lang="ts">
 // The frame of every page of the site: the sticky header with the title, and
 // below 768px (where the sidebar is a drawer) the button that opens it.
-import type { DocHeading } from './markdown'
-import { RButton, useScrollSpy, useSidebar, vTooltip } from '@roku-ui/vue'
-import { computed } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
-import { pages } from './nav'
-import { searchKey, searchOpen } from './search-state'
+import type { DocHeading } from "./markdown";
+import { RButton, useScrollSpy, useSidebar, vTooltip } from "@roku-ui/vue";
+import { computed } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import { pages } from "./nav";
+import { searchKey, searchOpen } from "./search-state";
 
 const props = defineProps<{
-  title: string
+  title: string;
   /** The Markdown file behind the page, relative to docs/: the header links to it. */
-  file?: string
+  file?: string;
   /** The sections of the page, listed beside it on a wide screen. */
-  headings?: DocHeading[]
-}>()
+  headings?: DocHeading[];
+}>();
 
-const base = import.meta.env.BASE_URL
-const sidebar = useSidebar()
+const base = import.meta.env.BASE_URL;
+const sidebar = useSidebar();
 
-const route = useRoute()
-const index = computed(() => pages.findIndex(page => page.to === route.path))
-const previous = computed(() => index.value > 0 ? pages[index.value - 1] : undefined)
-const next = computed(() => index.value === -1 ? undefined : pages[index.value + 1])
+const route = useRoute();
+const index = computed(() => pages.findIndex((page) => page.to === route.path));
+const previous = computed(() => (index.value > 0 ? pages[index.value - 1] : undefined));
+const next = computed(() => (index.value === -1 ? undefined : pages[index.value + 1]));
 
 // The section being read, marked in the contents.
-const { current } = useScrollSpy(() => (props.headings ?? []).map(heading => heading.id))
+const { current } = useScrollSpy(() => (props.headings ?? []).map((heading) => heading.id));
 </script>
 
 <template>
@@ -51,10 +51,7 @@ const { current } = useScrollSpy(() => (props.headings ?? []).map(heading => hea
           aria-keyshortcuts="Control+K Meta+K"
           @click="searchOpen = true"
         >
-          <span
-            class="i-jannchie-search"
-            aria-hidden="true"
-          />
+          <span class="i-jannchie-search" aria-hidden="true" />
           <span class="search-trigger__text">Search the docs</span>
           <kbd class="kbd" aria-hidden="true">{{ searchKey }}</kbd>
         </button>
@@ -66,10 +63,7 @@ const { current } = useScrollSpy(() => (props.headings ?? []).map(heading => hea
           :href="`${base}docs/${file}`"
           target="_blank"
         >
-          <span
-            class="i-jannchie-file-text"
-            aria-hidden="true"
-          />
+          <span class="i-jannchie-file-text" aria-hidden="true" />
           <span class="max-md:sr-only">Markdown</span>
         </a>
       </div>
@@ -77,45 +71,19 @@ const { current } = useScrollSpy(() => (props.headings ?? []).map(heading => hea
     <div class="page-body site-body">
       <div class="site-content">
         <slot />
-        <nav
-          v-if="previous || next"
-          class="site-turn"
-          aria-label="Previous and next page"
-        >
-          <RouterLink
-            v-if="previous"
-            class="btn btn--ghost"
-            :to="previous.to"
-            rel="prev"
-          >
-            <span
-              class="ri ri-chevron-left"
-              aria-hidden="true"
-            />
+        <nav v-if="previous || next" class="site-turn" aria-label="Previous and next page">
+          <RouterLink v-if="previous" class="btn btn--ghost" :to="previous.to" rel="prev">
+            <span class="ri ri-chevron-left" aria-hidden="true" />
             {{ previous.label }}
           </RouterLink>
-          <RouterLink
-            v-if="next"
-            class="btn btn--ghost ml-auto"
-            :to="next.to"
-            rel="next"
-          >
+          <RouterLink v-if="next" class="btn btn--ghost ml-auto" :to="next.to" rel="next">
             {{ next.label }}
-            <span
-              class="ri ri-chevron-right"
-              aria-hidden="true"
-            />
+            <span class="ri ri-chevron-right" aria-hidden="true" />
           </RouterLink>
         </nav>
       </div>
-      <nav
-        v-if="headings && headings.length > 1"
-        class="toc"
-        aria-label="On this page"
-      >
-        <p class="group-label">
-          On this page
-        </p>
+      <nav v-if="headings && headings.length > 1" class="toc" aria-label="On this page">
+        <p class="group-label">On this page</p>
         <a
           v-for="heading in headings"
           :key="heading.id"
@@ -123,7 +91,8 @@ const { current } = useScrollSpy(() => (props.headings ?? []).map(heading => hea
           :class="{ 'toc__link--sub': heading.level === 3 }"
           :href="`#${heading.id}`"
           :aria-current="current === heading.id ? 'location' : undefined"
-        >{{ heading.text }}</a>
+          >{{ heading.text }}</a
+        >
       </nav>
     </div>
   </div>

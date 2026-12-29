@@ -1,29 +1,40 @@
 {
   "name": "@roku-ui/vue",
-  "type": "module",
   "version": "1.0.0-alpha.21",
   "description": "A quiet, compact design language for Vue apps: plain CSS tokens and classes, a few behaviour components, and docs an agent can read.",
-  "author": "Jianqi Pan",
-  "license": "ISC",
+  "keywords": [
+    "components",
+    "css",
+    "design-system",
+    "vue"
+  ],
   "homepage": "https://roku-ui.jannchie.workers.dev",
+  "bugs": "https://github.com/roku-ui/roku-ui-vue/issues",
+  "license": "ISC",
+  "author": "Jianqi Pan",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/roku-ui/roku-ui-vue.git",
     "directory": "packages/vue"
   },
-  "bugs": "https://github.com/roku-ui/roku-ui-vue/issues",
-  "keywords": [
-    "vue",
-    "design-system",
-    "components",
-    "css"
-  ],
-  "publishConfig": {
-    "access": "public"
+  "bin": {
+    "roku": "bin/roku.mjs"
   },
+  "files": [
+    "bin",
+    "dist",
+    "docs",
+    "llms.txt",
+    "manifest.json",
+    "skill",
+    "src"
+  ],
+  "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -40,20 +51,9 @@
     "./manifest.json": "./manifest.json",
     "./package.json": "./package.json"
   },
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "bin": {
-    "roku": "bin/roku.mjs"
+  "publishConfig": {
+    "access": "public"
   },
-  "files": [
-    "bin",
-    "dist",
-    "docs",
-    "llms.txt",
-    "manifest.json",
-    "skill",
-    "src"
-  ],
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",
     "build": "pnpm gen && vite build && vue-tsc -p tsconfig.build.json && node ../../scripts/ship.mjs",
@@ -62,19 +62,6 @@
     "test": "vitest run",
     "smoke": "node scripts/smoke.mjs",
     "prepublishOnly": "pnpm --filter @roku-ui/vue... build && pnpm test && pnpm smoke"
-  },
-  "peerDependencies": {
-    "@jannchie/iconify-json": ">=0.21.0",
-    "unocss": ">=66.0.0",
-    "vue": "^3.5.0"
-  },
-  "peerDependenciesMeta": {
-    "@jannchie/iconify-json": {
-      "optional": true
-    },
-    "unocss": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@jannchie/iconify-json": "^0.21.3",
@@ -92,5 +79,18 @@
     "vue": "^3.5.32",
     "vue-component-meta": "^3.2.6",
     "vue-tsc": "^3.2.6"
+  },
+  "peerDependencies": {
+    "@jannchie/iconify-json": ">=0.21.0",
+    "unocss": ">=66.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@jannchie/iconify-json": {
+      "optional": true
+    },
+    "unocss": {
+      "optional": true
+    }
   }
 }

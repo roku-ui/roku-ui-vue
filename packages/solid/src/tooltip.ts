@@ -1,7 +1,7 @@
-import type { Tooltip } from '@roku-ui/core'
-import type { Accessor } from 'solid-js'
-import { attachTooltip } from '@roku-ui/core'
-import { createEffect, onCleanup } from 'solid-js'
+import type { Tooltip } from "@roku-ui/core";
+import type { Accessor } from "solid-js";
+import { attachTooltip } from "@roku-ui/core";
+import { createEffect, onCleanup } from "solid-js";
 
 /**
  * A ref for a control: `<button ref={tooltip(() => 'Refresh')}>` shows a small
@@ -11,10 +11,10 @@ import { createEffect, onCleanup } from 'solid-js'
  * already uses it for its `label`.
  */
 export function tooltip(text: Accessor<string | null | undefined>): (el: HTMLElement) => void {
-  let attached: Tooltip | undefined
-  createEffect(text, value => attached?.update(value))
-  onCleanup(() => attached?.destroy())
+  let attached: Tooltip | undefined;
+  createEffect(text, (value) => attached?.update(value));
+  onCleanup(() => attached?.destroy());
   return (el) => {
-    attached = attachTooltip(el)
-  }
+    attached = attachTooltip(el);
+  };
 }

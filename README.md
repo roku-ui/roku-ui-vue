@@ -13,15 +13,15 @@ How to use it is in the [README of the Vue package](packages/vue/README.md) and 
 
 ## Packages
 
-| Directory | Package | What it is |
-| --- | --- | --- |
-| [`packages/vue`](packages/vue) | `@roku-ui/vue` | The components, composables, docs and the `roku` command, with the stylesheets |
-| [`packages/css`](packages/css) | not published | The tokens, the classes and the UnoCSS preset, with no framework; shipped inside the framework packages |
-| [`packages/core`](packages/core) | not published | The behaviour the framework packages share, with no framework; bundled into each |
-| [`packages/react`](packages/react), [`packages/solid`](packages/solid) | not published yet | Pilots for React 19 and Solid 2: Button, Select, Slider, ToastHost |
-| [`packages/spec`](packages/spec) | not published | The behaviour tests that every framework package runs |
-| [`bench`](bench) | not published | The same work timed in Chrome for each framework package |
-| [`site`](site) | not published | The documentation site |
+| Directory                                                              | Package           | What it is                                                                                              |
+| ---------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------- |
+| [`packages/vue`](packages/vue)                                         | `@roku-ui/vue`    | The components, composables, docs and the `roku` command, with the stylesheets                          |
+| [`packages/css`](packages/css)                                         | not published     | The tokens, the classes and the UnoCSS preset, with no framework; shipped inside the framework packages |
+| [`packages/core`](packages/core)                                       | not published     | The behaviour the framework packages share, with no framework; bundled into each                        |
+| [`packages/react`](packages/react), [`packages/solid`](packages/solid) | not published yet | Pilots for React 19 and Solid 2: Button, Select, Slider, ToastHost                                      |
+| [`packages/spec`](packages/spec)                                       | not published     | The behaviour tests that every framework package runs                                                   |
+| [`bench`](bench)                                                       | not published     | The same work timed in Chrome for each framework package                                                |
+| [`site`](site)                                                         | not published     | The documentation site                                                                                  |
 
 ## Develop
 

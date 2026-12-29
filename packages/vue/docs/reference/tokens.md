@@ -13,8 +13,8 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `--font-sans` | `'Inter', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, sans-serif` |  | Inter covers Latin only; CJK falls through to the system faces. |
-| `--font-mono` | `'Berkeley Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', 'Source Han Mono SC', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace` |  | Code, IDs, hashes, key caps: text that must line up by character. Not for labels or changing figures (those use .num). |
+| `--font-sans` | `"Inter", "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans JP", system-ui, -apple-system, BlinkMacSystemFont, sans-serif` |  | Inter covers Latin only; CJK falls through to the system faces. |
+| `--font-mono` | `"Berkeley Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC", "Source Han Mono SC", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace` |  | Code, IDs, hashes, key caps: text that must line up by character. Not for labels or changing figures (those use .num). |
 
 ## Tint
 
@@ -27,12 +27,12 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `--bg` | `oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.980 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue))` | The app base: the window behind everything, and the sidebar. |
+| `--bg` | `oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.98 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue))` | The app base: the window behind everything, and the sidebar. |
 | `--surface` | `oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue))` | `#ffffff` | The page panel, inset in the base. |
-| `--surface-2` | `oklch(0.270 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue))` | A card or box on the page (.panel). |
+| `--surface-2` | `oklch(0.27 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue))` | A card or box on the page (.panel). |
 | `--surface-3` | `oklch(0.299 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue))` | One step above a card. |
 | `--surface-4` | `oklch(0.331 calc(0.0105 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.914 calc(0.0067 * var(--neutral-chroma)) var(--neutral-hue))` | Two steps above a card: the top of the ladder. |
-| `--pop` | `oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue))` | `#ffffff` | Menus, dialogs, toasts: with a --line-2 border and --shadow-pop. |
+| `--pop` | `oklch(0.287 calc(0.009 * var(--neutral-chroma)) var(--neutral-hue))` | `#ffffff` | Menus, dialogs, toasts: with a --line-2 border and --shadow-pop. |
 | `--scrim` | `rgba(0, 0, 0, 0.5)` | `rgba(0, 0, 0, 0.32)` | The veil over the page behind a dialog. |
 
 ## Roles
@@ -42,18 +42,18 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 | `--ground` | `var(--surface)` |  | What the place stands on: the page, the sidebar, a .panel, a .dialog. For the background of a part that stays in view while others scroll under it. |
 | `--fill` | `var(--surface-2)` | `oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue))` | A control at rest: secondary button, field, the well of a segmented, a tag. |
 | `--fill-hover` | `var(--surface-3)` | `oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue))` | One step up: a filled control under the pointer, and the hover of a quiet one (ghost button, icon button, row). |
-| `--fill-active` | `var(--surface-4)` | `oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))` | Two steps up: pressed, chosen, selected. Also what sits on top of a fill. |
-| `--groove` | `var(--surface-4)` | `oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))` | The empty part of a switch, a slider or a progress bar. |
+| `--fill-active` | `var(--surface-4)` | `oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue))` | Two steps up: pressed, chosen, selected. Also what sits on top of a fill. |
+| `--groove` | `var(--surface-4)` | `oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue))` | The empty part of a switch, a slider or a progress bar. |
 | `--placeholder` | `var(--surface-2)` | `oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue))` | Where content is still to come: skeletons. |
 | `--raised-fill` | `var(--surface-4)` | `oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue))` | The same ladder on a raised box (.panel, .dialog, .popover). |
-| `--raised-fill-hover` | `var(--line-2)` | `oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-hover on a raised box. |
-| `--raised-fill-active` | `var(--line-3)` | `oklch(0.880 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-active on a raised box. |
+| `--raised-fill-hover` | `var(--line-2)` | `oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-hover on a raised box. |
+| `--raised-fill-active` | `var(--line-3)` | `oklch(0.88 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue))` | --fill-active on a raised box. |
 
 ## Lines
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `--line` | `oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.914 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))` | Between regions and groups: the edge of the page panel, a divider. |
+| `--line` | `oklch(0.287 calc(0.009 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.914 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue))` | Between regions and groups: the edge of the page panel, a divider. |
 | `--line-2` | `oklch(0.343 calc(0.0121 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue))` | The border of a floating layer. |
 | `--line-3` | `oklch(0.404 calc(0.0116 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.772 calc(0.0113 * var(--neutral-chroma)) var(--neutral-hue))` | The strongest line; rarely needed. |
 
@@ -61,16 +61,16 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `--text` | `oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))` | Titles, values, whatever is read first. |
+| `--text` | `oklch(0.947 calc(0.004 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.21 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))` | Titles, values, whatever is read first. |
 | `--text-2` | `oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.416 calc(0.0148 * var(--neutral-chroma)) var(--neutral-hue))` | Secondary text: quiet controls, body copy in a dialog. |
-| `--text-3` | `oklch(0.650 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.499 calc(0.0142 * var(--neutral-chroma)) var(--neutral-hue))` | Captions, hints, placeholders, secondary figures. |
-| `--text-disabled` | `oklch(0.470 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue))` | The text of a control that cannot be used. Never for content. |
+| `--text-3` | `oklch(0.65 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.499 calc(0.0142 * var(--neutral-chroma)) var(--neutral-hue))` | Captions, hints, placeholders, secondary figures. |
+| `--text-disabled` | `oklch(0.47 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue))` | The text of a control that cannot be used. Never for content. |
 
 ## Accent
 
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
-| `--accent` | `oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))` | The fill of the one primary action of a view and of a chosen chip or switch, and the colour focus and selected text are drawn from. Neutral by default. An app's own colour is this token for each scheme, or a preset: data-accent="blue" on `<html>` or on a region (see theming). |
+| `--accent` | `oklch(0.947 calc(0.004 * var(--neutral-chroma)) var(--neutral-hue))` | `oklch(0.21 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue))` | The fill of the one primary action of a view and of a chosen chip or switch, and the colour focus and selected text are drawn from. Neutral by default. An app's own colour is this token for each scheme, or a preset: data-accent="blue" on `<html>` or on a region (see theming). |
 | `--accent-hover` | `color-mix(in oklab, var(--accent) 90%, var(--surface))` |  | --accent under the pointer, drawn from it: a step toward the page. |
 | `--accent-contrast` | `oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue))` | `#fafafa` | Text and icons on --accent, drawn from it: dark on a light accent, light on a dark one. Set it by hand only for an accent of middle lightness, where neither reads. |
 

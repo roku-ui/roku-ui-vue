@@ -8,13 +8,13 @@ a threshold with its usual values marked under it.
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RSlider } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RSlider } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const price = ref<[number, number]>([20, 120])
-const temperature = ref(0.7)
-const population = ref(3000)
-const warmth = ref(-3)
+const price = ref<[number, number]>([20, 120]);
+const temperature = ref(0.7);
+const population = ref(3000);
+const warmth = ref(-3);
 </script>
 
 <template>
@@ -26,14 +26,18 @@ const warmth = ref(-3)
       end-label="Highest price"
       :max="200"
       :step="5"
-      :format="value => `$${value}`"
+      :format="(value) => `$${value}`"
     />
     <RSlider
       v-model="temperature"
       label="Temperature"
       :max="2"
       :step="0.1"
-      :marks="[{ value: 0, label: '0' }, { value: 1, label: '1' }, { value: 2, label: '2' }]"
+      :marks="[
+        { value: 0, label: '0' },
+        { value: 1, label: '1' },
+        { value: 2, label: '2' },
+      ]"
     />
     <RSlider
       v-model="population"
@@ -42,7 +46,11 @@ const warmth = ref(-3)
       :max="100_000"
       :step="100"
       scale="log"
-      :marks="[{ value: 100, label: '100' }, { value: 3000, label: '3k' }, { value: 100_000, label: '100k' }]"
+      :marks="[
+        { value: 100, label: '100' },
+        { value: 3000, label: '3k' },
+        { value: 100_000, label: '100k' },
+      ]"
       :reset-to="3000"
     />
     <RSlider

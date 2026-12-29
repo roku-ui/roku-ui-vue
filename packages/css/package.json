@@ -1,10 +1,10 @@
 {
   "name": "@roku-ui/css",
-  "type": "module",
   "version": "0.0.0",
   "private": true,
   "description": "The stylesheets of Roku UI and its UnoCSS preset. Not published: the framework packages ship what this one builds.",
   "license": "ISC",
+  "type": "module",
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-css.mjs"
   },

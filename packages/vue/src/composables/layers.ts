@@ -1,9 +1,9 @@
-import type { Ref } from 'vue'
-import { countLayer, listenOutside, openLayers } from '@roku-ui/core'
-import { onScopeDispose, watch } from 'vue'
-import { useStore } from '../utils/store'
+import type { Ref } from "vue";
+import { countLayer, listenOutside, openLayers } from "@roku-ui/core";
+import { onScopeDispose, watch } from "vue";
+import { useStore } from "../utils/store";
 
-const count = useStore(openLayers)
+const count = useStore(openLayers);
 
 /**
  * Whether a dialog, menu, select or popover is open anywhere. A page-level
@@ -11,7 +11,7 @@ const count = useStore(openLayers)
  * `if (hasOpenLayer()) return`.
  */
 export function hasOpenLayer(): boolean {
-  return count.value > 0
+  return count.value > 0;
 }
 
 /**
@@ -19,13 +19,13 @@ export function hasOpenLayer(): boolean {
  * `hasOpenLayer()` knows about it. The library's own layers already do this.
  */
 export function useLayer(open: Ref<boolean>): void {
-  let stop: (() => void) | undefined
+  let stop: (() => void) | undefined;
   function set(on: boolean): void {
-    stop?.()
-    stop = on ? countLayer() : undefined
+    stop?.();
+    stop = on ? countLayer() : undefined;
   }
-  watch(open, set, { immediate: true })
-  onScopeDispose(() => set(false))
+  watch(open, set, { immediate: true });
+  onScopeDispose(() => set(false));
 }
 
 /**
@@ -38,11 +38,11 @@ export function useOutsidePress(
   inside: () => Array<HTMLElement | null | undefined>,
   onOutside: () => void,
 ): void {
-  let stop: (() => void) | undefined
+  let stop: (() => void) | undefined;
   function listen(on: boolean): void {
-    stop?.()
-    stop = on && typeof document !== 'undefined' ? listenOutside(inside, onOutside) : undefined
+    stop?.();
+    stop = on && typeof document !== "undefined" ? listenOutside(inside, onOutside) : undefined;
   }
-  watch(open, listen, { immediate: true })
-  onScopeDispose(() => listen(false))
+  watch(open, listen, { immediate: true });
+  onScopeDispose(() => listen(false));
 }

@@ -6,73 +6,72 @@
 // actions use useMenu(); for choosing one value use <RSelect>;
 // for a date, <RDatePicker>. Renders a
 // .popover placed against the button (components.css).
-import { ref, useId } from 'vue'
-import { useAnchored } from '../composables/anchored'
-import { useFocusTrap } from '../composables/focus'
-import { useLayer, useOutsidePress } from '../composables/layers'
+import { ref, useId } from "vue";
+import { useAnchored } from "../composables/anchored";
+import { useFocusTrap } from "../composables/focus";
+import { useLayer, useOutsidePress } from "../composables/layers";
 
-const props = withDefaults(defineProps<{
-  /** What the box is, for a screen reader: "Filters". */
-  label?: string
-  /** Which edge of the button the box lines up with. */
-  align?: 'start' | 'end'
-  /** The wrapper fills the row (when the button inside does). */
-  wide?: boolean
-}>(), {
-  align: 'start',
-})
+const props = withDefaults(
+  defineProps<{
+    /** What the box is, for a screen reader: "Filters". */
+    label?: string;
+    /** Which edge of the button the box lines up with. */
+    align?: "start" | "end";
+    /** The wrapper fills the row (when the button inside does). */
+    wide?: boolean;
+  }>(),
+  {
+    align: "start",
+  },
+);
 
 defineSlots<{
   /** The button that opens the box. Bind `attrs` to it and call `toggle` when it is pressed. */
   trigger: (props: {
-    open: boolean
-    toggle: () => void
-    attrs: { 'aria-expanded': boolean, 'aria-controls': string, 'aria-haspopup': 'dialog' }
-  }) => unknown
+    open: boolean;
+    toggle: () => void;
+    attrs: { "aria-expanded": boolean; "aria-controls": string; "aria-haspopup": "dialog" };
+  }) => unknown;
   /** What the box holds. `close` closes it, e.g. after applying a choice. */
-  default: (props: { close: () => void }) => unknown
-}>()
+  default: (props: { close: () => void }) => unknown;
+}>();
 
 /** Whether the box is showing. Optional: without it the popover keeps its own state. */
-const open = defineModel<boolean>('open', { default: false })
+const open = defineModel<boolean>("open", { default: false });
 
-const id = useId()
-const root = ref<HTMLElement>()
-const layer = ref<HTMLElement>()
+const id = useId();
+const root = ref<HTMLElement>();
+const layer = ref<HTMLElement>();
 
-const { style } = useAnchored(open, root, layer, { align: () => props.align })
+const { style } = useAnchored(open, root, layer, { align: () => props.align });
 const { onKeydown: trapTab } = useFocusTrap(open, layer, {
-  initialFocus: () => layer.value?.querySelector<HTMLElement>('[data-autofocus]'),
-})
-useLayer(open)
-useOutsidePress(open, () => [root.value, layer.value], close)
+  initialFocus: () => layer.value?.querySelector<HTMLElement>("[data-autofocus]"),
+});
+useLayer(open);
+useOutsidePress(open, () => [root.value, layer.value], close);
 
 function toggle(): void {
-  open.value = !open.value
+  open.value = !open.value;
 }
 
 function close(): void {
-  open.value = false
+  open.value = false;
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
+  if (event.key === "Escape") {
     // Inside a dialog, only the popover closes.
-    event.preventDefault()
-    event.stopPropagation()
-    close()
-    return
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+    return;
   }
-  trapTab(event)
+  trapTab(event);
 }
 </script>
 
 <template>
-  <div
-    ref="root"
-    class="anchor"
-    :class="{ 'anchor--wide': wide }"
-  >
+  <div ref="root" class="anchor" :class="{ 'anchor--wide': wide }">
     <slot
       name="trigger"
       :open="open"

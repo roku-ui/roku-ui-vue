@@ -36,11 +36,11 @@ Between any two columns:
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RResizeHandle } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RResizeHandle } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const width = ref(180)
-const reading = ref(240)
+const width = ref(180);
+const reading = ref(240);
 </script>
 
 <template>
@@ -56,11 +56,29 @@ const reading = ref(240)
 
   <!-- A centred column: an edge on each side, and a default that pulls the drag in -->
   <div class="flex h-36 w-full justify-center overflow-hidden rounded-lg bg-bg">
-    <RResizeHandle v-model="reading" label="Reading width" side="end" :min="160" :max="400" :scale="2" :default-width="240" :snap="16" mirror />
+    <RResizeHandle
+      v-model="reading"
+      label="Reading width"
+      side="end"
+      :min="160"
+      :max="400"
+      :scale="2"
+      :default-width="240"
+      :snap="16"
+      mirror
+    />
     <div class="shrink-0 bg-surface-2 p-3 text-text-2" :style="{ width: `${reading}px` }">
       <span class="num">{{ reading }}px</span>
     </div>
-    <RResizeHandle v-model="reading" label="Reading width" :min="160" :max="400" :scale="2" :default-width="240" :snap="16" />
+    <RResizeHandle
+      v-model="reading"
+      label="Reading width"
+      :min="160"
+      :max="400"
+      :scale="2"
+      :default-width="240"
+      :snap="16"
+    />
   </div>
 </template>
 ```

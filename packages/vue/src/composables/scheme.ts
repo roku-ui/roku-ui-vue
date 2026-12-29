@@ -1,36 +1,35 @@
-import type { Ref } from 'vue'
-import { ref, watch } from 'vue'
+import type { Ref } from "vue";
+import { ref, watch } from "vue";
 
-export type SchemeMode = 'system' | 'light' | 'dark'
-export type Scheme = 'light' | 'dark'
+export type SchemeMode = "system" | "light" | "dark";
+export type Scheme = "light" | "dark";
 
 export interface SchemeOptions {
   /** localStorage key the choice is kept under. Defaults to `roku:scheme`. */
-  storageKey?: string
+  storageKey?: string;
 }
 
 export interface SchemeState {
   /** What the user chose. Assign to change it; `system` follows the device. */
-  mode: Ref<SchemeMode>
+  mode: Ref<SchemeMode>;
   /** What is showing now. */
-  scheme: Ref<Scheme>
+  scheme: Ref<Scheme>;
   /** system -> light -> dark -> system */
-  cycle: () => void
+  cycle: () => void;
 }
 
-let state: SchemeState | undefined
+let state: SchemeState | undefined;
 
 function read(key: string): SchemeMode {
   try {
-    const value = localStorage.getItem(key)
-    if (value === 'light' || value === 'dark') {
-      return value
+    const value = localStorage.getItem(key);
+    if (value === "light" || value === "dark") {
+      return value;
     }
-  }
-  catch {
+  } catch {
     // No storage (private mode): follow the device.
   }
-  return 'system'
+  return "system";
 }
 
 /**
@@ -44,60 +43,58 @@ function read(key: string): SchemeMode {
  */
 export function useScheme(options: SchemeOptions = {}): SchemeState {
   if (state) {
-    return state
+    return state;
   }
-  const key = options.storageKey ?? 'roku:scheme'
-  const canRun = globalThis.window !== undefined
-  const media = canRun ? globalThis.matchMedia('(prefers-color-scheme: dark)') : undefined
-  const mode = ref<SchemeMode>(canRun ? read(key) : 'system')
-  const scheme = ref<Scheme>('dark')
+  const key = options.storageKey ?? "roku:scheme";
+  const canRun = globalThis.window !== undefined;
+  const media = canRun ? globalThis.matchMedia("(prefers-color-scheme: dark)") : undefined;
+  const mode = ref<SchemeMode>(canRun ? read(key) : "system");
+  const scheme = ref<Scheme>("dark");
 
   function apply(): void {
-    const dark = mode.value === 'dark' || (mode.value === 'system' && (media?.matches ?? true))
-    scheme.value = dark ? 'dark' : 'light'
+    const dark = mode.value === "dark" || (mode.value === "system" && (media?.matches ?? true));
+    scheme.value = dark ? "dark" : "light";
     if (!canRun) {
-      return
+      return;
     }
-    const root = document.documentElement
+    const root = document.documentElement;
     if (root.dataset.scheme === scheme.value) {
-      return
+      return;
     }
     // The scheme changes in one step. Every control has a colour transition
     // for hover and press; left on, they would all fade from one scheme to
     // the other. base.css turns transitions off while this attribute is set.
-    root.dataset.schemeSwitching = ''
-    root.dataset.scheme = scheme.value
+    root.dataset.schemeSwitching = "";
+    root.dataset.scheme = scheme.value;
     // Reading a computed style makes the browser take the new colours now,
     // while transitions are off, so nothing is left to animate afterwards.
-    void getComputedStyle(root).color
-    delete root.dataset.schemeSwitching
+    void getComputedStyle(root).color;
+    delete root.dataset.schemeSwitching;
   }
 
   watch(mode, (value) => {
     try {
-      if (value === 'system') {
-        localStorage.removeItem(key)
+      if (value === "system") {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, value);
       }
-      else {
-        localStorage.setItem(key, value)
-      }
-    }
-    catch {
+    } catch {
       // As above.
     }
-    apply()
-  })
-  media?.addEventListener('change', apply)
-  apply()
+    apply();
+  });
+  media?.addEventListener("change", apply);
+  apply();
 
   state = {
     mode,
     scheme,
     cycle() {
-      mode.value = mode.value === 'system' ? 'light' : (mode.value === 'light' ? 'dark' : 'system')
+      mode.value = mode.value === "system" ? "light" : mode.value === "light" ? "dark" : "system";
     },
-  }
-  return state
+  };
+  return state;
 }
 
 /**
@@ -106,8 +103,10 @@ export function useScheme(options: SchemeOptions = {}): SchemeState {
  * `<script>${schemeScript()}</script>`.
  */
 export function schemeScript(options: SchemeOptions = {}): string {
-  const key = JSON.stringify(options.storageKey ?? 'roku:scheme')
-  return `(function(){var m;try{m=localStorage.getItem(${key})}catch(e){}`
-    + `var d=m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);`
-    + `document.documentElement.dataset.scheme=d?'dark':'light'})()`
+  const key = JSON.stringify(options.storageKey ?? "roku:scheme");
+  return (
+    `(function(){var m;try{m=localStorage.getItem(${key})}catch(e){}` +
+    `var d=m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);` +
+    `document.documentElement.dataset.scheme=d?'dark':'light'})()`
+  );
 }

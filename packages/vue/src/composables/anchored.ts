@@ -1,13 +1,13 @@
-import type { LayerPosition } from '@roku-ui/core'
-import type { MaybeRefOrGetter, Ref } from 'vue'
-import { followAnchor, placeLayer, unplaced } from '@roku-ui/core'
-import { ref, toValue, watch } from 'vue'
+import type { LayerPosition } from "@roku-ui/core";
+import type { MaybeRefOrGetter, Ref } from "vue";
+import { followAnchor, placeLayer, unplaced } from "@roku-ui/core";
+import { ref, toValue, watch } from "vue";
 
 export interface AnchoredOptions {
   /** Which edge of the anchor the layer lines up with. Defaults to `start`. */
-  align?: MaybeRefOrGetter<'start' | 'end'>
+  align?: MaybeRefOrGetter<"start" | "end">;
   /** Pixels between the anchor and the layer. Defaults to 4. */
-  gap?: number
+  gap?: number;
 }
 
 /**
@@ -26,25 +26,32 @@ export function useAnchored(
   layer: Ref<HTMLElement | null | undefined>,
   options: AnchoredOptions = {},
 ) {
-  const style = ref<LayerPosition>(unplaced)
+  const style = ref<LayerPosition>(unplaced);
 
   function place(): void {
     if (anchor.value && layer.value) {
-      style.value = placeLayer(anchor.value, layer.value, { align: toValue(options.align), gap: options.gap })
+      style.value = placeLayer(anchor.value, layer.value, {
+        align: toValue(options.align),
+        gap: options.gap,
+      });
     }
   }
 
   // Once the layer is drawn, and again if either element is replaced.
-  watch(() => open.value ? [anchor.value, layer.value] : [], ([from, to], _before, onCleanup) => {
-    if (from && to) {
-      onCleanup(followAnchor(from, to, place))
-    }
-  }, { flush: 'post', immediate: true })
+  watch(
+    () => (open.value ? [anchor.value, layer.value] : []),
+    ([from, to], _before, onCleanup) => {
+      if (from && to) {
+        onCleanup(followAnchor(from, to, place));
+      }
+    },
+    { flush: "post", immediate: true },
+  );
 
   return {
     /** Recompute the position, after the anchor moved in some other way. */
     place,
     /** `left`, `top` and `min-width` for the layer. */
     style,
-  }
+  };
 }

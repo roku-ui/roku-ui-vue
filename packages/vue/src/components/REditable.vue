@@ -6,83 +6,82 @@
 //
 // It takes the type around it, so a heading wraps it: <h1><REditable …/></h1>.
 // Call `edit()` on its ref to start from elsewhere, such as "Rename" in a menu.
-import { createCompositionGuard } from '@roku-ui/core'
-import { nextTick, ref } from 'vue'
+import { createCompositionGuard } from "@roku-ui/core";
+import { nextTick, ref } from "vue";
 
 const props = defineProps<{
   /** What the text is, for a screen reader: "Title", "Name". */
-  label: string
+  label: string;
   /** Shown while there is no text. */
-  placeholder?: string
+  placeholder?: string;
   /** The text may be emptied. Without it, an emptied field puts the old text back. */
-  clearable?: boolean
+  clearable?: boolean;
   /** The most characters it takes. */
-  maxlength?: number
+  maxlength?: number;
   /** It can only be read now. */
-  disabled?: boolean
-}>()
+  disabled?: boolean;
+}>();
 
 const emit = defineEmits<{
   /** The field was left without a change: Esc, or the same text. */
-  cancel: []
-}>()
+  cancel: [];
+}>();
 
 /** The text. It changes when the edit is kept, not at each key. */
-const model = defineModel<string>({ required: true })
+const model = defineModel<string>({ required: true });
 
-const editing = ref(false)
-const draft = ref('')
-const field = ref<HTMLInputElement>()
-const button = ref<HTMLButtonElement>()
-const ime = createCompositionGuard()
+const editing = ref(false);
+const draft = ref("");
+const field = ref<HTMLInputElement>();
+const button = ref<HTMLButtonElement>();
+const ime = createCompositionGuard();
 
 async function edit(): Promise<void> {
   if (props.disabled || editing.value) {
-    return
+    return;
   }
-  draft.value = model.value
-  editing.value = true
-  await nextTick()
-  field.value?.focus()
-  field.value?.select()
+  draft.value = model.value;
+  editing.value = true;
+  await nextTick();
+  field.value?.focus();
+  field.value?.select();
 }
 
 /** Out of the field; `refocus` when the keyboard ended it, and the focus would be lost with the field. */
 async function leave(keep: boolean, refocus: boolean): Promise<void> {
   // Taking the field away blurs it: that is not a second end.
   if (!editing.value) {
-    return
+    return;
   }
-  editing.value = false
-  const text = draft.value.trim()
+  editing.value = false;
+  const text = draft.value.trim();
   if (keep && text !== model.value && (text || props.clearable)) {
-    model.value = text
-  }
-  else {
-    emit('cancel')
+    model.value = text;
+  } else {
+    emit("cancel");
   }
   if (refocus) {
-    await nextTick()
-    button.value?.focus()
+    await nextTick();
+    button.value?.focus();
   }
 }
 
 function onKeydown(event: KeyboardEvent): void {
   if (ime.composing(event)) {
-    return
+    return;
   }
-  if (event.key === 'Enter' || event.key === 'Escape') {
+  if (event.key === "Enter" || event.key === "Escape") {
     // Inside a form or a dialog, only the edit ends.
-    event.preventDefault()
-    event.stopPropagation()
-    void leave(event.key === 'Enter', true)
+    event.preventDefault();
+    event.stopPropagation();
+    void leave(event.key === "Enter", true);
   }
 }
 
 defineExpose({
   /** Turn the text into the field, its text selected. */
   edit,
-})
+});
 </script>
 
 <template>
@@ -101,7 +100,7 @@ defineExpose({
       @blur="leave(true, false)"
       @compositionstart="ime.start"
       @compositionend="ime.end"
-    >
+    />
     <button
       v-else
       ref="button"
@@ -111,6 +110,8 @@ defineExpose({
       :aria-label="model ? `${label}: ${model}` : label"
       :disabled="disabled"
       @click="edit"
-    >{{ model || placeholder }}</button>
+    >
+      {{ model || placeholder }}
+    </button>
   </span>
 </template>

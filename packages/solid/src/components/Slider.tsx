@@ -12,51 +12,73 @@
 //
 // A finger that moves up or down scrolls the page: the value follows only one
 // that moves along the track, or that lifts where it came down.
-import type { SliderOptions, SliderValue } from '@roku-ui/core'
-import type { ComponentProps } from '@solidjs/web'
-import { createSlider, sliderProblems, sliderView } from '@roku-ui/core'
-import { createEffect, createMemo, For, omit, onSettled, Show } from 'solid-js'
-import { afterRender, createProblemWarnings } from '../utils/primitives'
+import type { SliderOptions, SliderValue } from "@roku-ui/core";
+import type { ComponentProps } from "@solidjs/web";
+import { createSlider, sliderProblems, sliderView } from "@roku-ui/core";
+import { createEffect, createMemo, For, omit, onSettled, Show } from "solid-js";
+import { afterRender, createProblemWarnings } from "../utils/primitives";
 
 /** A number for a number, a pair for a pair. */
-type Widened<V extends SliderValue> = V extends number ? number : [number, number]
+type Widened<V extends SliderValue> = V extends number ? number : [number, number];
 
-export interface SliderProps<V extends SliderValue = SliderValue> extends SliderOptions, Omit<ComponentProps<'div'>, keyof SliderOptions | 'children'> {
+export interface SliderProps<V extends SliderValue = SliderValue>
+  extends SliderOptions, Omit<ComponentProps<"div">, keyof SliderOptions | "children"> {
   /** The amount, or `[from, to]` for a range. */
-  value: V
+  value: V;
   /** At every step of a change. */
-  onValueChange: (value: Widened<V>) => void
+  onValueChange: (value: Widened<V>) => void;
   /** A change was finished: the drag was let go, or the keys were at rest for a moment. For work too heavy to do at every step of a drag. */
-  onValueCommit?: (value: Widened<V>) => void
+  onValueCommit?: (value: Widened<V>) => void;
 }
 
 export function Slider<V extends SliderValue>(props: SliderProps<V>) {
-  const rest = omit(props, 'value', 'onValueChange', 'onValueCommit', 'label', 'min', 'max', 'step', 'marks', 'scale', 'origin', 'resetTo', 'format', 'startLabel', 'endLabel', 'disabled', 'class')
-  let track!: HTMLDivElement
-  const thumbs: HTMLElement[] = []
+  const rest = omit(
+    props,
+    "value",
+    "onValueChange",
+    "onValueCommit",
+    "label",
+    "min",
+    "max",
+    "step",
+    "marks",
+    "scale",
+    "origin",
+    "resetTo",
+    "format",
+    "startLabel",
+    "endLabel",
+    "disabled",
+    "class",
+  );
+  let track!: HTMLDivElement;
+  const thumbs: HTMLElement[] = [];
 
   const slider = createSlider({
     options: () => props,
     value: () => props.value,
     track: () => track,
-    thumb: index => thumbs[index],
-    onValueChange: next => props.onValueChange(next as Widened<V>),
-    onValueCommit: next => props.onValueCommit?.(next as Widened<V>),
+    thumb: (index) => thumbs[index],
+    onValueChange: (next) => props.onValueChange(next as Widened<V>),
+    onValueCommit: (next) => props.onValueCommit?.(next as Widened<V>),
     afterRender,
-  })
-  createEffect(() => props.value, value => slider.sync(value))
-  onSettled(() => slider.destroy)
-  createProblemWarnings(() => sliderProblems('Slider', props, props.value))
+  });
+  createEffect(
+    () => props.value,
+    (value) => slider.sync(value),
+  );
+  onSettled(() => slider.destroy);
+  createProblemWarnings(() => sliderProblems("Slider", props, props.value));
 
-  const view = createMemo(() => sliderView(props, props.value))
-  const labelled = () => view().ticks.filter(tick => tick.label)
-  const disabled = () => props.disabled ? 'true' : undefined
+  const view = createMemo(() => sliderView(props, props.value));
+  const labelled = () => view().ticks.filter((tick) => tick.label);
+  const disabled = () => (props.disabled ? "true" : undefined);
 
   return (
-    <div {...rest} class={['scale', props.class]} aria-disabled={disabled()}>
+    <div {...rest} class={["scale", props.class]} aria-disabled={disabled()}>
       <div
         ref={(el) => {
-          track = el
+          track = el;
         }}
         class="scale__track"
         onPointerDown={slider.onPointerdown}
@@ -67,13 +89,13 @@ export function Slider<V extends SliderValue>(props: SliderProps<V>) {
       >
         <span class="scale__fill" style={view().fill} />
         <For each={view().ticks} keyed={false}>
-          {tick => <span class="scale__tick" style={{ left: tick().at }} aria-hidden="true" />}
+          {(tick) => <span class="scale__tick" style={{ left: tick().at }} aria-hidden="true" />}
         </For>
         <For each={view().thumbs} keyed={false}>
           {(thumb, index) => (
             <span
               ref={(el) => {
-                thumbs[index] = el
+                thumbs[index] = el;
               }}
               class="scale__thumb"
               role="slider"
@@ -85,7 +107,7 @@ export function Slider<V extends SliderValue>(props: SliderProps<V>) {
               aria-valuenow={thumb().value}
               aria-valuetext={thumb().text}
               aria-disabled={disabled()}
-              onKeyDown={event => slider.onKeydown(event, index)}
+              onKeyDown={(event) => slider.onKeydown(event, index)}
             />
           )}
         </For>
@@ -93,10 +115,14 @@ export function Slider<V extends SliderValue>(props: SliderProps<V>) {
       <Show when={labelled().length > 0}>
         <div class="scale__marks" aria-hidden="true">
           <For each={labelled()} keyed={false}>
-            {tick => <span class="scale__mark" style={{ left: tick().at }}>{tick().label}</span>}
+            {(tick) => (
+              <span class="scale__mark" style={{ left: tick().at }}>
+                {tick().label}
+              </span>
+            )}
           </For>
         </div>
       </Show>
     </div>
-  )
+  );
 }

@@ -1,10 +1,10 @@
 {
   "name": "@roku-ui/spec",
-  "type": "module",
   "version": "0.0.0",
   "private": true,
   "description": "What a component of Roku UI does, as tests every framework package runs. Not published.",
   "license": "ISC",
+  "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },

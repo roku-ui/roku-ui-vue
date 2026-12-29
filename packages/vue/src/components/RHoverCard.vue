@@ -5,86 +5,89 @@
 // is not also behind the link. For a few words use v-tooltip; for something to
 // press or fill in, <RPopover>. Renders a .popover placed against the link
 // (components.css).
-import { onBeforeUnmount, ref, useId, watch } from 'vue'
-import { useAnchored } from '../composables/anchored'
+import { onBeforeUnmount, ref, useId, watch } from "vue";
+import { useAnchored } from "../composables/anchored";
 
-const props = withDefaults(defineProps<{
-  /** Which edge of the link the card lines up with. */
-  align?: 'start' | 'end'
-  /** Milliseconds the pointer rests on the link before the card shows. */
-  delay?: number
-}>(), {
-  align: 'start',
-  delay: 400,
-})
+const props = withDefaults(
+  defineProps<{
+    /** Which edge of the link the card lines up with. */
+    align?: "start" | "end";
+    /** Milliseconds the pointer rests on the link before the card shows. */
+    delay?: number;
+  }>(),
+  {
+    align: "start",
+    delay: 400,
+  },
+);
 
 defineSlots<{
   /** What the card is about: a link, a name. */
-  default: () => unknown
+  default: () => unknown;
   /** What the card holds. It is drawn only while it shows, so it can load what it needs then. */
-  card: () => unknown
-}>()
+  card: () => unknown;
+}>();
 
 /** Whether the card is showing. Optional: without it the card keeps its own state. */
-const open = defineModel<boolean>('open', { default: false })
+const open = defineModel<boolean>("open", { default: false });
 
 /** Long enough to cross the gap between the link and the card. */
-const linger = 150
+const linger = 150;
 
-const id = useId()
-const root = ref<HTMLElement>()
-const layer = ref<HTMLElement>()
-const { style } = useAnchored(open, root, layer, { align: () => props.align })
-let timer: ReturnType<typeof setTimeout> | undefined
+const id = useId();
+const root = ref<HTMLElement>();
+const layer = ref<HTMLElement>();
+const { style } = useAnchored(open, root, layer, { align: () => props.align });
+let timer: ReturnType<typeof setTimeout> | undefined;
 
 function later(show: boolean, wait: number): void {
-  clearTimeout(timer)
+  clearTimeout(timer);
   timer = setTimeout(() => {
-    open.value = show
-  }, wait)
+    open.value = show;
+  }, wait);
 }
 
 function onEnter(event: PointerEvent): void {
-  if (event.pointerType !== 'touch') {
-    later(true, open.value ? 0 : props.delay)
+  if (event.pointerType !== "touch") {
+    later(true, open.value ? 0 : props.delay);
   }
 }
 
 function onLeave(event: PointerEvent): void {
-  if (event.pointerType !== 'touch') {
-    later(false, linger)
+  if (event.pointerType !== "touch") {
+    later(false, linger);
   }
 }
 
 function onFocusin(event: FocusEvent): void {
-  if ((event.target as Element).matches(':focus-visible')) {
-    later(true, 0)
+  if ((event.target as Element).matches(":focus-visible")) {
+    later(true, 0);
   }
 }
 
 /** The link was pressed, or left with the keyboard. */
 function close(): void {
-  clearTimeout(timer)
-  open.value = false
+  clearTimeout(timer);
+  open.value = false;
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
+  if (event.key === "Escape") {
     // Inside a dialog, only the card closes.
-    event.preventDefault()
-    event.stopPropagation()
-    close()
+    event.preventDefault();
+    event.stopPropagation();
+    close();
   }
 }
 
 watch(open, (on, _before, onCleanup) => {
   if (on) {
-    document.addEventListener('keydown', onKeydown, true)
-    onCleanup(() => document.removeEventListener('keydown', onKeydown, true))
+    document.addEventListener("keydown", onKeydown, true);
+    onCleanup(() => document.removeEventListener("keydown", onKeydown, true));
   }
-})
+});
 
-onBeforeUnmount(() => clearTimeout(timer))
+onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>

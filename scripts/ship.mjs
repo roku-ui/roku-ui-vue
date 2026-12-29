@@ -9,29 +9,39 @@
 //
 // They are copied, not dependencies: a `workspace:` range in package.json would
 // be published as written.
-import { cpSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import path from 'node:path'
+import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
-const packages = path.join(import.meta.dirname, '../packages')
-const dist = path.join(process.cwd(), 'dist')
+const packages = path.join(import.meta.dirname, "../packages");
+const dist = path.join(process.cwd(), "dist");
 
-const files = readdirSync(dist, { recursive: true }).filter(file => /\.(?:d\.ts|jsx?)$/.test(file))
+const files = readdirSync(dist, { recursive: true }).filter((file) =>
+  /\.(?:d\.ts|jsx?)$/.test(file),
+);
 /** Whether any code, and not only a type, takes the core from outside. */
-let needsCode = false
+let needsCode = false;
 
 for (const file of files) {
-  const target = path.join(dist, file)
-  const source = readFileSync(target, 'utf8')
+  const target = path.join(dist, file);
+  const source = readFileSync(target, "utf8");
   if (!/(['"])@roku-ui\/core\1/.test(source)) {
-    continue
+    continue;
   }
-  needsCode ||= !file.endsWith('.d.ts')
-  const core = path.relative(path.dirname(target), path.join(dist, 'core/index')).replaceAll('\\', '/')
-  writeFileSync(target, source.replaceAll(/(['"])@roku-ui\/core\1/g, `$1${core.startsWith('.') ? core : `./${core}`}$1`))
+  needsCode ||= !file.endsWith(".d.ts");
+  const core = path
+    .relative(path.dirname(target), path.join(dist, "core/index"))
+    .replaceAll("\\", "/");
+  writeFileSync(
+    target,
+    source.replaceAll(
+      /(['"])@roku-ui\/core\1/g,
+      `$1${core.startsWith(".") ? core : `./${core}`}$1`,
+    ),
+  );
 }
 
-cpSync(path.join(packages, 'css/dist'), dist, { recursive: true })
-cpSync(path.join(packages, 'core/dist'), path.join(dist, 'core'), {
+cpSync(path.join(packages, "css/dist"), dist, { recursive: true });
+cpSync(path.join(packages, "core/dist"), path.join(dist, "core"), {
   recursive: true,
-  filter: from => needsCode || !from.endsWith('.js'),
-})
+  filter: (from) => needsCode || !from.endsWith(".js"),
+});

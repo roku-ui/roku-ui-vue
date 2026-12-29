@@ -41,43 +41,52 @@
  */
 
 @font-face {
-  font-family: 'Berkeley Mono';
-  src: url('https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Regular.woff2') format('woff2');
+  font-family: "Berkeley Mono";
+  src: url("https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   /* Latin only — CJK glyphs fall through to the monospace fallbacks below. */
-  unicode-range: U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF, U+2300-23FF;
+  unicode-range:
+    U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF,
+    U+2300-23FF;
 }
 
 @font-face {
-  font-family: 'Berkeley Mono';
-  src: url('https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Oblique.woff2') format('woff2');
+  font-family: "Berkeley Mono";
+  src: url("https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Oblique.woff2") format("woff2");
   font-style: oblique;
   font-weight: 400;
   font-display: swap;
   /* Latin only — CJK glyphs fall through to the monospace fallbacks below. */
-  unicode-range: U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF, U+2300-23FF;
+  unicode-range:
+    U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF,
+    U+2300-23FF;
 }
 
 @font-face {
-  font-family: 'Berkeley Mono';
-  src: url('https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Bold.woff2') format('woff2');
+  font-family: "Berkeley Mono";
+  src: url("https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Bold.woff2") format("woff2");
   font-style: normal;
   font-weight: 500 700;
   font-display: swap;
   /* Latin only — CJK glyphs fall through to the monospace fallbacks below. */
-  unicode-range: U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF, U+2300-23FF;
+  unicode-range:
+    U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF,
+    U+2300-23FF;
 }
 
 @font-face {
-  font-family: 'Berkeley Mono';
-  src: url('https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Bold-Oblique.woff2') format('woff2');
+  font-family: "Berkeley Mono";
+  src: url("https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Bold-Oblique.woff2")
+    format("woff2");
   font-style: oblique;
   font-weight: 500 700;
   font-display: swap;
   /* Latin only — CJK glyphs fall through to the monospace fallbacks below. */
-  unicode-range: U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF, U+2300-23FF;
+  unicode-range:
+    U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF,
+    U+2300-23FF;
 }
 
 :root {
@@ -85,9 +94,14 @@
 
   /* ---- Type ---- */
   /* Inter covers Latin only; CJK falls through to the system faces. */
-  --font-sans: 'Inter', 'HarmonyOS Sans SC', 'HarmonyOS Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans JP', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans:
+    "Inter", "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", "Noto Sans JP", system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
   /* Code, IDs, hashes, key caps: text that must line up by character. Not for labels or changing figures (those use .num). */
-  --font-mono: 'Berkeley Mono', 'Sarasa Mono SC', 'Noto Sans Mono CJK SC', 'Source Han Mono SC', 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+  --font-mono:
+    "Berkeley Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC", "Source Han Mono SC",
+    "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
 
   /* ---- Tint: the hue the greys lean to ---- */
   /* The hue of every grey, in OKLCH degrees: 286 is a cool zinc. An app with a coloured accent can set it to the accent's hue, with --neutral-chroma, so the greys lean the same way. */
@@ -101,13 +115,13 @@
   /* The page panel, inset in the base. */
   --surface: oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue));
   /* A card or box on the page (.panel). */
-  --surface-2: oklch(0.270 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue));
+  --surface-2: oklch(0.27 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue));
   /* One step above a card. */
   --surface-3: oklch(0.299 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue));
   /* Two steps above a card: the top of the ladder. */
   --surface-4: oklch(0.331 calc(0.0105 * var(--neutral-chroma)) var(--neutral-hue));
   /* Menus, dialogs, toasts: with a --line-2 border and --shadow-pop. */
-  --pop: oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue));
+  --pop: oklch(0.287 calc(0.009 * var(--neutral-chroma)) var(--neutral-hue));
   /* The veil over the page behind a dialog. */
   --scrim: rgba(0, 0, 0, 0.5);
 
@@ -142,7 +156,7 @@
 
   /* ---- Lines: structure only, never on a control ---- */
   /* Between regions and groups: the edge of the page panel, a divider. */
-  --line: oklch(0.287 calc(0.0090 * var(--neutral-chroma)) var(--neutral-hue));
+  --line: oklch(0.287 calc(0.009 * var(--neutral-chroma)) var(--neutral-hue));
   /* The border of a floating layer. */
   --line-2: oklch(0.343 calc(0.0121 * var(--neutral-chroma)) var(--neutral-hue));
   /* The strongest line; rarely needed. */
@@ -151,17 +165,17 @@
   /* ---- Text ----
      --text-3 (captions, secondary figures) clears 4.5:1 on the page and on cards. */
   /* Titles, values, whatever is read first. */
-  --text: oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue));
+  --text: oklch(0.947 calc(0.004 * var(--neutral-chroma)) var(--neutral-hue));
   /* Secondary text: quiet controls, body copy in a dialog. */
   --text-2: oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue));
   /* Captions, hints, placeholders, secondary figures. */
-  --text-3: oklch(0.650 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue));
+  --text-3: oklch(0.65 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue));
   /* The text of a control that cannot be used. Never for content. */
-  --text-disabled: oklch(0.470 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue));
+  --text-disabled: oklch(0.47 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue));
 
   /* ---- Accent: the one colour of the design. Set --accent; what goes with it is drawn from it ---- */
   /* The fill of the one primary action of a view and of a chosen chip or switch, and the colour focus and selected text are drawn from. Neutral by default. An app's own colour is this token for each scheme, or a preset: data-accent="blue" on <html> or on a region (see theming). */
-  --accent: oklch(0.947 calc(0.0040 * var(--neutral-chroma)) var(--neutral-hue));
+  --accent: oklch(0.947 calc(0.004 * var(--neutral-chroma)) var(--neutral-hue));
   /* --accent under the pointer, drawn from it: a step toward the page. */
   --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--surface));
   /* Text and icons on --accent, drawn from it: dark on a light accent, light on a dark one. Set it by hand only for an accent of middle lightness, where neither reads. */
@@ -272,7 +286,7 @@
 
   font-family: var(--font-sans);
   /* Single-storey a and open digits: Inter's quieter alternates. */
-  font-feature-settings: 'cv11', 'ss01';
+  font-feature-settings: "cv11", "ss01";
   font-weight: 400;
   font-size: 100%;
   -webkit-font-smoothing: antialiased;
@@ -289,10 +303,10 @@
  * (hover, chosen). Floating layers are white, set apart from the page by a
  * --line-2 border and a faint shadow.
  */
-:root[data-scheme='light'] {
+:root[data-scheme="light"] {
   color-scheme: light;
 
-  --bg: oklch(0.980 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue));
+  --bg: oklch(0.98 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue));
   --surface: #ffffff;
   --surface-2: oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue));
   --surface-3: oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue));
@@ -302,23 +316,23 @@
 
   --fill: oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue));
   --fill-hover: oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue));
-  --fill-active: oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue));
-  --groove: oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue));
+  --fill-active: oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue));
+  --groove: oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue));
   --placeholder: oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue));
   --raised-fill: oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue));
-  --raised-fill-hover: oklch(0.906 calc(0.0070 * var(--neutral-chroma)) var(--neutral-hue));
-  --raised-fill-active: oklch(0.880 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill-hover: oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill-active: oklch(0.88 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue));
 
   --line: oklch(0.914 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue));
   --line-2: oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue));
   --line-3: oklch(0.772 calc(0.0113 * var(--neutral-chroma)) var(--neutral-hue));
 
-  --text: oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue));
+  --text: oklch(0.21 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue));
   --text-2: oklch(0.416 calc(0.0148 * var(--neutral-chroma)) var(--neutral-hue));
   --text-3: oklch(0.499 calc(0.0142 * var(--neutral-chroma)) var(--neutral-hue));
   --text-disabled: oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue));
 
-  --accent: oklch(0.210 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue));
+  --accent: oklch(0.21 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue));
   --accent-contrast: #fafafa;
 
   --danger: #b91c1c;
@@ -366,64 +380,67 @@
   :root,
   :root[data-scheme],
   [data-accent] {
-    --accent-contrast: oklch(from var(--accent) calc(0.235 + clamp(0, (0.6 - l) * 1000, 1) * 0.75) calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue));
+    --accent-contrast: oklch(
+      from var(--accent) calc(0.235 + clamp(0, (0.6 - l) * 1000, 1) * 0.75)
+        calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue)
+    );
   }
 }
 
 /* The presets: data-accent="blue" on <html>, or on a region. Each is tuned for
    both schemes, with text on it at 4.5:1 and it on the page at 3:1 at least. */
-[data-accent='blue'] {
-  --accent: oklch(0.720 0.148 255);
+[data-accent="blue"] {
+  --accent: oklch(0.72 0.148 255);
 }
 
-:root[data-scheme='light'][data-accent='blue'],
-[data-scheme='light'] [data-accent='blue'] {
-  --accent: oklch(0.550 0.170 255);
+:root[data-scheme="light"][data-accent="blue"],
+[data-scheme="light"] [data-accent="blue"] {
+  --accent: oklch(0.55 0.17 255);
 }
 
-[data-accent='violet'] {
-  --accent: oklch(0.720 0.164 295);
+[data-accent="violet"] {
+  --accent: oklch(0.72 0.164 295);
 }
 
-:root[data-scheme='light'][data-accent='violet'],
-[data-scheme='light'] [data-accent='violet'] {
-  --accent: oklch(0.550 0.170 295);
+:root[data-scheme="light"][data-accent="violet"],
+[data-scheme="light"] [data-accent="violet"] {
+  --accent: oklch(0.55 0.17 295);
 }
 
-[data-accent='teal'] {
-  --accent: oklch(0.720 0.110 190);
+[data-accent="teal"] {
+  --accent: oklch(0.72 0.11 190);
 }
 
-:root[data-scheme='light'][data-accent='teal'],
-[data-scheme='light'] [data-accent='teal'] {
-  --accent: oklch(0.540 0.093 190);
+:root[data-scheme="light"][data-accent="teal"],
+[data-scheme="light"] [data-accent="teal"] {
+  --accent: oklch(0.54 0.093 190);
 }
 
-[data-accent='green'] {
-  --accent: oklch(0.720 0.150 150);
+[data-accent="green"] {
+  --accent: oklch(0.72 0.15 150);
 }
 
-:root[data-scheme='light'][data-accent='green'],
-[data-scheme='light'] [data-accent='green'] {
-  --accent: oklch(0.540 0.149 150);
+:root[data-scheme="light"][data-accent="green"],
+[data-scheme="light"] [data-accent="green"] {
+  --accent: oklch(0.54 0.149 150);
 }
 
-[data-accent='orange'] {
-  --accent: oklch(0.720 0.160 50);
+[data-accent="orange"] {
+  --accent: oklch(0.72 0.16 50);
 }
 
-:root[data-scheme='light'][data-accent='orange'],
-[data-scheme='light'] [data-accent='orange'] {
-  --accent: oklch(0.550 0.145 50);
+:root[data-scheme="light"][data-accent="orange"],
+[data-scheme="light"] [data-accent="orange"] {
+  --accent: oklch(0.55 0.145 50);
 }
 
-[data-accent='rose'] {
-  --accent: oklch(0.720 0.180 10);
+[data-accent="rose"] {
+  --accent: oklch(0.72 0.18 10);
 }
 
-:root[data-scheme='light'][data-accent='rose'],
-[data-scheme='light'] [data-accent='rose'] {
-  --accent: oklch(0.550 0.180 10);
+:root[data-scheme="light"][data-accent="rose"],
+[data-scheme="light"] [data-accent="rose"] {
+  --accent: oklch(0.55 0.18 10);
 }
 
 @media (min-width: 768px) {

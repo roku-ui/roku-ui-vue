@@ -1,5 +1,5 @@
-import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
+import vue from "@vitejs/plugin-vue";
+import { defineConfig } from "vite";
 
 // The library build: one ES entry, nothing bundled in. Components carry no
 // styles of their own (every rule is in packages/css), so this emits no CSS;
@@ -9,14 +9,14 @@ export default defineConfig({
   build: {
     lib: {
       entry: {
-        index: 'src/index.ts',
+        index: "src/index.ts",
       },
-      formats: ['es'],
+      formats: ["es"],
     },
     rollupOptions: {
-      external: ['vue'],
+      external: ["vue"],
     },
     sourcemap: true,
     minify: false,
   },
-})
+});

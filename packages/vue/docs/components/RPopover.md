@@ -12,33 +12,29 @@ use [`RSelect`](RSelect.md).
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RButton, RPopover, RSwitch } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RButton, RPopover, RSwitch } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const artist = ref('')
-const onlyLiked = ref(false)
+const artist = ref("");
+const onlyLiked = ref(false);
 </script>
 
 <template>
   <RPopover label="Filters">
     <template #trigger="{ toggle, attrs }">
-      <RButton icon="i-jannchie-filter" v-bind="attrs" @click="toggle">
-        Filters
-      </RButton>
+      <RButton icon="i-jannchie-filter" v-bind="attrs" @click="toggle"> Filters </RButton>
     </template>
     <template #default="{ close }">
       <div class="grid w-64 gap-3 p-3">
         <label class="field">
           <span class="field__label">Artist</span>
-          <input v-model="artist" class="input" placeholder="Any">
+          <input v-model="artist" class="input" placeholder="Any" />
         </label>
         <div class="flex items-center justify-between gap-3">
           <span>Only liked</span>
           <RSwitch v-model="onlyLiked" label="Only liked" />
         </div>
-        <RButton variant="primary" wide @click="close">
-          Apply
-        </RButton>
+        <RButton variant="primary" wide @click="close"> Apply </RButton>
       </div>
     </template>
   </RPopover>
@@ -70,6 +66,6 @@ const onlyLiked = ref(false)
 
 | Slot | Props | Use |
 | --- | --- | --- |
-| `trigger` | `{ open: boolean; toggle: () => void; attrs: { 'aria-expanded': boolean; 'aria-controls': string; 'aria-haspopup': "dialog"; }; }` | The button that opens the box. Bind `attrs` to it and call `toggle` when it is pressed. |
+| `trigger` | `{ open: boolean; toggle: () => void; attrs: { "aria-expanded": boolean; "aria-controls": string; "aria-haspopup": "dialog"; }; }` | The button that opens the box. Bind `attrs` to it and call `toggle` when it is pressed. |
 | `default` | `{ close: () => void; }` | What the box holds. `close` closes it, e.g. after applying a choice. |
 <!-- api:end -->

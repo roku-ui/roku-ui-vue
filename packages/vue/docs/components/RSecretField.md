@@ -10,24 +10,24 @@ page: the field only says that there is one. Use it instead of an
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RButton, RSecretField } from '@roku-ui/vue'
-import { computed, ref } from 'vue'
+import { RButton, RSecretField } from "@roku-ui/vue";
+import { computed, ref } from "vue";
 
 // The page knows whether a key is kept, never the key.
-const stored = ref(true)
-const key = ref('')
+const stored = ref(true);
+const key = ref("");
 
 const hint = computed(() => {
   if (key.value) {
-    return 'Not saved yet'
+    return "Not saved yet";
   }
-  return stored.value ? 'Kept on this machine' : 'No key yet'
-})
+  return stored.value ? "Kept on this machine" : "No key yet";
+});
 
 function save(): void {
   // Send `key` to the server here; it answers with where the key is kept, not the key.
-  stored.value = true
-  key.value = ''
+  stored.value = true;
+  key.value = "";
 }
 </script>
 
@@ -35,9 +35,7 @@ function save(): void {
   <div class="panel w-full px-4 py-1">
     <div class="form-row">
       <div class="form-row__text">
-        <p class="form-row__label">
-          API key
-        </p>
+        <p class="form-row__label">API key</p>
         <p class="form-row__hint">
           {{ hint }}
         </p>
@@ -52,9 +50,7 @@ function save(): void {
           class="w-64"
           @clear="stored = false"
         />
-        <RButton variant="primary" :disabled="!key" @click="save">
-          Save
-        </RButton>
+        <RButton variant="primary" :disabled="!key" @click="save"> Save </RButton>
       </div>
     </div>
   </div>

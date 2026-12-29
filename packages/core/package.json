@@ -1,10 +1,10 @@
 {
   "name": "@roku-ui/core",
-  "type": "module",
   "version": "0.0.0",
   "private": true,
   "description": "The behaviour of Roku UI, apart from any framework. Not published: the framework packages bundle it.",
   "license": "ISC",
+  "type": "module",
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts"

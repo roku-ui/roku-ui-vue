@@ -1,5 +1,5 @@
-import solid from '@solidjs/vite-plugin'
-import { defineConfig } from 'vite'
+import solid from "@solidjs/vite-plugin";
+import { defineConfig } from "vite";
 
 // The library build: one ES entry with the core in it, and Solid left out. Its
 // JSX is compiled for the browser, which is all the pilot covers.
@@ -8,8 +8,8 @@ export default defineConfig({
   plugins: [solid()],
   build: {
     lib: {
-      entry: { index: 'src/index.ts' },
-      formats: ['es'],
+      entry: { index: "src/index.ts" },
+      formats: ["es"],
     },
     rollupOptions: {
       external: [/^(?:solid-js|@solidjs\/web)(?:$|\/)/],
@@ -17,4 +17,4 @@ export default defineConfig({
     sourcemap: true,
     minify: false,
   },
-})
+});

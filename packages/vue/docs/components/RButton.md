@@ -8,32 +8,24 @@ they share their variants, sizes and states.
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RButton } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RButton } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const shuffle = ref(false)
-const saving = ref(false)
+const shuffle = ref(false);
+const saving = ref(false);
 
 function save(): void {
-  saving.value = true
-  setTimeout(() => (saving.value = false), 1500)
+  saving.value = true;
+  setTimeout(() => (saving.value = false), 1500);
 }
 </script>
 
 <template>
   <!-- With text: the main action, a quiet one, one beside others, one that destroys -->
-  <RButton variant="primary" :loading="saving" @click="save">
-    Save
-  </RButton>
-  <RButton icon="i-jannchie-upload">
-    Import
-  </RButton>
-  <RButton variant="ghost">
-    Cancel
-  </RButton>
-  <RButton variant="danger" size="sm">
-    Delete
-  </RButton>
+  <RButton variant="primary" :loading="saving" @click="save"> Save </RButton>
+  <RButton icon="i-jannchie-upload"> Import </RButton>
+  <RButton variant="ghost"> Cancel </RButton>
+  <RButton variant="danger" size="sm"> Delete </RButton>
 
   <!-- An icon alone: `label` names it -->
   <RButton icon="i-jannchie-refresh" label="Refresh" />

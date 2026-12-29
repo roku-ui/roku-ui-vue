@@ -46,7 +46,7 @@
 }
 
 .toc__link:hover,
-.toc__link[aria-current='location'] {
+.toc__link[aria-current="location"] {
   color: var(--text);
 }
 

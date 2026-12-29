@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { RPagination } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RPagination } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const page = ref(5)
-const short = ref(1)
+const page = ref(5);
+const short = ref(1);
 </script>
 
 <template>

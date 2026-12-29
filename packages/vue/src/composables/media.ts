@@ -1,5 +1,5 @@
-import type { Ref } from 'vue'
-import { getCurrentInstance, onMounted, onScopeDispose, readonly, ref } from 'vue'
+import type { Ref } from "vue";
+import { getCurrentInstance, onMounted, onScopeDispose, readonly, ref } from "vue";
 
 /**
  * Whether a CSS media query matches, kept up to date as the window changes:
@@ -9,21 +9,20 @@ import { getCurrentInstance, onMounted, onScopeDispose, readonly, ref } from 'vu
  * in CSS (`.shell__menu`): it is right from the first paint.
  */
 export function useMediaQuery(query: string): Readonly<Ref<boolean>> {
-  const matches = ref(false)
-  if (globalThis.window === undefined || typeof globalThis.matchMedia !== 'function') {
-    return readonly(matches)
+  const matches = ref(false);
+  if (globalThis.window === undefined || typeof globalThis.matchMedia !== "function") {
+    return readonly(matches);
   }
-  const media = globalThis.matchMedia(query)
+  const media = globalThis.matchMedia(query);
   function update(): void {
-    matches.value = media.matches
+    matches.value = media.matches;
   }
-  media.addEventListener('change', update)
-  onScopeDispose(() => media.removeEventListener('change', update))
+  media.addEventListener("change", update);
+  onScopeDispose(() => media.removeEventListener("change", update));
   if (getCurrentInstance()) {
-    onMounted(update)
+    onMounted(update);
+  } else {
+    update();
   }
-  else {
-    update()
-  }
-  return readonly(matches)
+  return readonly(matches);
 }

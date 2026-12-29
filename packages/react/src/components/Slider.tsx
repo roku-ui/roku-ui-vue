@@ -12,51 +12,87 @@
 //
 // A finger that moves up or down scrolls the page: the value follows only one
 // that moves along the track, or that lifts where it came down.
-import type { SliderOptions, SliderValue } from '@roku-ui/core'
-import type { ComponentPropsWithRef } from 'react'
-import { createSlider, sliderProblems, sliderView } from '@roku-ui/core'
-import { memo, useLayoutEffect, useRef } from 'react'
-import { useAfterRender, useLatest, useOnce } from '../utils/hooks'
-import { cx } from '../utils/icon'
-import { useProblems } from '../utils/problems'
+import type { SliderOptions, SliderValue } from "@roku-ui/core";
+import type { ComponentPropsWithRef } from "react";
+import { createSlider, sliderProblems, sliderView } from "@roku-ui/core";
+import { memo, useLayoutEffect, useRef } from "react";
+import { useAfterRender, useLatest, useOnce } from "../utils/hooks";
+import { cx } from "../utils/icon";
+import { useProblems } from "../utils/problems";
 
 /** A number for a number, a pair for a pair. */
-type Widened<V extends SliderValue> = V extends number ? number : [number, number]
+type Widened<V extends SliderValue> = V extends number ? number : [number, number];
 
-export interface SliderProps<V extends SliderValue = SliderValue> extends SliderOptions, Omit<ComponentPropsWithRef<'div'>, keyof SliderOptions | 'children' | 'defaultValue'> {
+export interface SliderProps<V extends SliderValue = SliderValue>
+  extends
+    SliderOptions,
+    Omit<ComponentPropsWithRef<"div">, keyof SliderOptions | "children" | "defaultValue"> {
   /** The amount, or `[from, to]` for a range. */
-  value: V
+  value: V;
   /** At every step of a change. */
-  onValueChange: (value: Widened<V>) => void
+  onValueChange: (value: Widened<V>) => void;
   /** A change was finished: the drag was let go, or the keys were at rest for a moment. For work too heavy to do at every step of a drag. */
-  onValueCommit?: (value: Widened<V>) => void
+  onValueCommit?: (value: Widened<V>) => void;
 }
 
-function SliderView<V extends SliderValue>({ value, onValueChange, onValueCommit, label, min, max, step, marks, scale, origin, resetTo, format, startLabel, endLabel, disabled, className, ...rest }: SliderProps<V>) {
-  const options = { label, min, max, step, marks, scale, origin, resetTo, format, startLabel, endLabel, disabled }
-  const track = useRef<HTMLDivElement>(null)
-  const thumbs = useRef<Array<HTMLElement | null>>([])
-  const latest = useLatest({ options, value, onValueChange, onValueCommit })
-  const afterRender = useAfterRender()
+function SliderView<V extends SliderValue>({
+  value,
+  onValueChange,
+  onValueCommit,
+  label,
+  min,
+  max,
+  step,
+  marks,
+  scale,
+  origin,
+  resetTo,
+  format,
+  startLabel,
+  endLabel,
+  disabled,
+  className,
+  ...rest
+}: SliderProps<V>) {
+  const options = {
+    label,
+    min,
+    max,
+    step,
+    marks,
+    scale,
+    origin,
+    resetTo,
+    format,
+    startLabel,
+    endLabel,
+    disabled,
+  };
+  const track = useRef<HTMLDivElement>(null);
+  const thumbs = useRef<Array<HTMLElement | null>>([]);
+  const latest = useLatest({ options, value, onValueChange, onValueCommit });
+  const afterRender = useAfterRender();
 
-  const slider = useOnce(() => createSlider({
-    options: () => latest.current.options,
-    value: () => latest.current.value,
-    track: () => track.current,
-    thumb: index => thumbs.current[index],
-    onValueChange: next => latest.current.onValueChange(next as Widened<V>),
-    onValueCommit: next => latest.current.onValueCommit?.(next as Widened<V>),
-    afterRender,
-  }))
-  useLayoutEffect(() => slider.sync(value), [slider, value])
-  useLayoutEffect(() => slider.destroy, [slider])
-  useProblems(() => sliderProblems('Slider', options, value))
+  const slider = useOnce(() =>
+    createSlider({
+      options: () => latest.current.options,
+      value: () => latest.current.value,
+      track: () => track.current,
+      thumb: (index) => thumbs.current[index],
+      onValueChange: (next) => latest.current.onValueChange(next as Widened<V>),
+      onValueCommit: (next) => latest.current.onValueCommit?.(next as Widened<V>),
+      afterRender,
+    }),
+  );
+  useLayoutEffect(() => slider.sync(value), [slider, value]);
+  useLayoutEffect(() => slider.destroy, [slider]);
+  useProblems(() => sliderProblems("Slider", options, value));
 
-  const view = sliderView(options, value)
-  const labelled = view.ticks.filter(tick => tick.label)
+  const view = sliderView(options, value);
+  const labelled = view.ticks.filter((tick) => tick.label);
 
   return (
-    <div {...rest} className={cx('scale', className)} aria-disabled={disabled || undefined}>
+    <div {...rest} className={cx("scale", className)} aria-disabled={disabled || undefined}>
       <div
         ref={track}
         className="scale__track"
@@ -67,14 +103,19 @@ function SliderView<V extends SliderValue>({ value, onValueChange, onValueCommit
         onDoubleClick={slider.reset}
       >
         <span className="scale__fill" style={view.fill} />
-        {view.ticks.map(tick => (
-          <span key={tick.value} className="scale__tick" style={{ left: tick.at }} aria-hidden="true" />
+        {view.ticks.map((tick) => (
+          <span
+            key={tick.value}
+            className="scale__tick"
+            style={{ left: tick.at }}
+            aria-hidden="true"
+          />
         ))}
         {view.thumbs.map((thumb, index) => (
           <span
             key={index}
             ref={(el) => {
-              thumbs.current[index] = el
+              thumbs.current[index] = el;
             }}
             className="scale__thumb"
             role="slider"
@@ -86,20 +127,24 @@ function SliderView<V extends SliderValue>({ value, onValueChange, onValueCommit
             aria-valuenow={thumb.value}
             aria-valuetext={thumb.text}
             aria-disabled={disabled || undefined}
-            onKeyDown={event => slider.onKeydown(event, index)}
+            onKeyDown={(event) => slider.onKeydown(event, index)}
           />
         ))}
       </div>
       {labelled.length > 0 && (
         <div className="scale__marks" aria-hidden="true">
-          {labelled.map(tick => <span key={tick.value} className="scale__mark" style={{ left: tick.at }}>{tick.label}</span>)}
+          {labelled.map((tick) => (
+            <span key={tick.value} className="scale__mark" style={{ left: tick.at }}>
+              {tick.label}
+            </span>
+          ))}
         </div>
       )}
     </div>
-  )
+  );
 }
 
 // Kept as it is while its props are: one that is dragged tells its parent at
 // every step, and the parent often draws a whole panel of them. The cast keeps
 // the type parameter, which memo loses.
-export const Slider = memo(SliderView) as typeof SliderView
+export const Slider = memo(SliderView) as typeof SliderView;

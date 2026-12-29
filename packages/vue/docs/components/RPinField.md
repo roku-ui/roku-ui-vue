@@ -7,24 +7,24 @@ A code of a known length, one box a character: the code of a second factor, a pa
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RPinField } from '@roku-ui/vue'
-import { nextTick, ref, useTemplateRef } from 'vue'
+import { RPinField } from "@roku-ui/vue";
+import { nextTick, ref, useTemplateRef } from "vue";
 
-const code = ref('')
-const wrong = ref(false)
-const checking = ref(false)
-const field = useTemplateRef('field')
+const code = ref("");
+const wrong = ref(false);
+const checking = ref(false);
+const field = useTemplateRef("field");
 
 async function verify(entered: string): Promise<void> {
-  checking.value = true
+  checking.value = true;
   // Ask the server here. In this example the code is 123456.
-  await new Promise(resolve => setTimeout(resolve, 600))
-  checking.value = false
-  wrong.value = entered !== '123456'
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  checking.value = false;
+  wrong.value = entered !== "123456";
   if (wrong.value) {
-    code.value = ''
-    await nextTick()
-    field.value?.focus()
+    code.value = "";
+    await nextTick();
+    field.value?.focus();
   }
 }
 </script>

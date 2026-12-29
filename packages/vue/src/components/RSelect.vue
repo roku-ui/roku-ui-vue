@@ -12,92 +12,102 @@
 // keys move the highlight, Enter / Space choose, Esc closes, a letter jumps to
 // the next option that starts with it. With a filter field the focus is in it:
 // letters and Space are typed there, and Esc empties it and then closes.
-import type { SelectOption } from '@roku-ui/core'
-import type { IconSource } from '../utils/icon'
-import { createSelect, groupStarts } from '@roku-ui/core'
-import { computed, nextTick, ref, useId } from 'vue'
-import { useControlAttrs } from '../utils/attrs'
-import { IconGlyph } from '../utils/icon'
-import { bindListbox } from '../utils/listbox'
-import { useStore } from '../utils/store'
+import type { SelectOption } from "@roku-ui/core";
+import type { IconSource } from "../utils/icon";
+import { createSelect, groupStarts } from "@roku-ui/core";
+import { computed, nextTick, ref, useId } from "vue";
+import { useControlAttrs } from "../utils/attrs";
+import { IconGlyph } from "../utils/icon";
+import { bindListbox } from "../utils/listbox";
+import { useStore } from "../utils/store";
 
-export type { SelectOption } from '@roku-ui/core'
+export type { SelectOption } from "@roku-ui/core";
 
-defineOptions({ inheritAttrs: false })
+defineOptions({ inheritAttrs: false });
 
-const props = withDefaults(defineProps<{
-  /** What can be chosen, in order. */
-  options: readonly SelectOption<T>[]
-  /** What is being chosen, for a screen reader: "Sort by", "Language". */
-  label: string
-  /** Shown on the button when the value matches no option. */
-  placeholder?: string
-  /** Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search models". */
-  searchLabel?: string
-  /** The options are on their way: a spinner in the list, after those that are here. */
-  loading?: boolean
-  /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
-  emptyLabel?: string
-  /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
-  size?: 'sm' | 'md' | 'lg'
-  /** Fills the row and reads like an input: for a form field. */
-  wide?: boolean
-  /** An icon before the value: a class or a component. */
-  icon?: IconSource
-  /** The value is a filter in effect: the button takes the fill of a chosen option. */
-  set?: boolean
-  /** Which edge of the button the list lines up with. */
-  align?: 'start' | 'end'
-  /** It cannot be opened now. */
-  disabled?: boolean
-}>(), {
-  size: 'md',
-  align: 'start',
-})
+const props = withDefaults(
+  defineProps<{
+    /** What can be chosen, in order. */
+    options: readonly SelectOption<T>[];
+    /** What is being chosen, for a screen reader: "Sort by", "Language". */
+    label: string;
+    /** Shown on the button when the value matches no option. */
+    placeholder?: string;
+    /** Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search models". */
+    searchLabel?: string;
+    /** The options are on their way: a spinner in the list, after those that are here. */
+    loading?: boolean;
+    /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
+    emptyLabel?: string;
+    /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
+    size?: "sm" | "md" | "lg";
+    /** Fills the row and reads like an input: for a form field. */
+    wide?: boolean;
+    /** An icon before the value: a class or a component. */
+    icon?: IconSource;
+    /** The value is a filter in effect: the button takes the fill of a chosen option. */
+    set?: boolean;
+    /** Which edge of the button the list lines up with. */
+    align?: "start" | "end";
+    /** It cannot be opened now. */
+    disabled?: boolean;
+  }>(),
+  {
+    size: "md",
+    align: "start",
+  },
+);
 
 const emit = defineEmits<{
   /** The list was opened: the time to load options that are fetched when they are needed. */
-  open: []
-}>()
+  open: [];
+}>();
 
 /** The chosen value. `null` means none is chosen: the placeholder shows. */
-const model = defineModel<T | null>({ required: true })
+const model = defineModel<T | null>({ required: true });
 
 // `class` and `style` size the box; everything else (id, name, aria-*, listeners) is for the button.
-const { box: boxAttrs, control: triggerAttrs } = useControlAttrs()
-const root = ref<HTMLElement>()
-const trigger = ref<HTMLButtonElement>()
-const layer = ref<HTMLElement>()
-const search = ref<HTMLInputElement>()
+const { box: boxAttrs, control: triggerAttrs } = useControlAttrs();
+const root = ref<HTMLElement>();
+const trigger = ref<HTMLButtonElement>();
+const layer = ref<HTMLElement>();
+const search = ref<HTMLInputElement>();
 
 const select = createSelect<T>({
   id: useId(),
   root: () => root.value,
   list: () => layer.value,
   trigger: () => trigger.value,
-  props: () => ({ options: props.options, value: model.value, searchLabel: props.searchLabel, disabled: props.disabled }),
-  onValueChange: value => model.value = value,
+  props: () => ({
+    options: props.options,
+    value: model.value,
+    searchLabel: props.searchLabel,
+    disabled: props.disabled,
+  }),
+  onValueChange: (value) => (model.value = value),
   onOpen() {
-    emit('open')
-    void nextTick(() => search.value?.focus())
+    emit("open");
+    void nextTick(() => search.value?.focus());
   },
-})
-const { choose, ime, onKeydown, setQuery, toggle } = select
+});
+const { choose, ime, onKeydown, setQuery, toggle } = select;
 
-const searchable = computed(() => props.searchLabel !== undefined)
-const query = useStore(select.query)
-const shown = computed(() => select.shown(query.value))
-const current = computed(() => props.options.find(option => option.value === model.value))
-const starts = computed(() => groupStarts(shown.value))
+const searchable = computed(() => props.searchLabel !== undefined);
+const query = useStore(select.query);
+const shown = computed(() => select.shown(query.value));
+const current = computed(() => props.options.find((option) => option.value === model.value));
+const starts = computed(() => groupStarts(shown.value));
 
 const { id, open, active, font, style, optionId, groupId, onFocusout } = bindListbox(select.list, {
   root,
   list: layer,
   count: () => shown.value.length,
   align: () => props.align,
-})
+});
 
-const activeId = computed(() => open.value && active.value !== -1 ? optionId(active.value) : undefined)
+const activeId = computed(() =>
+  open.value && active.value !== -1 ? optionId(active.value) : undefined,
+);
 </script>
 
 <template>
@@ -113,7 +123,12 @@ const activeId = computed(() => open.value && active.value !== -1 ? optionId(act
       ref="trigger"
       type="button"
       class="select-trigger"
-      :class="{ 'is-set': set, 'select-trigger--field': wide, 'select-trigger--sm': size === 'sm', 'select-trigger--lg': size === 'lg' }"
+      :class="{
+        'is-set': set,
+        'select-trigger--field': wide,
+        'select-trigger--sm': size === 'sm',
+        'select-trigger--lg': size === 'lg',
+      }"
       role="combobox"
       aria-haspopup="listbox"
       :aria-expanded="open"
@@ -124,16 +139,9 @@ const activeId = computed(() => open.value && active.value !== -1 ? optionId(act
       @click="toggle"
       @keydown="onKeydown"
     >
-      <IconGlyph
-        v-if="icon"
-        class="select-trigger__icon"
-        :icon="icon"
-      />
+      <IconGlyph v-if="icon" class="select-trigger__icon" :icon="icon" />
       <span class="select-trigger__value">{{ current?.label ?? placeholder ?? model }}</span>
-      <span
-        class="select-trigger__chevron ri ri-chevron-down"
-        aria-hidden="true"
-      />
+      <span class="select-trigger__chevron ri ri-chevron-down" aria-hidden="true" />
     </button>
     <Teleport to="body">
       <Transition name="menu">
@@ -163,7 +171,7 @@ const activeId = computed(() => open.value && active.value !== -1 ? optionId(act
             @keydown="onKeydown"
             @compositionstart="ime.start"
             @compositionend="ime.end"
-          >
+          />
           <!-- mousedown.prevent keeps focus where the keys are read: the button, or the filter field. -->
           <ul
             :id="id"
@@ -174,10 +182,7 @@ const activeId = computed(() => open.value && active.value !== -1 ? optionId(act
             :aria-busy="loading || undefined"
             @mousedown.prevent
           >
-            <template
-              v-for="(option, index) in shown"
-              :key="option.value"
-            >
+            <template v-for="(option, index) in shown" :key="option.value">
               <li
                 v-if="starts[index] === index"
                 :id="groupId(index)"
@@ -197,21 +202,12 @@ const activeId = computed(() => open.value && active.value !== -1 ? optionId(act
                 @pointermove="active = index"
                 @click="choose(option)"
               >
-                <span
-                  v-if="option.description"
-                  class="menu__text"
-                >
+                <span v-if="option.description" class="menu__text">
                   <span class="menu__label">{{ option.label }}</span>
                   <span class="menu__description">{{ option.description }}</span>
                 </span>
-                <span
-                  v-else
-                  class="menu__label"
-                >{{ option.label }}</span>
-                <span
-                  v-if="option.note"
-                  class="menu__note"
-                >{{ option.note }}</span>
+                <span v-else class="menu__label">{{ option.label }}</span>
+                <span v-if="option.note" class="menu__note">{{ option.note }}</span>
                 <span
                   v-if="option.value === model"
                   class="menu__check ri ri-check"
@@ -220,19 +216,10 @@ const activeId = computed(() => open.value && active.value !== -1 ? optionId(act
               </li>
             </template>
           </ul>
-          <p
-            v-if="loading"
-            class="select-list__empty"
-          >
-            <span
-              class="spinner"
-              aria-hidden="true"
-            />
+          <p v-if="loading" class="select-list__empty">
+            <span class="spinner" aria-hidden="true" />
           </p>
-          <p
-            v-else-if="shown.length === 0 && emptyLabel"
-            class="select-list__empty"
-          >
+          <p v-else-if="shown.length === 0 && emptyLabel" class="select-list__empty">
             {{ emptyLabel }}
           </p>
         </div>

@@ -9,13 +9,13 @@ steps in its own way.
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RDatePicker, RTimeField } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RDatePicker, RTimeField } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const day = ref<string | null>('2026-12-18')
-const start = ref<string | null>('09:30')
-const opens = ref<string | null>(null)
-const lap = ref<string | null>('00:04:32')
+const day = ref<string | null>("2026-12-18");
+const start = ref<string | null>("09:30");
+const opens = ref<string | null>(null);
+const lap = ref<string | null>("00:04:32");
 </script>
 
 <template>

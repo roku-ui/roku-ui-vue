@@ -3,31 +3,33 @@
 // WebKit the Enter that commits a word arrives after the composition ended,
 // with it already false. So a key that follows the end closely still counts.
 
-const commitGrace = 100
+const commitGrace = 100;
 
 export interface CompositionGuard {
-  start: () => void
-  end: (event: { timeStamp: number }) => void
-  composing: (event: Pick<KeyboardEvent, 'keyCode' | 'timeStamp'> & { isComposing?: boolean }) => boolean
+  start: () => void;
+  end: (event: { timeStamp: number }) => void;
+  composing: (
+    event: Pick<KeyboardEvent, "keyCode" | "timeStamp"> & { isComposing?: boolean },
+  ) => boolean;
 }
 
 export function createCompositionGuard(): CompositionGuard {
-  let open = false
-  let endedAt: number | undefined
+  let open = false;
+  let endedAt: number | undefined;
   return {
     start() {
-      open = true
-      endedAt = undefined
+      open = true;
+      endedAt = undefined;
     },
     end(event) {
-      open = false
-      endedAt = event.timeStamp
+      open = false;
+      endedAt = event.timeStamp;
     },
     composing(event) {
       if (event.isComposing || event.keyCode === 229 || open) {
-        return true
+        return true;
       }
-      return endedAt !== undefined && event.timeStamp - endedAt <= commitGrace
+      return endedAt !== undefined && event.timeStamp - endedAt <= commitGrace;
     },
-  }
+  };
 }

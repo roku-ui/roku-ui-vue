@@ -1,11 +1,11 @@
-import type { MaybeRefOrGetter } from 'vue'
-import { onScopeDispose, shallowRef, toValue, watch } from 'vue'
+import type { MaybeRefOrGetter } from "vue";
+import { onScopeDispose, shallowRef, toValue, watch } from "vue";
 
 export interface LazyMountOptions {
   /** The element that scrolls the groups. Defaults to the page. */
-  root?: MaybeRefOrGetter<HTMLElement | null | undefined>
+  root?: MaybeRefOrGetter<HTMLElement | null | undefined>;
   /** How far beyond the view a group is mounted ahead, as a CSS margin. Defaults to a screen and more: `1500px 0px`. */
-  margin?: string
+  margin?: string;
 }
 
 /**
@@ -23,88 +23,94 @@ export interface LazyMountOptions {
  * and `mount(key)` before going to a row in a group not mounted yet.
  */
 export function useLazyMount(options: LazyMountOptions = {}) {
-  const mounted = shallowRef(new Set<string | number>())
+  const mounted = shallowRef(new Set<string | number>());
   /** The key of each group drawn now, by its element. */
-  const groups = new Map<Element, string | number>()
+  const groups = new Map<Element, string | number>();
   /** One `:ref` a key, so a render does not hand Vue a new one for every group. */
-  const refs = new Map<string | number, (el: unknown) => void>()
-  let watcher: IntersectionObserver | undefined
+  const refs = new Map<string | number, (el: unknown) => void>();
+  let watcher: IntersectionObserver | undefined;
 
   function mount(...add: Array<string | number>): void {
-    const fresh = add.filter(key => !mounted.value.has(key))
+    const fresh = add.filter((key) => !mounted.value.has(key));
     if (fresh.length > 0) {
-      mounted.value = new Set([...mounted.value, ...fresh])
+      mounted.value = new Set([...mounted.value, ...fresh]);
     }
   }
 
   // Built once the box that scrolls has its ref, which comes after those of the groups in it, and again if it changes.
-  const stop = watch(() => toValue(options.root), (root) => {
-    watcher?.disconnect()
-    watcher = undefined
-    if (typeof IntersectionObserver === 'undefined') {
-      // Nothing to watch with: everything is near.
-      mount(...groups.values())
-      return
-    }
-    watcher = new IntersectionObserver((entries) => {
-      const near = entries.filter(entry => entry.isIntersecting)
-      // Once mounted it stays: there is nothing more to watch.
-      for (const entry of near) {
-        watcher?.unobserve(entry.target)
+  const stop = watch(
+    () => toValue(options.root),
+    (root) => {
+      watcher?.disconnect();
+      watcher = undefined;
+      if (typeof IntersectionObserver === "undefined") {
+        // Nothing to watch with: everything is near.
+        mount(...groups.values());
+        return;
       }
-      mount(...near.map(entry => groups.get(entry.target)!))
-    }, { root: root ?? null, rootMargin: options.margin ?? '1500px 0px' })
-    watchUnmounted()
-  }, { immediate: options.root === undefined, flush: 'post' })
+      watcher = new IntersectionObserver(
+        (entries) => {
+          const near = entries.filter((entry) => entry.isIntersecting);
+          // Once mounted it stays: there is nothing more to watch.
+          for (const entry of near) {
+            watcher?.unobserve(entry.target);
+          }
+          mount(...near.map((entry) => groups.get(entry.target)!));
+        },
+        { root: root ?? null, rootMargin: options.margin ?? "1500px 0px" },
+      );
+      watchUnmounted();
+    },
+    { immediate: options.root === undefined, flush: "post" },
+  );
 
   function watchUnmounted(): void {
     for (const [el, key] of groups) {
       if (!mounted.value.has(key)) {
-        watcher?.observe(el)
+        watcher?.observe(el);
       }
     }
   }
 
   /** The `:ref` of the group with this key: it is mounted once it comes near the view. */
   function observe(key: string | number): (el: unknown) => void {
-    let set = refs.get(key)
+    let set = refs.get(key);
     if (!set) {
-      let current: Element | undefined
+      let current: Element | undefined;
       set = (el: unknown): void => {
         if (current) {
-          groups.delete(current)
-          watcher?.unobserve(current)
-          current = undefined
+          groups.delete(current);
+          watcher?.unobserve(current);
+          current = undefined;
         }
         if (!(el instanceof Element)) {
-          return
+          return;
         }
-        current = el
-        groups.set(el, key)
-        if (typeof IntersectionObserver === 'undefined') {
-          mount(key)
+        current = el;
+        groups.set(el, key);
+        if (typeof IntersectionObserver === "undefined") {
+          mount(key);
+        } else if (!mounted.value.has(key)) {
+          watcher?.observe(el);
         }
-        else if (!mounted.value.has(key)) {
-          watcher?.observe(el)
-        }
-      }
-      refs.set(key, set)
+      };
+      refs.set(key, set);
     }
-    return set
+    return set;
   }
 
   /** Forget what was mounted: for a list replaced by another. */
   function reset(): void {
-    mounted.value = new Set()
+    mounted.value = new Set();
     // The groups drawn now are watched again from nothing.
-    watcher?.disconnect()
-    watchUnmounted()
+    watcher?.disconnect();
+    watchUnmounted();
   }
 
   onScopeDispose(() => {
-    stop()
-    watcher?.disconnect()
-  })
+    stop();
+    watcher?.disconnect();
+  });
 
   return {
     /** Whether the group with this key is mounted: draw its rows only then. */
@@ -115,5 +121,5 @@ export function useLazyMount(options: LazyMountOptions = {}) {
     mount,
     /** Forget what was mounted: for a list replaced by another. */
     reset,
-  }
+  };
 }

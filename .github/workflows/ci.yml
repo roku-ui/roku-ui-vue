@@ -19,8 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      # Both at once.
-      - run: pnpm run '/^(lint|typecheck)$/'
+      # All at once.
+      - run: pnpm run '/^(lint|fmt:check|typecheck)$/'
 
   test:
     runs-on: ubuntu-latest

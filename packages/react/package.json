@@ -1,14 +1,20 @@
 {
   "name": "@roku-ui/react",
-  "type": "module",
   "version": "0.0.0",
   "private": true,
   "description": "Roku UI for React: a pilot of four components, on the stylesheets and the behaviour the Vue package has. Not published yet.",
-  "author": "Jianqi Pan",
   "license": "ISC",
+  "author": "Jianqi Pan",
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -24,31 +30,11 @@
     "./tokens.css": "./dist/tokens.css",
     "./package.json": "./package.json"
   },
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "files": [
-    "dist",
-    "src"
-  ],
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",
     "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/ship.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
-  },
-  "peerDependencies": {
-    "@jannchie/iconify-json": ">=0.21.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "unocss": ">=66.0.0"
-  },
-  "peerDependenciesMeta": {
-    "@jannchie/iconify-json": {
-      "optional": true
-    },
-    "unocss": {
-      "optional": true
-    }
   },
   "devDependencies": {
     "@jannchie/iconify-json": "^0.21.3",
@@ -64,5 +50,19 @@
     "unocss": "^66.6.8",
     "vite": "^8.0.8",
     "vitest": "^4.1.4"
+  },
+  "peerDependencies": {
+    "@jannchie/iconify-json": ">=0.21.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "unocss": ">=66.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@jannchie/iconify-json": {
+      "optional": true
+    },
+    "unocss": {
+      "optional": true
+    }
   }
 }

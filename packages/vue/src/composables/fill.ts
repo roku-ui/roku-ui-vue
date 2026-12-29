@@ -1,11 +1,11 @@
-import type { MaybeRefOrGetter } from 'vue'
-import { computed, nextTick, onScopeDispose, ref, toValue, watch } from 'vue'
+import type { MaybeRefOrGetter } from "vue";
+import { computed, nextTick, onScopeDispose, ref, toValue, watch } from "vue";
 
 export interface ProgressiveFillOptions {
   /** Milliseconds a batch may take, its layout included, before the page is given a frame. Defaults to 8. */
-  budget?: number
+  budget?: number;
   /** Fill from the end: the latest turns first, for a conversation opened at its end. */
-  fromEnd?: boolean
+  fromEnd?: boolean;
 }
 
 /**
@@ -21,73 +21,76 @@ export interface ProgressiveFillOptions {
  * yet. Put `.offscreen` on each item, so what is drawn and out of view costs
  * no layout. Over thousands of items that each stay heavy, use a virtualizer.
  */
-export function useProgressiveFill(count: MaybeRefOrGetter<number>, options: ProgressiveFillOptions = {}) {
-  const budget = options.budget ?? 8
-  const filled = ref(0)
-  const total = computed(() => toValue(count))
+export function useProgressiveFill(
+  count: MaybeRefOrGetter<number>,
+  options: ProgressiveFillOptions = {},
+) {
+  const budget = options.budget ?? 8;
+  const filled = ref(0);
+  const total = computed(() => toValue(count));
   /** A fill that has been replaced stops: each one has its own number. */
-  let run = 0
-  let timer: ReturnType<typeof setTimeout> | undefined
+  let run = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
   function stop(): void {
-    run++
-    clearTimeout(timer)
+    run++;
+    clearTimeout(timer);
   }
 
   function restart(): void {
-    stop()
-    const mine = run
-    filled.value = 0
-    let batch = 2
+    stop();
+    const mine = run;
+    filled.value = 0;
+    let batch = 2;
     const step = async (): Promise<void> => {
       if (mine !== run || filled.value >= total.value) {
-        return
+        return;
       }
-      const began = performance.now()
-      filled.value = Math.min(total.value, filled.value + batch)
-      await nextTick()
+      const began = performance.now();
+      filled.value = Math.min(total.value, filled.value + batch);
+      await nextTick();
       if (mine !== run) {
-        return
+        return;
       }
       // Lay out now, so the batch is charged for its layout too, not only for its render.
-      void document.body.offsetHeight
-      const took = performance.now() - began
-      batch = Math.max(1, Math.round(batch * Math.min(4, budget / Math.max(took, 1))))
-      timer = setTimeout(step)
-    }
-    void step()
+      void document.body.offsetHeight;
+      const took = performance.now() - began;
+      batch = Math.max(1, Math.round(batch * Math.min(4, budget / Math.max(took, 1))));
+      timer = setTimeout(step);
+    };
+    void step();
   }
 
   // A list that grows by one at its end (a message sent) is drawn at once, once it is drawn whole.
   watch(total, (now, before) => {
     if (filled.value >= before || filled.value > now) {
-      filled.value = now
+      filled.value = now;
     }
-  })
+  });
 
   /** Draw at least up to the item at `index`, so the page can go to it. */
   function reveal(index: number): void {
-    const need = options.fromEnd ? total.value - index : index + 1
+    const need = options.fromEnd ? total.value - index : index + 1;
     if (need > filled.value) {
-      filled.value = Math.min(total.value, need)
+      filled.value = Math.min(total.value, need);
     }
   }
 
-  if (typeof document !== 'undefined') {
-    restart()
+  if (typeof document !== "undefined") {
+    restart();
   }
-  onScopeDispose(stop)
+  onScopeDispose(stop);
 
   return {
     /** The first item to draw. */
-    start: computed(() => options.fromEnd ? total.value - filled.value : 0),
+    start: computed(() => (options.fromEnd ? total.value - filled.value : 0)),
     /** One past the last item to draw. */
-    end: computed(() => options.fromEnd ? total.value : filled.value),
+    end: computed(() => (options.fromEnd ? total.value : filled.value)),
     /** Whether every item is drawn. */
     done: computed(() => filled.value >= total.value),
     /** Draw again from nothing: for a list replaced by another. */
     restart,
     /** Draw at least up to the item at an index, so the page can go to it. */
     reveal,
-  }
+  };
 }

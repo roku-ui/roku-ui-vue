@@ -9,11 +9,11 @@ Where the exact time is the point (a log, an invoice), write it out in a `<time>
 <!-- demo:start -->
 ```vue
 <script setup lang="ts">
-import { RTime } from '@roku-ui/vue'
+import { RTime } from "@roku-ui/vue";
 
-const now = Date.now()
-const minute = 60_000
-const day = 24 * 60 * minute
+const now = Date.now();
+const minute = 60_000;
+const day = 24 * 60 * minute;
 </script>
 
 <template>

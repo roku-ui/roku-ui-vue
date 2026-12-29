@@ -1,32 +1,36 @@
 // Renders the toasts shown through `toaster`. Mount it once, near the root of
 // the app. Renders .toast-host and .toast (components.css).
-import type { Toast } from '../toaster'
-import { toastClass } from '@roku-ui/core'
-import { useSyncExternalStore } from 'react'
-import { createPortal } from 'react-dom'
-import { toaster } from '../toaster'
-import { usePresence, useStore } from '../utils/hooks'
-import { cx, IconGlyph } from '../utils/icon'
+import type { Toast } from "../toaster";
+import { toastClass } from "@roku-ui/core";
+import { useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { toaster } from "../toaster";
+import { usePresence, useStore } from "../utils/hooks";
+import { cx, IconGlyph } from "../utils/icon";
 
 export interface ToastHostProps {
   /** Which edge of the window the toasts appear at. */
-  position?: 'top' | 'bottom'
+  position?: "top" | "bottom";
 }
 
 function nothing(): void {}
-const never = (): () => void => nothing
-const idOf = (toast: Toast): number => toast.id
+const never = (): (() => void) => nothing;
+const idOf = (toast: Toast): number => toast.id;
 
-export function ToastHost({ position = 'top' }: ToastHostProps) {
-  const { shown, attach } = usePresence('toast', useStore(toaster.toasts), idOf)
+export function ToastHost({ position = "top" }: ToastHostProps) {
+  const { shown, attach } = usePresence("toast", useStore(toaster.toasts), idOf);
   // A server has no body to put it in; it comes with the first render after hydration.
-  const inPage = useSyncExternalStore(never, () => true, () => false)
+  const inPage = useSyncExternalStore(
+    never,
+    () => true,
+    () => false,
+  );
   if (!inPage) {
-    return null
+    return null;
   }
   return createPortal(
     <div
-      className={cx('toast-host', position === 'bottom' && 'toast-host--bottom')}
+      className={cx("toast-host", position === "bottom" && "toast-host--bottom")}
       role="status"
       aria-live="polite"
       aria-atomic="false"
@@ -34,18 +38,20 @@ export function ToastHost({ position = 'top' }: ToastHostProps) {
       {shown.map(({ key, item: toast }) => (
         <div
           key={key}
-          ref={el => attach(key, el)}
+          ref={(el) => attach(key, el)}
           className={toastClass(toast)}
-          role={toast.tone === 'danger' ? 'alert' : undefined}
+          role={toast.tone === "danger" ? "alert" : undefined}
           onClick={() => toaster.dismiss(toast.id)}
           onPointerEnter={() => toaster.hold(toast.id)}
           onPointerLeave={() => toaster.release(toast.id)}
           onFocus={() => toaster.hold(toast.id)}
           onBlur={() => toaster.release(toast.id)}
         >
-          {toast.loading
-            ? <span className="spinner" aria-hidden="true" />
-            : toast.icon && <IconGlyph icon={toast.icon} className="toast__icon" />}
+          {toast.loading ? (
+            <span className="spinner" aria-hidden="true" />
+          ) : (
+            toast.icon && <IconGlyph icon={toast.icon} className="toast__icon" />
+          )}
           <span className="toast__text">
             <span className="toast__message">{toast.message}</span>
             {toast.description && <span className="toast__description">{toast.description}</span>}
@@ -55,9 +61,9 @@ export function ToastHost({ position = 'top' }: ToastHostProps) {
               type="button"
               className="toast__action"
               onClick={(event) => {
-                event.stopPropagation()
-                toast.action!.onSelect()
-                toaster.dismiss(toast.id)
+                event.stopPropagation();
+                toast.action!.onSelect();
+                toaster.dismiss(toast.id);
               }}
             >
               {toast.action.label}
@@ -67,5 +73,5 @@ export function ToastHost({ position = 'top' }: ToastHostProps) {
       ))}
     </div>,
     document.body,
-  )
+  );
 }

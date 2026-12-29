@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { RTime } from '@roku-ui/vue'
+import { RTime } from "@roku-ui/vue";
 
-const now = Date.now()
-const minute = 60_000
-const day = 24 * 60 * minute
+const now = Date.now();
+const minute = 60_000;
+const day = 24 * 60 * minute;
 </script>
 
 <template>

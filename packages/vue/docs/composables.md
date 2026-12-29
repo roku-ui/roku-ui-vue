@@ -30,7 +30,7 @@ the key once mounted there.
 ## matchParts
 
 ```ts
-matchParts(text: string, query: string): Array<{ text: string, hit: boolean }>
+matchParts(text: string, query: string): Array<{ text: string; hit: boolean }>
 ```
 
 A text cut where a word of the query is found, for showing what matched:
@@ -40,13 +40,13 @@ written: what `matchScore` found by an abbreviation has nothing to mark.
 ```ts
 interface MatchFields {
   /** What it is called. `date picker`, `DatePicker` and `date-picker` are one name. */
-  name: string
+  name: string;
   /** Other words for it, each found as a whole or from its start: an abbreviation, its name in another language. */
-  keywords?: readonly string[]
+  keywords?: readonly string[];
   /** What it belongs to: the album of a track, the component of a prop. It narrows a query (`dialog size`), and finds nothing on its own. */
-  in?: string
+  in?: string;
   /** Running text about it, found last. */
-  text?: string
+  text?: string;
 }
 ```
 
@@ -73,22 +73,22 @@ the first paint, from the same storage key `useScheme` uses:
 `<script>${schemeScript()}</script>`.
 
 ```ts
-type SchemeMode = 'system' | 'light' | 'dark'
+type SchemeMode = "system" | "light" | "dark";
 
-type Scheme = 'light' | 'dark'
+type Scheme = "light" | "dark";
 
 interface SchemeOptions {
   /** localStorage key the choice is kept under. Defaults to `roku:scheme`. */
-  storageKey?: string
+  storageKey?: string;
 }
 
 interface SchemeState {
   /** What the user chose. Assign to change it; `system` follows the device. */
-  mode: Ref<SchemeMode>
+  mode: Ref<SchemeMode>;
   /** What is showing now. */
-  scheme: Ref<Scheme>
+  scheme: Ref<Scheme>;
   /** system -> light -> dark -> system */
-  cycle: () => void
+  cycle: () => void;
 }
 ```
 
@@ -120,9 +120,9 @@ Returns:
 ```ts
 interface AnchoredOptions {
   /** Which edge of the anchor the layer lines up with. Defaults to `start`. */
-  align?: MaybeRefOrGetter<'start' | 'end'>
+  align?: MaybeRefOrGetter<"start" | "end">;
   /** Pixels between the anchor and the layer. Defaults to 4. */
-  gap?: number
+  gap?: number;
 }
 ```
 
@@ -167,29 +167,29 @@ Returns:
 
 ```ts
 interface ConfirmOptions {
-  title: string
-  message?: string
+  title: string;
+  message?: string;
   /** Label of the button that goes ahead. Defaults to <RConfirmHost>'s `confirmLabel`. */
-  confirmLabel?: string
+  confirmLabel?: string;
   /** Label of the button that backs out. Defaults to <RConfirmHost>'s `cancelLabel`. */
-  cancelLabel?: string
+  cancelLabel?: string;
   /** The action destroys something: the confirm button takes the danger tone and focus starts on cancel. */
-  danger?: boolean
+  danger?: boolean;
   /** The work itself, run when it is confirmed: the dialog stays, its button turning, until the promise settles. When it fails the dialog closes and `confirm` rejects with the error. */
-  action?: () => unknown
+  action?: () => unknown;
 }
 
-interface PromptOptions extends Omit<ConfirmOptions, 'danger' | 'action'> {
+interface PromptOptions extends Omit<ConfirmOptions, "danger" | "action"> {
   /** What is asked for, over the field: "Name". */
-  label: string
+  label: string;
   /** What the field starts with, selected. */
-  value?: string
+  value?: string;
   /** Shown while the field is empty. */
-  placeholder?: string
+  placeholder?: string;
   /** The most characters it takes. */
-  maxlength?: number
+  maxlength?: number;
   /** An empty answer is one too. Without it the button waits for some text. */
-  optional?: boolean
+  optional?: boolean;
 }
 ```
 
@@ -211,7 +211,7 @@ Returns:
 ```ts
 interface CopyOptions {
   /** Milliseconds `copied` stays true. Defaults to 1500. */
-  duration?: number
+  duration?: number;
 }
 ```
 
@@ -243,15 +243,19 @@ Returns:
 ```ts
 interface DragSelectOptions {
   /** Selector of the things that can be selected inside the container: `.photo`. */
-  items: string
+  items: string;
   /** Called as the box grows, with the items it touches and the whole box, in the coordinates of the window. The event carries `shiftKey` and `ctrlKey`, for adding to what is selected. */
-  onSelect: (items: HTMLElement[], event: PointerEvent, area: { left: number, top: number, right: number, bottom: number }) => void
+  onSelect: (
+    items: HTMLElement[],
+    event: PointerEvent,
+    area: { left: number; top: number; right: number; bottom: number },
+  ) => void;
   /** Called when the drag begins, before the first `onSelect`: keep what is selected now, to add to it. */
-  onStart?: (event: PointerEvent) => void
+  onStart?: (event: PointerEvent) => void;
   /** Called when the button is let go after a drag. */
-  onEnd?: (event: PointerEvent) => void
+  onEnd?: (event: PointerEvent) => void;
   /** Called when Esc gives the drag up: put back what was selected before it. */
-  onCancel?: () => void
+  onCancel?: () => void;
 }
 ```
 
@@ -274,9 +278,9 @@ own (a drawer, a sheet).
 ```ts
 interface FocusTrapOptions {
   /** Element to focus when the container opens. Defaults to the first focusable inside it. */
-  initialFocus?: () => HTMLElement | null | undefined
+  initialFocus?: () => HTMLElement | null | undefined;
   /** Keep Tab inside the container. Defaults to true. */
-  trap?: boolean
+  trap?: boolean;
 }
 ```
 
@@ -304,11 +308,11 @@ well: a phone has no keys.
 ```ts
 interface HotkeyOptions {
   /** Whether it listens now: a getter or a ref. Defaults to always. */
-  when?: MaybeRefOrGetter<boolean>
+  when?: MaybeRefOrGetter<boolean>;
   /** It also works while a field is being typed in. A key with Ctrl, ⌘ or Alt always does. */
-  inFields?: boolean
+  inFields?: boolean;
   /** It also works while a dialog, menu or popover is open. */
-  inLayers?: boolean
+  inLayers?: boolean;
 }
 ```
 
@@ -350,9 +354,9 @@ Returns:
 ```ts
 interface LazyMountOptions {
   /** The element that scrolls the groups. Defaults to the page. */
-  root?: MaybeRefOrGetter<HTMLElement | null | undefined>
+  root?: MaybeRefOrGetter<HTMLElement | null | undefined>;
   /** How far beyond the view a group is mounted ahead, as a CSS margin. Defaults to a screen and more: `1500px 0px`. */
-  margin?: string
+  margin?: string;
 }
 ```
 
@@ -389,17 +393,17 @@ Returns:
 ```ts
 interface ListCursorOptions {
   /** The keys of the rows the cursor can stand on, in reading order. */
-  keys: () => readonly string[]
+  keys: () => readonly string[];
   /** The id of a row's element: what `aria-activedescendant` names. */
-  idOf: (key: string) => string
+  idOf: (key: string) => string;
   /** Bring the row at an index into view, and so mount it: a virtualizer's `scrollToIndex(index, { align: 'nearest' })`. Defaults to scrolling its element into view. */
-  scrollTo?: (index: number) => void
+  scrollTo?: (index: number) => void;
   /** The first row in view, where a cursor with nowhere to be starts: from a virtualizer's `findItemIndex(scrollOffset)`. Defaults to the first row. */
-  firstInView?: () => number
+  firstInView?: () => number;
   /** How many rows Page Up and Page Down move by. Defaults to 10. */
-  page?: () => number
+  page?: () => number;
   /** Where the cursor goes when its row leaves the list (filtered out, folded away), before the row now in its place. */
-  fallback?: (lost: string) => string | undefined
+  fallback?: (lost: string) => string | undefined;
 }
 ```
 
@@ -436,40 +440,40 @@ Returns:
 
 ```ts
 interface MenuAction {
-  id: string
-  label: string
+  id: string;
+  label: string;
   /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */
-  icon?: IconSource
-  disabled?: boolean
+  icon?: IconSource;
+  disabled?: boolean;
   /** The action destroys something. */
-  danger?: boolean
+  danger?: boolean;
   /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */
-  shortcut?: string
+  shortcut?: string;
   /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */
-  checked?: boolean
+  checked?: boolean;
   /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */
-  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[])
+  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[]);
   /** What the item does. The menu closes first; a returned promise is awaited. */
-  onSelect?: () => unknown
+  onSelect?: () => unknown;
 }
 
 interface MenuDivider {
-  id: string
-  divider: true
+  id: string;
+  divider: true;
 }
 
 interface MenuHeading {
-  id: string
-  heading: string
+  id: string;
+  heading: string;
 }
 
-type MenuItem = MenuAction | MenuDivider | MenuHeading
+type MenuItem = MenuAction | MenuDivider | MenuHeading;
 
 interface MenuRequest {
   /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */
-  x: number
-  y: number
-  items: MenuItem[]
+  x: number;
+  y: number;
+  items: MenuItem[];
 }
 ```
 
@@ -490,7 +494,10 @@ closes when the page is clicked.
 ## useProgressiveFill
 
 ```ts
-useProgressiveFill(count: MaybeRefOrGetter<number>, options: ProgressiveFillOptions = {})
+useProgressiveFill(
+  count: MaybeRefOrGetter<number>,
+  options: ProgressiveFillOptions = {},
+)
 ```
 
 Draws a long list a few items at a time instead of all at once: a session
@@ -516,9 +523,9 @@ Returns:
 ```ts
 interface ProgressiveFillOptions {
   /** Milliseconds a batch may take, its layout included, before the page is given a frame. Defaults to 8. */
-  budget?: number
+  budget?: number;
   /** Fill from the end: the latest turns first, for a conversation opened at its end. */
-  fromEnd?: boolean
+  fromEnd?: boolean;
 }
 ```
 
@@ -546,11 +553,11 @@ Returns:
 ```ts
 interface RovingFocusOptions {
   /** Selector of what the arrows move between. Defaults to the buttons, links and fields in it. */
-  items?: string
+  items?: string;
   /** The arrows that move: Left / Right (`horizontal`, the default), Up / Down (`vertical`), or all four. */
-  orientation?: 'horizontal' | 'vertical' | 'both'
+  orientation?: "horizontal" | "vertical" | "both";
   /** From the last one the arrow goes round to the first. Defaults to true. */
-  loop?: boolean
+  loop?: boolean;
 }
 ```
 
@@ -571,7 +578,10 @@ To avoid a flash of the wrong scheme before the app starts, put
 ## useScrollSpy
 
 ```ts
-useScrollSpy(ids: MaybeRefOrGetter<readonly string[]>, options: ScrollSpyOptions = {})
+useScrollSpy(
+  ids: MaybeRefOrGetter<readonly string[]>,
+  options: ScrollSpyOptions = {},
+)
 ```
 
 Which section of a long page is being read: the last one whose heading has
@@ -588,7 +598,7 @@ Returns:
 ```ts
 interface ScrollSpyOptions {
   /** How far under the top of the box a heading counts as reached, in pixels: the height of a sticky header, and a little. Defaults to 96. */
-  offset?: number
+  offset?: number;
 }
 ```
 
@@ -636,22 +646,25 @@ Returns:
 ```ts
 interface SortableOptions {
   /** Selector of the things that are put in order, inside the container: `.list-row`. */
-  items: string
+  items: string;
   /** Selector of the grip inside an item that drags it: `.sort-handle`. Without one the whole item drags, with a mouse only, since on a touch screen the same gesture scrolls. */
-  handle?: string
+  handle?: string;
   /** Down a column (`y`, the default), along a row (`x`), or in rows that wrap (`grid`): tiles, thumbnails, the cards of a board. */
-  axis?: 'x' | 'y' | 'grid'
+  axis?: "x" | "y" | "grid";
   /** No item can be moved now: while a search narrows the list, whose order is then not the list's. */
-  disabled?: MaybeRefOrGetter<boolean>
+  disabled?: MaybeRefOrGetter<boolean>;
   /** The item at `from` was put at `to`, both counted in the order before the move. Move it in the array the items are drawn from. */
-  onMove: (from: number, to: number) => void
+  onMove: (from: number, to: number) => void;
 }
 ```
 
 ## useStickToBottom
 
 ```ts
-useStickToBottom(target: MaybeRefOrGetter<HTMLElement | null | undefined>, options: StickToBottomOptions = {})
+useStickToBottom(
+  target: MaybeRefOrGetter<HTMLElement | null | undefined>,
+  options: StickToBottomOptions = {},
+)
 ```
 
 Keeps a scrolling box at its end while its content grows: the list of a
@@ -679,9 +692,9 @@ Returns:
 ```ts
 interface StickToBottomOptions {
   /** How near the end, in px, a reader scrolling down is taken to be back at it. Defaults to 48. */
-  slack?: number
+  slack?: number;
   /** How to go to the end, for a list a virtualizer draws: `() => list.scrollToIndex(last, { align: 'end' })`. Defaults to the box's own end. */
-  toEnd?: () => void
+  toEnd?: () => void;
 }
 ```
 
@@ -704,47 +717,50 @@ Returns:
 - `toasts`: The toasts showing now, oldest first.
 
 ```ts
-type ToastTone = 'neutral' | 'success' | 'warning' | 'danger'
+type ToastTone = "neutral" | "success" | "warning" | "danger";
 
 interface ToastAction {
-  label: string
-  onSelect: () => void
+  label: string;
+  onSelect: () => void;
 }
 
 interface ToastOptions {
-  message: string
+  message: string;
   /** A second line under the message: which file, why. */
-  description?: string
+  description?: string;
   /** An icon: a class, e.g. `i-jannchie-check`, or a component. */
-  icon?: IconSource
-  tone?: ToastTone
+  icon?: IconSource;
+  tone?: ToastTone;
   /** Work is under way: a spinner in place of the icon, and it stays until it is dismissed or replaced by a toast with its `key`. */
-  loading?: boolean
+  loading?: boolean;
   /** Toasts with the same key replace each other instead of stacking (a volume level, a save state). */
-  key?: string
+  key?: string;
   /** Milliseconds before it leaves. Defaults to 1800, or 6000 with an action or a description. `Infinity` keeps it until it is dismissed. It waits while the pointer or the focus is on it. */
-  duration?: number
+  duration?: number;
   /** One thing to do about the message: undo, open. */
-  action?: ToastAction
+  action?: ToastAction;
 }
 
 interface Toast {
-  id: number
-  key: string
-  message: string
-  tone: ToastTone
-  duration: number
-  description?: string
-  loading: boolean
-  icon?: IconSource
-  action?: ToastAction
+  id: number;
+  key: string;
+  message: string;
+  tone: ToastTone;
+  duration: number;
+  description?: string;
+  loading: boolean;
+  icon?: IconSource;
+  action?: ToastAction;
 }
 ```
 
 ## useUnsavedGuard
 
 ```ts
-useUnsavedGuard(dirty: MaybeRefOrGetter<boolean>, question: MaybeRefOrGetter<ConfirmOptions>)
+useUnsavedGuard(
+  dirty: MaybeRefOrGetter<boolean>,
+  question: MaybeRefOrGetter<ConfirmOptions>,
+)
 ```
 
 Asks before edits are lost. While `dirty` is true the browser asks before the

@@ -13,30 +13,30 @@
 //   dist/components.css  the classes, in roku              (load before utilities)
 //   dist/tokens.css      tokens + element defaults in roku (load after utilities)
 //   dist/style.css       all of it, for an app with no utility framework
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-const dir = new URL('../src/', import.meta.url)
-const out = new URL('../dist/', import.meta.url)
+const dir = new URL("../src/", import.meta.url);
+const out = new URL("../dist/", import.meta.url);
 
 function read(name) {
-  return readFileSync(new URL(name, dir), 'utf8').replaceAll('\r\n', '\n').trimEnd()
+  return readFileSync(new URL(name, dir), "utf8").replaceAll("\r\n", "\n").trimEnd();
 }
 
 function layer(name, css) {
-  return `@layer ${name} {\n\n${css}\n\n}`
+  return `@layer ${name} {\n\n${css}\n\n}`;
 }
 
 function write(name, parts) {
-  writeFileSync(new URL(name, out), `${parts.join('\n\n')}\n`)
+  writeFileSync(new URL(name, out), `${parts.join("\n\n")}\n`);
 }
 
-const reset = layer('roku.reset', read('reset.css'))
-const components = layer('roku', read('components.css'))
-const tokens = read('tokens.css')
-const base = layer('roku', read('base.css'))
+const reset = layer("roku.reset", read("reset.css"));
+const components = layer("roku", read("components.css"));
+const tokens = read("tokens.css");
+const base = layer("roku", read("base.css"));
 
-mkdirSync(out, { recursive: true })
-write('reset.css', [reset])
-write('components.css', [components])
-write('tokens.css', [tokens, base])
-write('style.css', [reset, components, tokens, base])
+mkdirSync(out, { recursive: true });
+write("reset.css", [reset]);
+write("components.css", [components]);
+write("tokens.css", [tokens, base]);
+write("style.css", [reset, components, tokens, base]);
