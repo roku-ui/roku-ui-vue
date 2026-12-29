@@ -3,3 +3,6 @@ dist
 *.log
 .DS_Store
 *.stackdump
+# Of .claude, only the dev servers are shared; the rest is personal.
+.claude/*
+!.claude/launch.json
