@@ -12,6 +12,18 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["dev"],
       "port": 5199
+    },
+    {
+      "name": "playground-react",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev:react"],
+      "port": 5200
+    },
+    {
+      "name": "playground-solid",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev:solid"],
+      "port": 5201
     }
   ]
 }

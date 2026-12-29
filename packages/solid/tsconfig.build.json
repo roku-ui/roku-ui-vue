@@ -1,0 +1,16 @@
+{
+  "extends": "./tsconfig.json",
+  // The source of the `solid` export, its JSX left as it is: an app compiles it
+  // for where it runs, the browser or a server.
+  "compilerOptions": {
+    "rootDir": "src",
+    // What is built of it: its sources are outside rootDir.
+    "paths": {
+      "@roku-ui/core": ["../core/dist/index.d.ts"]
+    },
+    "declaration": true,
+    "noEmit": false,
+    "outDir": "dist/source"
+  },
+  "include": ["src"]
+}

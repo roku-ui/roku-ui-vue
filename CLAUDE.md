@@ -1,8 +1,8 @@
 # Roku UI
 
 The design language shared by a family of apps, as a Vue 3 package (`@roku-ui/vue`).
-A pnpm workspace: the stylesheets and the shared behaviour are apart from Vue, so
-that packages for other frameworks can be built on the same ones.
+A pnpm workspace: the stylesheets and the shared behaviour are apart from Vue, and pilots
+for React and Solid 2 are built on the same ones.
 Its users are mostly coding agents working in those apps, so what an agent can look up
 and check matters as much as the code.
 
@@ -27,6 +27,10 @@ draws: it asks through `afterRender`.
 `packages/spec/` (`@roku-ui/spec`, not published): the behaviour tests that every framework
 package runs through a driver of its own (`test/behaviour.test.*`). They look only at the DOM.
 
+`packages/react/`, `packages/solid/` (private until they are complete): pilots for React 19
+and Solid 2, of Button, Select, Slider and ToastHost. Their `src/utils/` ties the controllers
+to the framework. `v-model` is `value` + `onValueChange` there, and the names have no `R`.
+
 `packages/vue/` (`@roku-ui/vue`, the published package). `scripts/ship.mjs`, last in the
 build of each framework package, copies what `css` and `core` build into its `dist`, so an app
 installs one package:
@@ -42,6 +46,8 @@ installs one package:
 
 At the root:
 
+- `bench/`: the same work timed in Chrome for each framework package; how to run it is at
+  the top of `run.mjs`. Compare only the columns of one run.
 - `site/`: the documentation site (`pnpm docs:dev`), built with the library. It renders
   `packages/vue/docs/*.md` at build time (`site/markdown.ts`) and serves the same files as Markdown.
   `site/demos/<Name>.vue` is the live example of a component page; `pnpm gen` copies
@@ -54,7 +60,10 @@ At the root:
 - A component exists only where there is behaviour (focus, keyboard, placement, state
   shared across the app). What is only a look is a class.
 - Behaviour that is not tied to a framework goes in `packages/core`, with its test in
-  `packages/spec`; what is left in a component is its markup and the wiring.
+  `packages/spec`; what is left in a component is its markup and the wiring. Each package is
+  written as its framework is, not alike: no ref is read or written while React renders,
+  and Solid props are never destructured.
+- Memoize for speed only what `pnpm bench` shows to matter.
 - A component takes no text of its own: every label is a prop.
 - Props come from one vocabulary: `size` (`sm` | `md` | `lg`), `tone`, `label` (the
   accessible name), `icon` (a class name), `wide`, `disabled`, `v-model`, `v-model:open`.
@@ -72,8 +81,8 @@ At the root:
 
 ## Commands
 
-Run at the root: `pnpm gen`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build`.
-Linting is
+Run at the root: `pnpm gen`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build`,
+`pnpm dev:react`, `pnpm dev:solid`, `pnpm bench` (after a build). Linting is
 oxlint's with its default rules; there is no formatter: keep to the style of the code around.
 
 ## Releasing

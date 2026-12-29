@@ -1,0 +1,13 @@
+{
+  // Apart from the React app: the two have different JSX.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "paths": {
+      "@roku-ui/core": ["../packages/core/src/index.ts"],
+      "@roku-ui/solid": ["../packages/solid/src/index.ts"]
+    }
+  },
+  "include": ["apps/solid.tsx"]
+}
