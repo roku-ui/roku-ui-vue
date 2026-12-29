@@ -6,7 +6,8 @@
   "license": "ISC",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./events": "./src/events.ts"
   },
   "dependencies": {
     "@roku-ui/core": "workspace:*"

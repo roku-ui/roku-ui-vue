@@ -2,6 +2,7 @@
 import type { MockInstance } from "vitest";
 import type { ComponentName, Driver, Props, View } from "./driver";
 import { afterEach, beforeEach, expect, vi } from "vitest";
+import * as events from "./events";
 
 /** Everything that matches. What is on its way out counts as gone: it is only there to be seen leaving. */
 export function all<T extends HTMLElement = HTMLElement>(selector: string): T[] {
@@ -39,6 +40,13 @@ export interface Field extends Mounted {
   /** The values given out, in order. */
   given: unknown[];
   committed: unknown[];
+}
+
+/** Where a component is mounted. */
+function place(): HTMLElement {
+  const root = document.createElement("div");
+  document.body.append(root);
+  return root;
 }
 
 export function usePage(driver: Driver) {
@@ -87,7 +95,7 @@ export function usePage(driver: Driver) {
   ): Promise<Mounted> {
     let view!: View;
     await driver.act(() => {
-      view = driver.mount(component, props, text);
+      view = driver.mount(place(), component, props, text);
     });
     return handle(view);
   }
@@ -105,7 +113,7 @@ export function usePage(driver: Driver) {
     // Not `mount`: the answer to a value is given while it is told, not after.
     let view!: View;
     await driver.act(() => {
-      view = driver.mount(component, {
+      view = driver.mount(place(), component, {
         label: "Field",
         value,
         onValueChange(next: unknown) {
@@ -143,14 +151,11 @@ export function usePage(driver: Driver) {
     name: string,
     init: KeyboardEventInit = {},
   ): Promise<boolean> {
-    const event = new KeyboardEvent("keydown", {
-      key: name,
-      bubbles: true,
-      cancelable: true,
-      ...init,
+    let taken = false;
+    await driver.act(() => {
+      taken = events.press(target, name, init);
     });
-    await driver.act(() => target.dispatchEvent(event));
-    return event.defaultPrevented;
+    return taken;
   }
 
   function point(
@@ -159,22 +164,14 @@ export function usePage(driver: Driver) {
     clientX = 0,
     init: PointerEventInit = {},
   ): Promise<void> {
-    return driver.act(() =>
-      target.dispatchEvent(
-        new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, ...init }),
-      ),
-    );
+    return driver.act(() => events.point(target, type, clientX, init));
   }
 
   const click = (target: HTMLElement): Promise<void> => driver.act(() => target.click());
 
   /** Type a text in place of what a field holds. */
   function type(input: HTMLInputElement, text: string): Promise<void> {
-    return driver.act(() => {
-      // Past the setter a framework puts on the element to know what it wrote itself.
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-    });
+    return driver.act(() => events.type(input, text));
   }
 
   /** Let time go by, with fake timers. */

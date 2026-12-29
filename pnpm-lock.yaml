@@ -41,6 +41,9 @@ importers:
       '@roku-ui/solid':
         specifier: workspace:*
         version: link:../packages/solid
+      '@roku-ui/spec':
+        specifier: workspace:*
+        version: link:../packages/spec
       '@roku-ui/vue':
         specifier: workspace:*
         version: link:../packages/vue

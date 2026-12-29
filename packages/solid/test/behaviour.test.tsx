@@ -11,18 +11,11 @@ const components = { Button, Select, Slider, ToastHost } as unknown as Record<
   Component<Props>
 >;
 
-/** Where a component is mounted. */
-function page(): HTMLElement {
-  const root = document.createElement("div");
-  document.body.append(root);
-  return root;
-}
-
 describeComponents({
-  mount(component, initial, text) {
+  mount(page, component, initial, text) {
     const Tested = dynamic(() => components[component]!, { static: true });
     const [props, setProps] = createSignal(initial);
-    const unmount = render(() => <Tested {...props()}>{text}</Tested>, page());
+    const unmount = render(() => <Tested {...props()}>{text}</Tested>, page);
     return {
       set: (next) => setProps((before) => ({ ...before, ...next })),
       unmount,

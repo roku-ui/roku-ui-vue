@@ -25,15 +25,8 @@ function translate(props: Props): Props {
   );
 }
 
-/** Where a component is mounted. */
-function page(): HTMLElement {
-  const root = document.createElement("div");
-  document.body.append(root);
-  return root;
-}
-
 describeComponents({
-  mount(component, initial, text) {
+  mount(page, component, initial, text) {
     const props = shallowRef(initial);
     const app = createApp(() =>
       h(
@@ -42,7 +35,7 @@ describeComponents({
         text === undefined ? undefined : () => text,
       ),
     );
-    const root = page();
+    const root = page;
     app.mount(root);
     return {
       set(next) {

@@ -1,6 +1,8 @@
 // The work, the same for every app: it drives the page as a person would and
 // stops the clock when the page shows the result, laid out.
 
+import { point, press, type } from "@roku-ui/spec/events";
+
 /** What is on the page. */
 export interface Scene {
   buttons: number;
@@ -79,21 +81,6 @@ async function rest(): Promise<void> {
   await frames(2);
 }
 
-function press(target: Element, key: string): void {
-  target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
-}
-
-function point(target: Element, type: string, clientX: number): void {
-  target.dispatchEvent(
-    new PointerEvent(type, { bubbles: true, cancelable: true, button: 0, clientX, pointerId: 1 }),
-  );
-}
-
-function type(input: HTMLInputElement, text: string): void {
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, text);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
 type Times = Record<string, number>;
 
 async function buttons(app: App): Promise<Times> {
@@ -133,16 +120,16 @@ async function sliders(app: App): Promise<Times> {
   track.releasePointerCapture = () => {};
   const box = track.getBoundingClientRect();
   const at = (value: number): number => box.left + (box.width * value) / 100;
-  point(track, "pointerdown", at(0));
+  point(track, "pointerdown", at(0), { pointerId: 1 });
   await until(() => thumb.ariaValueNow === "0");
   let drag = 0;
   for (let value = 1; value <= 100; value++) {
     drag += await time(
-      () => point(track, "pointermove", at(value)),
+      () => point(track, "pointermove", at(value), { pointerId: 1 }),
       () => thumb.ariaValueNow === String(value),
     );
   }
-  point(track, "pointerup", at(100));
+  point(track, "pointerup", at(100), { pointerId: 1 });
   await rest();
 
   app.set({ sliders: 0, value: 50 });
@@ -206,12 +193,12 @@ async function toasts(app: App): Promise<Times> {
 const works = { buttons, sliders, select, toasts };
 
 declare global {
-  /** One run of the named works, or of all. */
-  var runSuite: (names?: Array<keyof typeof works>) => Promise<Times>;
+  /** One run of the named works. */
+  var runSuite: (names: Array<keyof typeof works>) => Promise<Times>;
 }
 
 export function expose(app: App): void {
-  globalThis.runSuite = async (names = ["buttons", "sliders", "select", "toasts"]) => {
+  globalThis.runSuite = async (names) => {
     const times: Times = {};
     for (const name of names) {
       Object.assign(times, await works[name](app));

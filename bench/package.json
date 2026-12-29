@@ -12,6 +12,7 @@
   "dependencies": {
     "@roku-ui/react": "workspace:*",
     "@roku-ui/solid": "workspace:*",
+    "@roku-ui/spec": "workspace:*",
     "@roku-ui/vue": "workspace:*",
     "@solidjs/web": "^2.0.6",
     "react": "^19.3.1",

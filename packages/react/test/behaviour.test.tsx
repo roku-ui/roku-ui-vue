@@ -14,15 +14,8 @@ const components = { Button, Select, Slider, ToastHost } as unknown as Record<
   ComponentType<Props>
 >;
 
-/** Where a component is mounted. */
-function page(): HTMLElement {
-  const root = document.createElement("div");
-  document.body.append(root);
-  return root;
-}
-
 describeComponents({
-  mount(component, initial, text) {
+  mount(page, component, initial, text) {
     const Component = components[component]!;
     let change!: (next: Props) => void;
     function Parent() {
@@ -32,7 +25,7 @@ describeComponents({
       }, []);
       return <Component {...props}>{text}</Component>;
     }
-    const root = createRoot(page());
+    const root = createRoot(page);
     root.render(
       <StrictMode>
         <Parent />

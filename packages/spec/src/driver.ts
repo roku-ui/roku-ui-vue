@@ -17,8 +17,8 @@ export interface View {
 
 /** What a framework package hands over to be tested. */
 export interface Driver {
-  /** Draw a component in the page, under a parent that can change its props. `text` is what is written in it. */
-  mount: (component: ComponentName, props: Props, text?: string) => View;
+  /** Draw a component in `root`, under a parent that can change its props. `text` is what is written in it. */
+  mount: (root: HTMLElement, component: ComponentName, props: Props, text?: string) => View;
   /** Do something, and wait until all that followed from it is drawn. */
   act: (run: () => void) => Promise<void>;
   toaster: Pick<Toaster, "show" | "dismiss">;
