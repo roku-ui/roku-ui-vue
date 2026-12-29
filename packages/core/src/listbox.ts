@@ -1,7 +1,9 @@
 // The list that drops from a control. What it holds is the control's; how it
 // opens, which option is highlighted and when it closes is this, once.
+import type { AttachOptions } from "./layer";
 import type { Store } from "./store";
-import { controlFont, nextWhere } from "./options";
+import { attachLayer } from "./layer";
+import { controlFont, nextEnabled, revealOption } from "./options";
 import { createStore } from "./store";
 
 type GetElement = () => HTMLElement | null | undefined;
@@ -13,7 +15,7 @@ export interface ListboxState {
   active: number;
   /** The control's font, for the labels of a list drawn away from it. */
   font: Record<string, string> | undefined;
-  /** An option to bring into view with `revealOption` once it is drawn: a new object each time it is asked for. */
+  /** An option to bring into view with `reveal` once it is drawn: a new object each time it is asked for. */
   reveal: { index: number; block?: ScrollLogicalPosition } | undefined;
 }
 
@@ -24,12 +26,8 @@ export interface ListboxOptions {
   root: GetElement;
   /** The list, drawn in the body. */
   list: GetElement;
-  /** How many options the list shows now. */
-  count: () => number;
-  /** Whether the option at an index cannot be chosen. */
-  disabled?: (index: number) => boolean;
-  /** The label of the option at an index, for the letter keys. */
-  label?: (index: number) => string;
+  /** The options the list shows now. `label` is for the letter keys. */
+  rows: () => readonly { label?: string; disabled?: boolean }[];
   /** The option the list starts on, or -1 for the first: the chosen one. With it, options that arrive in an open list are highlighted too. */
   start?: () => number;
   /** The list is open only while this holds as well: while it has something to offer. */
@@ -48,7 +46,7 @@ export interface Listbox {
   isOpen: () => boolean;
   optionId: (index: number) => string;
   groupId: (index: number) => string;
-  /** The id of the highlighted option while the list was asked for: what `aria-activedescendant` names. */
+  /** The id of the highlighted option while the list is open: what `aria-activedescendant` names. */
   activeId: (state: ListboxState) => string | undefined;
   /** Open it, in the control's font. False when it was open already or the control is disabled. */
   show: () => boolean;
@@ -61,8 +59,6 @@ export interface Listbox {
   highlight: (index: number, block?: ScrollLogicalPosition) => void;
   /** Highlight where the list starts: at `start`, or the first option that can be chosen. */
   highlightStart: () => void;
-  /** The next option that can be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
-  next: (from: number, step: 1 | -1) => number;
   /** Move the highlight by `step` from `from`, skipping options that cannot be chosen. */
   move: (from: number, step: 1 | -1) => void;
   /** Up or Down from where the highlight is: from none, Down goes to the first and Up to the last. */
@@ -71,6 +67,10 @@ export interface Listbox {
   typeAhead: (char: string) => void;
   /** The focus left the control and the list: it closes. */
   onFocusout: (event: { relatedTarget: EventTarget | null }) => void;
+  /** Bring the option `state` asks for into view, once it is drawn. */
+  reveal: (request: ListboxState["reveal"]) => void;
+  /** Place the list against the control, and close it at a press outside both, once it is drawn. Returns what lets go of it. */
+  attach: (options: Pick<AttachOptions, "align" | "onPlace">) => () => void;
   /** The number of options changed. To be called by the framework: options that arrive while the list is open are highlighted. */
   countChanged: () => void;
 }
@@ -83,7 +83,6 @@ export function createListbox(options: ListboxOptions): Listbox {
     font: undefined,
     reveal: undefined,
   });
-  const disabled = options.disabled ?? (() => false);
 
   function patch(change: Partial<ListboxState>): void {
     state.set({ ...state.get(), ...change });
@@ -122,17 +121,13 @@ export function createListbox(options: ListboxOptions): Listbox {
     patch({ active: index, reveal: { index, block } });
   }
 
-  function next(from: number, step: 1 | -1): number {
-    return nextWhere(options.count(), disabled, from, step);
-  }
-
   function highlightStart(): void {
     const index = options.start?.() ?? -1;
-    highlight(index === -1 ? next(-1, 1) : index);
+    highlight(index === -1 ? nextEnabled(options.rows(), -1, 1) : index);
   }
 
   function move(from: number, step: 1 | -1): void {
-    const index = next(from, step);
+    const index = nextEnabled(options.rows(), from, step);
     if (index !== -1) {
       highlight(index);
     }
@@ -145,7 +140,8 @@ export function createListbox(options: ListboxOptions): Listbox {
     state,
     isOpen,
     optionId,
-    activeId: ({ wanted, active }) => (wanted && active !== -1 ? optionId(active) : undefined),
+    activeId: ({ wanted, active }) =>
+      wanted && (options.when?.() ?? true) && active !== -1 ? optionId(active) : undefined,
     groupId: (index) => `${id}-group-${index}`,
     show,
     hide,
@@ -153,17 +149,18 @@ export function createListbox(options: ListboxOptions): Listbox {
     setActive,
     highlight,
     highlightStart,
-    next,
     move,
     step(down) {
       const { active } = state.get();
       move(active === -1 && !down ? 0 : active, down ? 1 : -1);
     },
     typeAhead(char) {
-      const count = options.count();
-      for (let at = 1; at <= count; at++) {
-        const index = (state.get().active + at) % count;
-        if (!disabled(index) && options.label?.(index).toLowerCase().startsWith(char)) {
+      const rows = options.rows();
+      const { active } = state.get();
+      for (let at = 1; at <= rows.length; at++) {
+        const index = (active + at) % rows.length;
+        const row = rows[index]!;
+        if (!row.disabled && row.label?.toLowerCase().startsWith(char)) {
           highlight(index);
           return;
         }
@@ -176,6 +173,19 @@ export function createListbox(options: ListboxOptions): Listbox {
         options.onLeave?.();
       }
     },
+    reveal(request) {
+      if (request) {
+        revealOption(optionId(request.index), request.block);
+      }
+    },
+    attach: ({ align, onPlace }) =>
+      attachLayer({
+        anchor: options.root()!,
+        layer: options.list()!,
+        align,
+        onPlace,
+        onOutside: hide,
+      }),
     countChanged() {
       if (options.start && isOpen() && state.get().active === -1) {
         highlightStart();

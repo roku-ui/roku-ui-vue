@@ -1,6 +1,6 @@
 import type { LayerPosition } from "@roku-ui/core";
 import type { MaybeRefOrGetter, Ref } from "vue";
-import { followAnchor, placeLayer, unplaced } from "@roku-ui/core";
+import { followAnchor, placeLayer, samePlace, unplaced } from "@roku-ui/core";
 import { ref, toValue, watch } from "vue";
 
 export interface AnchoredOptions {
@@ -30,10 +30,14 @@ export function useAnchored(
 
   function place(): void {
     if (anchor.value && layer.value) {
-      style.value = placeLayer(anchor.value, layer.value, {
+      const next = placeLayer(anchor.value, layer.value, {
         align: toValue(options.align),
         gap: options.gap,
       });
+      // Another object would draw the whole component again.
+      if (!samePlace(next, style.value)) {
+        style.value = next;
+      }
     }
   }
 

@@ -83,8 +83,6 @@ onMounted(() => {
 onBeforeUnmount(slider.destroy);
 
 const view = computed(() => sliderView(props, model.value));
-/** The marks written under the track. */
-const labelled = computed(() => view.value.ticks.filter((tick) => tick.label));
 </script>
 
 <template>
@@ -123,9 +121,9 @@ const labelled = computed(() => view.value.ticks.filter((tick) => tick.label));
         @keydown="slider.onKeydown($event, index)"
       />
     </div>
-    <div v-if="labelled.length > 0" class="scale__marks" aria-hidden="true">
+    <div v-if="view.labelled.length > 0" class="scale__marks" aria-hidden="true">
       <span
-        v-for="tick in labelled"
+        v-for="tick in view.labelled"
         :key="tick.value"
         class="scale__mark"
         :style="{ left: tick.at }"

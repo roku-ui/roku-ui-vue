@@ -1,6 +1,10 @@
+import type { KeyPress, PointerPress } from "./events";
 import { stepDecimals } from "./numbers";
 
 export type SliderValue = number | [number, number];
+
+/** What a slider gives back: a number for a number, a pair for a pair. */
+export type Widened<V extends SliderValue> = V extends number ? number : [number, number];
 
 export interface SliderMark {
   value: number;
@@ -57,6 +61,8 @@ export interface SliderThumb {
 export interface SliderView {
   fill: { left: string; right: string };
   ticks: SliderTick[];
+  /** The ticks with a label, which is written under the track. */
+  labelled: SliderTick[];
   thumbs: SliderThumb[];
 }
 
@@ -120,12 +126,14 @@ export function sliderView(options: SliderOptions, value: SliderValue): SliderVi
   const [from, to] = range
     ? values.map(place)
     : [place(options.origin ?? min), place(values[0]!)].toSorted((a, b) => a - b);
+  const ticks = (options.marks ?? [])
+    .map((mark) => (typeof mark === "number" ? { value: mark } : mark))
+    .filter((mark) => mark.value >= min && mark.value <= max)
+    .map((mark): SliderTick => ({ ...mark, at: percent(mark.value) }));
   return {
     fill: { left: `${from! * 100}%`, right: `${100 - to! * 100}%` },
-    ticks: (options.marks ?? [])
-      .map((mark) => (typeof mark === "number" ? { value: mark } : mark))
-      .filter((mark) => mark.value >= min && mark.value <= max)
-      .map((mark) => ({ ...mark, at: percent(mark.value) })),
+    ticks,
+    labelled: ticks.filter((tick) => tick.label),
     thumbs: values.map((at, index) => {
       const [low, high] = boundsOf(options, value, index);
       return {
@@ -177,34 +185,12 @@ export interface SliderSetup {
   afterRender: (then: () => void) => void;
 }
 
-/** A pointer press or move, as the DOM or React hands it over. */
-export interface PointerPress {
-  pointerId: number;
-  pointerType: string;
-  button: number;
-  clientX: number;
-  clientY: number;
-  shiftKey: boolean;
-  target: EventTarget | null;
-  preventDefault: () => void;
-}
-
-/** The part of a key press a slider reads. */
-export interface SliderKeyPress {
-  key: string;
-  altKey: boolean;
-  ctrlKey: boolean;
-  metaKey: boolean;
-  shiftKey: boolean;
-  preventDefault: () => void;
-}
-
 export interface Slider {
   onPointerdown: (event: PointerPress) => void;
   onPointermove: (event: PointerPress) => void;
   onPointerup: (event: PointerPress) => void;
   onPointercancel: () => void;
-  onKeydown: (event: SliderKeyPress, index: number) => void;
+  onKeydown: (event: KeyPress, index: number) => void;
   /** Put the usual value back: for a double press. */
   reset: () => void;
   /** To be called with the value when the parent gave another one. */

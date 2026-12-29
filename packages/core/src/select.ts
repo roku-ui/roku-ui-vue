@@ -1,3 +1,4 @@
+import type { KeyPress } from "./events";
 import type { CompositionGuard } from "./ime";
 import type { Listbox, ListboxOptions } from "./listbox";
 import type { Store } from "./store";
@@ -20,12 +21,41 @@ export interface SelectOption<V extends string | number = string> {
   disabled?: boolean;
 }
 
-export interface SelectProps<T extends string | number> {
-  options: readonly SelectOption<T>[];
-  value: T | null;
-  /** Its words, when there is a filter field. */
+/** The props of a select that are about its list. */
+export interface SelectListProps {
+  /** The options are on their way: a spinner in the list, after those that are here. */
+  loading?: boolean;
+  /** Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search models". */
   searchLabel?: string;
+  /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
+  emptyLabel?: string;
+  /** What is being chosen, for a screen reader: "Sort by", "Language". */
+  label: string;
+  /** Which edge of the button the list lines up with. */
+  align?: "start" | "end";
+}
+
+/** The props of a select, where a framework writes `value` and `onValueChange`. */
+export interface SelectOwnProps<T extends string | number, Icon = string> extends SelectListProps {
+  /** What can be chosen, in order. */
+  options: readonly SelectOption<T>[];
+  /** The chosen value. `null` means none is chosen: the placeholder shows. */
+  value: T | null;
+  onValueChange: (value: T) => void;
+  /** Shown on the button when the value matches no option. */
+  placeholder?: string;
+  /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
+  size?: "sm" | "md" | "lg";
+  /** Fills the row and reads like an input: for a form field. */
+  wide?: boolean;
+  /** An icon before the value: a class or a component. */
+  icon?: Icon;
+  /** The value is a filter in effect: the button takes the fill of a chosen option. */
+  set?: boolean;
+  /** It cannot be opened now. */
   disabled?: boolean;
+  /** The list was opened: the time to load options that are fetched when they are needed. */
+  onOpen?: () => void;
 }
 
 export interface SelectSetup<T extends string | number> extends Pick<
@@ -34,24 +64,10 @@ export interface SelectSetup<T extends string | number> extends Pick<
 > {
   trigger: () => HTMLElement | null | undefined;
   /** The props as they are now: read at each event. */
-  props: () => SelectProps<T>;
+  props: () => Pick<SelectOwnProps<T, unknown>, "options" | "value" | "searchLabel" | "disabled">;
   onValueChange: (value: T) => void;
   /** The list was opened. */
   onOpen?: () => void;
-}
-
-/** A key press, as the DOM or React hands it over. */
-export interface KeyPress {
-  key: string;
-  altKey: boolean;
-  ctrlKey: boolean;
-  metaKey: boolean;
-  shiftKey: boolean;
-  keyCode: number;
-  timeStamp: number;
-  isComposing?: boolean;
-  preventDefault: () => void;
-  stopPropagation: () => void;
 }
 
 export interface Select<T extends string | number> {
@@ -89,9 +105,7 @@ export function createSelect<T extends string | number>(setup: SelectSetup<T>): 
     root: setup.root,
     list: setup.list,
     trigger: setup.trigger,
-    count: () => shown().length,
-    disabled: (index) => Boolean(shown()[index]?.disabled),
-    label: (index) => shown()[index]!.label,
+    rows: () => shown(),
     // While a filter is typed, its best match.
     start: () =>
       query.get() ? -1 : shown().findIndex((option) => option.value === setup.props().value),
@@ -125,8 +139,8 @@ export function createSelect<T extends string | number>(setup: SelectSetup<T>): 
 
   /** The keys of an open list, but for Tab and the letters. */
   const keys: Record<string, () => void> = {
-    ArrowDown: () => list.move(list.state.get().active, 1),
-    ArrowUp: () => list.move(Math.max(0, list.state.get().active), -1),
+    ArrowDown: () => list.step(true),
+    ArrowUp: () => list.step(false),
     Home: () => list.move(-1, 1),
     End: () => list.move(shown().length, -1),
     Enter: () => {

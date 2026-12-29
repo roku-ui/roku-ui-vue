@@ -101,6 +101,7 @@ const {
   id,
   open,
   active,
+  activeId,
   font,
   style,
   ime,
@@ -116,9 +117,7 @@ const {
 } = useListbox({
   root,
   list: layer,
-  count: () => shown.value.length,
-  disabled: (index) => Boolean(shown.value[index]?.disabled),
-  label: (index) => shown.value[index]!.label,
+  rows: () => shown.value,
   start: () =>
     query.value
       ? -1
@@ -279,7 +278,7 @@ function onKeydown(event: KeyboardEvent): void {
       :aria-expanded="open"
       :aria-controls="id"
       :aria-label="label"
-      :aria-activedescendant="open && !searchable && active !== -1 ? optionId(active) : undefined"
+      :aria-activedescendant="searchable ? undefined : activeId"
       :disabled="disabled"
       @click="open ? hide() : show()"
       @keydown="onKeydown"
@@ -310,7 +309,7 @@ function onKeydown(event: KeyboardEvent): void {
             aria-expanded="true"
             :aria-controls="id"
             :aria-label="searchLabel"
-            :aria-activedescendant="active === -1 ? undefined : optionId(active)"
+            :aria-activedescendant="activeId"
             :placeholder="searchLabel"
             @keydown="onKeydown"
             @compositionstart="ime.start"

@@ -92,6 +92,7 @@ const {
   wanted,
   open,
   active,
+  activeId,
   font,
   style,
   ime,
@@ -106,8 +107,7 @@ const {
 } = useListbox({
   root,
   list,
-  count: () => shown.value.length,
-  disabled: (index) => Boolean(shown.value[index]?.disabled),
+  rows: () => shown.value,
   // With nothing to offer or to say there is no list: the field is a plain text field.
   when: () => shown.value.length > 0 || props.loading || saysEmpty.value,
   controlDisabled: () => props.disabled,
@@ -200,7 +200,7 @@ function onKeydown(event: KeyboardEvent): void {
       :aria-expanded="open"
       :aria-controls="id"
       :aria-label="label"
-      :aria-activedescendant="open && active !== -1 ? optionId(active) : undefined"
+      :aria-activedescendant="activeId"
       :placeholder="placeholder"
       :disabled="disabled"
       @click="show"

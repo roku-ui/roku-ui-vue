@@ -12,14 +12,11 @@
 //
 // A finger that moves up or down scrolls the page: the value follows only one
 // that moves along the track, or that lifts where it came down.
-import type { SliderOptions, SliderValue } from "@roku-ui/core";
+import type { SliderOptions, SliderValue, Widened } from "@roku-ui/core";
 import type { ComponentProps } from "@solidjs/web";
 import { createSlider, sliderProblems, sliderView } from "@roku-ui/core";
 import { createEffect, createMemo, For, omit, onSettled, Show } from "solid-js";
 import { afterRender, createProblemWarnings } from "../utils/primitives";
-
-/** A number for a number, a pair for a pair. */
-type Widened<V extends SliderValue> = V extends number ? number : [number, number];
 
 export interface SliderProps<V extends SliderValue = SliderValue>
   extends SliderOptions, Omit<ComponentProps<"div">, keyof SliderOptions | "children"> {
@@ -71,7 +68,6 @@ export function Slider<V extends SliderValue>(props: SliderProps<V>) {
   createProblemWarnings(() => sliderProblems("Slider", props, props.value));
 
   const view = createMemo(() => sliderView(props, props.value));
-  const labelled = () => view().ticks.filter((tick) => tick.label);
   const disabled = () => (props.disabled ? "true" : undefined);
 
   return (
@@ -112,9 +108,9 @@ export function Slider<V extends SliderValue>(props: SliderProps<V>) {
           )}
         </For>
       </div>
-      <Show when={labelled().length > 0}>
+      <Show when={view().labelled.length > 0}>
         <div class="scale__marks" aria-hidden="true">
-          <For each={labelled()} keyed={false}>
+          <For each={view().labelled} keyed={false}>
             {(tick) => (
               <span class="scale__mark" style={{ left: tick().at }}>
                 {tick().label}

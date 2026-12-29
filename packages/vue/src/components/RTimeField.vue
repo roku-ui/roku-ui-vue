@@ -169,6 +169,7 @@ const {
   id,
   open,
   active,
+  activeId,
   font,
   style,
   ime,
@@ -180,7 +181,7 @@ const {
 } = useListbox({
   root,
   list,
-  count: () => times.value.length,
+  rows: () => times.value,
   when: () => times.value.length > 0,
   controlDisabled: () => props.disabled,
   onLeave: () => settle(),
@@ -308,7 +309,7 @@ function onKeydown(event: KeyboardEvent): void {
       :aria-expanded="open"
       :aria-controls="id"
       :aria-label="label"
-      :aria-activedescendant="open && active !== -1 ? optionId(active) : undefined"
+      :aria-activedescendant="activeId"
       :value="draft"
       :placeholder="placeholder"
       :disabled="disabled"

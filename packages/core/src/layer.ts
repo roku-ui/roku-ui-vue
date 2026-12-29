@@ -80,13 +80,23 @@ export function placeLayer(
   };
 }
 
+export function samePlace(a: LayerPosition, b: LayerPosition): boolean {
+  return a.left === b.left && a.top === b.top && a.minWidth === b.minWidth;
+}
+
 /** Calls `place` now, while the page scrolls, and when the window or either element changes size. Returns what stops it. */
 export function followAnchor(
   anchor: HTMLElement,
   layer: HTMLElement,
   place: () => void,
 ): () => void {
-  window.addEventListener("scroll", place, true);
+  function onScroll({ target }: Event): void {
+    // What scrolls inside the layer does not move it.
+    if (!(target instanceof Node && layer.contains(target))) {
+      place();
+    }
+  }
+  window.addEventListener("scroll", onScroll, true);
   window.addEventListener("resize", place);
   // A filtered list, a card whose content arrives, a field that grows with its tags.
   const observer = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(place);
@@ -94,7 +104,7 @@ export function followAnchor(
   observer?.observe(layer);
   place();
   return () => {
-    window.removeEventListener("scroll", place, true);
+    window.removeEventListener("scroll", onScroll, true);
     window.removeEventListener("resize", place);
     observer?.disconnect();
   };
@@ -103,8 +113,7 @@ export function followAnchor(
 export interface AttachOptions {
   anchor: HTMLElement;
   layer: HTMLElement;
-  /** Read at each placing. */
-  place?: () => PlaceOptions;
+  align?: PlaceOptions["align"];
   /** Each time it goes elsewhere. It starts at `unplaced`. */
   onPlace: (position: LayerPosition) => void;
   onOutside: () => void;
@@ -114,14 +123,14 @@ export interface AttachOptions {
 export function attachLayer({
   anchor,
   layer,
-  place,
+  align,
   onPlace,
   onOutside,
 }: AttachOptions): () => void {
   let last = unplaced;
   function follow(): void {
-    const next = placeLayer(anchor, layer, place?.());
-    if (next.left !== last.left || next.top !== last.top || next.minWidth !== last.minWidth) {
+    const next = placeLayer(anchor, layer, { align });
+    if (!samePlace(next, last)) {
       last = next;
       onPlace(next);
     }

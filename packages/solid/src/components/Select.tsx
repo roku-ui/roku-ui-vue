@@ -13,10 +13,9 @@
 //
 // `class` and `style` size the box; everything else (`id`, `name`,
 // `aria-*`, `ref`, listeners) is for the button.
-import type { SelectOption } from "@roku-ui/core";
+import type { SelectOwnProps } from "@roku-ui/core";
 import type { ComponentProps } from "@solidjs/web";
 import type { IconSource } from "../utils/icon";
-import type { ListLabels } from "./SelectList";
 import { createSelect } from "@roku-ui/core";
 import { Portal } from "@solidjs/web";
 import { createEffect, createMemo, createUniqueId, omit, Show, untrack } from "solid-js";
@@ -27,30 +26,10 @@ import { SelectList } from "./SelectList";
 
 export type { SelectOption } from "@roku-ui/core";
 
-interface OwnProps<T extends string | number> extends ListLabels {
-  /** What can be chosen, in order. */
-  options: readonly SelectOption<T>[];
-  /** The chosen value. `null` means none is chosen: the placeholder shows. */
-  value: T | null;
-  onValueChange: (value: T) => void;
-  /** Shown on the button when the value matches no option. */
-  placeholder?: string;
-  /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
-  size?: "sm" | "md" | "lg";
-  /** Fills the row and reads like an input: for a form field. */
-  wide?: boolean;
-  /** An icon before the value: a class or a component. */
-  icon?: IconSource;
-  /** The value is a filter in effect: the button takes the fill of a chosen option. */
-  set?: boolean;
-  /** It cannot be opened now. */
-  disabled?: boolean;
-  /** The list was opened: the time to load options that are fetched when they are needed. */
-  onOpen?: () => void;
-}
-
 export interface SelectProps<T extends string | number = string>
-  extends OwnProps<T>, Omit<ComponentProps<"button">, keyof OwnProps<T> | "children" | "type"> {}
+  extends
+    SelectOwnProps<T, IconSource>,
+    Omit<ComponentProps<"button">, keyof SelectOwnProps<T> | "children" | "type"> {}
 
 export function Select<T extends string | number>(props: SelectProps<T>) {
   const rest = omit(
@@ -98,6 +77,13 @@ export function Select<T extends string | number>(props: SelectProps<T>) {
     () => (open() ? ["list"] : []),
     (key) => key,
   );
+
+  createEffect(layers, (drawn) => {
+    // Not to keep a long list that is gone.
+    if (drawn.length === 0) {
+      layer = undefined;
+    }
+  });
 
   const shown = createMemo(() => select.shown(query()));
   const count = createMemo(() => shown().length);
@@ -164,7 +150,6 @@ export function Select<T extends string | number>(props: SelectProps<T>) {
             state={state()}
             query={query()}
             shown={shown()}
-            anchor={root}
             ref={(el) => {
               layer = el;
               attach("list", el);

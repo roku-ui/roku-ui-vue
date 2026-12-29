@@ -12,16 +12,13 @@
 //
 // A finger that moves up or down scrolls the page: the value follows only one
 // that moves along the track, or that lifts where it came down.
-import type { SliderOptions, SliderValue } from "@roku-ui/core";
+import type { SliderOptions, SliderValue, Widened } from "@roku-ui/core";
 import type { ComponentPropsWithRef } from "react";
 import { createSlider, sliderProblems, sliderView } from "@roku-ui/core";
 import { memo, useLayoutEffect, useRef } from "react";
 import { useAfterRender, useLatest, useOnce } from "../utils/hooks";
 import { cx } from "../utils/icon";
 import { useProblems } from "../utils/problems";
-
-/** A number for a number, a pair for a pair. */
-type Widened<V extends SliderValue> = V extends number ? number : [number, number];
 
 export interface SliderProps<V extends SliderValue = SliderValue>
   extends
@@ -89,7 +86,6 @@ function SliderView<V extends SliderValue>({
   useProblems(() => sliderProblems("Slider", options, value));
 
   const view = sliderView(options, value);
-  const labelled = view.ticks.filter((tick) => tick.label);
 
   return (
     <div {...rest} className={cx("scale", className)} aria-disabled={disabled || undefined}>
@@ -131,9 +127,9 @@ function SliderView<V extends SliderValue>({
           />
         ))}
       </div>
-      {labelled.length > 0 && (
+      {view.labelled.length > 0 && (
         <div className="scale__marks" aria-hidden="true">
-          {labelled.map((tick) => (
+          {view.labelled.map((tick) => (
             <span key={tick.value} className="scale__mark" style={{ left: tick.at }}>
               {tick.label}
             </span>

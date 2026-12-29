@@ -1,42 +1,36 @@
 // The list of a <Select>, for as long as it is on the page: it is still there
 // while it leaves.
-import type { LayerPosition, Presence, Select, SelectOption } from "@roku-ui/core";
+import type {
+  LayerPosition,
+  ListboxState,
+  Presence,
+  Select,
+  SelectListProps,
+  SelectOption,
+} from "@roku-ui/core";
 import type { RefObject } from "react";
-import { attachLayer, groupStarts, revealOption, unplaced } from "@roku-ui/core";
+import { groupStarts, unplaced } from "@roku-ui/core";
 import { Fragment, useCallback, useLayoutEffect, useRef, useState } from "react";
-import { useMergedRef, useStore } from "../utils/hooks";
+import { useMergedRef } from "../utils/hooks";
 import { cx } from "../utils/icon";
 
-/** The props of a <Select> that are about its list. */
-export interface ListLabels {
-  /** The options are on their way: a spinner in the list, after those that are here. */
-  loading?: boolean;
-  /** Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search models". */
-  searchLabel?: string;
-  /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
-  emptyLabel?: string;
-  /** What is being chosen, for a screen reader: "Sort by", "Language". */
-  label: string;
-  /** Which edge of the button the list lines up with. */
-  align?: "start" | "end";
-}
-
-interface SelectListProps<T extends string | number> extends ListLabels {
+interface Props<T extends string | number> extends SelectListProps {
   select: Select<T>;
+  state: ListboxState;
+  query: string;
   /** The options the filter leaves. */
   shown: readonly SelectOption<T>[];
   value: T | null;
-  /** What the list is placed against. */
-  root: RefObject<HTMLElement | null>;
   layer: RefObject<HTMLDivElement | null>;
   attach: Presence<string>["attach"];
 }
 
 export function SelectList<T extends string | number>({
   select,
+  state,
+  query,
   shown,
   value,
-  root,
   layer,
   attach,
   label,
@@ -44,10 +38,8 @@ export function SelectList<T extends string | number>({
   loading,
   emptyLabel,
   align,
-}: SelectListProps<T>) {
+}: Props<T>) {
   const { list } = select;
-  const state = useStore(list.state);
-  const query = useStore(select.query);
   const { wanted: open, active, font, reveal } = state;
   const search = useRef<HTMLInputElement>(null);
   const present = useCallback((el: HTMLElement | null) => attach("list", el), [attach]);
@@ -56,25 +48,15 @@ export function SelectList<T extends string | number>({
 
   useLayoutEffect(() => {
     if (open) {
-      return attachLayer({
-        anchor: root.current!,
-        layer: layer.current!,
-        place: () => ({ align }),
-        onPlace: setPosition,
-        onOutside: list.hide,
-      });
+      return list.attach({ align, onPlace: setPosition });
     }
-  }, [open, align, list, root, layer]);
+  }, [open, align, list]);
   useLayoutEffect(() => {
     if (open) {
       search.current?.focus();
     }
   }, [open]);
-  useLayoutEffect(() => {
-    if (reveal) {
-      revealOption(list.optionId(reveal.index), reveal.block);
-    }
-  }, [list, reveal]);
+  useLayoutEffect(() => list.reveal(reveal), [list, reveal]);
 
   const starts = groupStarts(shown);
 

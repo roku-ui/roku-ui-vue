@@ -13,10 +13,9 @@
 //
 // `className` and `style` size the box; everything else (`id`, `name`,
 // `aria-*`, `ref`, listeners) is for the button.
-import type { SelectOption } from "@roku-ui/core";
+import type { SelectOwnProps } from "@roku-ui/core";
 import type { ComponentPropsWithRef } from "react";
 import type { IconSource } from "../utils/icon";
-import type { ListLabels } from "./SelectList";
 import { createSelect, filterOptions } from "@roku-ui/core";
 import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
@@ -26,32 +25,10 @@ import { SelectList } from "./SelectList";
 
 export type { SelectOption } from "@roku-ui/core";
 
-interface OwnProps<T extends string | number> extends ListLabels {
-  /** What can be chosen, in order. */
-  options: readonly SelectOption<T>[];
-  /** The chosen value. `null` means none is chosen: the placeholder shows. */
-  value: T | null;
-  onValueChange: (value: T) => void;
-  /** Shown on the button when the value matches no option. */
-  placeholder?: string;
-  /** `sm` fits a narrow place: a sidebar, the heading row of a card; `lg` a form that stands alone. */
-  size?: "sm" | "md" | "lg";
-  /** Fills the row and reads like an input: for a form field. */
-  wide?: boolean;
-  /** An icon before the value: a class or a component. */
-  icon?: IconSource;
-  /** The value is a filter in effect: the button takes the fill of a chosen option. */
-  set?: boolean;
-  /** It cannot be opened now. */
-  disabled?: boolean;
-  /** The list was opened: the time to load options that are fetched when they are needed. */
-  onOpen?: () => void;
-}
-
 export interface SelectProps<T extends string | number = string>
   extends
-    OwnProps<T>,
-    Omit<ComponentPropsWithRef<"button">, keyof OwnProps<T> | "children" | "type"> {}
+    SelectOwnProps<T, IconSource>,
+    Omit<ComponentPropsWithRef<"button">, keyof SelectOwnProps<T> | "children" | "type"> {}
 
 /** The one layer there is while the list is open, and none while it is not. */
 const opened = ["list"] as const;
@@ -155,7 +132,8 @@ export function Select<T extends string | number>({
             select={select}
             shown={shown}
             value={value}
-            root={root}
+            state={state}
+            query={query}
             layer={layer}
             attach={attach}
             label={label}

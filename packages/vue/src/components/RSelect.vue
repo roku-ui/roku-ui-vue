@@ -98,15 +98,14 @@ const shown = computed(() => select.shown(query.value));
 const current = computed(() => props.options.find((option) => option.value === model.value));
 const starts = computed(() => groupStarts(shown.value));
 
-const { id, open, active, font, style, optionId, groupId, onFocusout } = bindListbox(select.list, {
-  root,
-  list: layer,
-  count: () => shown.value.length,
-  align: () => props.align,
-});
-
-const activeId = computed(() =>
-  open.value && active.value !== -1 ? optionId(active.value) : undefined,
+const { id, open, active, activeId, font, style, optionId, groupId, onFocusout } = bindListbox(
+  select.list,
+  {
+    root,
+    list: layer,
+    rows: () => shown.value,
+    align: () => props.align,
+  },
 );
 </script>
 

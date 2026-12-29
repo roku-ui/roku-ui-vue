@@ -63,13 +63,14 @@ const shown = computed(() => {
   );
 });
 
-const { id, open, active, font, style, ime, optionId, show, hide, step, onFocusout } = useListbox({
-  root,
-  list,
-  count: () => shown.value.length,
-  when: () => !full.value && shown.value.length > 0,
-  onLeave: () => commit(),
-});
+const { id, open, active, activeId, font, style, ime, optionId, show, hide, step, onFocusout } =
+  useListbox({
+    root,
+    list,
+    rows: () => shown.value.map((label) => ({ label })),
+    when: () => !full.value && shown.value.length > 0,
+    onLeave: () => commit(),
+  });
 
 watch(text, () => {
   invalid.value = false;
@@ -250,7 +251,7 @@ function onBoxDown(event: MouseEvent): void {
       :aria-autocomplete="options?.length ? 'list' : undefined"
       :aria-expanded="options?.length ? open : undefined"
       :aria-controls="options?.length ? id : undefined"
-      :aria-activedescendant="open && active !== -1 ? optionId(active) : undefined"
+      :aria-activedescendant="activeId"
       :aria-label="label"
       :aria-invalid="invalid || (inputAttrs['aria-invalid'] as boolean | undefined)"
       :placeholder="model.length === 0 ? placeholder : undefined"

@@ -1,37 +1,26 @@
 // The list of a <Select>, for as long as it is on the page: it is still there
 // while it leaves.
-import type { LayerPosition, ListboxState, Select, SelectOption } from "@roku-ui/core";
-import { attachLayer, groupStarts, revealOption, unplaced } from "@roku-ui/core";
+import type {
+  LayerPosition,
+  ListboxState,
+  Select,
+  SelectListProps,
+  SelectOption,
+} from "@roku-ui/core";
+import { groupStarts, unplaced } from "@roku-ui/core";
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 
-/** The props of a <Select> that are about its list. */
-export interface ListLabels {
-  /** The options are on their way: a spinner in the list, after those that are here. */
-  loading?: boolean;
-  /** Puts a field over the list that narrows it to the options containing what is typed. Its accessible name and placeholder, in the user's language: "Search models". */
-  searchLabel?: string;
-  /** Shown in place of the list when the filter matches nothing, in the user's language: "No match". */
-  emptyLabel?: string;
-  /** What is being chosen, for a screen reader: "Sort by", "Language". */
-  label: string;
-  /** Which edge of the button the list lines up with. */
-  align?: "start" | "end";
-}
-
-interface SelectListProps<T extends string | number> extends ListLabels {
+interface Props<T extends string | number> extends SelectListProps {
   select: Select<T>;
   state: ListboxState;
   query: string;
   /** The options the filter leaves. */
   shown: readonly SelectOption<T>[];
   value: T | null;
-  /** What the list is placed against. */
-  anchor: HTMLElement;
   ref: (el: HTMLDivElement) => void;
 }
 
-export function SelectList<T extends string | number>(props: SelectListProps<T>) {
-  let layer!: HTMLDivElement;
+export function SelectList<T extends string | number>(props: Props<T>) {
   let search: HTMLInputElement | undefined;
   const [position, setPosition] = createSignal<LayerPosition>(unplaced);
   const starts = createMemo(() => groupStarts(props.shown));
@@ -39,40 +28,22 @@ export function SelectList<T extends string | number>(props: SelectListProps<T>)
   const reveal = createMemo(() => props.state.reveal);
 
   createEffect(
-    () => ({
-      open: open(),
-      align: props.align,
-      anchor: props.anchor,
-      onOutside: props.select.list.hide,
-    }),
-    ({ open, align, anchor, onOutside }) => {
+    () => ({ open: open(), align: props.align, list: props.select.list }),
+    ({ open, align, list }) => {
       if (open) {
         search?.focus();
-        return attachLayer({
-          anchor,
-          layer,
-          place: () => ({ align }),
-          onPlace: setPosition,
-          onOutside,
-        });
+        return list.attach({ align, onPlace: setPosition });
       }
     },
   );
   createEffect(
-    () => ({ option: reveal(), optionId: props.select.list.optionId }),
-    ({ option, optionId }) => {
-      if (option) {
-        revealOption(optionId(option.index), option.block);
-      }
-    },
+    () => ({ request: reveal(), list: props.select.list }),
+    ({ request, list }) => list.reveal(request),
   );
 
   return (
     <div
-      ref={(el) => {
-        layer = el;
-        props.ref(el);
-      }}
+      ref={props.ref}
       class="popover floating select-list"
       style={{ left: position().left, top: position().top, "min-width": position().minWidth }}
       onFocusOut={(event) => props.select.list.onFocusout(event)}

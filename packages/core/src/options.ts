@@ -31,29 +31,20 @@ export function filterOptions<
     : options;
 }
 
-/** The next index of `count` that `disabled` lets be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
-export function nextWhere(
-  count: number,
-  disabled: (index: number) => boolean,
-  from: number,
-  step: 1 | -1,
-): number {
-  for (let tries = 0, index = from; tries < count; tries++) {
-    index = (index + step + count) % count;
-    if (!disabled(index)) {
-      return index;
-    }
-  }
-  return -1;
-}
-
 /** The next option that can be chosen from `from`, going by `step` and round the ends; -1 when there is none. */
 export function nextEnabled(
   options: readonly { disabled?: boolean }[],
   from: number,
   step: 1 | -1,
 ): number {
-  return nextWhere(options.length, (index) => Boolean(options[index]?.disabled), from, step);
+  const count = options.length;
+  for (let tries = 0, index = from; tries < count; tries++) {
+    index = (index + step + count) % count;
+    if (!options[index]!.disabled) {
+      return index;
+    }
+  }
+  return -1;
 }
 
 /** Scroll the option with this id into view, and the heading of its group with it when it is the first under one. */
