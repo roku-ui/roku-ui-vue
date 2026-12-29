@@ -19,7 +19,7 @@
     "test": "pnpm --filter \"./packages/*\" test",
     "smoke": "pnpm --filter @roku-ui/vue smoke",
     "bench": "pnpm --filter @roku-ui/bench bench",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check"

@@ -84,7 +84,8 @@ At the root:
 Run at the root: `pnpm gen`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build`,
 `pnpm dev:react`, `pnpm dev:solid`, `pnpm bench` (after a build). Formatting is
 oxfmt's with its defaults (`pnpm fmt`), apart from what `pnpm gen` writes. Linting is oxlint's
-default rules.
+default rules with those of each framework (`oxlint.config.ts` at the root, in
+`packages/react` and in `packages/solid`); a warning fails CI.
 
 ## Releasing
 

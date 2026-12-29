@@ -43,6 +43,7 @@
     "@roku-ui/spec": "workspace:*",
     "@solidjs/vite-plugin": "^3.0.1",
     "@solidjs/web": "^2.0.6",
+    "eslint-plugin-solid": "^0.20.1",
     "happy-dom": "^20.0.0",
     "solid-js": "^2.0.6",
     "typescript": "^6.0.3",

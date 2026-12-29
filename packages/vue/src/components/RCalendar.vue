@@ -127,7 +127,7 @@ const spanEnd = computed(() => monthEnd(view.value === "days" ? cursor.value : m
 /** The two ends to draw: the range chosen, or the one being chosen. */
 const ends = computed<DateRange | undefined>(() => {
   if (props.mode !== "range") {
-    return;
+    return undefined;
   }
   if (pending.value) {
     const other = unitOf(pointed.value ?? pending.value);
