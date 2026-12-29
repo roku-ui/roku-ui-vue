@@ -15,4 +15,4 @@ export type ToastOptions = CoreToastOptions<IconSource>;
  * component: `toaster.show('Saved')`. Mount one <ToastHost /> in the app to
  * render them. At most three show at once.
  */
-export const toaster: CoreToaster<IconSource> = createToaster<IconSource>();
+export const toaster: CoreToaster<IconSource> = /* @__PURE__ */ createToaster<IconSource>();

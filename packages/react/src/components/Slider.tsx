@@ -143,4 +143,4 @@ function SliderView<V extends SliderValue>({
 // Kept as it is while its props are: one that is dragged tells its parent at
 // every step, and the parent often draws a whole panel of them. The cast keeps
 // the type parameter, which memo loses.
-export const Slider = memo(SliderView) as typeof SliderView;
+export const Slider = /* @__PURE__ */ memo(SliderView) as typeof SliderView;
