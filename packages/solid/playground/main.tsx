@@ -3,7 +3,7 @@ import { createSignal } from "solid-js";
 import { Button, Select, Slider, toaster, ToastHost } from "../src";
 import "../../css/dev/roku.css";
 import "../../css/dev/roku-tokens.css";
-import "./page.css";
+import "../../css/dev/pilot.css";
 
 const sorts = [
   { value: "recent", label: "Recently added" },

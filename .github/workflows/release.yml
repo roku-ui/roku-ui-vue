@@ -31,9 +31,7 @@ jobs:
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@latest
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm fmt:check
-      - run: pnpm typecheck
+      - run: pnpm run '/^(lint|fmt:check|typecheck)$/'
       - name: Publish
         working-directory: packages/vue
         run: |
