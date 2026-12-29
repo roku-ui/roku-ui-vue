@@ -1,7 +1,9 @@
 import type { Ref } from 'vue'
-import { onScopeDispose, ref, watch } from 'vue'
+import { countLayer, listenOutside, openLayers } from '@roku-ui/core'
+import { onScopeDispose, watch } from 'vue'
+import { useStore } from '../utils/store'
 
-const count = ref(0)
+const count = useStore(openLayers)
 
 /**
  * Whether a dialog, menu, select or popover is open anywhere. A page-level
@@ -17,13 +19,10 @@ export function hasOpenLayer(): boolean {
  * `hasOpenLayer()` knows about it. The library's own layers already do this.
  */
 export function useLayer(open: Ref<boolean>): void {
-  let counted = false
+  let stop: (() => void) | undefined
   function set(on: boolean): void {
-    if (on === counted) {
-      return
-    }
-    counted = on
-    count.value += on ? 1 : -1
+    stop?.()
+    stop = on ? countLayer() : undefined
   }
   watch(open, set, { immediate: true })
   onScopeDispose(() => set(false))
@@ -39,23 +38,10 @@ export function useOutsidePress(
   inside: () => Array<HTMLElement | null | undefined>,
   onOutside: () => void,
 ): void {
-  function handle(event: PointerEvent): void {
-    const target = event.target as Node | null
-    if (inside().some(el => el?.contains(target))) {
-      return
-    }
-    onOutside()
-  }
+  let stop: (() => void) | undefined
   function listen(on: boolean): void {
-    if (typeof document === 'undefined') {
-      return
-    }
-    if (on) {
-      document.addEventListener('pointerdown', handle, true)
-    }
-    else {
-      document.removeEventListener('pointerdown', handle, true)
-    }
+    stop?.()
+    stop = on && typeof document !== 'undefined' ? listenOutside(inside, onOutside) : undefined
   }
   watch(open, listen, { immediate: true })
   onScopeDispose(() => listen(false))

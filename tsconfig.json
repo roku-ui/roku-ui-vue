@@ -17,6 +17,9 @@
     "skipLibCheck": true
   },
   "include": [
+    "packages/core/src",
+    "packages/core/test",
+    "packages/spec/src",
     "packages/css/src",
     "packages/css/*.ts",
     "packages/vue/src",

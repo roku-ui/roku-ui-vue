@@ -1,0 +1,21 @@
+{
+  "name": "@roku-ui/core",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The behaviour of Roku UI, apart from any framework. Not published: the framework packages bundle it.",
+  "license": "ISC",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run --environment happy-dom"
+  },
+  "devDependencies": {
+    "happy-dom": "^20.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.4"
+  }
+}

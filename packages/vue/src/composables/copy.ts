@@ -1,4 +1,6 @@
-import { onScopeDispose, ref } from 'vue'
+import { createCopier } from '@roku-ui/core'
+import { onScopeDispose } from 'vue'
+import { useStore } from '../utils/store'
 
 export interface CopyOptions {
   /** Milliseconds `copied` stays true. Defaults to 1500. */
@@ -11,25 +13,10 @@ export interface CopyOptions {
  * for a row or a menu item that copies.
  */
 export function useCopy(options: CopyOptions = {}) {
-  const copied = ref(false)
-  let timer: ReturnType<typeof setTimeout> | undefined
-
-  async function copy(text: string): Promise<boolean> {
-    try {
-      await navigator.clipboard.writeText(text)
-    }
-    catch {
-      return false
-    }
-    copied.value = true
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      copied.value = false
-    }, options.duration ?? 1500)
-    return true
-  }
-
-  onScopeDispose(() => clearTimeout(timer))
+  const copier = createCopier(options.duration)
+  const copied = useStore(copier.copied)
+  const { copy } = copier
+  onScopeDispose(copier.destroy)
 
   return {
     /** True for a moment after a copy went through. */

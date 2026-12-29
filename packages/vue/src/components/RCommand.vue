@@ -12,13 +12,12 @@
 // move through the list, Enter chooses, Esc closes. What was typed is kept,
 // and selected when it opens again.
 import type { IconSource } from '../utils/icon'
+import { createCompositionGuard, groupStarts, nextEnabled, revealOption } from '@roku-ui/core'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { matchParts, matchScore } from '../composables/match'
 import { vTooltip } from '../composables/tooltip'
 import { IconGlyph } from '../utils/icon'
-import { createCompositionGuard } from '../utils/ime'
 import { useModal } from '../utils/modal'
-import { groupStarts, nextEnabled, revealOption } from '../utils/options'
 
 export interface CommandItem {
   /** What tells it from the others. */

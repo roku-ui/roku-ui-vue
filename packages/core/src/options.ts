@@ -58,7 +58,7 @@ export function revealOption(id: string, block: ScrollLogicalPosition = 'nearest
  * the control: without this a monospace field would offer its values in the
  * body font.
  */
-export function controlFont(root: HTMLElement | undefined): Record<string, string> | undefined {
+export function controlFont(root: HTMLElement | null | undefined): Record<string, string> | undefined {
   const control = root?.querySelector('input, button')
   const font = control ? getComputedStyle(control).fontFamily : ''
   return font ? { '--menu-font': font } : undefined

@@ -4,12 +4,12 @@
 // way. It guards the keys of an input method, so the Enter that picks a word
 // in Chinese or Japanese does not send. Renders .composer (components.css).
 import type { IconSource } from '../utils/icon'
+import { createCompositionGuard } from '@roku-ui/core'
 import { useTemplateRef } from 'vue'
 import { useAutosize } from '../composables/autosize'
 import { vTooltip } from '../composables/tooltip'
 import { useControlAttrs } from '../utils/attrs'
 import { IconGlyph } from '../utils/icon'
-import { createCompositionGuard } from '../utils/ime'
 
 defineOptions({ inheritAttrs: false })
 

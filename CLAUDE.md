@@ -1,8 +1,8 @@
 # Roku UI
 
 The design language shared by a family of apps, as a Vue 3 package (`@roku-ui/vue`).
-A pnpm workspace: the stylesheets are apart from Vue, so that packages for other
-frameworks can be built on the same ones.
+A pnpm workspace: the stylesheets and the shared behaviour are apart from Vue, so
+that packages for other frameworks can be built on the same ones.
 Its users are mostly coding agents working in those apps, so what an agent can look up
 and check matters as much as the code.
 
@@ -18,8 +18,18 @@ and check matters as much as the code.
   layers with `@import … layer()`.
 - `src/uno.ts`: the optional UnoCSS preset.
 
-`packages/vue/` (`@roku-ui/vue`, the published package; its build copies what
-`packages/css` builds into its own `dist`, so an app installs one package):
+`packages/core/` (`@roku-ui/core`, not published, knows no framework): the behaviour the
+framework packages share. A controller (`createSelect`, `createSlider`, …) is given functions
+that read the current props and elements, holds its state in a `Store`, and returns event
+handlers. It never touches the DOM when it is made, and never assumes when a framework
+draws: it asks through `afterRender`.
+
+`packages/spec/` (`@roku-ui/spec`, not published): the behaviour tests that every framework
+package runs through a driver of its own (`test/behaviour.test.*`). They look only at the DOM.
+
+`packages/vue/` (`@roku-ui/vue`, the published package). `scripts/ship.mjs`, last in the
+build of each framework package, copies what `css` and `core` build into its `dist`, so an app
+installs one package:
 
 - `src/components/R*.vue`: components. They have no `<style>`: all rules are in
   `components.css`, so the classes work without the components.
@@ -43,6 +53,8 @@ At the root:
 
 - A component exists only where there is behaviour (focus, keyboard, placement, state
   shared across the app). What is only a look is a class.
+- Behaviour that is not tied to a framework goes in `packages/core`, with its test in
+  `packages/spec`; what is left in a component is its markup and the wiring.
 - A component takes no text of its own: every label is a prop.
 - Props come from one vocabulary: `size` (`sm` | `md` | `lg`), `tone`, `label` (the
   accessible name), `icon` (a class name), `wide`, `disabled`, `v-model`, `v-model:open`.
@@ -60,7 +72,8 @@ At the root:
 
 ## Commands
 
-Run at the root: `pnpm gen`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build`. Linting is
+Run at the root: `pnpm gen`, `pnpm typecheck`, `pnpm test`, `pnpm lint`, `pnpm build`.
+Linting is
 oxlint's with its default rules; there is no formatter: keep to the style of the code around.
 
 ## Releasing

@@ -10,10 +10,10 @@
 // the arrow keys open the list and move the highlight, Enter takes the
 // highlighted value, Esc closes. Nothing is highlighted until an arrow key is
 // pressed, so Enter on typed text keeps the text.
+import { groupStarts } from '@roku-ui/core'
 import { computed, ref } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
 import { useListbox } from '../utils/listbox'
-import { groupStarts } from '../utils/options'
 
 export interface ComboboxOption {
   /** What is put in the field when it is chosen. */

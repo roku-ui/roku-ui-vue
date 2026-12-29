@@ -4,9 +4,9 @@
 // root of the app. The library carries no text of its own, so the two default
 // button labels are given here, in the user's language.
 import type { ActiveConfirm } from '../composables/confirm'
+import { createCompositionGuard } from '@roku-ui/core'
 import { computed, shallowRef, watch } from 'vue'
 import { needsText, useConfirm } from '../composables/confirm'
-import { createCompositionGuard } from '../utils/ime'
 import RDialog from './RDialog.vue'
 
 defineProps<{

@@ -1,5 +1,5 @@
+import { revealOption } from '@roku-ui/core'
 import { computed, nextTick, ref, watch } from 'vue'
-import { revealOption } from '../utils/options'
 
 function drawn(id: string): boolean {
   return document.querySelector(`#${CSS.escape(id)}`) !== null

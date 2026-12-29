@@ -7,8 +7,8 @@ const commitGrace = 100
 
 export interface CompositionGuard {
   start: () => void
-  end: (event: Event) => void
-  composing: (event: KeyboardEvent) => boolean
+  end: (event: { timeStamp: number }) => void
+  composing: (event: Pick<KeyboardEvent, 'keyCode' | 'timeStamp'> & { isComposing?: boolean }) => boolean
 }
 
 export function createCompositionGuard(): CompositionGuard {

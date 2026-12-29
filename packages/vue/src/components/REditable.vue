@@ -6,8 +6,8 @@
 //
 // It takes the type around it, so a heading wraps it: <h1><REditable …/></h1>.
 // Call `edit()` on its ref to start from elsewhere, such as "Rename" in a menu.
+import { createCompositionGuard } from '@roku-ui/core'
 import { nextTick, ref } from 'vue'
-import { createCompositionGuard } from '../utils/ime'
 
 const props = defineProps<{
   /** What the text is, for a screen reader: "Title", "Name". */

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Renders the toasts shown through useToast(). Mount it once, near the root
 // of the app. Renders .toast-host and .toast (components.css).
+import { toastClass } from '@roku-ui/core'
 import { useToast } from '../composables/toast'
 import { IconGlyph } from '../utils/icon'
 
@@ -27,8 +28,7 @@ const { toasts, dismiss, hold, release } = useToast()
         <div
           v-for="toast in toasts"
           :key="toast.id"
-          class="toast"
-          :class="[{ 'toast--tall': toast.description }, toast.tone === 'neutral' ? undefined : `toast--${toast.tone}`]"
+          :class="toastClass(toast)"
           :role="toast.tone === 'danger' ? 'alert' : undefined"
           @click="dismiss(toast.id)"
           @pointerenter="hold(toast.id)"

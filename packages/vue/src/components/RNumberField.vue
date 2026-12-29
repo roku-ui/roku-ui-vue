@@ -7,9 +7,9 @@
 // The value is a number, or `null` while the field is empty. A figure outside
 // `min` and `max` is brought back to them when the field is left. Up / Down
 // step, with Shift ten steps at a time; Page Up / Page Down do the same.
+import { stepDecimals } from '@roku-ui/core'
 import { computed, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
-import { stepDecimals } from '../utils/numbers'
 
 defineOptions({ inheritAttrs: false })
 

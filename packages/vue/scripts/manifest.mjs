@@ -14,7 +14,7 @@
 //   node scripts/manifest.mjs --check   exit 1 if a file on disk is out of date
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { createChecker } from 'vue-component-meta'
+import { createCheckerByJson } from 'vue-component-meta'
 
 const root = new URL('../', import.meta.url)
 const check = process.argv.includes('--check')
@@ -290,7 +290,7 @@ function unionType(type, source, name) {
 }
 
 function readComponents() {
-  const checker = createChecker(path('tsconfig.build.json'), { forceUseTs: true, noDeclarations: true })
+  const checker = createCheckerByJson(path('.'), { extends: '../../tsconfig.json', include: ['src'] }, { forceUseTs: true, noDeclarations: true })
   const files = readdirSync(path('src/components')).filter(file => file.endsWith('.vue')).sort()
   return files.map((file) => {
     const meta = checker.getComponentMeta(path(`src/components/${file}`))
@@ -355,8 +355,19 @@ function returned(lines, from) {
   return members
 }
 
-/** The exported type declarations of a file, as written. */
+/**
+ * The exported type declarations of a file, as written. One it takes from the
+ * core (`export type { ToastTone } from '@roku-ui/core'`, or `export type Toast =
+ * CoreToast<IconSource>`) is listed as the core writes it.
+ */
 function declarations(source, names) {
+  const taken = new Set([
+    ...[...source.matchAll(/^export type \{([^}]+)\} from '@roku-ui\/core'/gm)].flatMap(match => match[1].split(',').map(name => name.trim())),
+    ...[...source.matchAll(/^export type (\w+) = Core\1\b/gm)].map(match => match[1]),
+  ])
+  if (taken.size > 0) {
+    return declarations(coreTypes(), new Set([...taken].filter(name => names.has(name))))
+  }
   const found = []
   for (const match of source.matchAll(/^export (?:interface (\w+) [^\n]*\{\n[\s\S]*?\n\}|type (\w+) = [^\n]+)$/gm)) {
     if (names.has(match[1] ?? match[2])) {
@@ -364,6 +375,11 @@ function declarations(source, names) {
     }
   }
   return found.join('\n\n')
+}
+
+/** The sources of the core, with `Icon` as what it is here. */
+function coreTypes() {
+  return readdirSync(path('../core/src')).sort().map(file => read(`../core/src/${file}`)).join('\n').replaceAll('<Icon = string>', '').replaceAll(/\bIcon\b/g, 'IconSource')
 }
 
 function exportedFrom(kind) {

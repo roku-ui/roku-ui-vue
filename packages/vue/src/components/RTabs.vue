@@ -11,9 +11,9 @@
 // Keyboard follows the WAI-ARIA tabs: the list is one Tab stop (the chosen
 // tab), the arrow keys move and choose, Home / End go to the ends.
 import type { IconSource } from '../utils/icon'
+import { nextEnabled } from '@roku-ui/core'
 import { computed, ref, useId } from 'vue'
 import { IconGlyph } from '../utils/icon'
-import { nextEnabled } from '../utils/options'
 
 export interface TabOption<V extends string = string> {
   value: V

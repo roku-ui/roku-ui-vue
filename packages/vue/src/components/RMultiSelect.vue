@@ -16,11 +16,11 @@
 // starts with it.
 import type { IconSource } from '../utils/icon'
 import type { SelectOption } from './RSelect.vue'
+import { filterOptions, groupStarts } from '@roku-ui/core'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
 import { IconGlyph } from '../utils/icon'
 import { useListbox } from '../utils/listbox'
-import { filterOptions, groupStarts } from '../utils/options'
 
 defineOptions({ inheritAttrs: false })
 

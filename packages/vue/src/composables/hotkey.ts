@@ -1,7 +1,7 @@
 import type { MaybeRefOrGetter } from 'vue'
+import { createCompositionGuard } from '@roku-ui/core'
 import { onScopeDispose, toValue } from 'vue'
 import { takesText } from '../utils/fields'
-import { createCompositionGuard } from '../utils/ime'
 import { hasOpenLayer } from './layers'
 
 export interface HotkeyOptions {

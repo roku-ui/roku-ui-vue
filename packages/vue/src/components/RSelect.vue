@@ -12,26 +12,16 @@
 // keys move the highlight, Enter / Space choose, Esc closes, a letter jumps to
 // the next option that starts with it. With a filter field the focus is in it:
 // letters and Space are typed there, and Esc empties it and then closes.
+import type { SelectOption } from '@roku-ui/core'
 import type { IconSource } from '../utils/icon'
-import { computed, nextTick, ref, watch } from 'vue'
+import { createSelect, groupStarts } from '@roku-ui/core'
+import { computed, nextTick, ref, useId } from 'vue'
 import { useControlAttrs } from '../utils/attrs'
 import { IconGlyph } from '../utils/icon'
-import { useListbox } from '../utils/listbox'
-import { filterOptions, groupStarts } from '../utils/options'
+import { bindListbox } from '../utils/listbox'
+import { useStore } from '../utils/store'
 
-export interface SelectOption<V extends string | number = string> {
-  value: V
-  label: string
-  /** A quiet note after the label. */
-  note?: string
-  /** A line under the label that says what choosing it means. For options whose names do not say it; a fact beside the name is a `note`. */
-  description?: string
-  /** The heading it stands under: neighbours naming the same group share one. */
-  group?: string
-  /** Other words a filter field finds it by, which are not shown: the id of a model, the code of a currency. */
-  keywords?: readonly string[]
-  disabled?: boolean
-}
+export type { SelectOption } from '@roku-ui/core'
 
 defineOptions({ inheritAttrs: false })
 
@@ -79,120 +69,35 @@ const root = ref<HTMLElement>()
 const trigger = ref<HTMLButtonElement>()
 const layer = ref<HTMLElement>()
 const search = ref<HTMLInputElement>()
-const query = ref('')
+
+const select = createSelect<T>({
+  id: useId(),
+  root: () => root.value,
+  list: () => layer.value,
+  trigger: () => trigger.value,
+  props: () => ({ options: props.options, value: model.value, searchLabel: props.searchLabel, disabled: props.disabled }),
+  onValueChange: value => model.value = value,
+  onOpen() {
+    emit('open')
+    void nextTick(() => search.value?.focus())
+  },
+})
+const { choose, ime, onKeydown, setQuery, toggle } = select
 
 const searchable = computed(() => props.searchLabel !== undefined)
-const shown = computed(() => filterOptions(props.options, query.value))
+const query = useStore(select.query)
+const shown = computed(() => select.shown(query.value))
 const current = computed(() => props.options.find(option => option.value === model.value))
 const starts = computed(() => groupStarts(shown.value))
 
-const { id, open, active, font, style, ime, optionId, groupId, show: drop, hide, highlightStart, move, typeAhead, onFocusout } = useListbox({
+const { id, open, active, font, style, optionId, groupId, onFocusout } = bindListbox(select.list, {
   root,
   list: layer,
   count: () => shown.value.length,
-  disabled: index => Boolean(shown.value[index]?.disabled),
-  label: index => shown.value[index]!.label,
-  // While a filter is typed, its best match.
-  start: () => query.value ? -1 : shown.value.findIndex(option => option.value === model.value),
   align: () => props.align,
-  controlDisabled: () => props.disabled,
-  trigger,
 })
 
 const activeId = computed(() => open.value && active.value !== -1 ? optionId(active.value) : undefined)
-
-// What was highlighted may be gone: start again from the first match.
-watch(query, highlightStart)
-function show(): void {
-  if (!drop()) {
-    return
-  }
-  emit('open')
-  query.value = ''
-  highlightStart()
-  if (searchable.value) {
-    void nextTick(() => search.value?.focus())
-  }
-}
-
-function choose(option: SelectOption<T>): void {
-  if (option.disabled) {
-    return
-  }
-  model.value = option.value
-  hide()
-}
-
-/** The keys of the button, or of the filter field when there is one. */
-function onKeydown(event: KeyboardEvent): void {
-  if (ime.composing(event)) {
-    return
-  }
-  if (!open.value) {
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault()
-      show()
-    }
-    return
-  }
-  // In the field these are its own: Space is typed, Home and End move the caret.
-  if (searchable.value && [' ', 'Home', 'End'].includes(event.key)) {
-    return
-  }
-  switch (event.key) {
-    case 'ArrowDown': {
-      event.preventDefault()
-      move(active.value, 1)
-      break
-    }
-    case 'ArrowUp': {
-      event.preventDefault()
-      move(Math.max(0, active.value), -1)
-      break
-    }
-    case 'Home': {
-      event.preventDefault()
-      move(-1, 1)
-      break
-    }
-    case 'End': {
-      event.preventDefault()
-      move(shown.value.length, -1)
-      break
-    }
-    case 'Enter':
-    case ' ': {
-      // The button's own click would close and reopen the list.
-      event.preventDefault()
-      const option = shown.value[active.value]
-      if (option) {
-        choose(option)
-      }
-      break
-    }
-    case 'Escape': {
-      event.preventDefault()
-      event.stopPropagation()
-      if (query.value) {
-        query.value = ''
-      }
-      else {
-        hide()
-      }
-      break
-    }
-    case 'Tab': {
-      // The list is at the end of <body>: go on from the button instead.
-      hide()
-      break
-    }
-    default: {
-      if (!searchable.value && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        typeAhead(event.key.toLowerCase())
-      }
-    }
-  }
-}
 </script>
 
 <template>
@@ -216,7 +121,7 @@ function onKeydown(event: KeyboardEvent): void {
       :aria-label="label"
       :aria-activedescendant="searchable ? undefined : activeId"
       :disabled="disabled"
-      @click="open ? hide() : show()"
+      @click="toggle"
       @keydown="onKeydown"
     >
       <IconGlyph
@@ -242,7 +147,7 @@ function onKeydown(event: KeyboardEvent): void {
           <input
             v-if="searchable"
             ref="search"
-            v-model="query"
+            :value="query"
             class="input input--sm select-list__search"
             type="text"
             role="combobox"
@@ -254,6 +159,7 @@ function onKeydown(event: KeyboardEvent): void {
             :aria-label="searchLabel"
             :aria-activedescendant="activeId"
             :placeholder="searchLabel"
+            @input="setQuery(($event.target as HTMLInputElement).value)"
             @keydown="onKeydown"
             @compositionstart="ime.start"
             @compositionend="ime.end"

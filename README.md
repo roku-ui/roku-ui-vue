@@ -17,6 +17,8 @@ How to use it is in the [README of the Vue package](packages/vue/README.md) and 
 | --- | --- | --- |
 | [`packages/vue`](packages/vue) | `@roku-ui/vue` | The components, composables, docs and the `roku` command, with the stylesheets |
 | [`packages/css`](packages/css) | not published | The tokens, the classes and the UnoCSS preset, with no framework; shipped inside `@roku-ui/vue` |
+| [`packages/core`](packages/core) | not published | The behaviour the components share, with no framework; bundled into `@roku-ui/vue` |
+| [`packages/spec`](packages/spec) | not published | The behaviour tests a framework package runs |
 | [`site`](site) | not published | The documentation site |
 
 ## Develop

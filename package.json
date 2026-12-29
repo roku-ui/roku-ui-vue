@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "packageManager": "pnpm@10.30.1",
-  "description": "The Roku UI design language: its stylesheets, its Vue package and its documentation site.",
+  "description": "The Roku UI design language: its stylesheets, its shared behaviour, its Vue package and its documentation site.",
   "author": "Jianqi Pan",
   "license": "ISC",
   "scripts": {
@@ -11,11 +11,11 @@
     "docs:dev": "pnpm --filter @roku-ui/site dev",
     "docs:build": "pnpm gen && pnpm docs:bundle",
     "docs:bundle": "pnpm --filter @roku-ui/site build",
-    "build": "pnpm --filter @roku-ui/vue build",
+    "build": "pnpm --filter \"./packages/*\" build",
     "gen": "pnpm --filter @roku-ui/vue gen",
     "gen:check": "pnpm --filter @roku-ui/vue gen:check",
     "typecheck": "vue-tsc --noEmit",
-    "test": "pnpm --filter @roku-ui/vue test",
+    "test": "pnpm --filter \"./packages/*\" test",
     "smoke": "pnpm --filter @roku-ui/vue smoke",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"

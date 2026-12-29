@@ -8,10 +8,10 @@
 // chosen option, or the first), the arrow keys move and choose, Home / End go
 // to the ends.
 import type { IconSource } from '../utils/icon'
+import { nextEnabled } from '@roku-ui/core'
 import { computed, ref } from 'vue'
 import { vTooltip } from '../composables/tooltip'
 import { IconGlyph } from '../utils/icon'
-import { nextEnabled } from '../utils/options'
 
 export interface SegmentedOption<V extends string | number = string> {
   value: V

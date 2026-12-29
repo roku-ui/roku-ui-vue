@@ -9,6 +9,7 @@
 // Renders .btn, or .icon-btn when there is no text (components.css). A link
 // that looks like a button is not this: write `<a class="btn">`.
 import type { IconSource } from '../utils/icon'
+import { buttonProblems, buttonView, copyText } from '@roku-ui/core'
 import { computed, onMounted, warn } from 'vue'
 import { useCopy } from '../composables/copy'
 import { vTooltip } from '../composables/tooltip'
@@ -63,58 +64,28 @@ const slots = defineSlots<{
 const { copied, copy: write } = useCopy()
 
 const iconOnly = computed(() => !slots.default)
-const copies = computed(() => props.copy !== undefined)
-const name = computed(() => (copied.value && props.copiedLabel ? props.copiedLabel : props.label))
-
-const glyph = computed(() => {
-  if (!copies.value) {
-    return props.icon
-  }
-  return copied.value ? 'ri ri-check' : (props.icon ?? 'ri ri-copy')
-})
-
-const classes = computed(() => {
-  const { variant, size } = props
-  if (iconOnly.value) {
-    return ['icon-btn', {
-      'icon-btn--filled': variant === 'secondary',
-      'icon-btn--primary': variant === 'primary',
-      'icon-btn--danger': variant === 'danger',
-      'icon-btn--sm': size === 'sm',
-      'icon-btn--lg': size === 'lg',
-      'icon-btn--round': props.round,
-    }]
-  }
-  return ['btn', {
-    'btn--primary': variant === 'primary',
-    'btn--ghost': variant === 'ghost',
-    'btn--danger': variant === 'danger',
-    'btn--sm': size === 'sm',
-    'btn--lg': size === 'lg',
-    'btn--wide': props.wide,
-  }]
-})
+const view = computed(() => buttonView(props, iconOnly.value, copied.value))
 
 async function press(): Promise<void> {
   if (props.copy === undefined) {
     return
   }
-  emit('copied', await write(typeof props.copy === 'function' ? props.copy() : props.copy))
+  emit('copied', await write(copyText(props.copy)))
 }
 
 onMounted(() => {
-  if (iconOnly.value && !props.label) {
-    warn('<RButton> with no text needs a `label`: nothing else names it.')
+  for (const problem of buttonProblems('RButton', props, iconOnly.value)) {
+    warn(problem)
   }
 })
 </script>
 
 <template>
   <button
-    v-tooltip="name"
+    v-tooltip="view.name"
     :type="type"
-    :class="classes"
-    :aria-label="name"
+    :class="view.className"
+    :aria-label="view.name"
     :aria-pressed="pressed"
     :aria-busy="loading || undefined"
     :disabled="disabled || loading"
@@ -126,8 +97,8 @@ onMounted(() => {
       aria-hidden="true"
     />
     <IconGlyph
-      v-else-if="glyph"
-      :icon="glyph"
+      v-else-if="view.glyph"
+      :icon="view.glyph"
     />
     <slot />
   </button>
