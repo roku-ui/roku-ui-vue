@@ -6,8 +6,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGenerator, presetWind4 } from 'unocss'
 import { afterAll, describe, expect, it, vi } from 'vitest'
+import { presetRoku } from '../../css/src/uno'
 import { main } from '../bin/cli.mjs'
-import { presetRoku } from '../src/uno'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const manifest = JSON.parse(readFileSync(path.join(root, 'manifest.json'), 'utf8')) as {
@@ -73,7 +73,7 @@ describe('the generated docs', () => {
 
 /** The declarations of the rule written exactly as `selector` in components.css. */
 function declarations(selector: string): string {
-  const css = readFileSync(path.join(root, 'src/styles/components.css'), 'utf8')
+  const css = readFileSync(path.join(root, '../css/src/components.css'), 'utf8')
   const start = css.indexOf(`\n${selector} {`)
   expect(start, selector).not.toBe(-1)
   return css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start)).trim()

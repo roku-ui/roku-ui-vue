@@ -2,7 +2,7 @@
 
 # Tokens
 
-Every token is a CSS custom property on `:root`, defined in `src/styles/tokens.css`.
+Every token is a CSS custom property on `:root`, defined in `dist/tokens.css`.
 Dark is the default; the light value applies under `<html data-scheme="light">`.
 A token with no light value is the same in both.
 

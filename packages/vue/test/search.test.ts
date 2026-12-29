@@ -1,12 +1,12 @@
 // @vitest-environment node
-import type { SearchEntry, SearchFilter } from '../site/search'
+import type { SearchEntry, SearchFilter } from '../../../site/search'
 import process from 'node:process'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { aliases } from '../../../site/aliases'
+import { markdown } from '../../../site/markdown'
+import { pages } from '../../../site/nav'
+import { createSearch } from '../../../site/search'
 import manifest from '../manifest.json'
-import { aliases } from '../site/aliases'
-import { markdown } from '../site/markdown'
-import { pages } from '../site/nav'
-import { createSearch } from '../site/search'
 
 let entries: SearchEntry[] = []
 let search: ReturnType<typeof createSearch>

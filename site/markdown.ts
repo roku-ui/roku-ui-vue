@@ -1,5 +1,5 @@
 // Turns the Markdown that ships in the package into pages of the site, at
-// build time: `import doc from '../docs/setup.md'` gives { title, lead, body,
+// build time: `import doc from '../packages/vue/docs/setup.md'` gives { title, lead, body,
 // headings }. Nothing is rendered in the browser.
 //
 // The same files are served as they are under /docs/, with /llms.txt and

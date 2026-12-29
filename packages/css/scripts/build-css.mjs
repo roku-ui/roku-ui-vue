@@ -1,4 +1,4 @@
-// Writes the stylesheets of the package from src/styles. No processing beyond
+// Writes the stylesheets of the package from src. No processing beyond
 // the cascade layer: the sources are plain CSS and ship as written, comments
 // included, so the files in dist read the same as the ones in src.
 //
@@ -15,7 +15,7 @@
 //   dist/style.css       all of it, for an app with no utility framework
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 
-const dir = new URL('../src/styles/', import.meta.url)
+const dir = new URL('../src/', import.meta.url)
 const out = new URL('../dist/', import.meta.url)
 
 function read(name) {

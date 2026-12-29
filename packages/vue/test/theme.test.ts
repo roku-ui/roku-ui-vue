@@ -1,11 +1,9 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { accentFor, judge, needs, parse } from '../bin/color.mjs'
 
-const tokens = readFileSync(path.join(fileURLToPath(new URL('../', import.meta.url)), 'src/styles/tokens.css'), 'utf8')
+const tokens = readFileSync(new URL('../../css/src/tokens.css', import.meta.url), 'utf8')
 
 /** The accents of the presets, by name and scheme. */
 function presets() {

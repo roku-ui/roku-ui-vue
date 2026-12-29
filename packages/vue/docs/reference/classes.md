@@ -2,7 +2,7 @@
 
 # Classes
 
-Plain global CSS in `src/styles/components.css`. A block (`.btn`), its parts
+Plain global CSS in `dist/components.css`. A block (`.btn`), its parts
 (`.dialog__title`) and its variants (`.btn--primary`). Only the names listed here
 exist: `roku check` reports a variant or part that does not.
 

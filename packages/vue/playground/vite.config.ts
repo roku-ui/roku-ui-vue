@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { presetWind4 } from 'unocss'
 import UnoCSS from 'unocss/vite'
 import { defineConfig } from 'vite'
-import { presetRoku } from '../src/uno'
+import { presetRoku } from '../../css/src/uno'
 
 // The demo page: every class and component on one screen, in both schemes.
 // It loads the library the way an app with UnoCSS does (see main.ts).

@@ -5,7 +5,7 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
-      "@roku-ui/vue": ["./src/index.ts"]
+      "@roku-ui/vue": ["./packages/vue/src/index.ts"]
     },
     "resolveJsonModule": true,
     "types": ["node", "vite/client"],
@@ -16,5 +16,13 @@
     "verbatimModuleSyntax": true,
     "skipLibCheck": true
   },
-  "include": ["src", "test", "playground", "site", "vite.config.ts", "vitest.config.ts"]
+  "include": [
+    "packages/css/src",
+    "packages/css/*.ts",
+    "packages/vue/src",
+    "packages/vue/test",
+    "packages/vue/playground",
+    "packages/vue/*.ts",
+    "site"
+  ]
 }

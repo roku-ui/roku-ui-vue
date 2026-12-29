@@ -12,7 +12,7 @@ import SitePage from '../SitePage.vue'
 
 const props = defineProps<{ file: string }>()
 
-const docs = import.meta.glob<Doc>('../../docs/**/*.md', { import: 'default' })
+const docs = import.meta.glob<Doc>('../../packages/vue/docs/**/*.md', { import: 'default' })
 const demos = import.meta.glob<Component>('../demos/*.vue', { import: 'default' })
 const exampleFiles = import.meta.glob<Component>('../examples/*.vue', { import: 'default' })
 
@@ -24,7 +24,7 @@ const { onClick, showHash } = useProse()
 
 watch(() => props.file, async (file) => {
   const name = file.match(/^components\/(\w+)\.md$/)?.[1]
-  const loaded = await docs[`../../docs/${file}`]?.()
+  const loaded = await docs[`../../packages/vue/docs/${file}`]?.()
   const [loadedDemo, ...loadedExamples] = await Promise.all([
     name ? demos[`../demos/${name}.vue`]?.() : undefined,
     ...(loaded?.examples ?? []).map(example => exampleFiles[`../examples/${example}.vue`]?.()),

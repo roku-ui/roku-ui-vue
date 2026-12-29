@@ -141,7 +141,7 @@ function scanCss(css, onRule, onBanner = () => {}) {
 }
 
 function readTokens() {
-  const css = read('src/styles/tokens.css')
+  const css = read('../css/src/tokens.css')
   const tokens = new Map()
 
   function declarations(body, scheme) {
@@ -197,7 +197,7 @@ function readTokens() {
 const transitionSuffix = /-(?:enter-active|leave-active|enter-from|leave-to|move)$/
 
 function readClasses() {
-  const css = read('src/styles/components.css')
+  const css = read('../css/src/components.css')
   const classes = new Map()
   const states = new Set()
   const transitions = new Set()
@@ -446,7 +446,7 @@ function tokensDoc(tokens) {
     '',
     '# Tokens',
     '',
-    'Every token is a CSS custom property on `:root`, defined in `src/styles/tokens.css`.',
+    'Every token is a CSS custom property on `:root`, defined in `dist/tokens.css`.',
     'Dark is the default; the light value applies under `<html data-scheme="light">`.',
     'A token with no light value is the same in both.',
     '',
@@ -470,7 +470,7 @@ function classesDoc({ classes, states, transitions }) {
     '',
     '# Classes',
     '',
-    'Plain global CSS in `src/styles/components.css`. A block (`.btn`), its parts',
+    'Plain global CSS in `dist/components.css`. A block (`.btn`), its parts',
     '(`.dialog__title`) and its variants (`.btn--primary`). Only the names listed here',
     'exist: `roku check` reports a variant or part that does not.',
     '',
@@ -558,7 +558,7 @@ function componentDoc(component) {
   const demoFrom = current.indexOf(demoStart)
   const demoTo = current.indexOf(demoEnd)
   if (demoFrom !== -1 && demoTo !== -1) {
-    const demo = read(`site/demos/${component.name}.vue`).trim()
+    const demo = read(`../../site/demos/${component.name}.vue`).trim()
     current = `${current.slice(0, demoFrom)}${demoStart}\n\`\`\`vue\n${demo}\n\`\`\`\n${demoEnd}${current.slice(demoTo + demoEnd.length)}`
   }
   return current
@@ -570,7 +570,7 @@ const exampleBlock = /<!-- example:start (\w+) -->\n[\s\S]*?<!-- example:end -->
 
 function withExamples(page) {
   return page.replaceAll(exampleBlock, (_block, name) =>
-    `<!-- example:start ${name} -->\n\`\`\`vue\n${read(`site/examples/${name}.vue`).trim()}\n\`\`\`\n<!-- example:end -->`)
+    `<!-- example:start ${name} -->\n\`\`\`vue\n${read(`../../site/examples/${name}.vue`).trim()}\n\`\`\`\n<!-- example:end -->`)
 }
 
 function firstSentence(text) {

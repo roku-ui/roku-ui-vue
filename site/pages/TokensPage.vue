@@ -3,7 +3,7 @@
 // scheme that is on. A press copies the token as a var() reference.
 import { useScheme, useToast } from '@roku-ui/vue'
 import { computed } from 'vue'
-import { tokens as listed } from '../../manifest.json'
+import { tokens as listed } from '../../packages/vue/manifest.json'
 import { tokenGroupId } from '../nav'
 import SitePage from '../SitePage.vue'
 

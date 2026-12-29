@@ -59,4 +59,4 @@ export function tokenGroupId(group: string): string {
   return group.toLowerCase().replaceAll(' ', '-')
 }
 
-export { version } from '../manifest.json'
+export { version } from '../packages/vue/manifest.json'

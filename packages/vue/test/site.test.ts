@@ -4,12 +4,12 @@ import manifest from '../manifest.json'
 
 // The demos are the examples of the component pages: scripts/manifest.mjs
 // copies each into its page, and the documentation site runs it.
-const demos = import.meta.glob<{ default: object }>('../site/demos/*.vue', { eager: true })
-const sources = import.meta.glob<string>('../site/demos/*.vue', { eager: true, query: '?raw', import: 'default' })
+const demos = import.meta.glob<{ default: object }>('../../../site/demos/*.vue', { eager: true })
+const sources = import.meta.glob<string>('../../../site/demos/*.vue', { eager: true, query: '?raw', import: 'default' })
 const pages = import.meta.glob<string>('../docs/components/*.md', { eager: true, query: '?raw', import: 'default' })
 // The examples of the pages written by hand: each runs where the markers of its name are.
-const examples = import.meta.glob<{ default: object }>('../site/examples/*.vue', { eager: true })
-const exampleSources = import.meta.glob<string>('../site/examples/*.vue', { eager: true, query: '?raw', import: 'default' })
+const examples = import.meta.glob<{ default: object }>('../../../site/examples/*.vue', { eager: true })
+const exampleSources = import.meta.glob<string>('../../../site/examples/*.vue', { eager: true, query: '?raw', import: 'default' })
 const guides = import.meta.glob<string>('../docs/*.md', { eager: true, query: '?raw', import: 'default' })
 
 describe('the demos', () => {
@@ -26,7 +26,7 @@ describe('the demos', () => {
 
   it('are what the component pages show', () => {
     for (const [file, source] of Object.entries(sources)) {
-      const page = pages[file.replace('/site/demos/', '/docs/components/').replace('.vue', '.md')] ?? ''
+      const page = pages[file.replace(/^.*\/(\w+)\.vue$/, '../docs/components/$1.md')] ?? ''
       expect(page.replaceAll('\r\n', '\n'), file).toContain(source.replaceAll('\r\n', '\n').trim())
     }
   })
