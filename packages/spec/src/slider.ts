@@ -238,5 +238,77 @@ export function describeSlider(page: Page): void {
       await point(el, "pointercancel", 180, touch);
       expect(view.value()).toBe(75);
     });
+
+    it("leaves both thumbs of a range where they are when one is picked up", async () => {
+      const view = await slider([20, 80]);
+      track();
+      const [from, to] = all("[role=slider]");
+      await point(from!, "pointerdown", 44);
+      await point(from!, "pointerup", 44);
+      await point(to!, "pointerdown", 156);
+      expect(view.given).toEqual([]);
+      await point(to!, "pointermove", 146);
+      expect(view.value()).toEqual([20, 75]);
+    });
+
+    it("parts two thumbs that stand together the way the drag goes", async () => {
+      const cases = [
+        { at: 100, press: 202, moves: [182], value: [90, 100], focus: 0 },
+        { at: 0, press: -2, moves: [18], value: [0, 10], focus: 1 },
+        { at: 50, press: 96, moves: [116], value: [50, 60], focus: 1 },
+        { at: 50, press: 104, moves: [84], value: [40, 50], focus: 0 },
+        // The hand shook the other way first.
+        { at: 50, press: 100, moves: [102, 80], value: [40, 50], focus: 0 },
+        // Once apart, the one that is held stops at the other.
+        { at: 50, press: 100, moves: [80, 140], value: [50, 50], focus: 0 },
+      ];
+      for (const { at, press, moves, value, focus } of cases) {
+        const view = await slider([at, at]);
+        track();
+        // The one drawn last is on top.
+        const top = all("[role=slider]")[1]!;
+        await point(top, "pointerdown", press);
+        expect(view.given).toEqual([]);
+        for (const x of moves) {
+          await point(top, "pointermove", x);
+        }
+        await point(top, "pointerup", moves.at(-1));
+        expect(view.value()).toEqual(value);
+        expect(document.activeElement).toBe(all("[role=slider]")[focus]);
+        await view.unmount();
+      }
+    });
+
+    it("keeps the focus ring for the keyboard: none for a press, until a key follows", async () => {
+      await slider([20, 80]);
+      const el = track();
+      const [from, to] = all("[role=slider]");
+      const quiet = () => [from!, to!].map((thumb) => thumb.hasAttribute("data-pressed"));
+      await point(el, "pointerdown", 150);
+      await key(to!, "Shift");
+      expect(quiet()).toEqual([false, true]);
+      await point(el, "pointerup", 150);
+      await key(to!, "ArrowRight");
+      expect(quiet()).toEqual([false, false]);
+      await point(el, "pointerdown", 150);
+      await point(el, "pointerup", 150);
+      await point(el, "pointerdown", 20);
+      expect(quiet()).toEqual([true, false]);
+      from!.blur();
+      expect(quiet()).toEqual([false, false]);
+    });
+
+    it("takes a finger for a tap only where it lifts close to where it came down", async () => {
+      const view = await slider(50);
+      const el = track();
+      const touch = { pointerType: "touch", pointerId: 7 };
+      await point(el, "pointerdown", 150, { ...touch, clientY: 0 });
+      await point(el, "pointermove", 150, { ...touch, clientY: 60 });
+      await point(el, "pointerup", 150, { ...touch, clientY: 60 });
+      expect(view.given).toEqual([]);
+      await point(el, "pointerdown", 150, { ...touch, clientY: 0 });
+      await point(el, "pointerup", 151, { ...touch, clientY: 4 });
+      expect(view.value()).toBe(75);
+    });
   });
 }

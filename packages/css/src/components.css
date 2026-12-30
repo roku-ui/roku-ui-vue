@@ -1799,6 +1799,11 @@ textarea.input {
   outline-offset: 3px;
 }
 
+/* A press focuses it too: the ring waits for a key. */
+.scale__thumb[data-pressed] {
+  outline: none;
+}
+
 /* The labels of the marks, under the track. */
 .scale__marks {
   position: relative;

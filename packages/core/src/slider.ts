@@ -96,6 +96,10 @@ function scaleOf({ min = 0, max = 100, step = 1, scale }: SliderOptions) {
   };
 }
 
+function unpress(event: Event): void {
+  (event.currentTarget as Element).removeAttribute("data-pressed");
+}
+
 function valuesOf(value: SliderValue): number[] {
   return Array.isArray(value) ? value : [value];
 }
@@ -208,6 +212,8 @@ export function createSlider(setup: SliderSetup): Slider {
   let lastX = 0;
   /** Where the press came down and what the value was: a press that has not moved may be the first of two. */
   let press: { x: number; value: SliderValue; moved: boolean } | undefined;
+  /** Where the two thumbs of a range stood together when they were pressed: which one is held is known once the pointer goes one way. */
+  let together: number | undefined;
   /** A finger that came down and has not said yet whether it drags or scrolls. */
   let finger: { id: number; x: number; y: number } | undefined;
   /** The value the last commit left, or the one a drag started from. */
@@ -323,24 +329,46 @@ export function createSlider(setup: SliderSetup): Slider {
     set(held!, caught ? target : valueOf(clamp(at)));
   }
 
-  /** Takes the thumb nearest to `x`; where the two of a range stand together, the one on the side pressed. */
+  /**
+   * Focuses the held thumb without its ring, until a key is pressed on it: the
+   * browser shows the ring for a focus from a script. `focusVisible: false`
+   * would hide it from the keys that follow as well.
+   */
+  function focusHeld(): void {
+    const el = setup.thumb(held!);
+    el?.setAttribute("data-pressed", "");
+    el?.addEventListener("blur", unpress, { once: true });
+    el?.focus({ preventScroll: true });
+  }
+
+  /** Takes the thumb nearest to `x`; where the two of a range stand together, the one the drag then goes for. */
   function grab(event: PointerPress, x: number): void {
     const { place } = scale();
     const value = setup.value();
     begin();
     press = { x, value: now(), moved: false };
     lastX = x;
+    at = clamp(shareAt(x));
+    const places = valuesOf(value).map(place);
     // Picked up by the thumb, it stays where it is until the pointer moves.
-    const picked = !Array.isArray(value) && setup.thumb(0)?.contains(event.target as Node);
-    at = picked ? place(value) : clamp(shareAt(x));
+    const picked = places.some((_, index) => setup.thumb(index)?.contains(event.target as Node));
     held = 0;
-    if (Array.isArray(value)) {
-      const [from, to] = value.map(place) as [number, number];
-      held = Math.abs(at - from) < Math.abs(at - to) || (from === to && at < from) ? 0 : 1;
+    together = undefined;
+    if (places.length === 2) {
+      const [from, to] = places as [number, number];
+      const nearer = Math.abs(at - from) - Math.abs(at - to);
+      // Of two that stand together, the one that has room to go: at the end of the scale, the first.
+      held = nearer < 0 || (nearer === 0 && (at < from || from === 1)) ? 0 : 1;
+      // Less than a pixel apart, they cannot be told apart either.
+      if ((to - from) * width() < 1 && (picked || (at >= from && at <= to))) {
+        together = places[held];
+      }
     }
-    setup.thumb(held)?.focus({ preventScroll: true });
+    focusHeld();
     setup.track()!.setPointerCapture?.(event.pointerId);
-    if (!picked) {
+    if (picked || together !== undefined) {
+      at = places[held]!;
+    } else {
       follow(event.shiftKey);
     }
   }
@@ -379,13 +407,27 @@ export function createSlider(setup: SliderSetup): Slider {
       // A fine drag starts from where the thumb is, not from how far past the end the pointer went.
       at = event.shiftKey ? clamp(at) + moved * 0.1 : at + moved;
       lastX = event.clientX;
+      if (together !== undefined) {
+        // A hand that shakes has not chosen a way yet.
+        if (!press!.moved) {
+          return;
+        }
+        held = at < together ? 0 : 1;
+      }
       follow(event.shiftKey);
+      if (together !== undefined && String(now()) !== String(press!.value)) {
+        together = undefined;
+        focusHeld();
+      }
     },
     onPointerup(event) {
       if (finger?.id === event.pointerId) {
-        const { x } = finger;
+        const { x, y } = finger;
         finger = undefined;
-        grab(event, x);
+        // One that lifts elsewhere was on its way to scroll. A tap is never quite still.
+        if (Math.hypot(event.clientX - x, event.clientY - y) < 10) {
+          grab(event, x);
+        }
       }
       if (held === undefined) {
         return;
@@ -411,6 +453,10 @@ export function createSlider(setup: SliderSetup): Slider {
     onKeydown(event, index) {
       if (setup.options().disabled || event.altKey || event.ctrlKey || event.metaKey) {
         return;
+      }
+      // Shift alone makes a drag a fine one.
+      if (event.key !== "Shift") {
+        setup.thumb(index)?.removeAttribute("data-pressed");
       }
       if (event.key === "Delete" || event.key === "Backspace") {
         if (usual() !== undefined) {
