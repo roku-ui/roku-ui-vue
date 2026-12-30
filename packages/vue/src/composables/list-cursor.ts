@@ -138,6 +138,7 @@ export function useListCursor(options: ListCursorOptions) {
     if (active.value === undefined) {
       activeDescendant.value = undefined;
     } else {
+      lastPosition = now.get(active.value)!;
       point(active.value);
     }
   });

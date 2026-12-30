@@ -158,7 +158,7 @@ describe("uselazymount", () => {
   });
 });
 
-function list() {
+function list(options: { fallback?: (lost: string) => string } = {}) {
   const keys = ref(["a", "b", "c", "d", "e"]);
   const scrolled: number[] = [];
   let cursor!: ReturnType<typeof useListCursor>;
@@ -170,6 +170,7 @@ function list() {
           idOf: (key) => `row-${key}`,
           scrollTo: (index) => scrolled.push(index),
           page: () => 2,
+          ...options,
         });
         return () =>
           h(
@@ -221,6 +222,18 @@ describe("uselistcursor", () => {
     expect(cursor().active.value).toBe("d");
     await settle();
     expect(wrapper.attributes("aria-activedescendant")).toBe("row-d");
+    wrapper.unmount();
+  });
+
+  it("goes on from the row it was handed to when that one leaves too", async () => {
+    const { wrapper, keys, cursor } = list({ fallback: () => "a" });
+    cursor().moveToKey("e");
+    keys.value = ["a", "b", "c", "d"];
+    await nextTick();
+    expect(cursor().active.value).toBe("a");
+    keys.value = ["b", "c", "d"];
+    await nextTick();
+    expect(cursor().active.value).toBe("b");
     wrapper.unmount();
   });
 });
