@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { RColorField } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RColorField } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const accent = ref('#4f8fe6')
-const label = ref('')
+const accent = ref("#4f8fe6");
+const label = ref("");
 </script>
 
 <template>

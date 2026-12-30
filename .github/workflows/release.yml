@@ -9,7 +9,7 @@ name: Release
 
 on:
   push:
-    tags: ['v*']
+    tags: ["v*"]
 
 permissions:
   contents: read
@@ -31,13 +31,13 @@ jobs:
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install --global npm@latest
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
+      - run: pnpm run '/^(lint|fmt:check|typecheck)$/'
       - name: Publish
+        working-directory: packages/vue
         run: |
           version=$(jq -r .version package.json)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::The tag $GITHUB_REF_NAME does not match version $version in package.json."
+            echo "::error::The tag $GITHUB_REF_NAME does not match version $version in packages/vue/package.json."
             exit 1
           fi
           # A prerelease goes out under its own name (1.0.0-alpha.0 -> alpha),

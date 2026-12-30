@@ -1,0 +1,7 @@
+packages:
+  - packages/*
+  - site
+  - bench
+overrides:
+  # oxlint runs its rules: the peer would bring ESLint back for nothing.
+  "eslint-plugin-solid>eslint": "-"

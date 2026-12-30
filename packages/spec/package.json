@@ -1,0 +1,19 @@
+{
+  "name": "@roku-ui/spec",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What a component of Roku UI does, as tests every framework package runs. Not published.",
+  "license": "ISC",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./events": "./src/events.ts"
+  },
+  "dependencies": {
+    "@roku-ui/core": "workspace:*"
+  },
+  "devDependencies": {
+    "happy-dom": "^20.0.0",
+    "vitest": "^4.1.4"
+  }
+}

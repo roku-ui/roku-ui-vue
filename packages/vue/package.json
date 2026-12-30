@@ -1,0 +1,96 @@
+{
+  "name": "@roku-ui/vue",
+  "version": "1.0.0-alpha.22",
+  "description": "A quiet, compact design language for Vue apps: plain CSS tokens and classes, a few behaviour components, and docs an agent can read.",
+  "keywords": [
+    "components",
+    "css",
+    "design-system",
+    "vue"
+  ],
+  "homepage": "https://roku-ui.jannchie.workers.dev",
+  "bugs": "https://github.com/roku-ui/roku-ui-vue/issues",
+  "license": "ISC",
+  "author": "Jianqi Pan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/roku-ui/roku-ui-vue.git",
+    "directory": "packages/vue"
+  },
+  "bin": {
+    "roku": "bin/roku.mjs"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "docs",
+    "llms.txt",
+    "manifest.json",
+    "skill",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./uno": {
+      "types": "./dist/uno.d.ts",
+      "import": "./dist/uno.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./reset.css": "./dist/reset.css",
+    "./components.css": "./dist/components.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./manifest.json": "./manifest.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "vite --config playground/vite.config.ts",
+    "build": "pnpm gen && vite build && vue-tsc -p tsconfig.build.json && node ../../scripts/ship.mjs",
+    "gen": "node scripts/manifest.mjs",
+    "gen:check": "node scripts/manifest.mjs --check",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "pnpm --filter @roku-ui/vue... build && pnpm test && pnpm smoke"
+  },
+  "devDependencies": {
+    "@jannchie/iconify-json": "^0.21.3",
+    "@roku-ui/core": "workspace:*",
+    "@roku-ui/css": "workspace:*",
+    "@roku-ui/spec": "workspace:*",
+    "@types/node": "^25.6.0",
+    "@vitejs/plugin-vue": "^6.0.6",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^20.0.0",
+    "typescript": "^6.0.3",
+    "unocss": "^66.6.8",
+    "vite": "^8.0.8",
+    "vitest": "^4.1.4",
+    "vue": "^3.5.32",
+    "vue-component-meta": "^3.2.6",
+    "vue-tsc": "^3.2.6"
+  },
+  "peerDependencies": {
+    "@jannchie/iconify-json": ">=0.21.0",
+    "unocss": ">=66.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "@jannchie/iconify-json": {
+      "optional": true
+    },
+    "unocss": {
+      "optional": true
+    }
+  }
+}

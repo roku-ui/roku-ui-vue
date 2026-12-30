@@ -1,20 +1,19 @@
-import process from 'node:process'
-import { fileURLToPath } from 'node:url'
-import vue from '@vitejs/plugin-vue'
-import { presetWind4 } from 'unocss'
-import UnoCSS from 'unocss/vite'
-import { defineConfig } from 'vite'
-import { presetRoku } from '../src/uno'
-import { markdown } from './markdown'
-import { pages } from './nav'
+import process from "node:process";
+import { fileURLToPath } from "node:url";
+import vue from "@vitejs/plugin-vue";
+import { presetWind4 } from "unocss";
+import UnoCSS from "unocss/vite";
+import { defineConfig } from "vite";
+import { presetRoku } from "../packages/css/src/uno";
+import { markdown } from "./markdown";
+import { pages } from "./nav";
 
-const root = fileURLToPath(new URL('../', import.meta.url))
+const root = fileURLToPath(new URL("../packages/vue/", import.meta.url));
 
-// The documentation site: the Markdown in docs/, rendered with the library it
+// The documentation site: the Markdown in packages/vue/docs/, rendered with the library it
 // documents. SITE_BASE is the path it is served under, when not at the root.
 export default defineConfig(async () => ({
-  root: fileURLToPath(new URL('.', import.meta.url)),
-  base: process.env.SITE_BASE ?? '/',
+  base: process.env.SITE_BASE ?? "/",
   plugins: [
     await markdown({ root, pages }),
     vue(),
@@ -27,8 +26,9 @@ export default defineConfig(async () => ({
   ],
   resolve: {
     // The demos import the library the way an app does.
-    alias: { '@roku-ui/vue': fileURLToPath(new URL('../src/index.ts', import.meta.url)) },
+    alias: {
+      "@roku-ui/vue": fileURLToPath(new URL("../packages/vue/src/index.ts", import.meta.url)),
+    },
   },
   server: { port: 5198 },
-  build: { outDir: 'dist', emptyOutDir: true },
-}))
+}));

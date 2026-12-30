@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "paths": {
+      "@roku-ui/react": ["../packages/react/src/index.ts"]
+    }
+  },
+  "include": ["suite.ts", "apps/react.tsx"]
+}

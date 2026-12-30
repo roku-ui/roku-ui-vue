@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { RNumberField } from '@roku-ui/vue'
-import { ref } from 'vue'
+import { RNumberField } from "@roku-ui/vue";
+import { ref } from "vue";
 
-const port = ref<number | null>(8080)
-const copies = ref<number | null>(1)
-const threshold = ref<number | null>(0.5)
-const timeout = ref<number | null>(300)
+const port = ref<number | null>(8080);
+const copies = ref<number | null>(1);
+const threshold = ref<number | null>(0.5);
+const timeout = ref<number | null>(300);
 </script>
 
 <template>

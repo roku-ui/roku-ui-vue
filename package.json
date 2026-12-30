@@ -1,105 +1,37 @@
 {
-  "name": "@roku-ui/vue",
-  "type": "module",
-  "version": "1.0.0-alpha.21",
-  "packageManager": "pnpm@10.30.1",
-  "description": "A quiet, compact design language for Vue apps: plain CSS tokens and classes, a few behaviour components, and docs an agent can read.",
-  "author": "Jianqi Pan",
+  "name": "roku-ui",
+  "private": true,
+  "description": "The Roku UI design language: its stylesheets, its Vue package, the React and Solid pilots and its documentation site.",
   "license": "ISC",
-  "homepage": "https://roku-ui.jannchie.workers.dev",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/roku-ui/roku-ui-vue.git"
-  },
-  "bugs": "https://github.com/roku-ui/roku-ui-vue/issues",
-  "keywords": [
-    "vue",
-    "design-system",
-    "components",
-    "css"
-  ],
-  "publishConfig": {
-    "access": "public"
-  },
-  "sideEffects": [
-    "**/*.css"
-  ],
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
-    "./uno": {
-      "types": "./dist/uno.d.ts",
-      "import": "./dist/uno.js"
-    },
-    "./style.css": "./dist/style.css",
-    "./reset.css": "./dist/reset.css",
-    "./components.css": "./dist/components.css",
-    "./tokens.css": "./dist/tokens.css",
-    "./manifest.json": "./manifest.json",
-    "./package.json": "./package.json"
-  },
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "bin": {
-    "roku": "bin/roku.mjs"
-  },
-  "files": [
-    "bin",
-    "dist",
-    "docs",
-    "llms.txt",
-    "manifest.json",
-    "skill",
-    "src"
-  ],
+  "author": "Jianqi Pan",
+  "type": "module",
   "scripts": {
-    "dev": "vite --config playground/vite.config.ts",
-    "docs:dev": "vite --config site/vite.config.ts",
+    "dev": "pnpm --filter @roku-ui/vue dev",
+    "dev:react": "pnpm --filter @roku-ui/react dev",
+    "dev:solid": "pnpm --filter @roku-ui/solid dev",
+    "docs:dev": "pnpm --filter @roku-ui/site dev",
     "docs:build": "pnpm gen && pnpm docs:bundle",
-    "docs:bundle": "vite build --config site/vite.config.ts",
-    "build": "pnpm gen && vite build && vue-tsc -p tsconfig.build.json && node scripts/build-css.mjs",
-    "gen": "node scripts/manifest.mjs",
-    "gen:check": "node scripts/manifest.mjs --check",
-    "typecheck": "vue-tsc --noEmit",
-    "test": "vitest run",
-    "smoke": "node scripts/smoke.mjs",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "prepublishOnly": "pnpm build && pnpm test && pnpm smoke"
-  },
-  "peerDependencies": {
-    "@jannchie/iconify-json": ">=0.21.0",
-    "unocss": ">=66.0.0",
-    "vue": "^3.5.0"
-  },
-  "peerDependenciesMeta": {
-    "@jannchie/iconify-json": {
-      "optional": true
-    },
-    "unocss": {
-      "optional": true
-    }
+    "docs:bundle": "pnpm --filter @roku-ui/site build",
+    "build": "pnpm --filter \"./packages/*\" build",
+    "gen": "pnpm --filter @roku-ui/vue gen",
+    "gen:check": "pnpm --filter @roku-ui/vue gen:check",
+    "typecheck": "vue-tsc --noEmit && pnpm --filter @roku-ui/react --filter @roku-ui/solid --filter @roku-ui/bench typecheck",
+    "test": "pnpm --filter \"./packages/*\" test",
+    "smoke": "pnpm --filter @roku-ui/vue smoke",
+    "bench": "pnpm --filter @roku-ui/bench bench",
+    "lint": "oxlint --deny-warnings",
+    "lint:fix": "oxlint --fix",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
   },
   "devDependencies": {
-    "@jannchie/eslint-config": "^3.7.8",
-    "@jannchie/iconify-json": "^0.21.3",
-    "@types/markdown-it": "^14.2.0",
     "@types/node": "^25.6.0",
-    "@vitejs/plugin-vue": "^6.0.6",
-    "@vue/test-utils": "^2.4.6",
-    "eslint": "^10.2.0",
-    "happy-dom": "^20.0.0",
-    "markdown-it": "^15.0.3",
-    "shiki": "^4.6.1",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
     "typescript": "^6.0.3",
-    "unocss": "^66.6.8",
     "vite": "^8.0.8",
-    "vitest": "^4.1.4",
     "vue": "^3.5.32",
-    "vue-component-meta": "^3.2.6",
-    "vue-router": "^5.7.1",
     "vue-tsc": "^3.2.6"
-  }
+  },
+  "packageManager": "pnpm@10.30.1"
 }

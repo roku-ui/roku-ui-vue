@@ -1,13 +1,13 @@
-declare module '*.md' {
-  import type { Doc } from './markdown'
+declare module "*.md" {
+  import type { Doc } from "./markdown";
 
-  const doc: Doc
-  export default doc
+  const doc: Doc;
+  export default doc;
 }
 
-declare module 'virtual:search' {
-  import type { SearchEntry } from './search'
+declare module "virtual:search" {
+  import type { SearchEntry } from "./search";
 
-  const entries: SearchEntry[]
-  export default entries
+  const entries: SearchEntry[];
+  export default entries;
 }

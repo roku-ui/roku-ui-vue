@@ -1,73 +1,86 @@
 <script setup lang="ts">
-import { RActivity, RButton, RComposer, useStickToBottom } from '@roku-ui/vue'
-import { onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import { RActivity, RButton, RComposer, useStickToBottom } from "@roku-ui/vue";
+import { onBeforeUnmount, ref, useTemplateRef } from "vue";
 
 interface Step {
-  icon: string
-  label: string
-  detail: string
-  meta?: string
-  running: boolean
+  icon: string;
+  label: string;
+  detail: string;
+  meta?: string;
+  running: boolean;
 }
 
 interface Turn {
-  id: number
-  prompt: string
-  steps: Step[]
-  answer: string
+  id: number;
+  prompt: string;
+  steps: Step[];
+  answer: string;
 }
 
-const reply = 'The build script calls rm -rf, which Windows does not have.\n\nUse a Node script for the clean step and the same command runs everywhere.'
+const reply =
+  "The build script calls rm -rf, which Windows does not have.\n\nUse a Node script for the clean step and the same command runs everywhere.";
 
-const turns = ref<Turn[]>([{
-  id: 0,
-  prompt: 'Why does the build fail on Windows?',
-  steps: [{ icon: 'i-jannchie-terminal', label: 'Bash', detail: 'pnpm build', meta: 'exit 1', running: false }],
-  answer: reply,
-}])
-const draft = ref('')
-const running = ref(false)
+const turns = ref<Turn[]>([
+  {
+    id: 0,
+    prompt: "Why does the build fail on Windows?",
+    steps: [
+      {
+        icon: "i-jannchie-terminal",
+        label: "Bash",
+        detail: "pnpm build",
+        meta: "exit 1",
+        running: false,
+      },
+    ],
+    answer: reply,
+  },
+]);
+const draft = ref("");
+const running = ref(false);
 
-const scroller = useTemplateRef<HTMLElement>('scroller')
-const { following, toBottom } = useStickToBottom(scroller)
+const scroller = useTemplateRef<HTMLElement>("scroller");
+const { following, toBottom } = useStickToBottom(scroller);
 
 // A stand-in for the model: a step, then the answer a word at a time.
-let timer: ReturnType<typeof setInterval> | undefined
+let timer: ReturnType<typeof setInterval> | undefined;
 
 function send(prompt: string): void {
-  stop()
-  const words = reply.split(/(?<= )/)
-  turns.value.push({ id: turns.value.length, prompt, steps: [], answer: '' })
-  const turn = turns.value.at(-1)!
-  running.value = true
-  toBottom()
-  let tick = 0
+  stop();
+  const words = reply.split(/(?<= )/);
+  turns.value.push({ id: turns.value.length, prompt, steps: [], answer: "" });
+  const turn = turns.value.at(-1)!;
+  running.value = true;
+  toBottom();
+  let tick = 0;
   timer = setInterval(() => {
-    tick += 1
+    tick += 1;
     if (tick === 4) {
-      turn.steps.push({ icon: 'i-jannchie-file-text', label: 'Read', detail: 'package.json', running: true })
+      turn.steps.push({
+        icon: "i-jannchie-file-text",
+        label: "Read",
+        detail: "package.json",
+        running: true,
+      });
+    } else if (tick === 14) {
+      Object.assign(turn.steps[0]!, { running: false, meta: "48 lines" });
+    } else if (tick > 14 && words.length > 0) {
+      turn.answer += words.shift();
+    } else if (tick > 14) {
+      stop();
     }
-    else if (tick === 14) {
-      Object.assign(turn.steps[0]!, { running: false, meta: '48 lines' })
-    }
-    else if (tick > 14 && words.length > 0) {
-      turn.answer += words.shift()
-    }
-    else if (tick > 14) {
-      stop()
-    }
-  }, 90)
+  }, 90);
 }
 
 function stop(): void {
-  clearInterval(timer)
-  running.value = false
+  clearInterval(timer);
+  running.value = false;
   for (const step of turns.value.at(-1)?.steps ?? []) {
-    step.running = false
+    step.running = false;
   }
 }
 
-onBeforeUnmount(stop)
+onBeforeUnmount(stop);
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { RAvatar, RHoverCard } from '@roku-ui/vue'
+import { RAvatar, RHoverCard } from "@roku-ui/vue";
 </script>
 
 <template>
@@ -11,12 +11,8 @@ import { RAvatar, RHoverCard } from '@roku-ui/vue'
         <div class="flex gap-3 w-56">
           <RAvatar label="Ana" round aria-hidden="true" />
           <div>
-            <p class="font-medium">
-              Ana Lima
-            </p>
-            <p class="text-3 text-xs">
-              42 playlists, since 2024
-            </p>
+            <p class="font-medium">Ana Lima</p>
+            <p class="text-3 text-xs">42 playlists, since 2024</p>
           </div>
         </div>
       </template>

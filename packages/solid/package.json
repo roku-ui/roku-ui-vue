@@ -1,0 +1,68 @@
+{
+  "name": "@roku-ui/solid",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Roku UI for Solid 2: a pilot of four components, on the stylesheets and the behaviour the Vue package has. Not published yet.",
+  "license": "ISC",
+  "author": "Jianqi Pan",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "module": "./dist/index.js",
+  "types": "./dist/source/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/source/index.d.ts",
+      "solid": "./dist/source/index.js",
+      "import": "./dist/index.js"
+    },
+    "./uno": {
+      "types": "./dist/uno.d.ts",
+      "import": "./dist/uno.js"
+    },
+    "./style.css": "./dist/style.css",
+    "./reset.css": "./dist/reset.css",
+    "./components.css": "./dist/components.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "dev": "vite --config playground/vite.config.ts",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/ship.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@jannchie/iconify-json": "^0.21.3",
+    "@roku-ui/core": "workspace:*",
+    "@roku-ui/css": "workspace:*",
+    "@roku-ui/spec": "workspace:*",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.6",
+    "eslint-plugin-solid": "^0.20.1",
+    "happy-dom": "^20.0.0",
+    "solid-js": "^2.0.6",
+    "typescript": "^6.0.3",
+    "unocss": "^66.6.8",
+    "vite": "^8.0.8",
+    "vitest": "^4.1.4"
+  },
+  "peerDependencies": {
+    "@jannchie/iconify-json": ">=0.21.0",
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0",
+    "unocss": ">=66.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@jannchie/iconify-json": {
+      "optional": true
+    },
+    "unocss": {
+      "optional": true
+    }
+  }
+}

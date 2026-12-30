@@ -1,0 +1,483 @@
+/*
+ * Roku UI design tokens.
+ *
+ * The interface is a quiet tool: a sidebar on the app base, the page in an
+ * inset panel one step lighter, compact type. Hierarchy comes from weight,
+ * colour and spacing rather than size. Controls have no outline; they are told
+ * apart by their fill. Lines only separate structure.
+ *
+ * Dark is the default. <html data-scheme="light"> switches to light; useScheme()
+ * sets that attribute (see docs/theming.md).
+ *
+ * Tokens
+ *   Surfaces  --bg (app base, sidebar) < --surface (the page panel)
+ *             < --surface-2 (cards) < --surface-3 < --surface-4; --pop for
+ *             floating layers
+ *   Roles     what a control is painted with: --fill < --fill-hover <
+ *             --fill-active, --groove, --placeholder. Controls read these, not
+ *             a --surface-N, and a raised surface redefines them once.
+ *   Lines     --line (structure) < --line-2 (floating layers) < --line-3
+ *   Text      --text / --text-2 / --text-3 / --text-disabled
+ *   Tint      --neutral-hue / --neutral-chroma: the hue the greys lean to
+ *   Accent    --accent (the strongest fill); --accent-hover,
+ *             --accent-contrast, --focus, --focus-ring, --selection are drawn from it
+ *   Status    --danger / --success / --warning / --info, each with a -soft fill drawn from it
+ *   Charts    --chart-1…8 (categorical, fixed order), --chart-other,
+ *             --seq-1…7 (one hue, near zero → large), --chart-grid / --chart-axis
+ *   Shape     --radius-sm 6 / --radius-md 8 / --radius-lg 12 / --radius-full
+ *   Motion    --duration-fast 120ms / --duration-base 160ms, --ease
+ *   Layers    --z-sticky < --z-overlay < --z-popover < --z-menu < --z-toast < --z-tooltip
+ *   Layout    --page-pad, --page-narrow, --chat-width, --sidebar-w, --sidebar-rail-w
+ *
+ * An app changes the look by redefining tokens in its own stylesheet, after
+ * this one: a coloured accent is --accent for each scheme, or a preset
+ * (data-accent="blue"). It never restyles a class.
+ *
+ * With UnoCSS, load this file after the utilities: the tokens then override
+ * the preset theme variables of the same name (--font-sans, --font-mono,
+ * --radius-*), so `font-mono` or `rounded-md` follow the design. That is why
+ * the tokens are outside the cascade layer `roku` the classes are in: the
+ * preset's theme variables are outside any layer, and would win over a layer.
+ */
+
+@font-face {
+  font-family: "Berkeley Mono";
+  src: url("https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  /* Latin only — CJK glyphs fall through to the monospace fallbacks below. */
+  unicode-range:
+    U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF,
+    U+2300-23FF;
+}
+
+@font-face {
+  font-family: "Berkeley Mono";
+  src: url("https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Oblique.woff2") format("woff2");
+  font-style: oblique;
+  font-weight: 400;
+  font-display: swap;
+  /* Latin only — CJK glyphs fall through to the monospace fallbacks below. */
+  unicode-range:
+    U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF,
+    U+2300-23FF;
+}
+
+@font-face {
+  font-family: "Berkeley Mono";
+  src: url("https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  /* Latin only — CJK glyphs fall through to the monospace fallbacks below. */
+  unicode-range:
+    U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF,
+    U+2300-23FF;
+}
+
+@font-face {
+  font-family: "Berkeley Mono";
+  src: url("https://cdn.jannchie.com/fonts/variants/BerkeleyMono-Bold-Oblique.woff2")
+    format("woff2");
+  font-style: oblique;
+  font-weight: 500 700;
+  font-display: swap;
+  /* Latin only — CJK glyphs fall through to the monospace fallbacks below. */
+  unicode-range:
+    U+0000-02FF, U+0300-036F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF, U+2100-214F, U+2190-21FF,
+    U+2300-23FF;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Type ---- */
+  /* Inter covers Latin only; CJK falls through to the system faces. */
+  --font-sans:
+    "Inter", "HarmonyOS Sans SC", "HarmonyOS Sans", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans SC", "Noto Sans JP", system-ui, -apple-system, BlinkMacSystemFont,
+    sans-serif;
+  /* Code, IDs, hashes, key caps: text that must line up by character. Not for labels or changing figures (those use .num). */
+  --font-mono:
+    "Berkeley Mono", "Sarasa Mono SC", "Noto Sans Mono CJK SC", "Source Han Mono SC",
+    "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+
+  /* ---- Tint: the hue the greys lean to ---- */
+  /* The hue of every grey, in OKLCH degrees: 286 is a cool zinc. An app with a coloured accent can set it to the accent's hue, with --neutral-chroma, so the greys lean the same way. */
+  --neutral-hue: 286;
+  /* How far the greys lean to --neutral-hue: 1 as designed, 0 a pure grey, 2 to 4 a tint that shows. */
+  --neutral-chroma: 1;
+
+  /* ---- Surfaces: cool neutral greys, each one step lighter ---- */
+  /* The app base: the window behind everything, and the sidebar. */
+  --bg: oklch(0.201 calc(0.0039 * var(--neutral-chroma)) var(--neutral-hue));
+  /* The page panel, inset in the base. */
+  --surface: oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue));
+  /* A card or box on the page (.panel). */
+  --surface-2: oklch(0.27 calc(0.0073 * var(--neutral-chroma)) var(--neutral-hue));
+  /* One step above a card. */
+  --surface-3: oklch(0.299 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue));
+  /* Two steps above a card: the top of the ladder. */
+  --surface-4: oklch(0.331 calc(0.0105 * var(--neutral-chroma)) var(--neutral-hue));
+  /* Menus, dialogs, toasts: with a --line-2 border and --shadow-pop. */
+  --pop: oklch(0.287 calc(0.009 * var(--neutral-chroma)) var(--neutral-hue));
+  /* The veil over the page behind a dialog. */
+  --scrim: rgba(0, 0, 0, 0.5);
+
+  /* ---- Roles: the fills of controls, as they are on the page panel ----
+     Three kinds of surface, and what a control on each reads:
+     - The page panel and the app base under it (--surface, --bg: the sidebar)
+       share the ladder declared here.
+     - A raised box (.panel, .dialog, .popover) starts two steps higher: see
+       the rule at the end of this file.
+     - A --pop sheet that holds the page's own controls rather than being a
+       .popover box (a drawer, a phone's tab sheet) is left on this ladder;
+       what it marks itself takes the ladder's top steps. */
+  /* What the place stands on: the page, the sidebar, a .panel, a .dialog. For the background of a part that stays in view while others scroll under it. */
+  --ground: var(--surface);
+  /* A control at rest: secondary button, field, the well of a segmented, a tag. */
+  --fill: var(--surface-2);
+  /* One step up: a filled control under the pointer, and the hover of a quiet
+     one (ghost button, icon button, row). */
+  --fill-hover: var(--surface-3);
+  /* Two steps up: pressed, chosen, selected. Also what sits on top of a fill. */
+  --fill-active: var(--surface-4);
+  /* The empty part of a switch, a slider or a progress bar. */
+  --groove: var(--surface-4);
+  /* Where content is still to come: skeletons. */
+  --placeholder: var(--surface-2);
+  /* The same ladder on a raised box (.panel, .dialog, .popover). */
+  --raised-fill: var(--surface-4);
+  /* --fill-hover on a raised box. */
+  --raised-fill-hover: var(--line-2);
+  /* --fill-active on a raised box. */
+  --raised-fill-active: var(--line-3);
+
+  /* ---- Lines: structure only, never on a control ---- */
+  /* Between regions and groups: the edge of the page panel, a divider. */
+  --line: oklch(0.287 calc(0.009 * var(--neutral-chroma)) var(--neutral-hue));
+  /* The border of a floating layer. */
+  --line-2: oklch(0.343 calc(0.0121 * var(--neutral-chroma)) var(--neutral-hue));
+  /* The strongest line; rarely needed. */
+  --line-3: oklch(0.404 calc(0.0116 * var(--neutral-chroma)) var(--neutral-hue));
+
+  /* ---- Text ----
+     --text-3 (captions, secondary figures) clears 4.5:1 on the page and on cards. */
+  /* Titles, values, whatever is read first. */
+  --text: oklch(0.947 calc(0.004 * var(--neutral-chroma)) var(--neutral-hue));
+  /* Secondary text: quiet controls, body copy in a dialog. */
+  --text-2: oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue));
+  /* Captions, hints, placeholders, secondary figures. */
+  --text-3: oklch(0.65 calc(0.0147 * var(--neutral-chroma)) var(--neutral-hue));
+  /* The text of a control that cannot be used. Never for content. */
+  --text-disabled: oklch(0.47 calc(0.0128 * var(--neutral-chroma)) var(--neutral-hue));
+
+  /* ---- Accent: the one colour of the design. Set --accent; what goes with it is drawn from it ---- */
+  /* The fill of the one primary action of a view and of a chosen chip or switch, and the colour focus and selected text are drawn from. Neutral by default. An app's own colour is this token for each scheme, or a preset: data-accent="blue" on <html> or on a region (see theming). */
+  --accent: oklch(0.947 calc(0.004 * var(--neutral-chroma)) var(--neutral-hue));
+  /* --accent under the pointer, drawn from it: a step toward the page. */
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--surface));
+  /* Text and icons on --accent, drawn from it: dark on a light accent, light on a dark one. Set it by hand only for an accent of middle lightness, where neither reads. */
+  --accent-contrast: oklch(0.232 calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue));
+
+  /* ---- Status ---- */
+  /* Destructive actions and errors, as text or icon. */
+  --danger: #f0645a;
+  /* The fill behind --danger text, drawn from it. */
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent);
+  /* Something finished or healthy, as text or icon. */
+  --success: #4cc38a;
+  /* The fill behind --success text, drawn from it. */
+  --success-soft: color-mix(in srgb, var(--success) 12%, transparent);
+  /* Something that needs attention, as text or icon. */
+  --warning: #e8b04b;
+  /* The fill behind --warning text, drawn from it. */
+  --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent);
+  /* Neutral information and links to more, as text or icon. */
+  --info: #6aa6f8;
+  /* The fill behind --info text, drawn from it. */
+  --info-soft: color-mix(in srgb, var(--info) 12%, transparent);
+
+  /* ---- Charts ----
+     Categorical colours are handed out in this order and never cycle; series
+     that do not fit are merged into --chart-other. They were checked for
+     separation on every surface, under three colour-blindness simulations:
+     check again before changing one. Text never takes these colours; a series
+     is named by a swatch beside its label. In dark the categorical colours
+     stay at OKLCH L <= 0.67; --chart-6-soft is --chart-6 one step back. */
+  --chart-1: #4f8fe6;
+  --chart-2: #ae4e22;
+  --chart-3: #1cab93;
+  --chart-4: #bb8b1c;
+  --chart-5: #cf6f96;
+  --chart-6: #68a74b;
+  --chart-6-soft: #3a7716;
+  --chart-7: #9288d0;
+  --chart-8: #d96f6f;
+  --chart-other: #6b6b70;
+  /* Magnitude: seven steps of one hue, near zero sinks into the surface and
+     larger is lighter; no data is --groove. */
+  --seq-1: #172235;
+  --seq-2: #184f95;
+  --seq-3: #256abf;
+  --seq-4: #3987e5;
+  --seq-5: #6da7ec;
+  --seq-6: #9ec5f4;
+  --seq-7: #cde2fb;
+  /* Grid lines and axes: hairlines that stay back but still show on a card. */
+  --chart-grid: #323238;
+  --chart-axis: #48484f;
+
+  /* ---- Shape ---- */
+  /* Small things inside a control or a row: a menu item, a key cap, a thumbnail. */
+  --radius-sm: 6px;
+  /* Controls: buttons, fields, rows. */
+  --radius-md: 8px;
+  /* Boxes: panels, dialogs, the page panel. */
+  --radius-lg: 12px;
+  /* Pills and circles: chips, switches, toasts. */
+  --radius-full: 999px;
+
+  /* ---- Motion: short, no bounce, nothing lifts ---- */
+  /* Hover, press, a change of colour. */
+  --duration-fast: 120ms;
+  /* Things that appear or move: a dialog, a toast, the thumb of a switch. */
+  --duration-base: 160ms;
+  /* The one easing: quick out, no bounce. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- Focus and floating layers ---- */
+  /* The outline of an element focused from the keyboard, drawn from --accent. */
+  --focus: color-mix(in srgb, var(--accent) 60%, transparent);
+  /* The soft ring of a focused field, as a box-shadow, drawn from --accent. */
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  /* The background of selected text, drawn from --accent. */
+  --selection: color-mix(in srgb, var(--accent) 20%, transparent);
+  /* Flat: floating layers stand apart by their lighter fill and a --line-2 border. */
+  --shadow-pop: none;
+
+  /* ---- Layers: what stacks over what ---- */
+  /* A header that sticks to the top of its panel. */
+  --z-sticky: 10;
+  /* The scrim of a dialog, and the dialog on it. */
+  --z-overlay: 100;
+  /* A list or box opened from a control: select, popover. Over dialogs, since
+     one can be opened inside. */
+  --z-popover: 140;
+  /* A menu opened at the pointer. */
+  --z-menu: 150;
+  /* Toasts: over the page and its layers. */
+  --z-toast: 160;
+  /* The label of the control under the pointer: over everything, toasts too. */
+  --z-tooltip: 170;
+
+  /* ---- Layout ---- */
+  /* Horizontal padding of a page: 1rem, 1.5rem from 768px. */
+  --page-pad: 1rem;
+  /* Reading width of form-like pages: 720px. */
+  --page-narrow: 45rem;
+  /* Width of a sidebar that shows labels. */
+  --sidebar-w: 14.5rem;
+  /* Width of the reading column of a conversation: 704px. */
+  --chat-width: 44rem;
+  /* Width of a sidebar reduced to icons. */
+  --sidebar-rail-w: 4rem;
+
+  font-family: var(--font-sans);
+  /* Single-storey a and open digits: Inter's quieter alternates. */
+  font-feature-settings: "cv11", "ss01";
+  font-weight: 400;
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+/*
+ * Light: the same structure with light and dark swapped. The sidebar's base is
+ * a light grey and the page panel is white; cards and control fills are darker
+ * than the surface they sit on, and darker again the more they are pressed
+ * (hover, chosen). Floating layers are white, set apart from the page by a
+ * --line-2 border and a faint shadow.
+ */
+:root[data-scheme="light"] {
+  color-scheme: light;
+
+  --bg: oklch(0.98 calc(0.0015 * var(--neutral-chroma)) var(--neutral-hue));
+  --surface: #ffffff;
+  --surface-2: oklch(0.968 calc(0.0027 * var(--neutral-chroma)) var(--neutral-hue));
+  --surface-3: oklch(0.944 calc(0.0053 * var(--neutral-chroma)) var(--neutral-hue));
+  --surface-4: oklch(0.914 calc(0.0067 * var(--neutral-chroma)) var(--neutral-hue));
+  --pop: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.32);
+
+  --fill: oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue));
+  --fill-hover: oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue));
+  --fill-active: oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue));
+  --groove: oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue));
+  --placeholder: oklch(0.955 calc(0.0034 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill: oklch(0.931 calc(0.0051 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill-hover: oklch(0.906 calc(0.007 * var(--neutral-chroma)) var(--neutral-hue));
+  --raised-fill-active: oklch(0.88 calc(0.0089 * var(--neutral-chroma)) var(--neutral-hue));
+
+  --line: oklch(0.914 calc(0.0054 * var(--neutral-chroma)) var(--neutral-hue));
+  --line-2: oklch(0.859 calc(0.0082 * var(--neutral-chroma)) var(--neutral-hue));
+  --line-3: oklch(0.772 calc(0.0113 * var(--neutral-chroma)) var(--neutral-hue));
+
+  --text: oklch(0.21 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue));
+  --text-2: oklch(0.416 calc(0.0148 * var(--neutral-chroma)) var(--neutral-hue));
+  --text-3: oklch(0.499 calc(0.0142 * var(--neutral-chroma)) var(--neutral-hue));
+  --text-disabled: oklch(0.712 calc(0.0129 * var(--neutral-chroma)) var(--neutral-hue));
+
+  --accent: oklch(0.21 calc(0.0059 * var(--neutral-chroma)) var(--neutral-hue));
+  --accent-contrast: #fafafa;
+
+  --danger: #b91c1c;
+  --success: #15803d;
+  --warning: #9a5b06;
+  --info: #1d4ed8;
+
+  --chart-1: #2a78d6;
+  --chart-2: #c45920;
+  --chart-3: #12a594;
+  --chart-4: #d6960a;
+  --chart-5: #d9709a;
+  --chart-6: #4f8d27;
+  --chart-6-soft: #7fbf5c;
+  --chart-7: #6f63b8;
+  --chart-8: #d9595a;
+  --chart-other: #8f8f94;
+  /* In light the scale runs the other way: near zero sits on the surface, larger is darker. */
+  --seq-1: #dbe8fb;
+  --seq-2: #9ec5f4;
+  --seq-3: #6da7ec;
+  --seq-4: #3987e5;
+  --seq-5: #256abf;
+  --seq-6: #184f95;
+  --seq-7: #0d366b;
+  --chart-grid: #e6e6ea;
+  --chart-axis: #c8c8cf;
+
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* An accent set on a region rather than on <html> (data-accent, with a preset
+   or with --accent of its own): what is drawn from it is drawn again there. */
+[data-accent] {
+  --accent-hover: color-mix(in oklab, var(--accent) 90%, var(--surface));
+  --focus: color-mix(in srgb, var(--accent) 60%, transparent);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+  --selection: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* The text on the accent, dark or light by the accent's own lightness: dark
+   from OKLCH L 0.6 up. Where the browser cannot read a colour's lightness the
+   values above stand, which fit the neutral accent. */
+@supports (color: oklch(from red l c h)) {
+  :root,
+  :root[data-scheme],
+  [data-accent] {
+    --accent-contrast: oklch(
+      from var(--accent) calc(0.235 + clamp(0, (0.6 - l) * 1000, 1) * 0.75)
+        calc(0.0057 * var(--neutral-chroma)) var(--neutral-hue)
+    );
+  }
+}
+
+/* The presets: data-accent="blue" on <html>, or on a region. Each is tuned for
+   both schemes, with text on it at 4.5:1 and it on the page at 3:1 at least. */
+[data-accent="blue"] {
+  --accent: oklch(0.72 0.148 255);
+}
+
+:root[data-scheme="light"][data-accent="blue"],
+[data-scheme="light"] [data-accent="blue"] {
+  --accent: oklch(0.55 0.17 255);
+}
+
+[data-accent="violet"] {
+  --accent: oklch(0.72 0.164 295);
+}
+
+:root[data-scheme="light"][data-accent="violet"],
+[data-scheme="light"] [data-accent="violet"] {
+  --accent: oklch(0.55 0.17 295);
+}
+
+[data-accent="teal"] {
+  --accent: oklch(0.72 0.11 190);
+}
+
+:root[data-scheme="light"][data-accent="teal"],
+[data-scheme="light"] [data-accent="teal"] {
+  --accent: oklch(0.54 0.093 190);
+}
+
+[data-accent="green"] {
+  --accent: oklch(0.72 0.15 150);
+}
+
+:root[data-scheme="light"][data-accent="green"],
+[data-scheme="light"] [data-accent="green"] {
+  --accent: oklch(0.54 0.149 150);
+}
+
+[data-accent="orange"] {
+  --accent: oklch(0.72 0.16 50);
+}
+
+:root[data-scheme="light"][data-accent="orange"],
+[data-scheme="light"] [data-accent="orange"] {
+  --accent: oklch(0.55 0.145 50);
+}
+
+[data-accent="rose"] {
+  --accent: oklch(0.72 0.18 10);
+}
+
+:root[data-scheme="light"][data-accent="rose"],
+[data-scheme="light"] [data-accent="rose"] {
+  --accent: oklch(0.55 0.18 10);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-pad: 1.5rem;
+  }
+}
+/* A raised surface is itself one of the lighter greys, so a fill made for the
+   page would sink into it. On it the same ladder starts two steps higher. This
+   is the only place a surface changes how controls look: the controls
+   themselves never ask where they are. */
+.panel,
+.dialog,
+.popover,
+.composer {
+  --fill: var(--raised-fill);
+  --fill-hover: var(--raised-fill-hover);
+  --fill-active: var(--raised-fill-active);
+  --placeholder: var(--raised-fill);
+}
+
+/* The colour of each surface, for what has to cover it. A box of the app's own
+   with another background sets --ground to it. */
+.shell__side {
+  --ground: var(--bg);
+}
+
+.shell__panel {
+  --ground: var(--surface);
+}
+
+.panel,
+.composer {
+  --ground: var(--surface-2);
+}
+
+.dialog,
+.popover {
+  --ground: var(--pop);
+}
