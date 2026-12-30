@@ -278,13 +278,13 @@ function onBackdropPress(event: MouseEvent): void {
                 {{ item.group }}
               </div>
               <component
-                :is="item.href ? 'a' : 'div'"
+                :is="item.href && !item.disabled ? 'a' : 'div'"
                 :id="`${id}-${index}`"
                 class="command__item"
                 :class="{ 'is-active': index === active }"
                 role="option"
-                :href="item.href"
-                :tabindex="item.href ? -1 : undefined"
+                :href="item.disabled ? undefined : item.href"
+                :tabindex="item.href && !item.disabled ? -1 : undefined"
                 :aria-selected="index === active"
                 :aria-disabled="item.disabled || undefined"
                 @mousedown.prevent

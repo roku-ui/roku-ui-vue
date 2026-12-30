@@ -107,6 +107,17 @@ describe("rcommand", () => {
     expect(wrapper.emitted("select")).toEqual([[items[0]]]);
   });
 
+  it("does not go to a disabled page, in a new tab either", async () => {
+    make({ items: [{ value: "off", label: "Trash", href: "/trash", disabled: true }] });
+    await nextTick();
+    // The browser follows a link whatever button it is pressed with.
+    expect(document.querySelector(".command__item")!.hasAttribute("href")).toBe(false);
+    document
+      .querySelector(".command__item")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+    expect(wrapper.emitted("select")).toBeUndefined();
+  });
+
   it("closes on esc without choosing", async () => {
     make();
     await nextTick();
