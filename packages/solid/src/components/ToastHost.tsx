@@ -2,7 +2,7 @@
 // the app. Renders .toast-host and .toast (components.css).
 import { toastClass } from "@roku-ui/core";
 import { Portal } from "@solidjs/web";
-import { For, Show } from "solid-js";
+import { For, onSettled, Show } from "solid-js";
 import { toaster } from "../toaster";
 import { IconGlyph } from "../utils/icon";
 import { createPresence, fromStore } from "../utils/primitives";
@@ -14,6 +14,7 @@ export interface ToastHostProps {
 
 export function ToastHost(props: ToastHostProps) {
   const { shown, attach } = createPresence("toast", fromStore(toaster.toasts), (toast) => toast.id);
+  onSettled(() => toaster.releaseAll);
   return (
     <Portal>
       <div
@@ -32,10 +33,10 @@ export function ToastHost(props: ToastHostProps) {
                 class={toastClass(toast())}
                 role={toast().tone === "danger" ? "alert" : undefined}
                 onClick={() => toaster.dismiss(id())}
-                onPointerEnter={() => toaster.hold(id())}
-                onPointerLeave={() => toaster.release(id())}
-                onFocusIn={() => toaster.hold(id())}
-                onFocusOut={() => toaster.release(id())}
+                onPointerEnter={() => toaster.hold(id(), "pointer")}
+                onPointerLeave={() => toaster.release(id(), "pointer")}
+                onFocusIn={() => toaster.hold(id(), "focus")}
+                onFocusOut={() => toaster.release(id(), "focus")}
               >
                 <Show
                   when={toast().loading}

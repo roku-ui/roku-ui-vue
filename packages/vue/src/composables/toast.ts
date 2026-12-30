@@ -8,7 +8,7 @@ export type ToastOptions = CoreToastOptions<IconSource>;
 export type Toast = CoreToast<IconSource>;
 
 const toaster = createToaster<IconSource>();
-const { dismiss, hold, release, show } = toaster;
+const { dismiss, hold, release, releaseAll, show } = toaster;
 const toasts = shallowRef<Toast[]>([]);
 toaster.toasts.subscribe(() => {
   toasts.value = toaster.toasts.get();
@@ -27,6 +27,8 @@ export function useToast() {
     hold,
     /** Undo `hold`. */
     release,
+    /** Undo every `hold`. <RToastHost> does this when it goes away. */
+    releaseAll,
     /** Show a toast. Returns its id. */
     show,
     /** The toasts showing now, oldest first. */

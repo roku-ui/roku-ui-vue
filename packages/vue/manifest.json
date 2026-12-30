@@ -6229,6 +6229,10 @@
           "description": "Undo `hold`."
         },
         {
+          "name": "releaseAll",
+          "description": "Undo every `hold`. <RToastHost> does this when it goes away."
+        },
+        {
           "name": "show",
           "description": "Show a toast. Returns its id."
         },

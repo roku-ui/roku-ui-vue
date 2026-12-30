@@ -1,6 +1,6 @@
 import type { Driver } from "./driver";
 import type { Page } from "./page";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { all, find, get, texts } from "./page";
 
 export function describeToast(page: Page, driver: Driver): void {
@@ -107,6 +107,57 @@ export function describeToast(page: Page, driver: Driver): void {
       expect(texts(".toast")).toEqual([]);
     });
 
+    describe("on its way out", () => {
+      let style: HTMLStyleElement;
+      beforeEach(() => {
+        style = document.createElement("style");
+        style.textContent = ".toast { transition-duration: 150ms }";
+        document.head.append(style);
+      });
+      afterEach(() => style.remove());
+
+      it("does not run its action again", async () => {
+        const onSelect = vi.fn();
+        await page.mount("ToastHost");
+        await show({ message: "Deleted", action: { label: "Undo", onSelect } });
+        const action = get(".toast__action");
+        await page.click(action);
+        expect(action.isConnected).toBe(true);
+        await page.click(action);
+        expect(onSelect).toHaveBeenCalledTimes(1);
+      });
+
+      it("does not keep the others when the pointer comes to it", async () => {
+        vi.useFakeTimers();
+        await page.mount("ToastHost");
+        const id = await show("One");
+        const leaving = get(".toast");
+        await driver.act(() => driver.toaster.dismiss(id));
+        expect(leaving.isConnected).toBe(true);
+        await page.point(leaving, "pointerover");
+        await page.point(leaving, "pointerenter", 0, { bubbles: false });
+        await show("Two");
+        await page.wait(1800);
+        expect(texts(".toast")).toEqual([]);
+      });
+    });
+
+    it("stays while it has the focus, also when the pointer leaves it", async () => {
+      vi.useFakeTimers();
+      await page.mount("ToastHost");
+      await show({ message: "Deleted", action: { label: "Undo", onSelect: () => {} } });
+      await driver.act(() => get(".toast__action").focus());
+      await page.point(get(".toast"), "pointerover");
+      await page.point(get(".toast"), "pointerenter", 0, { bubbles: false });
+      await page.point(get(".toast"), "pointerout");
+      await page.point(get(".toast"), "pointerleave", 0, { bubbles: false });
+      await page.wait(10_000);
+      expect(texts(".toast__message")).toEqual(["Deleted"]);
+      await driver.act(() => get(".toast__action").blur());
+      await page.wait(6000);
+      expect(texts(".toast")).toEqual([]);
+    });
+
     it("stays while loading, until the same key replaces it", async () => {
       vi.useFakeTimers();
       await page.mount("ToastHost");
@@ -117,6 +168,34 @@ export function describeToast(page: Page, driver: Driver): void {
       expect(find(".toast .spinner")).toBeNull();
       await page.wait(1800);
       expect(all(".toast")).toEqual([]);
+    });
+
+    it("stays while the pointer is on it, also when the focus leaves it", async () => {
+      vi.useFakeTimers();
+      await page.mount("ToastHost");
+      await show({ message: "Deleted", action: { label: "Undo", onSelect: () => {} } });
+      await page.point(get(".toast"), "pointerover");
+      await page.point(get(".toast"), "pointerenter", 0, { bubbles: false });
+      await driver.act(() => get(".toast__action").focus());
+      await driver.act(() => get(".toast__action").blur());
+      await page.wait(10_000);
+      expect(texts(".toast__message")).toEqual(["Deleted"]);
+      await page.point(get(".toast"), "pointerout");
+      await page.point(get(".toast"), "pointerleave", 0, { bubbles: false });
+      await page.wait(6000);
+      expect(texts(".toast")).toEqual([]);
+    });
+
+    it("lets them go when it is taken off the page while one is read", async () => {
+      vi.useFakeTimers();
+      const host = await page.mount("ToastHost");
+      await show("One");
+      await page.point(get(".toast"), "pointerover");
+      await page.point(get(".toast"), "pointerenter", 0, { bubbles: false });
+      await host.unmount();
+      await page.mount("ToastHost");
+      await page.wait(1800);
+      expect(texts(".toast")).toEqual([]);
     });
   });
 }

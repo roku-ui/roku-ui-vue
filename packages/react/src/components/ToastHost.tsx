@@ -2,7 +2,7 @@
 // the app. Renders .toast-host and .toast (components.css).
 import type { Toast } from "../toaster";
 import { toastClass } from "@roku-ui/core";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { toaster } from "../toaster";
 import { usePresence, useStore } from "../utils/hooks";
@@ -19,6 +19,7 @@ const idOf = (toast: Toast): number => toast.id;
 
 export function ToastHost({ position = "top" }: ToastHostProps) {
   const { shown, attach } = usePresence("toast", useStore(toaster.toasts), idOf);
+  useEffect(() => toaster.releaseAll, []);
   // A server has no body to put it in; it comes with the first render after hydration.
   const inPage = useSyncExternalStore(
     never,
@@ -42,10 +43,10 @@ export function ToastHost({ position = "top" }: ToastHostProps) {
           className={toastClass(toast)}
           role={toast.tone === "danger" ? "alert" : undefined}
           onClick={() => toaster.dismiss(toast.id)}
-          onPointerEnter={() => toaster.hold(toast.id)}
-          onPointerLeave={() => toaster.release(toast.id)}
-          onFocus={() => toaster.hold(toast.id)}
-          onBlur={() => toaster.release(toast.id)}
+          onPointerEnter={() => toaster.hold(toast.id, "pointer")}
+          onPointerLeave={() => toaster.release(toast.id, "pointer")}
+          onFocus={() => toaster.hold(toast.id, "focus")}
+          onBlur={() => toaster.release(toast.id, "focus")}
         >
           {toast.loading ? (
             <span className="spinner" aria-hidden="true" />

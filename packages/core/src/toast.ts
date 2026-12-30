@@ -44,10 +44,12 @@ export interface Toaster<Icon = string> {
   show: (options: ToastOptions<Icon> | string) => number;
   /** Remove a toast now, by the id `show` returned. */
   dismiss: (id: number) => void;
-  /** Keep the toasts from leaving while one is read, by its id. */
-  hold: (id: number) => void;
-  /** Undo `hold`. */
-  release: (id: number) => void;
+  /** Keep the toasts from leaving while one is read, by its id. `by` says what holds it, where more than one thing can: the pointer, the focus. */
+  hold: (id: number, by?: string) => void;
+  /** Undo `hold`, for the same `by`. */
+  release: (id: number, by?: string) => void;
+  /** Undo every `hold`: for when the host goes away, with no pointer or focus leaving a toast. */
+  releaseAll: () => void;
 }
 
 const maxToasts = 3;
@@ -58,42 +60,67 @@ const longDuration = 6000;
 export function createToaster<Icon = string>(): Toaster<Icon> {
   const toasts = createStore<Toast<Icon>[]>([]);
   const timers = new Map<number, ReturnType<typeof setTimeout>>();
-  /** The toast under the pointer or with the focus: none leaves meanwhile. */
-  let held: number | undefined;
+  /** The toast under the pointer and the one with the focus: none leaves meanwhile. */
+  const holds = new Map<string, number>();
   let nextId = 1;
+
+  function isShowing(id: number): boolean {
+    return toasts.get().some((toast) => toast.id === id);
+  }
 
   function dismiss(id: number): void {
     clearTimeout(timers.get(id));
     timers.delete(id);
     toasts.set(toasts.get().filter((toast) => toast.id !== id));
     // It goes without the pointer leaving it.
-    release(id);
+    for (const [by, held] of holds) {
+      if (held === id) {
+        release(id, by);
+      }
+    }
   }
 
   function schedule(toast: Toast<Icon>): void {
     clearTimeout(timers.get(toast.id));
     timers.delete(toast.id);
-    if (held === undefined && Number.isFinite(toast.duration)) {
+    if (holds.size === 0 && Number.isFinite(toast.duration)) {
       timers.set(toast.id, setTimeout(dismiss, toast.duration, toast.id));
     }
   }
 
   /** Keep every toast while this one is being read. */
-  function hold(id: number): void {
-    held = id;
+  function hold(id: number, by = ""): void {
+    // One on its way out still meets the pointer, and may never see it leave.
+    if (!isShowing(id)) {
+      return;
+    }
+    holds.set(by, id);
     for (const timer of timers.values()) {
       clearTimeout(timer);
     }
     timers.clear();
   }
 
-  /** Let them go again, each after its whole time. */
-  function release(id: number): void {
-    if (held === id) {
-      held = undefined;
+  /** Let them go again, each after its whole time, once nothing holds one. */
+  function resume(): void {
+    if (holds.size === 0) {
       for (const toast of toasts.get()) {
         schedule(toast);
       }
+    }
+  }
+
+  function release(id: number, by = ""): void {
+    if (holds.get(by) === id) {
+      holds.delete(by);
+      resume();
+    }
+  }
+
+  function releaseAll(): void {
+    if (holds.size > 0) {
+      holds.clear();
+      resume();
     }
   }
 
@@ -101,8 +128,11 @@ export function createToaster<Icon = string>(): Toaster<Icon> {
     const input: ToastOptions<Icon> = typeof options === "string" ? { message: options } : options;
     const key = input.key ?? `toast-${nextId}`;
     const current = toasts.get().find((toast) => toast.key === key);
+    const id = current?.id ?? nextId++;
+    const { action } = input;
+    let acted = false;
     const toast: Toast<Icon> = {
-      id: current?.id ?? nextId++,
+      id,
       key,
       message: input.message,
       description: input.description,
@@ -116,7 +146,16 @@ export function createToaster<Icon = string>(): Toaster<Icon> {
           : input.action || input.description
             ? longDuration
             : defaultDuration),
-      action: input.action,
+      action: action && {
+        label: action.label,
+        // Its button can be pressed again while the toast leaves.
+        onSelect() {
+          if (!acted) {
+            acted = true;
+            action.onSelect();
+          }
+        },
+      },
     };
 
     if (current) {
@@ -132,7 +171,7 @@ export function createToaster<Icon = string>(): Toaster<Icon> {
     return toast.id;
   }
 
-  return { toasts, show, dismiss, hold, release };
+  return { toasts, show, dismiss, hold, release, releaseAll };
 }
 
 /** The classes of a toast, separated by spaces. */

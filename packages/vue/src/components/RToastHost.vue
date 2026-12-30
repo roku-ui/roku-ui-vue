@@ -2,6 +2,7 @@
 // Renders the toasts shown through useToast(). Mount it once, near the root
 // of the app. Renders .toast-host and .toast (components.css).
 import { toastClass } from "@roku-ui/core";
+import { onBeforeUnmount } from "vue";
 import { useToast } from "../composables/toast";
 import { IconGlyph } from "../utils/icon";
 
@@ -15,7 +16,8 @@ withDefaults(
   },
 );
 
-const { toasts, dismiss, hold, release } = useToast();
+const { toasts, dismiss, hold, release, releaseAll } = useToast();
+onBeforeUnmount(releaseAll);
 </script>
 
 <template>
@@ -34,10 +36,10 @@ const { toasts, dismiss, hold, release } = useToast();
           :class="toastClass(toast)"
           :role="toast.tone === 'danger' ? 'alert' : undefined"
           @click="dismiss(toast.id)"
-          @pointerenter="hold(toast.id)"
-          @pointerleave="release(toast.id)"
-          @focusin="hold(toast.id)"
-          @focusout="release(toast.id)"
+          @pointerenter="hold(toast.id, 'pointer')"
+          @pointerleave="release(toast.id, 'pointer')"
+          @focusin="hold(toast.id, 'focus')"
+          @focusout="release(toast.id, 'focus')"
         >
           <span v-if="toast.loading" class="spinner" aria-hidden="true" />
           <IconGlyph v-else-if="toast.icon" class="toast__icon" :icon="toast.icon" />

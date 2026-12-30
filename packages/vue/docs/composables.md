@@ -713,6 +713,7 @@ Returns:
 - `dismiss`: Remove a toast now, by the id `show` returned.
 - `hold`: Keep the toasts from leaving while one is read, by its id. <RToastHost> does this for the pointer and the focus.
 - `release`: Undo `hold`.
+- `releaseAll`: Undo every `hold`. <RToastHost> does this when it goes away.
 - `show`: Show a toast. Returns its id.
 - `toasts`: The toasts showing now, oldest first.
 
