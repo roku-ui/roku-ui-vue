@@ -88,6 +88,7 @@ What this design does and what it never does. Read before writing interface code
 | The places of a phone app, in place of the sidebar | `.tabbar` in the `.shell__bottom` |
 | An action and the menu of its variants, joined | `.btn-group` |
 | Text, with values on offer | `RCombobox` (never a `<datalist>`) |
+| A person or a thing found on the server by typing | `RCombobox` with `filter` off, an `icon`, and the `option` slot |
 | A text with a fixed start or end: `https://`, a domain | `.input-group` |
 | A title or a name, edited where it stands | `REditable` |
 | A date, several days, a range of days | `RDatePicker` (never an `<input type="date">`); standing in the page, `RCalendar` |

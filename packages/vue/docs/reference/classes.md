@@ -1134,6 +1134,7 @@ A text field that offers values: what is typed is the value, the list under it o
 | Class | Kind | Use |
 | --- | --- | --- |
 | `.combobox__chevron` | part | The arrow that tells it from a plain field; it turns over while the list is open. |
+| `.combobox__icon` | part | An icon before the text, in place of the arrow: a magnifier, where the field finds a person or a thing and does not fill itself in. |
 
 ### `.time-field`
 

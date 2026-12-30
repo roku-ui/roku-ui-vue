@@ -2629,6 +2629,14 @@
       "description": "The arrow that tells it from a plain field; it turns over while the list is open."
     },
     {
+      "name": "combobox__icon",
+      "kind": "part",
+      "block": "combobox",
+      "section": "Floating layers",
+      "description": "An icon before the text, in place of the arrow: a magnifier, where the field finds a person or a thing and does not fill itself in.",
+      "example": "<div class=\"combobox\" style=\"width: 16rem\">\n  <span class=\"combobox__icon\"><span class=\"i-jannchie-search\" aria-hidden=\"true\"></span></span>\n  <input class=\"input\" role=\"combobox\" aria-expanded=\"false\" aria-label=\"Find a person\" placeholder=\"Find a person\">\n</div>"
+    },
+    {
       "name": "time-field",
       "kind": "block",
       "block": "time-field",
@@ -3849,13 +3857,13 @@
       "name": "RCombobox",
       "source": "src/components/RCombobox.vue",
       "doc": "docs/components/RCombobox.md",
-      "description": "A text field that offers values: what is typed is the value, and a list\nunder the field suggests ones to pick. Use it where a value outside the list\nis still a valid answer: the id of a model, a path, a tag. Where only the\nlisted values are valid, use <RSelect>. Use it instead of an <input> with a\n<datalist>, whose list is drawn by the system and ignores the design.\nRenders .combobox, and a .menu placed against it (components.css).\n\nKeyboard follows the ARIA combobox with a list: focus stays in the field,\nthe arrow keys open the list and move the highlight, Enter takes the\nhighlighted value, Esc closes. Nothing is highlighted until an arrow key is\npressed, so Enter on typed text keeps the text.",
+      "description": "A text field that offers values: what is typed is the value, and a list\nunder the field suggests ones to pick. Use it where a value outside the list\nis still a valid answer: the id of a model, a path, a tag. Where only the\nlisted values are valid, use <RSelect>. Use it instead of an <input> with a\n<datalist>, whose list is drawn by the system and ignores the design.\nRenders .combobox, and a .menu placed against it (components.css).\n\nKeyboard follows the ARIA combobox with a list: focus stays in the field,\nthe arrow keys open the list and move the highlight, Enter takes the\nhighlighted value, Esc closes. Nothing is highlighted until an arrow key is\npressed, so Enter on typed text keeps the text.\n\nIt is also the field that finds a person or a thing on the server:\n`filter` off, the `option` slot for a picture beside the name, and\n`keepText` where choosing goes somewhere instead of filling the field in.",
       "props": [
         {
           "name": "options",
-          "type": "readonly (string | ComboboxOption)[]",
+          "type": "readonly (string | O)[]",
           "required": true,
-          "description": "The values on offer, in order: plain strings, or objects to add a note or disable one."
+          "description": "The values on offer, in order: plain strings, or objects to add a note or disable one. An object may carry more, for the `option` slot and `select`."
         },
         {
           "name": "label",
@@ -3896,6 +3904,42 @@
           "description": "Said in the list when nothing matches what was typed: \"No such model. It is used as typed.\" Without it the list closes."
         },
         {
+          "name": "message",
+          "type": "string",
+          "required": false,
+          "description": "Said at the foot of the list for as long as it is set, in place of `emptyLabel`: that the search failed. It waits while `loading`."
+        },
+        {
+          "name": "icon",
+          "type": "IconSource",
+          "required": false,
+          "description": "An icon before the text, a class or a component, in place of the arrow at the end: a magnifier, for a field that searches."
+        },
+        {
+          "name": "autoHighlight",
+          "type": "boolean",
+          "required": false,
+          "description": "Highlight the first option when the list opens and when other options arrive, so Enter takes it. For a field that only picks: Enter no longer keeps the text. Nothing is highlighted while `loading`, when the options are still those of the text before."
+        },
+        {
+          "name": "keepText",
+          "type": "boolean",
+          "required": false,
+          "description": "What was typed stays in the field when an option is chosen: for one that opens a page or inserts something, which is done at `select`."
+        },
+        {
+          "name": "openOnFocus",
+          "type": "boolean",
+          "required": false,
+          "description": "Open the list when the field gets the focus, not only at a press or a key: for one that has something to offer before anything is typed."
+        },
+        {
+          "name": "autofocus",
+          "type": "boolean",
+          "required": false,
+          "description": "Take the focus when it is mounted. With `openOnFocus` the list opens too."
+        },
+        {
           "name": "disabled",
           "type": "boolean",
           "required": false,
@@ -3909,8 +3953,25 @@
           "description": "The text in the field."
         }
       ],
-      "events": [],
-      "slots": []
+      "events": [
+        {
+          "name": "open",
+          "type": "[]",
+          "description": "The list was asked for: the time to load options that are fetched when they are needed."
+        },
+        {
+          "name": "select",
+          "type": "[option: O]",
+          "description": "An option was chosen: the whole of it, as it was given; a plain string comes as `{ value }`. The list has closed."
+        }
+      ],
+      "slots": [
+        {
+          "name": "option",
+          "type": "{ option: O; active: boolean; }",
+          "description": "The inside of an option, in place of its label and note: a picture, a name, a count."
+        }
+      ]
     },
     {
       "name": "RCommand",

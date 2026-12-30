@@ -5189,6 +5189,27 @@ button.activity[aria-expanded="true"] {
   transform: rotate(180deg);
 }
 
+/* An icon before the text, in place of the arrow: a magnifier, where the field
+   finds a person or a thing and does not fill itself in.
+   <div class="combobox" style="width: 16rem">
+     <span class="combobox__icon"><span class="i-jannchie-search" aria-hidden="true"></span></span>
+     <input class="input" role="combobox" aria-expanded="false" aria-label="Find a person" placeholder="Find a person">
+   </div> */
+.combobox__icon {
+  position: absolute;
+  top: calc(50% - 0.5rem);
+  left: 0.625rem;
+  display: flex;
+  font-size: 1rem;
+  color: var(--text-3);
+  pointer-events: none;
+}
+
+.combobox > .combobox__icon + .input {
+  padding-right: 0.625rem;
+  padding-left: 2.125rem;
+}
+
 /* A time of day, typed or picked from a list. <RTimeField> renders it and its
    list. As wide as its parent, like an .input; give it a width to keep it
    short.
