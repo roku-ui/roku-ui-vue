@@ -1,6 +1,6 @@
 {
   "name": "@roku-ui/vue",
-  "version": "1.0.0-alpha.21",
+  "version": "1.0.0-alpha.22",
   "description": "A quiet, compact design language for Vue apps: plain CSS tokens and classes, a few behaviour components, and docs an agent can read.",
   "keywords": [
     "components",
