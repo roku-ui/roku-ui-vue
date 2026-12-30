@@ -32,6 +32,8 @@ const model = defineModel<string>({ required: true });
 
 const editing = ref(false);
 const draft = ref("");
+/** The text as it was when the field opened. */
+let opened = "";
 const field = ref<HTMLInputElement>();
 const button = ref<HTMLButtonElement>();
 const ime = createCompositionGuard();
@@ -40,7 +42,8 @@ async function edit(): Promise<void> {
   if (props.disabled || editing.value) {
     return;
   }
-  draft.value = model.value;
+  opened = model.value;
+  draft.value = opened;
   editing.value = true;
   await nextTick();
   field.value?.focus();
@@ -55,7 +58,8 @@ async function leave(keep: boolean, refocus: boolean): Promise<void> {
   }
   editing.value = false;
   const text = draft.value.trim();
-  if (keep && text !== model.value && (text || props.clearable)) {
+  // A field left as it was changes nothing, though the text may have changed meanwhile.
+  if (keep && draft.value !== opened && text !== model.value && (text || props.clearable)) {
     model.value = text;
   } else {
     emit("cancel");

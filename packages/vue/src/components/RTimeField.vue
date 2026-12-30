@@ -10,7 +10,7 @@
 // empty; it is shown in the way of `locale`, or of the page (9:30 PM, 21:30). A time outside `min` and `max`
 // is brought back to them when the field is left. Up / Down open the list and
 // move in it, Enter takes the time, Esc closes the list.
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useControlAttrs } from "../utils/attrs";
 import { dateLocale } from "../utils/dates";
 import { useListbox } from "../utils/listbox";
@@ -101,13 +101,14 @@ function written(time: string | null | undefined): string {
 
 /** What a time is typed as: the hours, minutes and seconds, with a word for the morning or the afternoon. In seconds since midnight. */
 function read(text: string): number | null | undefined {
-  let plain = text.normalize("NFKC").trim().toLowerCase();
+  // Without spaces: some languages write one inside the word for the half of the day, "p. m.".
+  let plain = text.normalize("NFKC").replaceAll(/\s/g, "").toLowerCase();
   if (plain === "") {
     return null;
   }
   const after = /p\.?m?\.?|午後|下午|오후/.test(plain);
   const before = /a\.?m?\.?|午前|上午|오전/.test(plain);
-  plain = plain.replaceAll(/[ap]\.?m?\.?|午前|午後|上午|下午|오전|오후|\s/g, "");
+  plain = plain.replaceAll(/[ap]\.?m?\.?|午前|午後|上午|下午|오전|오후/g, "");
   let hours: number;
   let minutes = 0;
   let seconds = 0;
@@ -143,11 +144,13 @@ function read(text: string): number | null | undefined {
 /** What is in the field: the time written out, or what is being typed. */
 const draft = ref(written(model.value));
 
-watch([model, format], ([value]) => {
-  if (read(draft.value) !== (secondsOf(value) ?? null)) {
-    draft.value = written(value);
+/** Show the time, unless what stands in the field already says it. */
+function follow(): void {
+  if (read(draft.value) !== (secondsOf(model.value) ?? null)) {
+    draft.value = written(model.value);
   }
-});
+}
+watch([model, format], follow);
 
 /** Between the times the list offers, in seconds. */
 const step = computed(() => Math.max(1, Math.floor(props.step)) * 60);
@@ -218,6 +221,8 @@ function setSeconds(seconds: number | null): void {
     model.value = value;
   }
   draft.value = written(value);
+  // The parent may have kept another time.
+  void nextTick(follow);
 }
 
 function choose(time: string): void {

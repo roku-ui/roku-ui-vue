@@ -474,7 +474,7 @@ defineExpose({ reveal, focus, visibleKeys });
                   :disabled="row.node.disabled || tickState(row.node).empty"
                   :checked="tickState(row.node).checked"
                   :indeterminate="tickState(row.node).mixed"
-                  @change="tick(row.node)"
+                  @change="tick(row.node, $event)"
                 />
                 <IconGlyph
                   v-if="row.node.icon"

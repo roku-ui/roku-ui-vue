@@ -214,6 +214,10 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
   }
 
   function toggle(row: TreeRow<T>): void {
+    // Every branch is open for now: it would change only once they are not.
+    if (options.expandAll()) {
+      return;
+    }
     setOpen(row.node.key, !openSet.value.has(row.node.key));
   }
 
@@ -288,7 +292,7 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
     return ticks.value.get(node.key)!;
   }
 
-  function tick(node: T): void {
+  function tick(node: T, event?: Event): void {
     const leaves = leavesOf(node);
     if (leaves.length === 0) {
       return;
@@ -303,6 +307,15 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
       }
     }
     selected.value = [...next];
+    const box = event?.target as HTMLInputElement | undefined;
+    if (box) {
+      // The press changed the box itself; the parent may have kept another selection.
+      void nextTick(() => {
+        const state = ticks.value.get(node.key);
+        box.checked = state?.checked ?? false;
+        box.indeterminate = state?.mixed ?? false;
+      });
+    }
   }
 
   function select(keys: Iterable<string>): void {
@@ -526,6 +539,9 @@ export function useTreeRows<T extends TreeItem>(options: TreeRowsOptions<T>) {
         break;
       }
       case "*": {
+        if (options.expandAll()) {
+          break;
+        }
         const siblings =
           row.parent === undefined
             ? options.nodes()

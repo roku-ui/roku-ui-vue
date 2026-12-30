@@ -22,7 +22,7 @@ export interface DragSelectOptions {
   onStart?: (event: PointerEvent) => void;
   /** Called when the button is let go after a drag. */
   onEnd?: (event: PointerEvent) => void;
-  /** Called when Esc gives the drag up: put back what was selected before it. */
+  /** Called when Esc gives the drag up, or the browser takes the pointer to scroll: put back what was selected before it. */
   onCancel?: () => void;
 }
 
@@ -143,7 +143,7 @@ export function useDragSelect(
     const method = on ? "addEventListener" : "removeEventListener";
     window[method]("pointermove", onMove as EventListener);
     window[method]("pointerup", stop as EventListener);
-    window[method]("pointercancel", stop as EventListener);
+    window[method]("pointercancel", cancel as EventListener);
     window[method]("scroll", onScroll, true);
     window[method]("keydown", onKey as EventListener, true);
   }
@@ -163,6 +163,15 @@ export function useDragSelect(
         swallowClick();
         options.onEnd?.(event);
       }
+    }
+  }
+
+  /** The browser took the pointer: nobody let the button go. */
+  function cancel(): void {
+    const dragged = dragging.value;
+    stop();
+    if (dragged) {
+      options.onCancel?.();
     }
   }
 

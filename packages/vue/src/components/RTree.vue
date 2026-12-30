@@ -248,7 +248,7 @@ defineExpose({ reveal, focus, visibleKeys });
           :indeterminate="tickState(row.node).mixed"
           @click.stop
           @dblclick.stop
-          @change="tick(row.node)"
+          @change="tick(row.node, $event)"
         />
         <IconGlyph
           v-if="row.node.icon"

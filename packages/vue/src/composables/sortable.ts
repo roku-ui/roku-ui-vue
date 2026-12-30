@@ -193,8 +193,11 @@ export function useSortable(
     frameId = requestAnimationFrame((next) => scrollAtEdge(next, time));
   }
 
+  /** From the pointer that drags, not another finger. */
+  const drags = (event: PointerEvent): boolean => event.pointerId === drag?.last.pointerId;
+
   function onMovePointer(event: PointerEvent): void {
-    if (!drag) {
+    if (!drag || !drags(event)) {
       return;
     }
     drag.last = event;
@@ -237,7 +240,7 @@ export function useSortable(
     const method = on ? "addEventListener" : "removeEventListener";
     window[method]("pointermove", onMovePointer as EventListener);
     window[method]("pointerup", onUp as EventListener);
-    window[method]("pointercancel", stop as EventListener);
+    window[method]("pointercancel", onCancel as EventListener);
     window[method]("scroll", onScroll, true);
     window[method]("keydown", onKeyWhileDragging as EventListener, true);
   }
@@ -258,15 +261,28 @@ export function useSortable(
     dragging.value = false;
   }
 
-  function onUp(): void {
+  function onCancel(event: PointerEvent): void {
+    if (drags(event)) {
+      stop();
+    }
+  }
+
+  /** The items still stand where the drag counted them. Ones added after them change no place. */
+  function same(items: HTMLElement[]): boolean {
+    const el = toValue(container);
+    const now = el ? itemsOf(el) : [];
+    return items.every((item, i) => item === now[i]);
+  }
+
+  function onUp(event: PointerEvent): void {
     const ended = drag;
-    if (!ended) {
+    if (!ended || !drags(event)) {
       return;
     }
     stop();
     if (ended.moved) {
       swallowClick();
-      if (ended.to !== ended.from) {
+      if (ended.to !== ended.from && !toValue(options.disabled) && same(ended.items)) {
         options.onMove(ended.from, ended.to);
       }
     }

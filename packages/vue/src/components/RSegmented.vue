@@ -70,6 +70,10 @@ function pick(index: number): void {
 }
 
 function onKeydown(event: KeyboardEvent, index: number): void {
+  // Alt with an arrow goes back in the browser.
+  if (event.altKey || event.ctrlKey || event.metaKey) {
+    return;
+  }
   let next: number;
   switch (event.key) {
     case "ArrowLeft":

@@ -69,7 +69,11 @@ function target(page: number): { is: "a" | "button"; attrs: Record<string, unkno
     : { is: "button", attrs: { type: "button", disabled: !reachable } };
 }
 
-function go(page: number): void {
+function go(page: number, event: MouseEvent): void {
+  // A link opened in a new tab or window leaves this list where it is.
+  if (props.href && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+    return;
+  }
   if (!props.disabled && page >= 1 && page <= props.count && page !== model.value) {
     model.value = page;
   }
@@ -84,7 +88,7 @@ function go(page: number): void {
       v-if="previousLabel && nextLabel"
       class="pagination__item pagination__step"
       :aria-label="previousLabel"
-      @click="go(model - 1)"
+      @click="go(model - 1, $event)"
     >
       <span class="ri ri-chevron-left" aria-hidden="true" />
     </component>
@@ -96,7 +100,7 @@ function go(page: number): void {
         v-else
         class="pagination__item"
         :aria-current="page === model ? 'page' : undefined"
-        @click="go(page)"
+        @click="go(page, $event)"
       >
         {{ page }}
       </component>
@@ -107,7 +111,7 @@ function go(page: number): void {
       v-if="previousLabel && nextLabel"
       class="pagination__item pagination__step"
       :aria-label="nextLabel"
-      @click="go(model + 1)"
+      @click="go(model + 1, $event)"
     >
       <span class="ri ri-chevron-right" aria-hidden="true" />
     </component>

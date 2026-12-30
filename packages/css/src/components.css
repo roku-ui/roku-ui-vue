@@ -2215,6 +2215,7 @@ textarea.input {
 }
 
 .calendar__day[aria-disabled="true"],
+.calendar__month[aria-disabled="true"],
 .calendar__month:disabled {
   background: transparent;
   color: var(--text-disabled);

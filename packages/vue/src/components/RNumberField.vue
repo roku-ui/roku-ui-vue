@@ -8,7 +8,7 @@
 // `min` and `max` is brought back to them when the field is left. Up / Down
 // step, with Shift ten steps at a time; Page Up / Page Down do the same.
 import { stepDecimals } from "@roku-ui/core";
-import { computed, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useControlAttrs } from "../utils/attrs";
 
 defineOptions({ inheritAttrs: false });
@@ -74,11 +74,13 @@ function clamp(value: number): number {
   return Math.min(props.max ?? Infinity, Math.max(props.min ?? -Infinity, value));
 }
 
-watch(model, (value) => {
-  if (read(draft.value) !== (value ?? null)) {
-    draft.value = written(value);
+/** Show the value, unless what stands in the field already says it. */
+function follow(): void {
+  if (read(draft.value) !== (model.value ?? null)) {
+    draft.value = written(model.value);
   }
-});
+}
+watch(model, follow);
 
 function onInput(event: Event): void {
   draft.value = (event.target as HTMLInputElement).value;
@@ -115,6 +117,8 @@ function stepBy(steps: number): void {
         );
   model.value = to;
   draft.value = written(to);
+  // The parent may have kept another value.
+  void nextTick(follow);
 }
 
 const keySteps: Record<string, number> = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 };

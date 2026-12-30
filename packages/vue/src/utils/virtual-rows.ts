@@ -151,8 +151,9 @@ export function useVirtualRows(options: VirtualRowsOptions) {
 
   /** The lines drawn, in order, and the room left between the pinned one and the rest. */
   const slots = computed<VirtualSlot[]>(() => {
+    // The lines may have become fewer since the view was measured, which is done after they are drawn.
     const shown: VirtualSlot[] = Array.from(
-      { length: end.value - start.value },
+      { length: Math.max(0, Math.min(end.value, options.count()) - start.value) },
       (_, i) => start.value + i,
     );
     const at = apart.value;

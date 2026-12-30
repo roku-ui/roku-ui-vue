@@ -381,7 +381,8 @@ defineExpose({
         :data-autofocus="month.slice(0, 7) === cursor.slice(0, 7) ? '' : undefined"
         :aria-label="monthTitle(month)"
         :aria-current="month.slice(0, 7) === now.slice(0, 7) ? 'date' : undefined"
-        :disabled="monthly ? isDisabled(month) : outside(month, monthEnd(month))"
+        :aria-disabled="(monthly && isDisabled(month)) || undefined"
+        :disabled="outside(month, monthEnd(month))"
         @mouseenter="pointed = month"
         @click="chooseMonth(month)"
       >

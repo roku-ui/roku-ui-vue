@@ -72,13 +72,20 @@ function onChange(event: Event): void {
   input.value = "";
 }
 
-function onEnter(event: DragEvent): void {
+/** Files are held over it: they can be dropped here. */
+function onOver(event: DragEvent): boolean {
   if (props.disabled || !event.dataTransfer?.types.includes("Files")) {
-    return;
+    return false;
   }
   event.preventDefault();
-  depth++;
-  over.value = true;
+  return true;
+}
+
+function onEnter(event: DragEvent): void {
+  if (onOver(event)) {
+    depth++;
+    over.value = true;
+  }
 }
 
 function onLeave(): void {
@@ -102,7 +109,7 @@ function onDrop(event: DragEvent): void {
     class="dropzone"
     :class="{ 'is-over': over, 'is-disabled': disabled }"
     @dragenter="onEnter"
-    @dragover="onEnter"
+    @dragover="onOver"
     @dragleave="onLeave"
     @drop="onDrop"
   >

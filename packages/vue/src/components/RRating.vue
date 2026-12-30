@@ -37,7 +37,7 @@ const model = defineModel<number>({ required: true });
 
 /** The marks the pointer would give. */
 const pointed = ref<number>();
-const shown = computed(() => pointed.value ?? model.value);
+const shown = computed(() => (still.value ? undefined : pointed.value) ?? model.value);
 const step = computed(() => (props.half ? 0.5 : 1));
 const still = computed(() => props.readonly || props.disabled);
 

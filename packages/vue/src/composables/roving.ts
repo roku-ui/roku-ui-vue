@@ -15,7 +15,12 @@ const defaultItems =
   'button, a[href], input, select, textarea, [role="button"], [role="checkbox"], [role="switch"]';
 
 function usable(element: HTMLElement): boolean {
-  return !element.matches(':disabled, [aria-disabled="true"]') && !element.closest("[hidden]");
+  return (
+    !element.matches(':disabled, [aria-disabled="true"]') &&
+    !element.closest("[hidden]") &&
+    // Hidden by a stylesheet: on a narrow screen, say.
+    (typeof element.checkVisibility !== "function" || element.checkVisibility())
+  );
 }
 
 /**
@@ -41,6 +46,10 @@ export function useRovingFocus(
 
   /** Every control out of the Tab order, but the current one (or the first). */
   function settle(all = items()): void {
+    // The whole group is out of sight: the control last used stays its stop.
+    if (all.length === 0) {
+      return;
+    }
     if (!current || !all.includes(current)) {
       current = all[0];
     }
@@ -68,7 +77,14 @@ export function useRovingFocus(
   }
 
   function onKeydown(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    // A control in the group may have used the key: the arrow that opens a select.
+    if (
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    ) {
       return;
     }
     const target = event.target as HTMLElement;
@@ -123,12 +139,17 @@ export function useRovingFocus(
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["disabled", "hidden", "aria-disabled"],
+        attributeFilter: ["disabled", "hidden", "aria-disabled", "class", "style"],
       });
+      // A stylesheet shows and hides them with the room there is.
+      const sizes =
+        typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(() => settle());
+      sizes?.observe(el);
       onCleanup(() => {
         el.removeEventListener("keydown", onKeydown);
         el.removeEventListener("focusin", onFocusin);
         observer?.disconnect();
+        sizes?.disconnect();
       });
     },
     { immediate: true, flush: "post" },

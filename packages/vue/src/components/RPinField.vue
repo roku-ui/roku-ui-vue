@@ -53,6 +53,12 @@ function onInput(event: Event): void {
   const before = model.value;
   el.value = code;
   model.value = code;
+  // The parent may have kept other characters: the field holds what the boxes show.
+  void nextTick(() => {
+    if (el.value !== model.value) {
+      el.value = model.value;
+    }
+  });
   if (code.length === props.length && code !== before) {
     void nextTick(() => emit("complete", code));
   }

@@ -72,18 +72,31 @@ const { id, open, active, activeId, font, style, ime, optionId, show, hide, step
     onLeave: () => commit(),
   });
 
-watch(text, () => {
-  invalid.value = false;
+// At once, so that a text changed and marked in one go stays marked.
+watch(
+  text,
+  () => {
+    invalid.value = false;
+  },
+  { flush: "sync" },
+);
+
+// The field is hidden once it is full, and would take the focus with it.
+watch(full, async (on) => {
+  if (on && input.value && document.activeElement === input.value) {
+    await nextTick();
+    [...root.value!.querySelectorAll<HTMLElement>(".tag-field__remove")].at(-1)?.focus();
+  }
 });
 
 function tagId(index: number): string {
   return `${id}-tag-${index}`;
 }
 
-/** Make tags of these values. True when every one was taken. */
-function add(values: string[]): boolean {
+/** Make tags of these values. Returns the ones refused. */
+function add(values: string[]): string[] {
   const next = [...model.value];
-  let refused = false;
+  const refused: string[] = [];
   for (const raw of values) {
     const value = raw.trim();
     if (!value) {
@@ -94,7 +107,7 @@ function add(values: string[]): boolean {
       (props.max !== undefined && next.length >= props.max) ||
       props.validate?.(value) === false
     ) {
-      refused = true;
+      refused.push(value);
       continue;
     }
     next.push(value);
@@ -102,16 +115,15 @@ function add(values: string[]): boolean {
   if (next.length !== model.value.length) {
     model.value = next;
   }
-  return !refused;
+  return refused;
 }
 
 /** What stands in the field becomes a tag, or stays there marked. */
 function commit(): void {
-  if (add([text.value])) {
-    text.value = "";
-  } else {
-    invalid.value = true;
-  }
+  // In a text already refused, a comma still stands between values.
+  const refused = add(invalid.value ? text.value.split(",") : [text.value]);
+  text.value = refused.join(",");
+  invalid.value = refused.length > 0;
 }
 
 function remove(index: number): void {
@@ -135,9 +147,9 @@ function onInput(event: Event): void {
   if (value.includes(",") && !ime.composing(event as KeyboardEvent)) {
     const parts = value.split(",");
     const rest = parts.pop()!;
-    const done = add(parts);
-    text.value = done ? rest : value;
-    invalid.value = !done;
+    const refused = add(parts);
+    text.value = [...refused, rest].join(",");
+    invalid.value = refused.length > 0;
   } else {
     text.value = value;
   }
@@ -153,8 +165,9 @@ function onPaste(event: ClipboardEvent): void {
     return;
   }
   event.preventDefault();
-  const parts = pasted.split(/[,\n]/);
-  if (!add(parts)) {
+  const refused = add(pasted.split(/[,\n]/));
+  if (refused.length > 0) {
+    text.value = [text.value, ...refused].filter(Boolean).join(",");
     invalid.value = true;
   }
 }
@@ -177,7 +190,8 @@ function onKeydown(event: KeyboardEvent): void {
       break;
     }
     case "Backspace": {
-      if (text.value === "" && model.value.length > 0 && !props.disabled) {
+      // Held to empty the field, it stops there.
+      if (text.value === "" && model.value.length > 0 && !props.disabled && !event.repeat) {
         event.preventDefault();
         // The last tag comes back to be corrected.
         text.value = model.value.at(-1)!;
