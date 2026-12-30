@@ -12,7 +12,7 @@
 // grows past 768px it closes by itself. Renders aside.shell__side, and
 // .shell__scrim while the drawer is open (components.css). With a `header` or a
 // `footer` those rows stay, and what is between them scrolls.
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { focusableIn } from "../composables/focus";
 import { useMediaQuery } from "../composables/media";
 import { useSidebar } from "../composables/sidebar";
@@ -95,6 +95,13 @@ watch(
   { immediate: true, flush: "sync" },
 );
 
+// The app's one drawer outlives this sidebar: the next one would start open.
+onBeforeUnmount(() => {
+  if (props.open === undefined) {
+    close();
+  }
+});
+
 const { onKeydown: trapTab } = useModal(drawer, side, {
   initialFocus: () => side.value && firstStop(side.value),
 });
@@ -125,7 +132,7 @@ function onClick(event: MouseEvent): void {
 
 <template>
   <Transition name="overlay">
-    <div v-if="drawer" class="shell__scrim" @mousedown="close" />
+    <div v-if="drawer" class="shell__scrim" @mousedown.prevent="close" />
   </Transition>
   <aside
     ref="side"

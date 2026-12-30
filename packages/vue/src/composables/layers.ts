@@ -31,7 +31,8 @@ export function useLayer(open: Ref<boolean>): void {
 /**
  * Calls `onOutside` for a pointer press that lands outside every element
  * `inside` returns, while `open` is true. How a select, a popover or a menu
- * closes when the page is clicked.
+ * closes when the page is clicked. A press in a layer opened later (the list of
+ * a select in a popover) is not outside.
  */
 export function useOutsidePress(
   open: Ref<boolean>,

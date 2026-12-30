@@ -6074,7 +6074,7 @@
         },
         {
           "name": "openFromAnchor",
-          "description": "Open under an element, usually the button that was pressed."
+          "description": "Open under an element, usually the button that was pressed. Close it when it is open there already: a second press."
         },
         {
           "name": "openFromEvent",
@@ -6085,13 +6085,13 @@
           "description": "The menu showing now, or null."
         }
       ],
-      "types": "interface MenuAction {\n  id: string;\n  label: string;\n  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */\n  icon?: IconSource;\n  disabled?: boolean;\n  /** The action destroys something. */\n  danger?: boolean;\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string;\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean;\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[]);\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown;\n}\n\ninterface MenuDivider {\n  id: string;\n  divider: true;\n}\n\ninterface MenuHeading {\n  id: string;\n  heading: string;\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading;\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number;\n  y: number;\n  items: MenuItem[];\n}"
+      "types": "interface MenuAction {\n  id: string;\n  label: string;\n  /** An icon: a class, e.g. `i-jannchie-trash`, or a component. */\n  icon?: IconSource;\n  disabled?: boolean;\n  /** The action destroys something. */\n  danger?: boolean;\n  /** A keyboard shortcut shown at the far edge, as text: `Ctrl+D`. */\n  shortcut?: string;\n  /** Makes it an option that is on or off, with a tick while on: the order of a list, what a view shows. */\n  checked?: boolean;\n  /** Items of a submenu, or a function that loads them when the item is reached. They may have submenus too. */\n  submenu?: MenuItem[] | (() => Promise<MenuItem[]> | MenuItem[]);\n  /** What the item does. The menu closes first; a returned promise is awaited. */\n  onSelect?: () => unknown;\n}\n\ninterface MenuDivider {\n  id: string;\n  divider: true;\n}\n\ninterface MenuHeading {\n  id: string;\n  heading: string;\n}\n\ntype MenuItem = MenuAction | MenuDivider | MenuHeading;\n\ninterface MenuRequest {\n  /** Where the menu's corner goes, in viewport pixels. It is moved to stay inside the window. */\n  x: number;\n  y: number;\n  items: MenuItem[];\n  /** The button it is under. A press on it does not close the menu by itself: `openFromAnchor` does. */\n  anchor?: HTMLElement;\n}"
     },
     {
       "name": "useOutsidePress",
       "source": "src/composables/layers.ts",
       "signature": "useOutsidePress(\n  open: Ref<boolean>,\n  inside: () => Array<HTMLElement | null | undefined>,\n  onOutside: () => void,\n): void",
-      "description": "Calls `onOutside` for a pointer press that lands outside every element\n`inside` returns, while `open` is true. How a select, a popover or a menu\ncloses when the page is clicked.",
+      "description": "Calls `onOutside` for a pointer press that lands outside every element\n`inside` returns, while `open` is true. How a select, a popover or a menu\ncloses when the page is clicked. A press in a layer opened later (the list of\na select in a popover) is not outside.",
       "returns": []
     },
     {

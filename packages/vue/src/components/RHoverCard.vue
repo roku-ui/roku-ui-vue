@@ -80,12 +80,16 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
-watch(open, (on, _before, onCleanup) => {
-  if (on) {
-    document.addEventListener("keydown", onKeydown, true);
-    onCleanup(() => document.removeEventListener("keydown", onKeydown, true));
-  }
-});
+watch(
+  open,
+  (on, _before, onCleanup) => {
+    if (on && typeof document !== "undefined") {
+      document.addEventListener("keydown", onKeydown, true);
+      onCleanup(() => document.removeEventListener("keydown", onKeydown, true));
+    }
+  },
+  { immediate: true },
+);
 
 onBeforeUnmount(() => clearTimeout(timer));
 </script>

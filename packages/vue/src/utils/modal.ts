@@ -3,6 +3,7 @@
 // the focus goes into it, stays there and comes back.
 import type { Ref } from "vue";
 import type { FocusTrapOptions } from "../composables/focus";
+import { stackLayer } from "@roku-ui/core";
 import { watch } from "vue";
 import { useFocusTrap } from "../composables/focus";
 import { useLayer } from "../composables/layers";
@@ -53,7 +54,12 @@ export function useModal(
     (on, _before, onCleanup) => {
       if (on && typeof document !== "undefined") {
         lock();
-        onCleanup(unlock);
+        // It covers the page: no press meanwhile is meant for a layer under it.
+        const leave = stackLayer(() => [document.body]);
+        onCleanup(() => {
+          unlock();
+          leave();
+        });
       }
     },
     { immediate: true },

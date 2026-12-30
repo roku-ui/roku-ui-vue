@@ -1,5 +1,5 @@
 import type { Ref } from "vue";
-import { nextTick, onBeforeUnmount, watch } from "vue";
+import { nextTick, onUnmounted, watch } from "vue";
 
 const focusableSelector = [
   "a[href]",
@@ -24,6 +24,26 @@ export function focusableIn(container: HTMLElement): HTMLElement[] {
   );
 }
 
+/** Where the focus went back to from each layer that closed. */
+const returned = new WeakMap<Element, HTMLElement | null>();
+
+/** What had the focus before a layer. When that is in another layer that has closed since, what had it before that one. */
+function comeFrom(target: HTMLElement | null): HTMLElement | null {
+  const passed = new Set<Element>();
+  let from = target;
+  let el: Element | null = target;
+  while (el) {
+    if (returned.has(el) && !passed.has(el)) {
+      passed.add(el);
+      from = returned.get(el) ?? null;
+      el = from;
+    } else {
+      el = el.parentElement;
+    }
+  }
+  return from;
+}
+
 /**
  * Focus for a layer that opens over the page: moves focus into `container`
  * when `isOpen` turns true, keeps Tab cycling inside it, and gives focus back
@@ -37,6 +57,18 @@ export function useFocusTrap(
   options: FocusTrapOptions = {},
 ) {
   let restoreTarget: HTMLElement | null = null;
+  let layer: HTMLElement | null = null;
+
+  /** Where the focus goes now that the layer has closed. */
+  function leave(): HTMLElement | null {
+    const target = comeFrom(restoreTarget);
+    if (layer) {
+      returned.set(layer, target);
+    }
+    restoreTarget = null;
+    layer = null;
+    return target;
+  }
 
   watch(
     isOpen,
@@ -49,12 +81,13 @@ export function useFocusTrap(
         if (!el) {
           return;
         }
+        layer = el;
+        returned.delete(el);
         const target = options.initialFocus?.() ?? focusableIn(el)[0] ?? el;
         target.focus({ preventScroll: true });
         return;
       }
-      const target = restoreTarget;
-      restoreTarget = null;
+      const target = leave();
       if (target?.isConnected) {
         target.focus({ preventScroll: true });
       }
@@ -62,8 +95,14 @@ export function useFocusTrap(
     { flush: "post", immediate: true },
   );
 
-  onBeforeUnmount(() => {
-    restoreTarget = null;
+  // Taken off the page while open. What took its place may have the focus already.
+  onUnmounted(() => {
+    const active = document.activeElement;
+    const free = !active || active === document.body || layer?.contains(active);
+    const target = leave();
+    if (free && target?.isConnected) {
+      target.focus({ preventScroll: true });
+    }
   });
 
   function onKeydown(event: KeyboardEvent): void {

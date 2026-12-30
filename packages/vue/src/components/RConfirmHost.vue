@@ -5,7 +5,7 @@
 // button labels are given here, in the user's language.
 import type { ActiveConfirm } from "../composables/confirm";
 import { createCompositionGuard } from "@roku-ui/core";
-import { computed, shallowRef, watch } from "vue";
+import { computed, shallowRef, useTemplateRef, watch } from "vue";
 import { needsText, useConfirm } from "../composables/confirm";
 import RDialog from "./RDialog.vue";
 
@@ -25,6 +25,21 @@ watch(active, (value) => {
     shown.value = value;
   }
 });
+
+const field = useTemplateRef<HTMLInputElement>("field");
+const no = useTemplateRef<HTMLButtonElement>("no");
+const yes = useTemplateRef<HTMLButtonElement>("yes");
+
+// A question that takes the place of another finds the dialog open, with the focus where that one left it.
+watch(
+  () => active.value?.id,
+  (id, before) => {
+    if (id !== undefined && before !== undefined) {
+      (field.value ?? (shown.value?.danger ? no : yes).value)?.focus();
+    }
+  },
+  { flush: "post" },
+);
 
 const ime = createCompositionGuard();
 
@@ -60,6 +75,7 @@ const open = computed({
     <label v-if="shown?.field" class="field">
       <span class="field__label">{{ shown.field.label }}</span>
       <input
+        ref="field"
         v-model="shown.field.text"
         class="input"
         type="text"
@@ -74,22 +90,27 @@ const open = computed({
       />
     </label>
     <template #footer>
-      <!-- A destructive action starts on cancel, so a stray Enter deletes nothing. -->
+      <!-- A destructive action starts on cancel, so a stray Enter deletes nothing. While the
+           work is under way they do nothing, but are not `disabled`: a browser takes the
+           focus from a disabled button, and Tab would then go on in the page behind. -->
       <button
+        ref="no"
         type="button"
         class="btn btn--ghost"
         :data-autofocus="shown?.danger ? '' : undefined"
-        :disabled="shown?.working"
+        :aria-disabled="shown?.working || undefined"
         @click="cancel"
       >
         {{ shown?.cancelLabel ?? cancelLabel }}
       </button>
       <button
+        ref="yes"
         type="button"
         class="btn"
         :class="shown?.danger ? 'btn--danger' : 'btn--primary'"
         :data-autofocus="shown?.danger || shown?.field ? undefined : ''"
-        :disabled="shown?.working || waiting"
+        :disabled="waiting"
+        :aria-disabled="shown?.working || undefined"
         :aria-busy="shown?.working || undefined"
         @click="accept"
       >

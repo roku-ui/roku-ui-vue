@@ -74,6 +74,10 @@ const { onKeydown: trapTab } = useModal(isOpen, panel, {
 });
 
 function close(): void {
+  // Its buttons and its scrim can be pressed again while it leaves.
+  if (!open.value) {
+    return;
+  }
   open.value = false;
   emit("close");
 }
@@ -92,7 +96,12 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 function onBackdropPress(event: MouseEvent): void {
-  if (event.target === event.currentTarget && props.dismissible) {
+  if (event.target !== event.currentTarget) {
+    return;
+  }
+  // The browser would take the focus to the page, out of the dialog or from where it goes back to.
+  event.preventDefault();
+  if (props.dismissible) {
     close();
   }
 }

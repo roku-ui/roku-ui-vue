@@ -94,7 +94,7 @@ const levels = computed<Level[]>(() => {
 const depth = computed(() => Math.max(0, path.value.length - 1));
 
 useLayer(visible);
-useOutsidePress(visible, () => panels, close);
+useOutsidePress(visible, () => [...panels, request.value?.anchor], close);
 
 function setPanel(level: number, element: unknown): void {
   panels[level] = element instanceof HTMLElement ? element : undefined;
@@ -420,6 +420,8 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  // Or the next host would show it, without its keys.
+  close();
   stopCrossing();
   listen(false);
 });

@@ -23,16 +23,33 @@ export function countLayer(): () => void {
   };
 }
 
-/** Calls `onOutside` for a press outside every element `inside` returns. Returns what stops it. */
+/** The elements of each layer that is open, in the order they opened. */
+const stack = new Set<() => MaybeElement[]>();
+
+/** Puts a layer over those open now: a press in it is not outside of them. Returns what takes it off. */
+export function stackLayer(inside: () => MaybeElement[]): () => void {
+  // Its own function, for a caller that gives the same one twice.
+  const entry = (): MaybeElement[] => inside();
+  stack.add(entry);
+  return () => void stack.delete(entry);
+}
+
+/** Calls `onOutside` for a press outside every element `inside` returns, and outside the layers opened over it since. Returns what stops it. */
 export function listenOutside(inside: () => MaybeElement[], onOutside: () => void): () => void {
+  const under = new Set(stack);
+  const leave = stackLayer(inside);
   function handle(event: PointerEvent): void {
     const target = event.target as Node | null;
-    if (!inside().some((el) => el?.contains(target))) {
+    const over = [...stack].filter((layer) => !under.has(layer));
+    if (!over.some((layer) => layer().some((el) => el?.contains(target)))) {
       onOutside();
     }
   }
   document.addEventListener("pointerdown", handle, true);
-  return () => document.removeEventListener("pointerdown", handle, true);
+  return () => {
+    leave();
+    document.removeEventListener("pointerdown", handle, true);
+  };
 }
 
 export interface LayerPosition {

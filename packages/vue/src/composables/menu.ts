@@ -37,6 +37,8 @@ export interface MenuRequest {
   x: number;
   y: number;
   items: MenuItem[];
+  /** The button it is under. A press on it does not close the menu by itself: `openFromAnchor` does. */
+  anchor?: HTMLElement;
 }
 
 const request = shallowRef<MenuRequest | null>(null);
@@ -49,20 +51,31 @@ function close(): void {
   request.value = null;
 }
 
+function under(element: HTMLElement): { x: number; y: number } {
+  const rect = element.getBoundingClientRect();
+  return { x: rect.left, y: rect.bottom + 4 };
+}
+
 function openFromEvent(event: MouseEvent | KeyboardEvent, items: MenuItem[]): void {
   event.preventDefault();
   event.stopPropagation();
   // From the keyboard (the Menu key, Shift+F10) there is no pointer: the menu opens under the element that had the key.
   if (!("clientX" in event)) {
-    openFromAnchor((event.currentTarget as HTMLElement) ?? (event.target as HTMLElement), items);
+    open({
+      ...under((event.currentTarget as HTMLElement) ?? (event.target as HTMLElement)),
+      items,
+    });
     return;
   }
   open({ x: event.clientX, y: event.clientY, items });
 }
 
 function openFromAnchor(element: HTMLElement, items: MenuItem[]): void {
-  const rect = element.getBoundingClientRect();
-  open({ x: rect.left, y: rect.bottom + 4, items });
+  if (request.value?.anchor === element) {
+    close();
+  } else {
+    open({ ...under(element), items, anchor: element });
+  }
 }
 
 /**
@@ -77,7 +90,7 @@ export function useMenu() {
     close,
     /** Open at a point of the window: `open({ x, y, items })`. */
     open,
-    /** Open under an element, usually the button that was pressed. */
+    /** Open under an element, usually the button that was pressed. Close it when it is open there already: a second press. */
     openFromAnchor,
     /** Open at the pointer; also stops the browser's own context menu. Given a keyboard event (the Menu key, Shift+F10), under the element that had the key. */
     openFromEvent,

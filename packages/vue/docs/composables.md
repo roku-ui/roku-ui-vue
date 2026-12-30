@@ -434,7 +434,7 @@ Returns:
 
 - `close`: Close the menu. It also closes by itself: on a choice, Esc, a press outside, a scroll.
 - `open`: Open at a point of the window: `open({ x, y, items })`.
-- `openFromAnchor`: Open under an element, usually the button that was pressed.
+- `openFromAnchor`: Open under an element, usually the button that was pressed. Close it when it is open there already: a second press.
 - `openFromEvent`: Open at the pointer; also stops the browser's own context menu. Given a keyboard event (the Menu key, Shift+F10), under the element that had the key.
 - `request`: The menu showing now, or null.
 
@@ -474,6 +474,8 @@ interface MenuRequest {
   x: number;
   y: number;
   items: MenuItem[];
+  /** The button it is under. A press on it does not close the menu by itself: `openFromAnchor` does. */
+  anchor?: HTMLElement;
 }
 ```
 
@@ -489,7 +491,8 @@ useOutsidePress(
 
 Calls `onOutside` for a pointer press that lands outside every element
 `inside` returns, while `open` is true. How a select, a popover or a menu
-closes when the page is clicked.
+closes when the page is clicked. A press in a layer opened later (the list of
+a select in a popover) is not outside.
 
 ## useProgressiveFill
 
