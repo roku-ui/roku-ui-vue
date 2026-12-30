@@ -176,6 +176,9 @@ export function createSelect<T extends string | number>(setup: SelectSetup<T>): 
       if (searchable() && fieldKeys.has(event.key)) {
         return;
       }
+      if (event.key === " ") {
+        list.takeSpace(event);
+      }
       if (Object.hasOwn(keys, event.key)) {
         event.preventDefault();
         if (event.key === "Escape") {

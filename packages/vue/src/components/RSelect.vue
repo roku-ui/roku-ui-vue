@@ -98,15 +98,25 @@ const shown = computed(() => select.shown(query.value));
 const current = computed(() => props.options.find((option) => option.value === model.value));
 const starts = computed(() => groupStarts(shown.value));
 
-const { id, open, active, activeId, font, style, optionId, groupId, onFocusout } = bindListbox(
-  select.list,
-  {
-    root,
-    list: layer,
-    rows: () => shown.value,
-    align: () => props.align,
-  },
-);
+const {
+  id,
+  open,
+  active,
+  activeId,
+  font,
+  style,
+  optionId,
+  groupId,
+  onFocusout,
+  onTriggerKeyup,
+  onTriggerMousedown,
+} = bindListbox(select.list, {
+  root,
+  list: layer,
+  rows: () => shown.value,
+  align: () => props.align,
+  controlDisabled: () => props.disabled,
+});
 </script>
 
 <template>
@@ -136,7 +146,9 @@ const { id, open, active, activeId, font, style, optionId, groupId, onFocusout }
       :aria-activedescendant="searchable ? undefined : activeId"
       :disabled="disabled"
       @click="toggle"
+      @mousedown="onTriggerMousedown"
       @keydown="onKeydown"
+      @keyup="onTriggerKeyup"
     >
       <IconGlyph v-if="icon" class="select-trigger__icon" :icon="icon" />
       <span class="select-trigger__value">{{ current?.label ?? placeholder ?? model }}</span>

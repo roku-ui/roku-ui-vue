@@ -55,7 +55,9 @@ export function Select<T extends string | number>({
   style,
   ref,
   onClick,
+  onMouseDown,
   onKeyDown,
+  onKeyUp,
   ...rest
 }: SelectProps<T>) {
   const id = useId();
@@ -82,8 +84,12 @@ export function Select<T extends string | number>({
   const { shown: layers, attach } = usePresence<string>("menu", open ? opened : closed, itself);
 
   const shown = useMemo(() => filterOptions(options, query), [options, query]);
-  const count = shown.length;
-  useLayoutEffect(() => select.list.countChanged(), [select, count]);
+  useLayoutEffect(() => select.list.countChanged(), [select, shown]);
+  useLayoutEffect(() => {
+    if (disabled) {
+      select.list.hide();
+    }
+  }, [select, disabled]);
 
   const current = options.find((option) => option.value === value);
 
@@ -117,9 +123,17 @@ export function Select<T extends string | number>({
           onClick?.(event);
           select.toggle();
         }}
+        onMouseDown={(event) => {
+          onMouseDown?.(event);
+          select.list.onTriggerMousedown(event);
+        }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
           select.onKeydown(event);
+        }}
+        onKeyUp={(event) => {
+          onKeyUp?.(event);
+          select.list.onTriggerKeyup(event);
         }}
       >
         {icon && <IconGlyph icon={icon} className="select-trigger__icon" />}

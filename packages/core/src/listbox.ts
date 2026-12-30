@@ -1,5 +1,6 @@
 // The list that drops from a control. What it holds is the control's; how it
 // opens, which option is highlighted and when it closes is this, once.
+import type { KeyPress } from "./events";
 import type { AttachOptions } from "./layer";
 import type { Store } from "./store";
 import { attachLayer } from "./layer";
@@ -26,8 +27,8 @@ export interface ListboxOptions {
   root: GetElement;
   /** The list, drawn in the body. */
   list: GetElement;
-  /** The options the list shows now. `label` is for the letter keys. */
-  rows: () => readonly { label?: string; disabled?: boolean }[];
+  /** The options the list shows now. `label` is for the letter keys; by its `value` the highlighted one is found again when they change. */
+  rows: () => readonly { value?: string | number; label?: string; disabled?: boolean }[];
   /** The option the list starts on, or -1 for the first: the chosen one. With it, options that arrive in an open list are highlighted too. */
   start?: () => number;
   /** The list is open only while this holds as well: while it has something to offer. */
@@ -48,7 +49,7 @@ export interface Listbox {
   groupId: (index: number) => string;
   /** The id of the highlighted option while the list is open: what `aria-activedescendant` names. */
   activeId: (state: ListboxState) => string | undefined;
-  /** Open it, in the control's font. False when it was open already or the control is disabled. */
+  /** Open it, in the control's font, with the focus on the trigger. False when it was open already or the control is disabled. */
   show: () => boolean;
   /** Close, taking the focus back to the trigger when it was inside the list. */
   hide: () => void;
@@ -65,13 +66,19 @@ export interface Listbox {
   step: (down: boolean) => void;
   /** A letter typed on a list without a field: the next option whose label starts with it. */
   typeAhead: (char: string) => void;
+  /** Space chose an option: the button under the focus is not to be pressed by it as well. */
+  takeSpace: (event: Pick<KeyPress, "preventDefault">) => void;
+  /** For the `keyup` of the button: Firefox presses it when Space is let go, though its going down was prevented. */
+  onTriggerKeyup: (event: Pick<KeyPress, "key" | "preventDefault">) => void;
+  /** For the `mousedown` of the button: where a press gives it no focus, as in Safari, the open list would lose its own, close, and be opened again by the click. */
+  onTriggerMousedown: (event: Pick<Event, "preventDefault">) => void;
   /** The focus left the control and the list: it closes. */
   onFocusout: (event: { relatedTarget: EventTarget | null }) => void;
   /** Bring the option `state` asks for into view, once it is drawn. */
   reveal: (request: ListboxState["reveal"]) => void;
   /** Place the list against the control, and close it at a press outside both, once it is drawn. Returns what lets go of it. */
   attach: (options: Pick<AttachOptions, "align" | "onPlace">) => () => void;
-  /** The number of options changed. To be called by the framework: options that arrive while the list is open are highlighted. */
+  /** The options changed. To be called by the framework: in an open list the highlight stays on its option, and starts again when that is gone or there was none. */
   countChanged: () => void;
 }
 
@@ -83,6 +90,11 @@ export function createListbox(options: ListboxOptions): Listbox {
     font: undefined,
     reveal: undefined,
   });
+
+  /** The value of the highlighted option. */
+  let marked: string | number | undefined;
+  /** Space went down on an option and was not let go yet. */
+  let spaceTaken = false;
 
   function patch(change: Partial<ListboxState>): void {
     state.set({ ...state.get(), ...change });
@@ -97,6 +109,7 @@ export function createListbox(options: ListboxOptions): Listbox {
   }
 
   function setActive(active: number): void {
+    marked = options.rows()[active]?.value;
     if (active !== state.get().active) {
       patch({ active });
     }
@@ -107,6 +120,8 @@ export function createListbox(options: ListboxOptions): Listbox {
       return false;
     }
     patch({ wanted: true, font: controlFont(options.root()) });
+    // Safari gives a pressed button no focus, and the keys are read there.
+    options.trigger?.()?.focus();
     return true;
   }
 
@@ -118,6 +133,7 @@ export function createListbox(options: ListboxOptions): Listbox {
   }
 
   function highlight(index: number, block?: ScrollLogicalPosition): void {
+    marked = options.rows()[index]?.value;
     patch({ active: index, reveal: { index, block } });
   }
 
@@ -166,7 +182,23 @@ export function createListbox(options: ListboxOptions): Listbox {
         }
       }
     },
+    takeSpace(event) {
+      event.preventDefault();
+      spaceTaken = true;
+    },
+    onTriggerKeyup(event) {
+      if (event.key === " " && spaceTaken) {
+        event.preventDefault();
+        spaceTaken = false;
+      }
+    },
+    onTriggerMousedown(event) {
+      if (isOpen()) {
+        event.preventDefault();
+      }
+    },
     onFocusout(event) {
+      spaceTaken = false;
       const to = event.relatedTarget as Node | null;
       if (!options.root()?.contains(to) && !options.list()?.contains(to)) {
         hide();
@@ -187,8 +219,21 @@ export function createListbox(options: ListboxOptions): Listbox {
         onOutside: hide,
       }),
     countChanged() {
-      if (options.start && isOpen() && state.get().active === -1) {
+      if (!isOpen()) {
+        return;
+      }
+      const rows = options.rows();
+      const { active } = state.get();
+      const index =
+        active === -1 || marked === undefined
+          ? active
+          : rows.findIndex((row) => row.value === marked);
+      if (index !== -1 && index < rows.length) {
+        setActive(index);
+      } else if (options.start) {
         highlightStart();
+      } else {
+        setActive(-1);
       }
     },
   };

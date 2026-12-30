@@ -2,7 +2,7 @@ import type { VNode } from "vue";
 import type { MenuItem, SelectOption } from "../src";
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, ref } from "vue";
+import { defineComponent, h, nextTick, reactive, ref } from "vue";
 import {
   RCombobox,
   RConfirmHost,
@@ -378,6 +378,37 @@ describe("combobox", () => {
   });
 });
 
+describe("combobox, while its list changes", () => {
+  it("offers every option again on an arrow key after text that matched nothing", async () => {
+    const { input } = mountCombobox();
+    await input.setValue("my-own-model");
+    expect(query("[role=listbox]")).toBeNull();
+    await input.trigger("keydown", { key: "ArrowDown" });
+    expect(optionTexts()).toHaveLength(4);
+    expect(queryAll("[role=option]")[0]!.classList.contains("is-active")).toBe(true);
+  });
+
+  it("names no option once the highlighted one is gone", async () => {
+    const options = ref(["a", "b", "c"]);
+    const wrapper = track(
+      mount(
+        defineComponent(
+          () => () =>
+            h(RCombobox, { options: options.value, label: "Model", filter: false, modelValue: "" }),
+        ),
+        { attachTo: document.body },
+      ),
+    );
+    const input = wrapper.get("input");
+    await input.trigger("keydown", { key: "ArrowUp" });
+    expect(input.attributes("aria-activedescendant")).toBe(queryAll("[role=option]")[2]!.id);
+    options.value = ["a"];
+    await nextTick();
+    await nextTick();
+    expect(input.attributes("aria-activedescendant")).toBeUndefined();
+  });
+});
+
 describe("multi-select", () => {
   it("gives class and style to the box and every other attribute to the button", async () => {
     const onClick = vi.fn();
@@ -524,6 +555,49 @@ describe("multi-select", () => {
     await nextTick();
     expect(query("[role=listbox]")).toBeNull();
     expect(document.activeElement).toBe(trigger.element);
+  });
+
+  it("keeps chosen values whose options are not here", async () => {
+    const { trigger, value } = mountMultiSelect(["plays", "recent"], {
+      options: sorts.slice(0, 2),
+    });
+    await trigger.trigger("click");
+    queryAll("[role=option]")[0]!.click();
+    await nextTick();
+    expect(value.value).toEqual(["plays"]);
+    queryAll("[role=option]")[0]!.click();
+    await nextTick();
+    expect(value.value).toEqual(["recent", "plays"]);
+  });
+
+  it("takes the focus when it opens, where a press does not give it to a button", async () => {
+    const { trigger } = mountMultiSelect();
+    await trigger.trigger("click");
+    expect(document.activeElement).toBe(trigger.element);
+  });
+
+  it("follows options that are added in place", async () => {
+    const options = reactive<SelectOption<Sort>[]>([]);
+    const { trigger } = mountMultiSelect(["plays"], { options });
+    await trigger.trigger("click");
+    options.push(sorts[0]!, sorts[2]!);
+    await nextTick();
+    await nextTick();
+    expect(trigger.attributes("aria-activedescendant")).toBe(queryAll("[role=option]")[1]!.id);
+  });
+
+  it("closes when it is disabled while open", async () => {
+    const wrapper = track(
+      mount(RMultiSelect<Sort>, {
+        attachTo: document.body,
+        props: { options: sorts, label: "Sort by", modelValue: [] },
+      }),
+    );
+    await wrapper.get("button").trigger("click");
+    expect(query("[role=listbox]")).not.toBeNull();
+    await wrapper.setProps({ disabled: true });
+    await nextTick();
+    expect(query("[role=listbox]")).toBeNull();
   });
 
   it("offers to choose nothing again while something is chosen", async () => {
@@ -816,6 +890,15 @@ describe("the font of a list", () => {
   });
 });
 
+describe("the font of a list opened by typing", () => {
+  it("is the font of the field", async () => {
+    const { input } = mountCombobox("", { style: "font-family: monospace" });
+    input.element.style.fontFamily = "monospace";
+    await input.setValue("claude");
+    expect(query("[role=listbox]")!.style.getPropertyValue("--menu-font")).toBe("monospace");
+  });
+});
+
 describe("dialog", () => {
   it("sits at an edge of the window when given a placement", async () => {
     mountDialog({ placement: "right" });
@@ -962,6 +1045,49 @@ describe("popover", () => {
     query<HTMLButtonElement>("#apply")!.click();
     await flushPromises();
     expect(query(".popover")).toBeNull();
+  });
+});
+
+describe("a select in a popover", () => {
+  it("leaves the popover open while an option is pressed", async () => {
+    const value = ref<Sort>("recent");
+    const open = ref(true);
+    track(
+      mount(
+        defineComponent(
+          () => () =>
+            h(
+              RPopover,
+              { open: open.value, "onUpdate:open": (next: boolean) => (open.value = next) },
+              {
+                trigger: () => h("button", "Filters"),
+                default: () =>
+                  h(RSelect<Sort>, {
+                    options: sorts,
+                    label: "Sort by",
+                    modelValue: value.value,
+                    "onUpdate:modelValue": (next: Sort | null) => (value.value = next!),
+                  }),
+              },
+            ),
+        ),
+        { attachTo: document.body },
+      ),
+    );
+    await flushPromises();
+    query("[role=combobox]")!.click();
+    await flushPromises();
+    const option = queryAll("[role=option]")[2]!;
+    option.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await flushPromises();
+    expect(open.value).toBe(true);
+    option.click();
+    await flushPromises();
+    expect(value.value).toBe("plays");
+    expect(query("[role=listbox]")).toBeNull();
+    document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await flushPromises();
+    expect(open.value).toBe(false);
   });
 });
 
@@ -1280,6 +1406,16 @@ describe("menu", () => {
 
     await openMenu(menuItems());
     document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    await flushPromises();
+    expect(query("[role=menu]")).toBeNull();
+  });
+
+  it("goes away with its host, and does not come back with the next one", async () => {
+    const host = mount(RMenuHost, { attachTo: document.body });
+    await openMenu(menuItems());
+    expect(query("[role=menu]")).not.toBeNull();
+    host.unmount();
+    mountMenuHost();
     await flushPromises();
     expect(query("[role=menu]")).toBeNull();
   });

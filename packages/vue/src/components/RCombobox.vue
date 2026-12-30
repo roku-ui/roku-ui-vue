@@ -89,7 +89,6 @@ const saysEmpty = computed(
 
 const {
   id,
-  wanted,
   open,
   active,
   activeId,
@@ -114,6 +113,10 @@ const {
 });
 
 function show(): void {
+  // Asked for by typing, and with nothing to offer: it opens as if it had not been.
+  if (!open.value) {
+    hide();
+  }
   if (drop()) {
     typed.value = false;
     active.value = -1;
@@ -131,7 +134,7 @@ function choose(option: ComboboxOption): void {
 function onInput(): void {
   typed.value = true;
   active.value = -1;
-  wanted.value = !props.disabled;
+  drop();
 }
 
 function onKeydown(event: KeyboardEvent): void {

@@ -113,6 +113,9 @@ const {
   move,
   step,
   typeAhead,
+  takeSpace,
+  onTriggerKeyup,
+  onTriggerMousedown,
   onFocusout,
 } = useListbox({
   root,
@@ -142,11 +145,14 @@ function show(): void {
   }
 }
 
-/** Written back in the order of the options, not the order they were pressed in. */
+/** Written back in the order of the options, not the order they were pressed in; then the chosen values that have no option here, which may still be on its way. */
 function commit(next: Set<string>): void {
-  model.value = props.options
-    .filter((option) => next.has(option.value))
-    .map((option) => option.value);
+  const values = props.options.map((option) => option.value);
+  const known = new Set(values);
+  model.value = [
+    ...values.filter((value) => next.has(value)),
+    ...model.value.filter((value) => !known.has(value)),
+  ];
 }
 
 function toggle(option: SelectOption<T> | undefined): void {
@@ -243,7 +249,7 @@ function onKeydown(event: KeyboardEvent): void {
       } else if (!typing && !command && !event.altKey) {
         if (event.key === " ") {
           // The button's own click would close the list.
-          event.preventDefault();
+          takeSpace(event);
           toggle(shown.value[active.value]);
         } else if (event.key.length === 1) {
           typeAhead(event.key.toLowerCase());
@@ -281,7 +287,9 @@ function onKeydown(event: KeyboardEvent): void {
       :aria-activedescendant="searchable ? undefined : activeId"
       :disabled="disabled"
       @click="open ? hide() : show()"
+      @mousedown="onTriggerMousedown"
       @keydown="onKeydown"
+      @keyup="onTriggerKeyup"
     >
       <IconGlyph v-if="icon" class="select-trigger__icon" :icon="icon" />
       <span class="select-trigger__value">{{ text }}</span>

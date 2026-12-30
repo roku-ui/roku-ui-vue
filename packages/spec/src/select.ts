@@ -245,12 +245,89 @@ export function describeSelect(page: Page, driver: Driver): void {
       expect(active()).toBe(1);
     });
 
+    it("keeps the highlight on its option when others come before it or leave", async () => {
+      const view = await page.field("Select", "usd", { options: currencies });
+      await page.click(get("button"));
+      await page.key(get("button"), "ArrowDown");
+      expect(active()).toBe(1);
+      await view.set({ options: [{ value: "gbp", label: "Pound" }, ...currencies] });
+      expect(active()).toBe(2);
+      // As many as before, in another order.
+      await view.set({ options: [...currencies, { value: "gbp", label: "Pound" }] });
+      expect(active()).toBe(1);
+      await page.key(get("button"), "Enter");
+      expect(view.given).toEqual(["eur"]);
+    });
+
+    it("highlights the chosen option again when the highlighted one is gone", async () => {
+      const view = await page.field("Select", "eur", { options: currencies });
+      await page.click(get("button"));
+      await page.key(get("button"), "End");
+      expect(active()).toBe(3);
+      await view.set({ options: currencies.slice(0, 2) });
+      expect(active()).toBe(1);
+      expect(get("button").getAttribute("aria-activedescendant")).toBe(all("[role=option]")[1]!.id);
+    });
+
+    it("closes when it is disabled while open", async () => {
+      const view = await sort("recent");
+      await page.click(get("button"));
+      await view.set({ disabled: true });
+      expect(isOpen()).toBe(false);
+      await view.set({ disabled: false });
+      expect(isOpen()).toBe(false);
+    });
+
+    it("takes the focus when it opens, where a press does not give it to a button", async () => {
+      // As in Safari: `click()` moves no focus either.
+      await sort("recent");
+      await page.click(get("button"));
+      expect(document.activeElement).toBe(get("button"));
+    });
+
     it("leaves nothing behind when it goes away open", async () => {
       const view = await sort("recent");
       await page.click(get("button"));
       await view.unmount();
       expect(isOpen()).toBe(false);
       expect(driver.hasOpenLayer()).toBe(false);
+    });
+
+    it("closes at a press on its button where a press takes the focus from everything", async () => {
+      // Safari, and Firefox on a Mac: a pressed button gets no focus, and what had it loses it.
+      const pressButton = async () => {
+        const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+        await driver.act(() => void get("button").dispatchEvent(down));
+        if (!down.defaultPrevented) {
+          await driver.act(() => (document.activeElement as HTMLElement | null)?.blur());
+        }
+        await page.click(get("button"));
+      };
+      for (const props of [{}, { searchLabel: "Search" }]) {
+        const view = await sort("plays", props);
+        await pressButton();
+        expect(isOpen()).toBe(true);
+        await pressButton();
+        expect(isOpen()).toBe(false);
+        await view.unmount();
+      }
+    });
+
+    it("keeps the button from being pressed by the Space that chose", async () => {
+      // Firefox presses a button when Space is let go, whatever became of the key going down.
+      const letGo = async (): Promise<boolean> => {
+        const up = new KeyboardEvent("keyup", { key: " ", bubbles: true, cancelable: true });
+        await driver.act(() => void get("button").dispatchEvent(up));
+        return !up.defaultPrevented;
+      };
+      await sort("plays");
+      get("button").focus();
+      expect(await letGo()).toBe(true);
+      await page.click(get("button"));
+      await page.key(get("button"), " ");
+      expect(isOpen()).toBe(false);
+      expect(await letGo()).toBe(false);
+      expect(await letGo()).toBe(true);
     });
   });
 }

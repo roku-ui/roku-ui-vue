@@ -53,7 +53,9 @@ export function Select<T extends string | number>(props: SelectProps<T>) {
     "style",
     "ref",
     "onClick",
+    "onMouseDown",
     "onKeyDown",
+    "onKeyUp",
   );
   let root!: HTMLDivElement;
   let trigger!: HTMLButtonElement;
@@ -86,9 +88,19 @@ export function Select<T extends string | number>(props: SelectProps<T>) {
   });
 
   const shown = createMemo(() => select.shown(query()));
-  const count = createMemo(() => shown().length);
-  // It looks at the options as they are now, and again only when their number changes.
-  createEffect(count, () => untrack(list.countChanged));
+  // It looks at the options as they are now, and again only when they change, in place too.
+  createEffect(
+    () => [...shown()],
+    () => untrack(list.countChanged),
+  );
+  createEffect(
+    () => props.disabled,
+    (disabled) => {
+      if (disabled) {
+        untrack(list.hide);
+      }
+    },
+  );
 
   const current = () => props.options.find((option) => option.value === props.value);
 
@@ -130,9 +142,17 @@ export function Select<T extends string | number>(props: SelectProps<T>) {
           listen(props.onClick, event);
           select.toggle();
         }}
+        onMouseDown={(event) => {
+          listen(props.onMouseDown, event);
+          list.onTriggerMousedown(event);
+        }}
         onKeyDown={(event) => {
           listen(props.onKeyDown, event);
           select.onKeydown(event);
+        }}
+        onKeyUp={(event) => {
+          listen(props.onKeyUp, event);
+          list.onTriggerKeyup(event);
         }}
       >
         <Show when={props.icon}>

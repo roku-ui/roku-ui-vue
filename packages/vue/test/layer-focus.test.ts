@@ -9,6 +9,7 @@ import {
   RDialog,
   RHoverCard,
   RMenuHost,
+  RMultiSelect,
   RPopover,
   RSelect,
   RSidebar,
@@ -381,5 +382,31 @@ describe("a menu under a button", () => {
     expect(request.value).not.toBeNull();
     await pressMouse(get("#row"));
     expect(request.value).toBeNull();
+  });
+});
+
+describe("a multi-select", () => {
+  it("is not closed by the Space that ticks an option, and closes at a press on its button", async () => {
+    show(() =>
+      h(RMultiSelect, {
+        modelValue: [],
+        label: "Pick",
+        options: [{ value: "a", label: "A" }],
+      } as never),
+    );
+    await press("button");
+    const button = get("button");
+    button.dispatchEvent(
+      new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }),
+    );
+    const up = new KeyboardEvent("keyup", { key: " ", bubbles: true, cancelable: true });
+    button.dispatchEvent(up);
+    expect(up.defaultPrevented).toBe(true);
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    button.dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+    button.click();
+    await flushPromises();
+    expect(button.getAttribute("aria-expanded")).toBe("false");
   });
 });

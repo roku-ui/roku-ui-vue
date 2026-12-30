@@ -37,7 +37,7 @@ export function useListbox(options: ListboxOptions) {
 /** What a list of the core is to a component: its state as refs, and its place on the page. */
 export function bindListbox(
   list: Listbox,
-  options: Pick<ListboxOptions, "root" | "list" | "rows" | "when" | "align">,
+  options: Pick<ListboxOptions, "root" | "list" | "rows" | "when" | "align" | "controlDisabled">,
 ) {
   const state = useStore(list.state);
   const wanted = computed({ get: () => state.value.wanted, set: list.setWanted });
@@ -53,7 +53,16 @@ export function bindListbox(
   const { style } = useAnchored(open, options.root, options.list, { align: options.align });
   useLayer(open);
   useOutsidePress(open, () => [options.root.value, options.list.value], list.hide);
-  watch(() => options.rows().length, list.countChanged);
+  // A new array each time: options may be added to the same one.
+  watch(() => [...options.rows()], list.countChanged);
+  watch(
+    () => options.controlDisabled?.(),
+    (disabled) => {
+      if (disabled) {
+        list.hide();
+      }
+    },
+  );
   watch(() => state.value.reveal, list.reveal, { flush: "post" });
 
   return { ...list, wanted, open, active, activeId, font, style };
