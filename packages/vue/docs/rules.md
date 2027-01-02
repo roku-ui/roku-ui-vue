@@ -26,8 +26,8 @@ What this design does and what it never does. Read before writing interface code
 - Only two weights: 400 and 500. No bold, no uppercase labels, no letter-spacing.
 - Controls are 32px tall (`2rem`); `--sm` is 28px, for use inside a row. On a touch
   screen they grow to 40px by themselves.
-- Radii: 6px inside a control, 8px for controls, 12px for boxes. Chips and switches are
-  pills.
+- Radii: 6px inside a control, 8px for controls of every size, 12px for boxes, so
+  controls in one row have the same corners. Tags and switches are pills.
 - Gaps come from a short scale: `0.25rem` inside a control, `0.5rem` between controls,
   `0.75rem` to `1rem` inside a box, `1.5rem` to `2rem` between sections.
 

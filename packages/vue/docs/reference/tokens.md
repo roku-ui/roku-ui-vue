@@ -116,9 +116,9 @@ the app's own stylesheet (see [theming](../theming.md)); never restyle a class.
 | Token | Dark | Light | Use |
 | --- | --- | --- | --- |
 | `--radius-sm` | `6px` |  | Small things inside a control or a row: a menu item, a key cap, a thumbnail. |
-| `--radius-md` | `8px` |  | Controls: buttons, fields, rows. |
+| `--radius-md` | `8px` |  | Controls of every size: buttons, fields, filters, rows. |
 | `--radius-lg` | `12px` |  | Boxes: panels, dialogs, the page panel. |
-| `--radius-full` | `999px` |  | Pills and circles: chips, switches, toasts. |
+| `--radius-full` | `999px` |  | Pills and circles: tags, switches, toasts. |
 
 ## Motion
 

@@ -232,11 +232,11 @@
   /* ---- Shape ---- */
   /* Small things inside a control or a row: a menu item, a key cap, a thumbnail. */
   --radius-sm: 6px;
-  /* Controls: buttons, fields, rows. */
+  /* Controls of every size: buttons, fields, filters, rows. */
   --radius-md: 8px;
   /* Boxes: panels, dialogs, the page panel. */
   --radius-lg: 12px;
-  /* Pills and circles: chips, switches, toasts. */
+  /* Pills and circles: tags, switches, toasts. */
   --radius-full: 999px;
 
   /* ---- Motion: short, no bounce, nothing lifts ---- */

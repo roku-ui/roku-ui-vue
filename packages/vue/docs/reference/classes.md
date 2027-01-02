@@ -1388,7 +1388,7 @@ A part that opens and closes with its height: the options under a switch, the re
 
 ### `.chip`
 
-Pill. As a button it is a filter: light when on. As a span it is a tag; add .chip--success and friends for status.
+As a button it is a filter, with the corners of the controls beside it: light when on. As a span it is a tag, a pill; add .chip--success and friends for status.
 
 ```html
 <button class="chip" aria-pressed="true">All</button>

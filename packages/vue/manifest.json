@@ -399,7 +399,7 @@
     {
       "name": "--radius-md",
       "group": "Shape",
-      "description": "Controls: buttons, fields, rows.",
+      "description": "Controls of every size: buttons, fields, filters, rows.",
       "dark": "8px"
     },
     {
@@ -411,7 +411,7 @@
     {
       "name": "--radius-full",
       "group": "Shape",
-      "description": "Pills and circles: chips, switches, toasts.",
+      "description": "Pills and circles: tags, switches, toasts.",
       "dark": "999px"
     },
     {
@@ -1617,7 +1617,7 @@
       "kind": "block",
       "block": "chip",
       "section": "Choice controls",
-      "description": "Pill. As a button it is a filter: light when on. As a span it is a tag; add .chip--success and friends for status.",
+      "description": "As a button it is a filter, with the corners of the controls beside it: light when on. As a span it is a tag, a pill; add .chip--success and friends for status.",
       "example": "<button class=\"chip\" aria-pressed=\"true\">All</button>\n<button class=\"chip\" aria-pressed=\"false\">Albums</button>\n<span class=\"chip chip--sm\">Tag</span>\n<span class=\"chip chip--sm chip--success\">Synced</span>\n<span class=\"chip chip--sm chip--warning\">Pending</span>\n<span class=\"chip chip--sm chip--danger\">Failed</span>\n<span class=\"chip chip--sm chip--info\">Automatic</span>"
     },
     {
